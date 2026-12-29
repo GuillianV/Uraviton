@@ -1,7 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/matieres/sol.gdshader" id="1"]
 
 [resource]
-albedo_color = Color(0.95, 0.66, 0.05, 1)
-roughness = 0.35
-uv1_triplanar = true
-uv1_world_triplanar = true
+shader = ExtResource("1")
+shader_parameter/tint = Color(0.88, 0.65, 0.12, 1)
+shader_parameter/gloss = 0.7
+shader_parameter/joint_m = 1.0
+shader_parameter/joint_strength = 0.25

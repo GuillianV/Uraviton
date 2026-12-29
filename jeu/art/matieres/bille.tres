@@ -1,5 +1,6 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/matieres/bille.gdshader" id="1"]
 
 [resource]
-albedo_color = Color(0.82, 0.12, 0.08, 1)
-roughness = 0.2
+shader = ExtResource("1")

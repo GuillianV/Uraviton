@@ -1,0 +1,40 @@
+# Takes the pictures a style check needs: colour, grey, and pale as under the sun, at the phone sizes, all at once.
+# "photo --taille" always gives the size written in project.godot, so each size gets its own copy of the game.
+# Side effects: processes, disk (DOSSIER and temporary copies). Command line, from the root: python espace/artiste/regarder.py DOSSIER [res://scene.tscn] [instants]
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+SIZES = ("390x844", "360x640", "430x932")
+VEIL = 0.35  # share of white light added by the sun on the glass: a guess, not a measure
+
+target_dir = Path(sys.argv[1])
+scene = sys.argv[2] if len(sys.argv) > 2 else "res://art/vitrine.tscn"
+instants = sys.argv[3] if len(sys.argv) > 3 else "0.25,0.9,1.55,2.2,2.85"
+target_dir.mkdir(parents=True, exist_ok=True)
+subprocess.run(["godot", "--headless", "--path", "jeu", "--import"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+with tempfile.TemporaryDirectory() as folder:
+    runs = []
+    for size in SIZES:
+        game_dir = Path(folder) / size / "jeu"
+        shutil.copytree("jeu", game_dir)
+        width, height = size.split("x")
+        project = game_dir / "project.godot"
+        project.write_text(project.read_text().replace("viewport_width=390", f"viewport_width={width}").replace("viewport_height=844", f"viewport_height={height}"))
+        command = [sys.executable, "-m", "outils.jeu", "photo", str(target_dir.resolve() / f"{size}.png"), "--scene", scene, "--instants", instants, "--taille", size]
+        runs.append(subprocess.Popen(command, cwd=game_dir.parent, env=os.environ | {"PYTHONPATH": str(Path.cwd())}))
+    if any([run.wait() for run in runs]):
+        raise SystemExit("une photo a échoué")
+for size in SIZES:
+    colour = Image.open(target_dir / f"{size}.png").convert("RGB")
+    grey = colour.convert("L").convert("RGB")
+    sheet = Image.new("RGB", (colour.width, colour.height * 2 + 8), "white")
+    sheet.paste(colour, (0, 0))
+    sheet.paste(grey, (0, colour.height + 8))
+    sheet.save(target_dir / f"{size}_gris.png")
+    Image.blend(colour, Image.new("RGB", colour.size, "white"), VEIL).save(target_dir / f"{size}_soleil.png")

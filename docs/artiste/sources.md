@@ -1,0 +1,23 @@
+# D'où vient chaque fichier
+
+## Images de 2023 : gardées, CC0
+Site 3dtextures.me. Page de licence lue le 29/12/2026, https://3dtextures.me/about/ : « All textures on this site are licensed as CC0. »
+
+| Fichier de `jeu/art/textures/` | Page |
+|---|---|
+| `grass_005_basecolor.jpg` | https://3dtextures.me/2020/08/28/grass-005/ |
+| `granite_001_color.jpg` | https://3dtextures.me/2018/03/07/granite-001/ |
+| `quartz_003_basecolor.jpg` | https://3dtextures.me/2019/06/05/quartz-003/ |
+| `wood_026_basecolor.jpg` | https://3dtextures.me/2022/01/23/wood-026/ |
+| `plastic_003_basecolor.jpg` | https://3dtextures.me/2022/02/06/plastic-003/ |
+
+Comment on le sait : même nom et même numéro, et l'aperçu de chaque page, comparé à l'œil, montre la même matière. Les fichiers eux-mêmes n'ont pas été retéléchargés pour les comparer octet par octet.
+
+## Fait ici
+| Fichier | Comment |
+|---|---|
+| `jeu/art/matieres/{herbe,granit,quartz,bois}.jpg` | `espace/artiste/matieres.py`, à partir des images ci-dessus, recolorées |
+| plastique, bille, ciel, soleil | par programme, sans image |
+
+## Pas repris
+Le ciel de montagne (« Alps ») et les rampes du projet Unity : origine non cherchée, donc à ne pas utiliser.

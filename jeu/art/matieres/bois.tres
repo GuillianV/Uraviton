@@ -1,7 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/matieres/sol.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/matieres/bois.jpg" id="2"]
 
 [resource]
-albedo_color = Color(0.66, 0.42, 0.22, 1)
-roughness = 0.8
-uv1_triplanar = true
-uv1_world_triplanar = true
+shader = ExtResource("1")
+shader_parameter/picture = ExtResource("2")
+shader_parameter/picture_m = 2.0
+shader_parameter/gloss = 0.1
