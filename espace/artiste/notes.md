@@ -32,3 +32,8 @@
 - Une erreur de script dans une scène de mesure ne la ferme pas : toujours `timeout` devant.
 - Pas plus de 6 Godot à la fois : une photo par taille et une mesure en 4 parts, cela fait vite 9.
 - Défauts trouvés en regardant : ruines blanches (réservé aux bords), racines en pattes d'araignée, bout orange du sapin ; clôtures cassées oubliées, et le petit trou ne se voyait plus venir.
+- 29/12/2026, M043 : l'île remplie. Tout est dans `docs/artiste/ile.md`. Placer par tables et par script, jamais à la main : `ile.py refaire`.
+- Trop de triangles : baisser `lod_bias` des MultiMesh (0,5 donnait 113 933 ; 0,3 donne 107 356) avant d'ôter des objets.
+- Un signe tombe parfois là où il n'y a pas de terrain (ravin, triangle du choix) : lui faire un îlot, table `ROCKS`.
+- Au-dessus du grand trou, une clôture à la hauteur normale cachait la suite vers 420 m : la baisser de 0,65 m.
+- Regards lents (70 s) : trier d'abord ce qui est assez près pour gêner, 3 s et mêmes résultats.

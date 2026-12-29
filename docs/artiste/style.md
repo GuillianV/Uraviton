@@ -18,6 +18,7 @@ Le nom est celui du fichier et du niveau, gardé du prototype ; le dessin est na
 | plastique | **sable jaune**, vagues | 88 | 92 | le tremplin du raccourci, et lui seul : il attire l'oeil |
 | îlot | vert sombre, sans bandes | 60 | 73 | sous le décor : **on ne roule pas dessus** |
 | terre | brune, en couches | 49 | 67 | les flancs sous l'herbe |
+| eau | **turquoise à plat**, plus clair au bord | pas mesurée | | le lac de l'île, et lui seul : jamais là où l'on tombe |
 | vide | bleu de nuit | 12 près, 39 loin | 45, 61 | rien d'autre n'est aussi sombre en grand |
 | bille | deux rouges, un ruban crème | de 15 à 100 | | son ruban et son ombre la détachent |
 
@@ -44,15 +45,16 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 | `cloture_cassee` | 452 | 18 | 3,7 x 1,7 | **un trou ici** ; bout cassé du côté x+ |
 | `fleurs` | 896 | 38 | 2,1 x 1,3 | **on va par là** ; blanches et violettes, visibles à 20 m |
 | `souche` | 356 | 13 | 2,4 x 1,1 | décor bas |
-| `touffe` | 210 | 7 | 1,3 x 1,0 | pas posée : prête pour l'île |
-| `pierres` | 240 | 11 | 2,2 x 0,5 | pas posées : prêtes pour l'île |
+| `touffe` | 210 | 7 | 1,3 x 1,0 | pas posée |
+| `pierres` | 240 | 11 | 2,2 x 0,5 | pas posées |
 
 ## Placer le décor
 - **Trois signes, toujours les mêmes** : une clôture entière là où le chemin tourne, une clôture en travers et cassée au bord d'un trou, des fleurs du côté où il faut aller. Pas de panneau.
 - Bois des clôtures : `wood_dark`, patiné. Le bois des troncs devient corail au soleil, trop près de la bille ; le miel devient orange de chantier.
 - **Le drapeau jaune à étoile bleue n'est qu'à l'arrivée** : c'est le but, on le voit de loin.
 - Aucun objet n'arrête la bille : il se pose au-delà du bord ou derrière un mur, jamais sur le chemin.
-- Rien ne flotte : tout est posé sur un îlot (`ilot.tres`, un cône de terre), un peu plus bas que le chemin.
+- Rien ne flotte : tout est posé sur le terrain de l'île, ou sur un îlot (`ilot.tres`, un cône de terre), un peu plus bas que le chemin.
+- Sur l'île, des grappes (un grand objet, 2 à 4 petits) avec de la pelouse vide entre elles.
 - Après un trou, aucun îlot : le vide sombre doit se voir de chaque côté.
 - Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
@@ -67,4 +69,6 @@ python espace/artiste/regarder.py /tmp/style                 # la vitrine : coul
 python espace/artiste/mesurer.py /tmp/style/390x844.png      # les clartés du tableau
 blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les dix objets
 python espace/artiste/decor.py                              # le décor du tutoriel : rien sur le chemin, rien devant la bille, rien qui flotte
+python espace/artiste/ile.py                                # l'île : contacts, vue cachée, sol ; « refaire » si le tracé a bougé
+python espace/artiste/compter.py                            # l'île : triangles par image, 110 000 au plus
 ```

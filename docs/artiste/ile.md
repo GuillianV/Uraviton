@@ -1,15 +1,34 @@
-# L'île (M037, première moitié)
-`jeu/art/ile.tscn` : le terrain autour de tout le tutoriel, un seul passage habillé, et les six clôtures cassées de la v4 aux trois trous. **Le jeu ne la charge pas.** Pour l'essayer dans le jeu, il suffirait de mettre `"decor": "res://art/ile.tscn"` dans `tutoriel.json` (poste niveaux) ; il manque alors les autres signes de la v4 : poche, choix.
+# L'île (M037, puis M043)
+`jeu/art/ile.tscn` : le terrain, un petit lac et le décor autour de tout le tutoriel, trois signes de guidage compris. **Le jeu ne la charge pas encore.** Pour la brancher (poste niveaux) : `"decor": "res://art/ile.tscn"` dans `tutoriel.json`. Elle remplace le décor de la v4, elle ne s'y ajoute pas.
 
-## Terrain
-Fait dans Godot par `docs/artiste/modeles/ile_terrain.gd` (5 s), à partir du tracé. 8 morceaux, 7 696 triangles, 125 Ko, sans ombre portée ni contact.
-- **Un ravin partout où l'on peut tomber** ; la pelouse ne touche le chemin que là où il a deux murs. Largeurs de chaque côté : table `WIDTHS`.
-- La falaise de terre se fond dans le bleu de nuit du vide, entre 0,7 et 3,4 m sous le bord.
-- Pas d'eau : aucun endroit ne la demande encore. Place possible : un petit lac le long du détour.
-- Si le tracé change, relancer le script, puis `python espace/artiste/ile.py`.
+## Si le tracé bouge
+```
+python espace/artiste/ile.py refaire   # terrain, puis décor, puis mesures
+python espace/artiste/compter.py       # triangles par image à 117 endroits : 30 s
+```
+Tout se place par rapport aux points nommés du tracé (« bord du vide », « petit trou »...) : si un point change de nom, corriger les tables. Ce qui ne trouve pas de sol, ou cacherait la vue, est poussé vers l'extérieur, sinon laissé de côté et écrit à l'écran.
+
+## Terrain et lac
+`docs/artiste/modeles/ile_terrain.gd` : 8 morceaux, 7 492 triangles, 126 Ko avec l'eau, sans ombre portée ni contact.
+- **Un ravin partout où l'on peut tomber** ; la pelouse ne touche le chemin que là où il a deux murs. Largeurs : table `WIDTHS`.
+- **Le vide élargi** au bord du vide : table `VOIDS`, quatre trous ronds ôtés du terrain.
+- **Le lac** est dans le creux du détour, là où le chemin a ses murs : table `LAKE`. Turquoise en aplats (`matieres/eau.gdshader`), avec de petites vagues lentes. C'est la seule eau de l'île.
+
+## Décor
+`docs/artiste/modeles/ile_decor.gd` écrit `jeu/art/ile/decor.json`, que `ile.gd` lit. 147 objets : 135 sur le terrain, le reste sur 8 îlots de terre.
+
+| Table | Ce qu'elle dit |
+|---|---|
+| `KINDS` | 8 sortes de grappes : un grand objet et 2 à 4 petits |
+| `CLUSTERS` | où sont les grappes le long du chemin ; entre elles, la pelouse reste vide |
+| `SIGNS` | clôtures et fleurs des virages, dites depuis la bille qui arrive : mètres devant, mètres à droite |
+| `ROCKS` | les îlots du choix : fleurs à gauche, clôture dans le triangle |
+| `HOLES` | les clôtures cassées des trois trous |
+
+Un modèle répété n'est dessiné qu'une fois par morceau d'île (MultiMesh). Au loin, Godot prend des formes plus simples (`DETAIL` 0,3 dans `ile.gd`) ; herbes et fougères n'ont pas d'ombre et s'arrêtent à 45 m. C'est ce qui tient le budget.
 
 ## Neuf modèles
-Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisateur dans `/ressources/kaykit` et les allège ; il s'arrête si l'un d'eux a changé. Même matériau et même image que les dix objets d'avant. `jeu/art/ile/*.glb` : 13 584 triangles, 563 Ko.
+Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisateur dans `/ressources/kaykit` et les allège ; il s'arrête si l'un d'eux a changé. Même matériau et même image que les dix objets d'avant. 13 584 triangles, 563 Ko.
 
 | Modèle | Triangles | Ko | Large x haut (m) |
 |---|---|---|---|
@@ -23,38 +42,36 @@ Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisa
 | `ruine_mur` | 1 712 | 69 | 4,0 x 2,5 ; origine au coin |
 | `ruine_colonne` | 2 000 | 67 | 3,6 x 3,0 |
 
-## Le passage habillé
-La rive du premier virage : on la voit du départ, et de nouveau en face quand on arrive au bord du vide. 20 objets, dans la liste `THINGS` de `jeu/art/ile.gd` ; un modèle répété n'est dessiné qu'une fois (MultiMesh). Les hauteurs viennent du terrain : `python espace/artiste/ile.py sol` réécrit la liste.
+## Mesuré
+**Triangles par image**, chemin, bille et ombres compris, en 390x665 (`compter.py`) : 117 endroits, **107 356 au plus**, pour un budget supposé de 110 000.
 
-## Mesuré, à côté de la v4
-| | v4 | île |
-|---|---|---|
-| Objets affichés (terrain compris) | 36 | 40 |
-| Triangles du décor | 17 316 | 35 218, dont 7 696 de terrain et 24 090 pour le passage |
+| Où | Endroits | Le plus lourd | Appels de dessin, là |
+|---|---|---|---|
+| voie sûre | 76 | 107 356, à 240 m | 90 |
+| raccourci | 15 | 102 276, à 2 m | 84 |
+| bille en vol, 6,8 m plus haut | 26 | 106 031, au départ | 108 |
 
-Dessiné par image, chemin, bille et ombres compris (390x665, bille arrêtée) :
+La v4 demandait 72 000 à 87 000 triangles et 74 appels au départ.
 
-| Endroit | v4 : triangles, appels | île : triangles, appels |
-|---|---|---|
-| départ, 8 m | 86 791, 74 | 105 323, 76 |
-| bord du vide, 183 m | 77 233, 47 | 94 994, 58 |
-| bord du vide, 189 m | 72 437, 34 | 100 180, 51 |
-| avant le petit trou, 240 m | 84 381, 65 | 82 497, 58 |
-| avant le grand trou, 404 m | 75 845, 46 | 77 775, 49 |
+**Vue et contact** (`ile.py`, quelques secondes) : 0 contact. 22 731 regards, aucun caché. Un regard, c'est la vraie place de la caméra, tous les 2 m sur les deux voies, bille au milieu et sur les côtés, à 0, 3 et 6,8 m au-dessus du sol, caméra en retard jusqu'à 50° ; il vise la bille et le chemin à 5, 10, 20 et 30 m, s'il est dans l'image. Rien ne flotte ; le terrain reste 0,35 m sous le chemin au plus près. `ile.py temoin` pose exprès deux buissons et une pelouse au mauvais endroit : ils sont trouvés.
 
-Loin du passage, l'île pèse à peu près comme la v4. En vue du passage habillé, l'image compte 18 000 à 28 000 triangles de plus.
-`python espace/artiste/ile.py` (10 s) : 0 contact ; rien à moins de 0,14 m du dehors d'un bord ; le terrain reste 0,35 m sous le chemin au plus près, et sous la hauteur de chute jusqu'à 6 m des bords ouverts ; rien entre la caméra et la bille ni devant les 16 m qui suivent. Avec `temoin`, un buisson et une pelouse posés exprès sur le chemin sont trouvés.
+**Part de vide dans l'image**, en % :
 
-## Vu en 390x665, à côté de la v4
-Petit trou (233, 240, 251 m), trou jaune (raccourci 8, 14, 19 m), grand trou (396, 404, 411 m) : le vide est aussi sombre et au même endroit, et les mêmes clôtures l'annoncent.
+| | 180 m | 183 | 186 | 189 | 195 | 202 |
+|---|---|---|---|---|---|---|
+| v4 | 10,7 | 11,1 | 20,5 | 28,5 | 29,2 | 20,8 |
+| île | 8,4 | 10,0 | 20,0 | 28,3 | 29,2 | 10,7 |
+
+## Regardé en 390x665
+Les deux voies en entier, en vol, caméra en retard, et 30 m avant chaque virage et chaque trou, en couleur et en gris.
 ```
 TAILLES=390x665 python espace/artiste/regarder.py /tmp/ile res://vitrines/ile.tscn 0.5,1.5,2.5 a=8,183,189
 ```
-Ajouter `decor=v4` pour comparer, `chemin=raccourci`, `vue=0,-30,110` pour voir de dessus.
+On peut ajouter `decor=v4` pour comparer, `chemin=raccourci`, `haut=6` (bille en l'air), `cap=40` (caméra en retard), `vue=0,-30,110` (de dessus).
 
 ## Faible
-- **Au bord du vide, on voit moins de vide qu'en v4** : une bande sombre, puis la falaise d'en face. Le bord blanc reste net. Élargir ce ravin rétrécirait la rive habillée.
-- Une bille qui saute par-dessus un mur traverse la pelouse avant de compter comme tombée : le décor n'a aucun contact.
-- Loin du passage, l'île est une pelouse vide : c'est voulu, on attend les images par seconde.
-- Pas vérifié : un vrai téléphone.
-- Ces fichiers partiront dans la prochaine version publiée même si le jeu ne les charge pas (environ 0,7 Mo).
+- **Dernier virage du détour** (il commence à 335 m) : la clôture et les fleurs n'entrent dans l'image que vers 312 m et sont entières à 314 m, soit 21 à 23 m avant, pas 30. À 310 m, la caméra sort encore du virage d'avant. En v4, rien ne l'annonçait. Pour gagner les derniers mètres, il faudrait allonger la ligne droite.
+- **À 202 m, moitié moins de vide qu'en v4** : on voit la rive d'en face. Entre 183 et 189 m, l'écart est de 1 point au plus.
+- **Pas vérifié sur un vrai téléphone** : ni 107 000 triangles, ni 108 appels de dessin. Si cela ralentit, baisser `DETAIL` et `LOW_SEEN_M` dans `ile.gd`, puis ôter des lignes de `CLUSTERS`.
+- Une bille qui saute par-dessus un mur traverse la pelouse et l'eau avant de compter comme tombée : le décor n'a aucun contact. La règle « toucher la pelouse = une chute » reste à faire dans le jeu.
+- L'île ajoute environ 0,7 Mo au jeu, même si elle n'est pas chargée.

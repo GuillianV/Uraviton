@@ -1,17 +1,13 @@
 # Does the island touch the path, hide it, or catch a ball that falls? Prints the numbers and ends by itself.
-# Started by espace/artiste/ile.py. Arguments: part=1/4, one share of the looks. sol: only the list of things, with their feet on the ground.
-# temoin: a bush on the path and a sheet of lawn above it, which must both be found.
+# Started by espace/artiste/ile.py. Arguments: part=1/4, one share of the looks.
+# temoin: a bush on the path, a tree that hides a ball in the air, and a sheet of lawn above the path, which must all be found.
 extends Node3D
 
-const CAMERA_BACK_M := 7.0
-const CAMERA_UP_M := 3.5
-const AHEAD_M: Array[float] = [0.0, 4.0, 8.0, 12.0, 16.0]
-const TURNS_DEG: Array[float] = [-25.0, 0.0, 25.0]
 const BESIDE_M := 6.0  # a ball that leaves by an open edge falls 3 m within this
 const NEAR_M := 0.3
-const SUNK_M := 0.04
 
 var _level: Level
+var _looks: RefCounted
 var _ground: Array[TriangleMesh] = []
 var _wrong := 0
 
@@ -19,11 +15,17 @@ var _wrong := 0
 func _ready() -> void:
 	var words := OS.get_cmdline_user_args()
 	_level = Level.open("res://niveaux/tutoriel.json")
+	_looks = load("res://ile_regards.gd").new(_level)
 	var island: Node3D = load("res://art/ile.tscn").instantiate()
 	add_child(island)
+	var places: Dictionary = island.read()
+	var things: Array = places.objets.duplicate()
+	for rock: Array in places.rochers:
+		things.append_array(rock[3])
 	var solids: Array[Dictionary] = []  # name, mesh to look through, where it stands
 	var triangles := 0
 	var shown := 0
+	var copies := 0
 	for look: GeometryInstance3D in island.find_children("*", "GeometryInstance3D", true, false):
 		shown += 1
 		if look is MeshInstance3D:
@@ -33,21 +35,21 @@ func _ready() -> void:
 			solids.append({"name": look.name, "mesh": look.mesh, "solid": solid, "at": look.global_transform})
 			triangles += look.mesh.get_faces().size() / 3
 		elif look is MultiMeshInstance3D:
-			var solid: TriangleMesh = look.multimesh.mesh.generate_triangle_mesh()
-			for thing: Array in island.THINGS:  # without a screen, Godot forgets where a MultiMesh puts its copies
-				if thing[0].get_file() != look.name:
-					continue
-				solids.append({"name": look.name, "mesh": look.multimesh.mesh, "solid": solid, "at": island.get_place(thing)})
-				triangles += look.multimesh.mesh.get_faces().size() / 3
-	if "sol" in words:
-		for thing: Array in island.THINGS:
-			var y := _get_lowest(thing)
-			print('\t["%s", Vector3(%.1f, %.2f, %.1f), %.1f, %s],' % [thing[0], thing[1].x, y, thing[1].z, thing[2], thing[3]])
-		get_tree().quit()
-		return
+			copies += look.multimesh.instance_count
+	if copies != things.size():
+		_wrong += 1
+		print("ILE %d objets dans le fichier, %d affichés" % [things.size(), copies])
+	var meshes := {}
+	for thing: Array in things:  # without a screen, Godot forgets where a MultiMesh puts its copies: read from the file
+		if thing[0] not in meshes:
+			var mesh: Mesh = load("res://art/%s.glb" % thing[0]).instantiate().find_children("*", "MeshInstance3D", true, false)[0].mesh
+			meshes[thing[0]] = [mesh, mesh.generate_triangle_mesh()]
+		solids.append({"name": thing[0], "mesh": meshes[thing[0]][0], "solid": meshes[thing[0]][1], "at": island.get_place(thing)})
+		triangles += meshes[thing[0]][0].get_faces().size() / 3
 	if "temoin" in words:
 		var bush: Mesh = load("res://art/objets/buisson.glb").instantiate().find_children("*", "MeshInstance3D", true, false)[0].mesh
-		solids.append({"name": "TEMOIN", "mesh": bush, "solid": bush.generate_triangle_mesh(), "at": Transform3D(Basis.IDENTITY, _level.roads[0].get_place(100.0))})
+		solids.append({"name": "TEMOIN au sol", "mesh": bush, "solid": bush.generate_triangle_mesh(), "at": Transform3D(Basis.IDENTITY, _level.roads[0].get_place(100.0))})
+		solids.append({"name": "TEMOIN en vol", "mesh": bush, "solid": bush.generate_triangle_mesh(), "at": Transform3D(Basis.IDENTITY, _level.roads[0].get_place(80.0) + Vector3.UP * 9.0)})
 		var sheet := PlaneMesh.new()
 		sheet.size = Vector2(20, 4)
 		sheet.center_offset = _level.roads[0].get_place(190.0) + Vector3.UP * 0.1
@@ -61,13 +63,10 @@ func _ready() -> void:
 	if part == 0:
 		var bodies := island.find_children("*", "CollisionObject3D", true, false).size() + island.find_children("*", "CollisionShape3D", true, false).size()
 		_wrong += bodies
-		print("ILE %d objets affichés (%d dessins : un modèle répété n'en fait qu'un), %d triangles, %d contact" % [solids.size(), shown, triangles, bodies])
+		print("ILE %d objets posés, %d dessins (un modèle répété n'en fait qu'un par morceau d'île), %d triangles, %d contact, %d regards" % [things.size(), shown, triangles, bodies, _looks.count()])
 		_measure_ground()
-		for thing: Array in island.THINGS:
-			var y := _get_lowest(thing)
-			if absf(y - thing[1].y) > 0.02:
-				_wrong += 1
-				print("%s %s : pied à %.2f, sol à %.2f" % [thing[0], thing[1], thing[1].y, y])
+		for thing: Array in places.objets:
+			_measure_foot(thing, meshes[thing[0]][0], island.get_place(thing))
 	for i in solids.size():
 		if i % parts == part:
 			_measure(solids[i])
@@ -84,17 +83,15 @@ func _get_ground(at: Vector3) -> float:
 	return highest
 
 
-## The lowest ground under the foot, a little less: nothing floats.
-func _get_lowest(thing: Array) -> float:
-	var model: Node3D = load("res://art/%s.glb" % thing[0]).instantiate()
-	var faces: PackedVector3Array = model.find_children("*", "MeshInstance3D", true, false)[0].mesh.get_faces()
-	model.free()
-	var place: Transform3D = load("res://art/ile.gd").get_place(thing)
-	var y := INF
-	for i in range(0, faces.size(), 5):
-		if faces[i].y < 0.1:
-			y = minf(y, _get_ground(place * faces[i]))
-	return snappedf(y - SUNK_M, 0.01)
+## The whole foot is on the ground or a little in it: nothing floats.
+func _measure_foot(thing: Array, mesh: Mesh, place: Transform3D) -> void:
+	var over := -INF
+	for spot in mesh.get_faces():
+		if spot.y < 0.02:
+			over = maxf(over, (place * spot).y - _get_ground(place * spot))
+	if over > 0.05:
+		_wrong += 1
+		print("SOL %s %s : un pied %.2f m au-dessus du sol" % [thing[0], thing[1], over])
 
 
 ## The lawn stays under the floor, and under the height where a ball counts as fallen, beside the open edges.
@@ -138,30 +135,17 @@ func _find_gap(spot: Vector3) -> float:
 
 func _measure(thing: Dictionary) -> void:
 	var gap := INF
-	var box: AABB = thing.at * thing.mesh.get_aabb()
-	if not thing.name.begins_with("Terrain"):
-		var faces: PackedVector3Array = thing.mesh.get_faces()
-		for i in range(0, faces.size(), 2):
-			var spot: Vector3 = thing.at * faces[i]
+	if not thing.name.begins_with("Terrain") and thing.name != "Lac":
+		var spots := PackedVector3Array()
+		var reach := 0.0
+		for corner: Vector3 in thing.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var spot: Vector3 = thing.at * corner
 			if spot.y > -0.6:
-				gap = minf(gap, _find_gap(spot))
-	var hidden := PackedStringArray()
-	var inside: Transform3D = thing.at.affine_inverse()
-	box = box.grow(0.1)
-	for r in _level.roads.size():
-		var road := _level.roads[r]
-		var at_m := 0.0
-		while at_m < road.slices[-1].at_m:
-			var ball := road.get_place(at_m) + Vector3.UP * Level.BALL_RADIUS_M
-			var way := road.slices[road.find_slice(at_m)].way
-			for degrees in TURNS_DEG:
-				var eye := ball - way.rotated(Vector3.UP, deg_to_rad(degrees)) * CAMERA_BACK_M + Vector3.UP * CAMERA_UP_M
-				for ahead_m in AHEAD_M:
-					var seen := road.get_place(minf(at_m + ahead_m, road.slices[-1].at_m)) + Vector3.UP * 0.3
-					if box.intersects_segment(eye, seen) and thing.solid.intersect_segment(inside * eye, inside * seen):
-						hidden.append("%d:%d m, caméra %d°, +%d m" % [r, at_m, degrees, ahead_m])
-			at_m += 2.0
+				spots.append(spot)
+				reach = maxf(reach, Vector2(spot.x - thing.at.origin.x, spot.z - thing.at.origin.z).length())
+		gap = _looks.find_gap(spots, thing.at.origin, reach)
+	var hidden: PackedStringArray = _looks.find_hidden(thing.mesh, thing.solid, thing.at)
 	if hidden or gap < NEAR_M:
 		if hidden or gap < 0.0:
 			_wrong += 1
-		print("%s %s : %.2f m du bord, %d regards cachés %s" % [thing.name, thing.at.origin.round(), gap, hidden.size(), "; ".join(hidden.slice(0, 4))])
+		print("ILE %s %s : %.2f m du bord, %d regards cachés %s" % [thing.name, thing.at.origin.round(), gap, hidden.size(), "; ".join(hidden.slice(0, 4))])

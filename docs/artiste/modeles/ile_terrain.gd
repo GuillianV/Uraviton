@@ -25,6 +25,19 @@ const WIDTHS: Array[Array] = [
 	[0, 211.0, 11.0, 11.0], [0, 238.0, 9.0, 9.0], [0, 247.0, 13.0, 13.0], [0, 263.0, 7.0, 7.0], [0, 270.0, HUG_M, 6.0],
 	[0, 346.0, 6.0, 6.0], [0, 400.0, 9.0, 9.0], [0, 408.0, 13.0, 13.0], [0, 424.0, 6.5, 6.5],
 	[1, 0.0, 6.0, 6.0], [1, 14.0, 12.0, 12.0], [1, 37.0, 6.0, 6.0]]
+## More void, as round holes in the land: [road, name of a point, side (-1 left), metres from the middle of the path, radius].
+## Outside the edge of the void: nothing behind it but the dark, as far as the camera sees from there.
+const VOIDS: Array[Array] = [
+	[0, "bord du vide 2", -1.0, 20.0, 15.5], [0, "bord du vide 2", -1.0, 42.0, 19.0],
+	[0, "virage droite", -1.0, 19.0, 19.0], [0, "relais quai", -1.0, 27.0, 17.0]]
+## The lake: round pools that melt into one, before the outside of a turn: [metres ahead of the corner, metres to the right, radius], seen by a ball that arrives.
+const LAKE_AT: Array = [0, "detour 2"]
+const LAKE: Array[Vector3] = [Vector3(14.5, -4.0, 7.5), Vector3(9.0, -15.0, 6.5)]
+const LAKE_MELT_M := 9.0
+const LAKE_LAND_M := 7.0  # of land around it, at least
+const LAKE_SIDES := 44
+const BANK_M := 0.8
+const BANK_UP_M := 0.3
 ## No ridge under these: the holes and the plank must stay dark.
 const BARE: Array[Array] = [[0, 0.0, 76.0], [0, 166.0, 174.0], [0, 221.0, 233.0], [0, 249.0, 260.0], [0, 411.0, 423.0], [1, 18.0, 37.0]]
 
@@ -32,6 +45,9 @@ var _level: Level
 var _slices: Array[Dictionary] = []
 var _near := {}  # square of the ground -> the slices that count there
 var _noise := FastNoiseLite.new()
+var _voids: Array[Vector3] = []  # x, z, radius
+var _pools: Array[Vector3] = []  # x, z, radius
+var _lake_y := 0.0
 var _chunks := {}  # number -> {ground: SurfaceTool, cliff: SurfaceTool}
 
 
@@ -48,8 +64,15 @@ func _init() -> void:
 				if row[0] == r and slice.at_m >= row[1]:
 					widths = [row[2], row[3]]
 			_slices.append({"slice": slice, "flat": _flat(slice.place), "right": _flat(slice.right), "widths": widths, "half": slice.half_m})
+	for row in VOIDS:
+		var road := _level.roads[row[0]]
+		var slice := road.slices[road.find_slice(road.points[road.find_point(row[1])].at_m)]
+		var middle := _flat(slice.place + slice.right * row[2] * row[3])
+		_voids.append(Vector3(middle.x, middle.y, row[4]))
+	_dig_lake()
 	_make_land()
 	_make_ridges()
+	_make_bank()
 	_save()
 	_level.free()
 	quit(0)
@@ -96,10 +119,89 @@ func _look(at: Vector2) -> Array:
 		weights += weight
 	if weights == 0.0:
 		return [-FAR_M, 0.0]
-	inside = minf(inside, REACH_M + 9.0 * _noise.get_noise_2dv(at) - nearest)
+	for hole in _voids:
+		inside = minf(inside, at.distance_to(Vector2(hole.x, hole.y)) - hole.z + rough * 1.5)
+	var shore := _find_shore(at)
+	inside = minf(inside, maxf(REACH_M + 9.0 * _noise.get_noise_2dv(at) - nearest, LAKE_LAND_M + rough * 3.0 - shore))
 	var hills := smoothstep(5.0, 15.0, nearest) * HILL_M * (0.35 + _noise.get_noise_2dv(at * 0.8 + Vector2(300, 0)))
 	height = height / weights * ROAD_PART - LAWN_DOWN_M + hills
-	return [inside, lerpf(hug_y - HUG_DOWN_M, height, smoothstep(2.0, 11.0, hug))]
+	height = lerpf(hug_y - HUG_DOWN_M, height, smoothstep(2.0, 11.0, hug))
+	return [inside, lerpf(_lake_y, height, smoothstep(4.5, 8.0, shore))]
+
+
+# --- The lake
+
+func _dig_lake() -> void:
+	var road := _level.roads[LAKE_AT[0]]
+	var point := road.points[road.find_point(LAKE_AT[1])]
+	var arrival := road.slices[road.find_slice(point.at_m - absf(point.turn_rad) * point.rayon / 2.0 - 1.0)]
+	var corner := Vector2(point.en[0], point.en[2])
+	for pool in LAKE:
+		var at := corner + _flat(arrival.way) * pool.x + _flat(arrival.right) * pool.y
+		_pools.append(Vector3(at.x, at.y, pool.z))
+	_lake_y = arrival.place.y - LAWN_DOWN_M
+
+
+## Metres to the water. Under 0: in it.
+func _find_shore(at: Vector2) -> float:
+	var one := at.distance_to(Vector2(_pools[0].x, _pools[0].y)) - _pools[0].z
+	var other := at.distance_to(Vector2(_pools[1].x, _pools[1].y)) - _pools[1].z
+	var part := maxf(LAKE_MELT_M - absf(one - other), 0.0) / LAKE_MELT_M
+	return minf(one, other) - part * part * LAKE_MELT_M / 4.0
+
+
+## The line at this many metres from the water.
+func _get_shore(out_m: float) -> Array[Vector2]:
+	var middle := (Vector2(_pools[0].x, _pools[0].y) + Vector2(_pools[1].x, _pools[1].y)) / 2.0
+	var line: Array[Vector2] = []
+	for i in LAKE_SIDES:
+		var way := Vector2.from_angle(TAU * i / LAKE_SIDES)
+		var far := 0.0
+		while _find_shore(middle + way * far) < out_m and far < 60.0:
+			far += 0.05
+		line.append(middle + way * far)
+	return line
+
+
+## A low bank around the water: grass outside, earth towards the water.
+func _make_bank() -> void:
+	var water := _get_shore(0.0)
+	var crest := _get_shore(0.25)
+	var foot := _get_shore(0.25 + BANK_M)
+	for i in LAKE_SIDES:
+		var next := (i + 1) % LAKE_SIDES
+		var out3 := Vector3(foot[i].x - water[i].x, 0.0, foot[i].y - water[i].y).normalized()
+		var tops: Array[Vector3] = [_raise(crest[i], BANK_UP_M), _raise(crest[next], BANK_UP_M)]
+		_add_quad(tops[0], tops[1], _raise(foot[next], -0.02), _raise(foot[i], -0.02), 0.0, 0.0, Vector3.UP)
+		_add_quad(tops[0], tops[1], _raise(water[next], -0.05), _raise(water[i], -0.05), 0.1, 0.3, -out3)
+
+
+func _raise(flat: Vector2, up_m: float) -> Vector3:
+	return Vector3(flat.x, _lake_y + up_m, flat.y)
+
+
+## UV.x: metres from the shore.
+func _make_water() -> MeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	var rings: Array = [_get_shore(0.05), _get_shore(-1.5)]
+	var middle := Vector2.ZERO
+	for spot: Vector2 in rings[1]:
+		middle += spot / LAKE_SIDES
+	for i in LAKE_SIDES:
+		var next := (i + 1) % LAKE_SIDES
+		for corner: Array in [[rings[0][i], 0.0], [rings[0][next], 0.0], [rings[1][next], 1.5], [rings[0][i], 0.0], [rings[1][next], 1.5], [rings[1][i], 1.5],
+				[rings[1][i], 1.5], [rings[1][next], 1.5], [middle, 5.0]]:  # clockwise from above
+			tool.set_uv(Vector2(corner[1], 0.0))
+			tool.add_vertex(_raise(corner[0], 0.05))
+	tool.index()
+	var water := MeshInstance3D.new()
+	water.name = "Lac"
+	water.mesh = tool.commit()
+	water.mesh.surface_set_material(0, load("res://art/matieres/eau.tres"))
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return water
 
 
 func _make_land() -> void:
@@ -251,6 +353,9 @@ func _save() -> void:
 		var triangles := mesh.surface_get_array_index_len(0) / 3
 		total += triangles
 		print("TERRAIN %s : %d triangles" % [piece.name, triangles])
+	var water := _make_water()
+	root.add_child(water)
+	water.owner = root
 	var scene := PackedScene.new()
 	scene.pack(root)
 	var problem := ResourceSaver.save(scene, TARGET, ResourceSaver.FLAG_COMPRESS)

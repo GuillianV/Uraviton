@@ -1,10 +1,11 @@
 # The island in the real game, without changing the game: the tutorial is opened with another decor, real ball and real camera.
 # Pictures: TAILLES=390x665 python espace/artiste/regarder.py DOSSIER res://vitrines/ile.tscn 0.5,1.5 a=205,250
 # Arguments: a=places in metres, one each second. chemin=raccourci. decor=v4: the published one, to compare. vue=x,z,metres: from above.
-# compte=/tmp/a.txt: writes there what is drawn at each place. sol=1: the island without anything on it.
+# compte=/tmp/a.txt: writes there what is drawn at each place, five places each second. sol=1: the island without anything on it.
+# haut=6: the ball that many metres above the floor. cap=40: the camera late in a turn, that many degrees to the left.
 extends Node3D
 
-const SHOWN_S := 1.0
+var _shown_s := 1.0  # 0.2 when only counting
 
 var _game: Node3D
 var _road: LevelRoad
@@ -12,6 +13,8 @@ var _places := PackedFloat64Array([0.0])
 var _shown := -1
 var _time_s := 0.0
 var _count_path := ""
+var _up_m := 0.0
+var _late_deg := 0.0
 
 
 func _ready() -> void:
@@ -26,7 +29,11 @@ func _ready() -> void:
 			"chemin": road = 1
 			"decor": data.decor = "res://art/decor_tutoriel.tscn"
 			"sol": data.decor = "res://art/ile/terrain.scn"
-			"compte": _count_path = parts[1]
+			"compte":
+				_count_path = parts[1]
+				_shown_s = 0.2
+			"haut": _up_m = parts[1].to_float()
+			"cap": _late_deg = parts[1].to_float()
 			"vue": view = parts[1].split_floats(",")
 	var copy := "user://ile_%d.json" % OS.get_process_id()  # several of these run at the same time
 	FileAccess.open(copy, FileAccess.WRITE).store_string(JSON.stringify(data))
@@ -50,15 +57,15 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _shown >= 0 and fmod(_time_s, SHOWN_S) < SHOWN_S * 0.6 and fmod(_time_s + delta, SHOWN_S) >= SHOWN_S * 0.6:
+	if _shown >= 0 and fmod(_time_s, _shown_s) < _shown_s * 0.6 and fmod(_time_s + delta, _shown_s) >= _shown_s * 0.6:
 		_write("à %d m : %d triangles, %d appels, ombres comprises" % [_places[_shown], Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
-	var wanted := mini(int(_time_s / SHOWN_S), _places.size() - 1)
+	var wanted := mini(int(_time_s / _shown_s), _places.size() - 1)
 	_time_s += delta
 	if wanted == _shown or _places.is_empty():
 		return
 	_shown = wanted
-	_game.get_node("Bille").go_to(_road.get_place(_places[wanted]) + Vector3.UP * Level.BALL_RADIUS_M)
-	_game.get_node("Camera").place_behind(_road.slices[_road.find_slice(_places[wanted])].get_heading())
+	_game.get_node("Bille").go_to(_road.get_place(_places[wanted]) + Vector3.UP * (Level.BALL_RADIUS_M + _up_m))
+	_game.get_node("Camera").place_behind(_road.slices[_road.find_slice(_places[wanted])].get_heading() + deg_to_rad(_late_deg))
 
 
 func _write(text: String) -> void:
