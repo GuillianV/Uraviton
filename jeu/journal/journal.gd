@@ -4,7 +4,7 @@
 # Replay, see outils/rejeu.py: godot ... -- --rejeu=/tmp/partie.json
 extends Node
 
-const KINDS := ["pret", "debut", "chute", "reussite", "abandon", "images", "trace"]
+const KINDS := ["pret", "debut", "chute", "reussite", "abandon", "images", "trace", "reglages"]
 const FPS_PERIOD_S := 10.0
 const POSE_PERIOD_S := 0.1
 const SEND_PERIOD_S := 1.0
@@ -65,6 +65,11 @@ func note(kind: String, details: Dictionary = {}) -> void:
 		JavaScriptBridge.eval("window.parent.postMessage({uraviton: %s}, window.location.origin)" % JSON.stringify(line), true)
 	elif kind != "trace":
 		print("JOURNAL ", JSON.stringify(line))
+
+
+## The player keeps these settings: the page opens the opinion, and both leave together. {"push_mps_per_pixel": 0.05, ...}, numbers only.
+func send_settings(values: Dictionary) -> void:
+	note("reglages", {"valeurs": values})
 
 
 func _find_ball() -> RigidBody3D:

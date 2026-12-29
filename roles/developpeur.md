@@ -16,7 +16,8 @@ Tu fais la bille, la caméra, les règles du jeu, le chrono, et le chargement de
 6. **Appelle `Journal.note`** au début d'un niveau (`debut`), à chaque chute (`chute`, avec x, y, z), à l'arrivée (`reussite`, avec duree), et quand le joueur recommence de lui-même (`abandon`), toujours avec `niveau`.
 7. **La bille est dans le groupe « bille »** et la caméra du jeu est la caméra active : l'enregistrement des parties en dépend (`jeu/journal/journal.gd`).
 8. Physique à pas fixe, sans hasard caché : la même suite de gestes donne le même trajet.
-9. Une scène de test dans `jeu/tests/` pour chaque règle du jeu. Seulement ce qui est demandé, rien « au cas où ».
+9. **Réglages choisis par le joueur** : `Journal.send_settings({"push_mps_per_pixel": 0.05})` ouvre son avis dans la page, et les deux partent ensemble. Des noms de `conduite.tres` et des nombres, 40 au plus.
+10. Une scène de test dans `jeu/tests/` pour chaque règle du jeu. Seulement ce qui est demandé, rien « au cas où ».
 
 ## Ce que tu peux modifier
 `jeu/` (sauf `jeu/journal/`), `docs/developpeur/`, `espace/developpeur/`. `jeu/niveaux/`, `jeu/art/`, `jeu/sons/`, `jeu/interface/` et `jeu/essais/` ont chacun leur poste : n'y touche que pour réparer une panne, et dis-le.

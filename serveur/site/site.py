@@ -12,13 +12,14 @@ from pathlib import Path
 
 RELEASES_DIR, REVIEWS_DIR, PAGE_PATH = Path("/publie"), Path("/avis"), Path("/site/page.html")
 MAX_BODY_BYTES, MAX_LINE_COUNT, MAX_REVIEW_FILE_BYTES = 200_000, 200, 200_000_000
-MAX_TRACE_VALUE_COUNT, MAX_WORDS_LENGTH = 20_000, 500
+MAX_TRACE_VALUE_COUNT, MAX_WORDS_LENGTH, MAX_SETTING_COUNT = 20_000, 500, 40
 OPINIONS = ("fun", "frustrant", "nul")
 REASONS = ("la bille", "la caméra", "trop dur", "trop facile", "les niveaux", "le style", "les sons", "ça rame")
 KINDS = ("pret", "debut", "chute", "reussite", "abandon", "images", "quitte", "moment_bien", "moment_penible", "trace")
 NUMBER_NAMES = ("t", "niveau", "x", "y", "z", "duree", "par_seconde", "largeur", "hauteur")
 TRACE_ROW_SIZES = {"poses": 11, "gestes": 7}  # numbers per row, see jeu/journal/journal.gd
 SESSION_PATTERN = re.compile(r"[a-z0-9]{8,32}")
+SETTING_PATTERN = re.compile(r"[a-z][a-z0-9_]{0,49}")
 FILE_PATTERN = re.compile(r"(v\d{3})/([A-Za-z0-9_.-]+)")
 LOCK = threading.Lock()
 
@@ -57,13 +58,20 @@ def parse_events(body: dict[str, object]) -> dict[str, list[dict[str, object]]]:
     return {"parties.jsonl": [line for line in parsed if line["kind"] != "trace"], "traces.jsonl": [line for line in parsed if line["kind"] == "trace"]}
 
 
+def parse_settings(values: object) -> dict[str, float]:
+    """What the player set in the game: names of the code, and numbers."""
+    if not isinstance(values, dict) or len(values) > MAX_SETTING_COUNT or not all(SETTING_PATTERN.fullmatch(name) for name in values):
+        raise ValueError("bad settings")
+    return {name: round(check_number(value), 5) for name, value in values.items()}
+
+
 def parse_opinion(body: dict[str, object]) -> dict[str, list[dict[str, object]]]:
     if body["opinion"] not in OPINIONS or not isinstance(body["reasons"], list) or any(reason not in REASONS for reason in body["reasons"]):
         raise ValueError("bad opinion")
     words = body.get("words", "")
     if not isinstance(words, str) or len(words) > MAX_WORDS_LENGTH:
         raise ValueError("bad words")
-    return {"avis.jsonl": [parse_head(body) | {"opinion": body["opinion"], "reasons": [reason for reason in REASONS if reason in body["reasons"]], "words": " ".join(words.split())}]}
+    return {"avis.jsonl": [parse_head(body) | {"opinion": body["opinion"], "reasons": [reason for reason in REASONS if reason in body["reasons"]], "words": " ".join(words.split()), "settings": parse_settings(body.get("settings", {}))}]}
 
 
 PARSERS = {"evenements": parse_events, "avis": parse_opinion}

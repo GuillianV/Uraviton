@@ -40,6 +40,7 @@
 <dialog id="avis">
   <h1>Alors, c'était comment ? <span id="version"></span></h1>
   <div class="choix" id="opinions"></div>
+  <p id="reglages" hidden>Tes réglages partiront avec ton avis.</p>
   <p>À cause de quoi ? (si tu veux)</p>
   <div class="raisons" id="raisons"></div>
   <textarea id="mots" rows="2" maxlength="500" placeholder="Dis-le avec tes mots, si tu veux" aria-label="Dis-le avec tes mots"></textarea>
@@ -50,7 +51,7 @@ const OPINIONS = { fun: "Fun", frustrant: "Frustrant", nul: "Nul" };
 const REASONS = ["la bille", "la caméra", "trop dur", "trop facile", "les niveaux", "le style", "les sons", "ça rame"];
 const get = id => document.getElementById(id);
 const session = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
-let version = 0, lines = [], opinion = null, lastLevel = null, lastGame = null;
+let version = 0, lines = [], opinion = null, lastLevel = null, lastGame = null, settings = {};
 const reasons = new Set();
 
 function sendEvents() {
@@ -60,6 +61,12 @@ function sendEvents() {
 }
 addEventListener("message", event => {
   if (event.origin !== location.origin || !event.data?.uraviton) return;
+  if (event.data.uraviton.kind === "reglages") {
+    settings = event.data.uraviton.valeurs;
+    get("reglages").hidden = false;
+    if (!get("avis").open) get("avis").showModal();
+    return;
+  }
   lines.push(event.data.uraviton);
   lastGame = { t: event.data.uraviton.t, at: performance.now() };
   if ("niveau" in event.data.uraviton) lastLevel = event.data.uraviton.niveau;
@@ -101,11 +108,19 @@ get("retour").onclick = () => get("avis").close();
 get("envoyer").onclick = async () => {
   get("envoyer").disabled = true;
   sendEvents();
-  const answer = await fetch("avis", { method: "POST", body: JSON.stringify({ session, version, opinion, reasons: [...reasons], words: get("mots").value }) }).catch(() => null);
+  const answer = await fetch("avis", { method: "POST", body: JSON.stringify({ session, version, opinion, reasons: [...reasons], words: get("mots").value, settings }) }).catch(() => null);
   if (!answer?.ok) { get("envoyer").disabled = false; get("envoyer").textContent = "Pas parti, réessayer"; return; }
   get("avis").close();
+  get("envoyer").textContent = "Envoyer";
+  get("mots").value = "";
+  get("reglages").hidden = true;
+  settings = {};
+  opinion = null;
+  reasons.clear();
+  for (const button of document.querySelectorAll("[aria-pressed]")) button.setAttribute("aria-pressed", "false");
   get("donner").textContent = "Merci !";
   get("donner").disabled = true;
+  setTimeout(() => { get("donner").textContent = "Mon avis"; get("donner").disabled = false; }, 2500);
 };
 
 fetch("derniere.json").then(answer => answer.json()).then(latest => {

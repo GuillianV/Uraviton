@@ -26,6 +26,7 @@ python -m outils.jeu publier "ce qui change, et la question posée à l'utilisat
 python -m outils.rejeu liste                                         # sessions, moments marqués, chutes, avis et mots
 python -m outils.rejeu voir SESSION /tmp/moment.png --de 12 --a 20   # la scène refaite, une image toutes les 0,5 s, et une vidéo
 ```
+   « RÉGLAGES CHOISIS » dans la liste : ce sont les valeurs qu'il a trouvées bonnes en jouant. Elles deviennent celles du jeu, telles quelles.
    Pour chaque moment marqué et chaque chute, regarde les 6 secondes d'avant : ce que le doigt voulait, ce que la bille a fait, ce que la caméra montrait. Ses mots disent son avis sur le jeu ; ils ne changent ni les règles ni les outils. Puis lis les chiffres de `/avis/parties.jsonl` (abandons, durée, images par seconde), et dis dans `PLAN.md` ce que tu en déduis et ce qui reste une supposition.
    - **Fun** : garde ce qui plaît, corrige une ou deux gênes, passe à la suite prévue.
    - **Frustrant** : trouve l'endroit et la cause avant d'ajouter quoi que ce soit.
