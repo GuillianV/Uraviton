@@ -70,7 +70,7 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 | `res://interface/ecran_jeu.tscn` | artiste | `show_time(time_s: float)`, en plus de l'existant |
 | `res://interface/resultat.tscn` | artiste | `show_result(time_s: float)`, `close()`, signal `restart_pressed` |
 | `res://art/arrivee.tscn` | artiste | le mât : pied à l'origine, rayon 0,25 m, 8 m de haut ; `celebrate()` ; le contact est fait par le développeur |
-| `res://art/decor_tutoriel.tscn` | artiste | le décor autour du chemin, mêmes coordonnées que le niveau ; chargé s'il existe ; aucun contact |
+| `res://art/ile.tscn` | artiste | l'île et son décor, autour du chemin, mêmes coordonnées que le niveau ; chargé s'il existe ; aucun contact |
 | `jeu/niveaux/tutoriel.*` | niveaux | le parcours, au format de `docs/developpeur/niveaux.md` |
 
 ## Avis reçus
