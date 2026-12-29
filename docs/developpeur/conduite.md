@@ -126,7 +126,7 @@ Ses gestes rejoués sur deux copies de `jeu/` : `python espace/developpeur/sonde
 
 | Nom dans le panneau | Dans `conduite.tres` | De | À | Notre valeur | Ce qui change d'un bout à l'autre |
 |---|---|---|---|---|---|
-| Accélération | `push_mps_per_pixel` | 0,006 | 0,07 | 0,01386 | après un geste : 0,4 à 7,2 m/s |
+| Accélération | `push_mps_per_pixel` | 0,006 | 0,07 | 0,0162 | après un geste : 0,4 à 7,2 m/s |
 | Vitesse maximum | `max_speed_mps` | 7 | 40 | 35 | quatre gestes de 400 pixels : 7,0 à 11,7 m/s |
 | Poids | `push_spread_s` | 0 | 0,5 | 0,305 | à la fin d'un geste : 1,8 à 0,7 m/s |
 | Maniabilité | `turn_strength` | 0,4 | 2 | 1,862 | un geste de côté à 8 m/s : 5° à 26° |
@@ -187,7 +187,7 @@ Elle retient une direction et tourne vers elle. Cette direction devient celle de
 - ou il s'est reposé 0,35 s, la caméra étant derrière la bille ;
 - ou la bille est arrêtée ou renvoyée par un mur, la caméra étant derrière elle. Sans cela, tirer la gardait collée au mur.
 
-Pour la caméra, un pixel compte toujours 0,07 (`camera_aim_mps_per_pixel`), la poussée de la version 1. Alourdir la bille ne change donc pas la façon dont la caméra comprend le doigt.
+Pour la caméra, un pixel compte 0,0758 (`camera_aim_mps_per_pixel` ; 0,07, la poussée de la version 1, jusqu'à la version 8). Alourdir la bille ne change donc pas la façon dont la caméra comprend le doigt.
 
 ## Les morceaux de sol qui se touchent
 **La panne** : la bille sautait en passant d'un sol plat à un autre. Le moteur Jolt prépare les chocs 2 cm d'avance. La bille « touchait » donc l'arête du morceau suivant avant d'y être, de biais, et au-delà de 1 m/s de choc elle rebondissait.

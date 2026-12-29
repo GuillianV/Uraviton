@@ -25,6 +25,8 @@ Ouverture contre la v7 : chiffres dans `docs/developpeur/memoire.md`, « Temps a
 
 M066 : `Journal` passe dernier sous la racine (`SceneSwap.put_journal_last`, appelé dans `_ready` de `accueil.gd` et `partie.gd`), sinon `zone.gd` prend les appuis avant lui. Une nouvelle scène plein écran doit l'appeler aussi. Essai : `python -m espace.developpeur.navigateur_rejeu DOSSIER` (45 s) joue au navigateur, puis rejoue l'enregistrement.
 
+M068 (version 9) : poussée 0,0162, visée de la caméra 0,0758. Une fois par ouverture, `accueil.gd` envoie un second `pret` avec le téléphone : `largeur` et `hauteur` en pixels du téléphone, `x` = échelle, `y` = densité (le site n'accepte pas d'autres noms). `largeur` = 390 x `x` / `y`.
+
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.
@@ -41,7 +43,7 @@ M066 : `Journal` passe dernier sous la racine (`SceneSwap.put_journal_last`, app
 
 - `_sent` (bille.gd) = vitesse d'avant le pas : au contact, le moteur a déjà freiné la bille.
 - Le remplissage des coins est fait de boîtes, pas de prismes : `essais/robot.gd` lit `shape.size`.
-- `camera_aim_mps_per_pixel` reste à 0,07 quand la poussée change, sinon la caméra répond autrement.
+- `camera_aim_mps_per_pixel` ne suit pas la poussée, sinon la caméra répond autrement. 0,0758 depuis M068 (choix du chef).
 
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 

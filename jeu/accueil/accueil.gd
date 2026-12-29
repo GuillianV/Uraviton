@@ -16,6 +16,8 @@ const NAME_PX := Rect2(-75.0, -46.0, 150.0, 46.0)  # what a name covers, from th
 const MAST_TOP_M := 4.4
 const FRAMES_BEFORE_LOADING := 2  # the island is on the screen first
 
+static var _is_phone_noted := false  # once for each opening of the game, not at each return to the island
+
 ## What is kept on the phone. Give it before adding this scene, or else it is read here.
 var memory: GameMemory
 ## The place whose sheet is open, or on its way. Empty on the island.
@@ -72,8 +74,20 @@ func _process(delta: float) -> void:
 	if not place:
 		_write_names()
 	_frames += 1
+	if not _is_phone_noted and _frames >= FRAMES_BEFORE_LOADING:  # the page has given its size to the window
+		_note_phone()
 	if not _loader.is_ready and _frames > FRAMES_BEFORE_LOADING and is_still():
 		_loader.do_step()
+
+
+## The site only takes the names it knows: x is the scale (pixels of the screen in one of the game), y the density (pixels of the screen in one of the phone).
+## largeur and hauteur are in pixels of the phone, unlike those of the traces, which are in pixels of the game.
+func _note_phone() -> void:
+	_is_phone_noted = true
+	var scale := get_viewport().get_final_transform().get_scale().x
+	var density := DisplayServer.screen_get_scale()
+	var size := Vector2(get_window().size) / density
+	Journal.note("pret", {"largeur": roundf(size.x), "hauteur": roundf(size.y), "x": snappedf(scale, 0.01), "y": snappedf(density, 0.01)})
 
 
 ## Nothing moves and no finger is down: the time to load without being seen.
