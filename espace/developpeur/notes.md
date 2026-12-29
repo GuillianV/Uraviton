@@ -23,6 +23,8 @@ M061 (version 8) : le jeu s'ouvre sur l'accueil, `feuille_fin.tscn` à la fin, `
 Essais au navigateur, tous sur `copie_page.py` (copie du jeu, image réduite, `sondes/page.gd` qui montre l'état dans `window.accueil`) : `navigateur_accueil DOSSIER` (les lieux), `navigateur_partie DOSSIER` (la partie entière sur un niveau court, trois tailles), `navigateur_partie DOSSIER vrai` (le vrai niveau s'ouvre). Le mât du vrai niveau n'y est jamais atteint. Il l'est par le robot, hors navigateur : `jeu/essais/film.gd`, qui appuie ensuite sur « Recommencer ».
 Ouverture contre la v7 : chiffres dans `docs/developpeur/memoire.md`, « Temps avant de pouvoir jouer ».
 
+M066 : `Journal` passe dernier sous la racine (`SceneSwap.put_journal_last`, appelé dans `_ready` de `accueil.gd` et `partie.gd`), sinon `zone.gd` prend les appuis avant lui. Une nouvelle scène plein écran doit l'appeler aussi. Essai : `python -m espace.developpeur.navigateur_rejeu DOSSIER` (45 s) joue au navigateur, puis rejoue l'enregistrement.
+
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.

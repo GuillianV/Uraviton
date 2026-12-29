@@ -41,6 +41,7 @@ var _is_sliding := false
 
 
 func _ready() -> void:
+	SceneSwap.put_journal_last(self)
 	if not memory:
 		memory = GameMemory.new()
 	_island = ISLAND.instantiate()

@@ -34,6 +34,7 @@ var _feats: FeatWatcher  # only with a memory
 
 
 func _ready() -> void:
+	SceneSwap.put_journal_last(self)
 	if not level and not level_path and get_tree().current_scene == self and FileAccess.file_exists(FIRST_LEVEL):
 		level_path = FIRST_LEVEL
 	if not level and level_path:
