@@ -34,7 +34,7 @@ Regardé en 390x665, en couleur : départ, bord du vide, planche, petit trou, tr
 - **La mer et la pelouse ont presque la même clarté en gris** : leur limite ne se voit que par la couleur. Elle ne sert pas à jouer.
 - La paroi du bord du vide est à l'ombre, presque noire vue du chemin : on lit le danger, moins la terre.
 - Le sommet cache le grand trou jusqu'en haut de la montée, comme avant : c'est le chemin lui-même. Après, il se voit à plus de 30 m.
-- Toucher la pelouse = une chute : pas encore dans le jeu.
+- Toucher la pelouse = une chute : le jeu la reconnaît à la matière `ile.tres`, à garder (`tests/pelouse.tscn` la trouve). Pas essayé en roulant sur tout ce terrain : à faire au branchement.
 - Pas vu sur un vrai téléphone.
 
 ## Pour l'habillage (mission suivante)
