@@ -1,8 +1,16 @@
 # Notes du poste niveaux
 
 ## Où j'en suis
-M019 : plan du tutoriel dans `docs/niveaux/tutoriel.md`. Cotes du brouillon : `banc/parcours.py`. Premier essai au vrai format : `jeu/niveaux/tutoriel.json`, il se finit (pilote 10 sur 10).
-Suite : le construire pour de bon. À régler d'abord : au choix, la voie sûre ne se voit presque pas (elle part à gauche, le jaune est au milieu) ; marge faible aux deux trous obligatoires ; faire jouer le robot du testeur.
+M022 : le tutoriel est construit, `jeu/niveaux/tutoriel.json`, tracé figé. Le plan `docs/niveaux/tutoriel.md` décrit ce qui est construit et garde les mesures. Rien d'autre ne reste à faire ici tant que le juge ou l'utilisateur n'a rien dit.
+Si la forme change : `mesurer_tout.sh`, `photos_telephone.sh`, robot, vue de dessus, puis le plan, et prévenir l'artiste, qui pose son décor sur ces cotes.
+
+## Appris en construisant (M022)
+- **Le choix se règle dans le sol** : ce qui continue tout droit, large et vert, est la voie sûre ; le risqué part de côté.
+- **Un endroit de repos est fermé par des murs** (sommet, réception du petit saut) : le robot y tombait après avoir réussi le passage dur.
+- **Des murs en entonnoir avant un passage étroit et jusqu'à la lèvre d'un saut** : le risque reste dans la planche ou dans le saut, pas dans l'approche.
+- Les murs durent jusqu'au prochain point qui dit autre chose : relire tout l'aval après en avoir ajouté un.
+- Marge d'un trou : vitesse du pilote à 80 % de poussée, moins la vitesse nécessaire sans pousser en l'air. Au moins 1 m/s.
+- De loin, un trou se voit peu depuis sa rampe : la bande de quartz blanc sur la lèvre l'annonce.
 
 ## Le format, appris en l'essayant
 - Un ruban : pas de grande poche rectangulaire. Demi-tour = deux virages de rayon 7, au moins 14 m entre les deux allées.
@@ -32,8 +40,12 @@ Suite : le construire pour de bon. À régler d'abord : au choix, la voie sûre 
 - Robot : il freine devant tout vide, et fait demi-tour pour un repère manqué en vol (`joueur.gd`, `_follow`). Ses chutes aux sauts viennent en partie de là.
 - Robot : `graine=g parties=k` joue g à g+k-1. Espacer les graines, sinon les mêmes parties comptent deux fois.
 - `essais/enfermee.gd` (testeur) ne marche plus avec la bille v3 (`get_push_heading` manque à sa fausse caméra) et dépasse 10 240 corps sur un long niveau. `banc/adapter_enfermee.py` corrige ma copie seulement.
+- Compter les parties qui tombent, pas les chutes : une partie en boucle cache le reste. Placer la chute là où la bille a quitté le sol (`bx`, `bz`), pas là où elle est perdue (`chutes_robot.py`).
+- Robot : `enfermee` ou `coincee` sur l'île veut dire déjà arrivé.
+- `outils.jeu photo --taille` ne change que la fenêtre, l'image reste en 390x844. Pour du vrai 390x665 : `photos_telephone.sh`.
+- Une mesure de plus de 2 min se lance en arrière-plan. `lancer.sh` prend déjà 6 programmes : rien de lourd à côté.
 - Vérifier la vue à chaque choix : ce qui est droit devant gagne toujours sur ce qui part de côté.
 
 ## Le banc
 `sh banc/preparer.sh DOSSIER` puis `sh banc/mesurer.sh DOSSIER` (1 min), `vue_dessus.py` pour le dessin, `photos.gd` pour les images depuis la caméra du jeu. Toujours sur une copie du jeu.
-Le vrai niveau : `preparer_niveau.sh DOSSIER` (neuf) puis `mesurer_niveau.sh DOSSIER [GRAINE]` (1 min, 2 si le serveur est chargé) ; les voies du pilote sont dans `voies_niveau.py`, à suivre si la forme change.
+Le vrai niveau : `mesurer_tout.sh DOSSIER` (2 min), `photos_telephone.sh DOSSIER` (50 s), `chutes_robot.py CHEMIN.json DOSSIER` après `lancer.sh` (2 min 30 par voie). Les voies du pilote sont dans `voies_niveau.py`, à suivre si la forme change.
