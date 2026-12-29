@@ -92,6 +92,7 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
             tap("ilot_jouer")
             if begun == 1:
                 wait("accueil.is_loading")
+                page.screenshot(path=folder / f"{title}_chargement.png")
             wait_count("debut", begun)
             wait("!accueil.is_home && !accueil.is_loading")
 

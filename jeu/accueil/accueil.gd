@@ -246,7 +246,7 @@ func _open_level() -> void:
 	if loader.was_shown:
 		SceneSwap.replace(self, make.call())
 	else:
-		LoadingPassage.cross(self, LEVELS[_islet].name, loader, make)
+		LoadingPassage.cross(self, LEVELS[_islet].name, memory.ball_id, loader, make)
 
 
 # --- The camera

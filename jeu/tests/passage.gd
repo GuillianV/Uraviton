@@ -39,11 +39,24 @@ func _has_screen() -> bool:
 	return get_tree().root.has_node(LoadingPassage.NAME)
 
 
+## Until the fade, where the finger already plays.
+func _is_deaf() -> bool:
+	return _has_screen() and get_tree().root.get_node(LoadingPassage.NAME).get_child(0).is_processing_input()
+
+
 func _touch(at: Vector2, is_pressed: bool) -> void:
 	var event := InputEventScreenTouch.new()
 	event.position = at
 	event.pressed = is_pressed
 	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
+
+
+func _drag(from: Vector2, slide: Vector2) -> void:
+	for i in 2:  # the ball only knows a finger from its first place
+		var event := InputEventScreenDrag.new()
+		event.position = from + slide * i
+		event.relative = slide * i
+		Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
 
 
 func _find_scene() -> Node:
@@ -63,13 +76,15 @@ func _check_way(title: String) -> void:
 	while _has_screen() and Time.get_ticks_msec() - began_ms < LIMIT_MS:
 		_touch(Vector2(200.0, 600.0), true)
 		await _wait(1)
-		if _has_screen():
-			_check("%s : l'écran n'entend rien" % title, _find_scene() is Home or _find_scene().get_node("Bille").since_finger_s == INF)
+		if _is_deaf():
+			_check("%s : le jeu n'entend rien" % title, _find_scene() is Home or _find_scene().get_node("Bille").since_finger_s == INF)
 	print("%s : écran parti après %d ms" % [title, Time.get_ticks_msec() - began_ms])
 	_check("%s : l'écran s'en va" % title, not _has_screen())
-	_check("%s : le jeu entend de nouveau" % title, not get_tree().root.gui_disable_input)
-	_touch(Vector2(200.0, 600.0), false)
 	var game := _find_scene()
+	_drag(Vector2(200.0, 600.0), Vector2(0.0, -20.0))
+	await _wait(4)
+	_check("%s : le jeu entend de nouveau" % title, game.get_node("Bille").since_finger_s < INF)
+	_touch(Vector2(200.0, 600.0), false)
 	_check("%s : la partie est là, l'accueil est parti" % title, game.has_node("Bille") and not is_instance_valid(home))
 	var level: Level = game.level
 	var start: Vector3 = level.start.place

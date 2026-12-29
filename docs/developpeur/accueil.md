@@ -39,26 +39,23 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 - **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait derrière l'écran de chargement.
 
 ## L'écran de chargement (M074)
-`jeu/regles/passage.gd` (`LoadingPassage`) le montre et le retire. L'image est `jeu/interface/chargement.tscn`, à l'artiste :
-- `open(title)` est appelée une fois, juste après l'ajout : l'écran doit être entier dès cette image, sans entrée progressive.
-- `close()` : la scène s'efface comme elle veut puis **se libère elle-même** (`queue_free`). Le doigt marche déjà dans le niveau pendant ce temps.
-- Pendant le chargement, une image peut durer longtemps : une animation y saute.
+`jeu/regles/passage.gd` (`LoadingPassage`) le montre et le retire. L'image est `jeu/interface/chargement.tscn`, à l'artiste, avec son mode d'emploi dans `docs/artiste/menu.md`. Il est sous la racine, après la nouvelle scène et avant le journal : c'est lui qui prend les doigts.
 
-Quand : au premier « Jouer » de chaque ouverture du jeu. Il vient à l'image qui suit l'appui, reste pendant la fin de la construction et la première image du niveau, et part après deux images de suite de moins de 50 ms, ou au bout de 1 s si le téléphone reste lent. Le jeu n'entend aucun doigt pendant ce temps.
+Quand : au premier « Jouer » de chaque ouverture du jeu. Il vient à l'image qui suit l'appui, reste pendant la fin de la construction et la première image du niveau, et part après deux images de suite de moins de 50 ms, ou au bout de 1 s si le téléphone reste lent. Le jeu n'entend aucun doigt pendant ce temps ; ensuite le doigt joue tout de suite et l'image s'efface en 0,25 s.
 
 **Le niveau n'est construit qu'une fois.** `GameLoader` passe de l'île à la partie et revient avec le niveau et les scènes. Au retour et aux « Jouer » suivants, plus rien n'est à attendre : l'échange est direct, sans écran, pour ne pas faire d'éclair.
 
-Mesures du 29/12, 3 essais, au milieu, en ms après l'appui, sans dessin 3D (`python -m espace.developpeur.chrono_echanges essais=3 sans_3d=1 DOSSIER_AVANT jeu`) :
+Mesures (avant : le 29/12 ; après : le 30/12), 3 essais, au milieu, en ms après l'appui, sans dessin 3D (`python -m espace.developpeur.chrono_echanges essais=3 sans_3d=1 DOSSIER_AVANT jeu`) :
 
 | | Avant (version 9) | Après, île vivante |
 |---|---|---|
-| « Jouer », niveau prêt : première réponse | 245 | 39 |
-| même appui : niveau visible | 245 | 1 028 (l'herbe se sème, derrière l'écran) |
+| « Jouer », niveau prêt : première réponse | 245 | 34 |
+| même appui : niveau visible | 245 | 960 (l'herbe se sème, derrière l'écran) |
 | « Jouer » sans attendre : première réponse | 545 | 42 |
-| même appui : niveau visible | 545 | 1 344 |
-| Retour : île visible | 244 | 168 |
-| Retour : niveau prêt derrière elle | 1 788 | 168 |
-| « Jouer » encore : niveau visible | 308 | 22 |
+| même appui : niveau visible | 545 | 1 214 |
+| Retour : île visible | 244 | 126 |
+| Retour : niveau prêt derrière elle | 1 788 | 126 |
+| « Jouer » encore : niveau visible | 308 | 24 |
 
 Ce ne sont pas les temps d'un téléphone : ils comparent deux versions sur ce serveur. Morceau par morceau, sans navigateur (`espace/developpeur/sondes/morceaux.gd`) : construire le niveau 600 ms, le mettre dans l'arbre la première fois 330 ms, la fois suivante 3 ms.
 

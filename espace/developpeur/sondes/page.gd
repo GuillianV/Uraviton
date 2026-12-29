@@ -49,7 +49,7 @@ func _process(_delta: float) -> void:
 	var buttons := HOME_BUTTONS if scene is Home else GAME_BUTTONS
 	for name: String in buttons:
 		_tell_zone(told.zones, name, scene.get_node(buttons[name]).get_global_rect().get_center())
-	told.is_loading = get_tree().root.has_node("Chargement")
+	told.is_loading = _is_loading()
 	if scene is not Home and JavaScriptBridge.eval("!!window.au_mat"):  # the return is timed without playing the whole level
 		scene.get_node("Bille").go_to(scene.level.finish.place)
 	JavaScriptBridge.eval("window.accueil = %s" % JSON.stringify(told), true)
@@ -60,7 +60,7 @@ func _note_picture() -> void:
 	var scene := get_tree().current_scene
 	if scene:
 		var is_ready: bool = scene is Home and scene.get("loader" if "loader" in scene else "_loader").is_ready
-		JavaScriptBridge.eval("(window.images ??= []).push([performance.now(), %s, %s, %s])" % [scene is Home, is_ready, get_tree().root.has_node("Chargement")], true)
+		JavaScriptBridge.eval("(window.images ??= []).push([performance.now(), %s, %s, %s])" % [scene is Home, is_ready, _is_loading()], true)
 
 
 func _tell_zone(zones: Dictionary, name: String, at: Vector2) -> void:
@@ -74,3 +74,9 @@ func _find_look(look: Material) -> String:
 		if Balls.get_look(id) == look:
 			return id
 	return ""
+
+
+## Until the fade: from there the finger plays.
+func _is_loading() -> bool:
+	var passage := get_tree().root.get_node_or_null("Chargement")
+	return passage != null and passage.get_child(0).is_processing_input()
