@@ -39,3 +39,4 @@
 - À la publication de la v3 : demander si la caméra et le bonk vont, et s'il veut les 3 niveaux maintenant.
 - M015 (bonk) rendue et reçue, jamais écouté : le dire à la publication. Reste M012.
 - 29/12, 11:32 UTC : deux vitesses (roles/chef.md point 5) : petite chose = mission « Retouche : ... », 60 mots, donnée dans la minute, publiée par le poste. v3 : publier dès que M012 est rendue, au plus court (bonk déjà dans la base).
+- M012 rendue, contrôle court fait (verifier, navigateur, demi_tour.tscn, image). v003 PUBLIÉE le 29/12/2026 vers 11:46 UTC. Aucune mission avant l'avis. À l'avis : petites demandes = « Retouche : ... » dans la minute ; niveaux seulement s'il dit oui (format et noms : PLAN.md, commit 2edda3b). S'il se plaint d'un freinage après un demi-tour : limite 1 de M012 (pause de plus de 0,35 s).
