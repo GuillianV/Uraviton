@@ -39,13 +39,15 @@
 | v2 | Fun, la bille | ses six réglages sont dans `conduite.tres`. La caméra se retourne quand il fonce en arrière : corrigé en v3 |
 | v3 | Fun | « Tout est bien sauf le bruit du bonk » |
 | v4 | Fun | « il manque de maniabilité et surtout, très légèrement d'accélération », et un plafond à l'accélération maximum : corrigé en v5. Il n'a rien dit du petit trou, du détour ni de la planche : on ne sait pas |
-| v6, de vive voix, 15:36 UTC | « La cest bien » | sa conduite est la bonne, on n'y touche plus. Aucune partie finie encore : rien à conclure sur le niveau |
+| v6, de vive voix, 15:36 UTC | « La cest bien » | sa conduite est la bonne, on n'y touche plus. Puis deux parties finies : 29,9 s et 20,0 s, 59 images par seconde, « moment bien » marqué après la seconde |
 | images du nouveau style, 13:34 UTC | « Le green me plait, le goudron bof et le parquet j'aime pas » ; pas de barrières de chantier, ni drapeaux d'arrivée, ni coupe ; un mât à toucher « comme dans Mario » ; des plateformes « incrustées dans une petite île décorée » | l'herbe reste ; sols naturels et mât en v4, île en v7 |
 
 **La conduite, la caméra et le rebond ne bougent plus sans sa demande.**
 Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en quittant la rampe par la droite, vers l'herbe d'en face. **Supposé** : il cherche un raccourci en sautant. D'où le raccourci du tutoriel.
 
 Vu dans sa partie de la v4 (222 s, 58 à 60 images par seconde) : trois arrivées, 45,4 s, 40,2 s, 27,1 s, toujours par le raccourci jaune, sans y tomber ; une chute, au bord du vide. La troisième fois, 102 gestes, près de 4 par seconde, et plus de 14 m/s 59 % du temps. **Déduit** : le tutoriel se finit sans aide pour lui, et le robot « habitué » (44 à 50 s) est bien plus lent que lui. **Supposé** : le plafond qu'il demande vise ces gestes enchaînés, qui s'ajoutent ; s'il voulait dire la vitesse, il le dira en essayant. Il n'a jamais pris le détour : cette partie ne le juge pas.
+
+Vu en v6 : **le grand vol**. Du tremplin jaune, à pleine vitesse, il monte à 7,3 m et se repose 35 m plus loin, dans la grande montée. C'est un passage d'expert : à garder, l'île lui laisse le couloir libre. Sa seule chute est au même endroit qu'en v4 : il passe par-dessus le bloc de pierre, à l'intérieur du virage du bord du vide, et tombe dans le creux. **Supposé** : il tente de couper. Il ne s'en plaint pas, on ne change rien.
 
 ## Décisions
 | Décision | Raison |
