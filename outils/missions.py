@@ -130,7 +130,8 @@ def hand_in(args: argparse.Namespace) -> None:
 
 
 def cancel(args: argparse.Namespace) -> None:
-    check_lead("annule une mission")
+    if config.get_post() != ADMIN_POST:
+        check_lead("annule une mission")
 
     def build(log: Journal) -> list[dict[str, object]]:
         if args.id not in log.missions or log.missions[args.id].ended_at_s:
