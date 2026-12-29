@@ -6,11 +6,13 @@ python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json raccourci    # l'autre ch
 ```
 24 parties par joueur (débutant, habitué, bon) et la recherche des creux fermés. Sortie dans `/tmp/mesure_NIVEAU_CHEMIN/` : `mesure.md` (arrivées, temps, chutes par passage, blocages) et `carte.png` (vue de dessus). `--parties 48` pour plus de parties, `--sortie DOSSIER` pour choisir l'endroit.
 
-**Durée du calcul** : 166 s pour le tutoriel par le chemin principal, 116 s par le raccourci, avec un serveur déjà chargé (premiers chiffres : `tutoriel.md`). Aucun lot ne démarre après 190 s et tout s'arrête à 270 s : ce qui n'a pas été joué est alors écrit en bas de `mesure.md`.
+**Durée du calcul** : 2 à 3 min par chemin du tutoriel (premiers chiffres : `tutoriel.md`). Aucun lot ne démarre après 190 s et tout s'arrête à 270 s : ce qui n'a pas été joué est alors écrit en bas de `mesure.md`.
 
 ## Lire le résultat
 - **« 23 / 82 »** : 23 chutes pour 82 venues de la bille à ce passage, une seule comptée entre deux retours. La chute compte pour le dernier sol touché ; un saut raté compte pour le trou.
 - **Le temps** est celui des parties arrivées, chutes comprises. Une partie s'arrête à 180 s.
+- **Arrivée** : la règle du jeu elle-même (`is_finished`), lue à chaque pas : la bille touche le mât.
+- **Mât manqué** : la bille est venue à moins de 10 m du mât, puis s'en éloigne de 1,5 m sans l'avoir touché. Chaque passage à côté compte, dans tous les sens. En jaune sur la carte, à l'endroit où elle était le plus près. Le robot le voit avec son retard habituel, puis revient vers le mât.
 - **Creux fermés** : une bille posée tous les 50 cm, puis poussée dans tous les sens. « Pas de réponse » ne veut pas dire 0.
 - `coincee`, `enfermee`, `abandon` : la bille n'avance plus pendant une partie. Les autres alertes n'ont une ligne que si elles ont sonné.
 - Une graine redonne la même partie.
@@ -51,11 +53,13 @@ Face à ses vraies parties, sur le terrain d'essai (robot : 48 parties de 72 s p
 | virage 8 / 8 / 9 m/s² | **supposé** |
 | retard 0,35 / 0,25 / 0,2 s, prévu à 50 / 80 / 100 % | **supposé** (0,25 vient de ma fiche) |
 | visée à 15 / 10 / 6° près, longueur à 35 / 25 / 12 % près, gestes ratés 5 / 2 / 0,5 % | **supposé** |
+| vers un mât manqué, 6 m/s au plus, petits gestes permis | **supposé** : on revient doucement pour ne pas le manquer encore |
 | après une chute, 20 % moins vite à cet endroit, au plus 55 % | **supposé** : on se méfie là où on est tombé |
 
 « Mesuré » vaut pour l'habitué ; débutant et bon sont placés autour de lui.
 
 ## Alertes vérifiées
+- **Mât** : sur une ligne droite de 30 m, 48 parties, dont 24 avec une visée exprès mauvaise (30°) : 48 arrivées, et le jeu s'était déclaré fini à chaque fois. 10 passages à côté, tous chez le débutant, tous suivis d'un retour au mât.
 - `saut_de_place` compare avec le relais, `trop_bas` avec la `chute` du niveau : 0 sur l'exemple. Pannes ajoutées exprès dans des copies : retour décalé de 1 m, vu ; chute vue 1 m trop bas, vue 18 fois.
 - **La recherche de creux ne marchait plus depuis la version 3** : ses poussées échouaient. Réparée : elle trouve un puits ajouté exprès, 0 sur l'exemple et sur le terrain d'essai. Sur le tutoriel, trop large, elle dépassait la limite du moteur (10 240 billes) : elle les pose maintenant par 1500 au plus.
 

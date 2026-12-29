@@ -13,6 +13,8 @@ const GIVE_UP_S := 20.0  # no progress on the path: a player would start again
 const REACHED_M := 1.5
 const PENNED_S := 8.0
 const PENNED_M := 3.0
+const MAST_NEAR_M := 10.0  # going away from nearer than this without a touch is a missed mast
+const MAST_AWAY_M := 1.5
 
 ## Places (x, z) of the test ground, and where one can go from each. 18 and 19: jumps down from the plateau, as the user does.
 const PLACES := [
@@ -85,6 +87,10 @@ var _hidden_ticks := 0
 var _still_from := Vector3.ZERO
 var _still_tick := 0
 var _still_px := 0.0
+var _mast_nearest := {}  # of this pass: distance, side, height, speed. Empty: the ball is not coming to the mast
+var _mast_farthest_m := 0.0  # since the last miss
+var _miss_tick := -9999
+var _must_notice_miss := false
 var _noted := {}
 var _totals := {}
 
@@ -154,8 +160,9 @@ func _begin() -> void:
 	_still_from = _start
 	_still_tick = 0
 	_still_px = 0.0
+	_forget_mast()
 	_noted = {}
-	_totals = {"chutes": 0, "gestes": 0, "buts": 0, "abandons": 0, "envers_s": 0.0, "cache_s": 0.0}
+	_totals = {"chutes": 0, "mats_manques": 0, "gestes": 0, "buts": 0, "abandons": 0, "envers_s": 0.0, "cache_s": 0.0}
 	_thumb = Thumb.new()
 	_thumb.setup(_player_name, _dice, _ball)
 	for key: String in _changes:
@@ -218,9 +225,31 @@ func _watch_passage(place: Vector3, is_on_floor: bool) -> void:
 		_touched[_passage] = true
 
 
-func _is_on_finish(place: Vector3) -> bool:
+func _forget_mast() -> void:
+	_mast_nearest = {}
+	_mast_farthest_m = 0.0
+	_must_notice_miss = false
+
+
+## A missed mast: the ball came near it, in any direction, and goes away without a touch. The next one counts once it has come back a little.
+func _watch_mast(place: Vector3, flat_mps: float) -> void:
 	var gap: Vector3 = place - _level.finish.place
-	return absf(gap.dot(_level.finish.way)) < 1.0 and absf(gap.y) < 3.0 and absf(gap.dot(_level.finish.way.cross(Vector3.UP))) < _level.finish.half_m
+	var away_m := Vector2(gap.x, gap.z).length()
+	if _mast_nearest.is_empty():
+		_mast_farthest_m = maxf(_mast_farthest_m, away_m)
+		if away_m < MAST_NEAR_M and away_m < _mast_farthest_m - MAST_AWAY_M:
+			_mast_nearest = {"distance": INF}
+	if _mast_nearest.is_empty():
+		return
+	if away_m < _mast_nearest.distance:
+		_mast_nearest = {"distance": away_m, "cote": gap.dot(_level.finish.way.cross(Vector3.UP)), "haut": gap.y, "v": flat_mps, "px": place.x, "pz": place.z}
+	elif away_m > _mast_nearest.distance + MAST_AWAY_M:
+		_totals.mats_manques += 1
+		_note("mat_manque", _mast_nearest, place)
+		_mast_nearest = {}
+		_mast_farthest_m = away_m
+		_miss_tick = _tick
+		_must_notice_miss = true
 
 
 func _get_boxes(path: String) -> Array[Dictionary]:
@@ -240,6 +269,11 @@ func _physics_process(_delta: float) -> void:
 		_end()
 		return
 	_watch()
+	# At each step, as the rules of the game do: a fast ball only brushes the mast for one or two of them.
+	if _level and _level.is_finished(_ball.global_position):
+		_note("arrivee", {"duree": _tick / float(TICKS_PER_S), "mats_manques": _totals.mats_manques}, _ball.global_position)
+		_is_over = true
+		return
 	if _tick % TICKS_PER_TOUCH == 0:
 		if _is_wild:
 			_play_wild()
@@ -301,8 +335,12 @@ func _play() -> void:
 			_thumb.find_leg_again()
 		else:
 			_wander_from(0)
+	# And the mast that it missed.
+	if _must_notice_miss and _tick - _miss_tick >= _thumb.profile.reaction_s * TICKS_PER_S:
+		_must_notice_miss = false
+		_thumb.come_back_to_end()
 	if _path:
-		if _is_on_finish(_ball.global_position) if _level else (_thumb.get_last_leg() and _thumb.get_distance_to_end() < REACHED_M):
+		if not _level and _thumb.get_last_leg() and _thumb.get_distance_to_end() < REACHED_M:
 			_note("arrivee", {"duree": _tick / float(TICKS_PER_S)}, _ball.global_position)
 			_is_over = true
 			return
@@ -379,6 +417,7 @@ func _watch() -> void:
 			_note("vie", {"passages": _touched.keys(), "chute_a": lost_at, "bx": _last_floor.get("x", 0.0), "bz": _last_floor.get("z", 0.0)}, _before)
 			_touched.clear()
 			_hole = ""
+			_forget_mast()
 			_thumb.remember_fall(Vector2(_last_floor.get("x", 0.0), _last_floor.get("z", 0.0)))
 		if place.distance_to(_game._back_place if _level else _start) > 0.2:
 			_note_once("saut_de_place", {}, place)
@@ -400,6 +439,8 @@ func _watch() -> void:
 	_watch_stuck(place)
 	_watch_pen(place)
 	_watch_camera(place, speed, flat_mps)
+	if _level:
+		_watch_mast(place, flat_mps)
 	if _tick % 60 == 0:
 		_note("ici", {"v": flat_mps, "cap": rad_to_deg(_camera.heading)}, place)
 	_before = place

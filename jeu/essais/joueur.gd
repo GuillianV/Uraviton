@@ -20,6 +20,7 @@ const BENDS_M: Array[float] = [3.0, 6.0, 12.0]  # a corner, a curve, a long curv
 const CAUTION := 0.8  # its speed after each fall at the same place, a jump excepted
 const LEAST_CAUTION := 0.45
 const FALL_NEAR_M := 4.0
+const COMING_BACK_MPS := 6.0  # to a mast it missed: slowly, to touch it this time
 const JUMP_STRAIGHT_DEG := 35.0  # the run-up begins when the way to the hole is about straight
 
 const PROFILES := {
@@ -36,6 +37,7 @@ var is_down := false
 var finger := Vector2.ZERO
 var is_panicking := false
 var is_narrow := false
+var is_coming_back := false  # it missed the mast, the last point of the path
 var is_jumping := false  # the path crosses a hole ahead: it takes a run-up
 
 var _dice: RandomNumberGenerator
@@ -58,6 +60,7 @@ var _wants_hold := false
 var _best := 0.0
 var _best_touch := 0
 var _panic_from := Vector3.ZERO
+var _last_gap_m := 0.0
 
 
 func setup(name: String, dice: RandomNumberGenerator, ball: RigidBody3D) -> void:
@@ -108,6 +111,14 @@ func find_leg_again() -> void:
 			best = gap
 			_leg = leg
 	_coming = Vector2.ZERO
+	is_coming_back = false
+	_reset_progress()
+
+
+## It went past the mast: it turns round and aims at it from where the ball is.
+func come_back_to_end() -> void:
+	is_coming_back = true
+	_leg = _path.size() - 2
 	_reset_progress()
 
 
@@ -176,7 +187,11 @@ func _follow() -> void:
 		else:
 			break
 	var score := _leg * 1000.0 + _along
-	if score > _best + 0.7:
+	# Past the mast, the ball first goes further away: only a ball that stays where it is makes no progress.
+	var has_moved := is_coming_back and absf(place.distance_to(_flat(_path[-1])) - _last_gap_m) > 0.7
+	if has_moved:
+		_last_gap_m = place.distance_to(_flat(_path[-1]))
+	if score > _best + 0.7 or has_moved:
 		_best = score
 		_best_touch = _touch
 		is_panicking = false
@@ -360,6 +375,8 @@ func _get_missing(guess: Dictionary) -> Vector2:
 		wanted_mps = profile.jump_mps
 	else:
 		wanted_mps = minf(wanted_mps, _get_corner_mps())
+		if is_coming_back:
+			wanted_mps = minf(wanted_mps, COMING_BACK_MPS)
 		if is_narrow:
 			wanted_mps = minf(wanted_mps, profile.narrow_mps)
 			if guess.speed.length() > 1.0 and absf(rad_to_deg(guess.speed.angle_to(way))) > ALIGNED_DEG:
@@ -373,7 +390,7 @@ func _get_missing(guess: Dictionary) -> Vector2:
 func _start_swipe(travel: Vector2) -> void:
 	travel = travel.limit_length(maxf(150.0, _dice.randfn(profile.longest_px, 70.0)))
 	travel *= minf(1.0, minf(SCREEN_PX.x / maxf(absf(travel.x), 1.0), SCREEN_PX.y / maxf(absf(travel.y), 1.0)))
-	if travel.length() < (SMALLEST_FIX_PX if is_narrow or _runs_to_void() else profile.shortest_px):
+	if travel.length() < (SMALLEST_FIX_PX if is_narrow or is_coming_back or _runs_to_void() else profile.shortest_px):
 		_rest = 4
 		return
 	var touches := clampi(roundi(profile.swipe_s * TOUCHES_PER_S * exp(_dice.randfn(0.0, 0.35))), 6, 24)

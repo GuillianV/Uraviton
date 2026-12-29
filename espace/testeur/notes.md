@@ -5,6 +5,8 @@ M003, M008 : finies. M023 : `mesurer.py` mesure un niveau et un chemin en une co
 Premiers chiffres du tutoriel : `docs/testeur/tutoriel.md`. À chaque changement du tracé : `mesurer.py` sur chaque chemin, REGARDER `carte.png`, rendre les passages les plus ratés avec une graine et une image.
 Dès que l'utilisateur a joué le tutoriel : comparer ses chutes par endroit à celles de l'habitué. Écart connu : l'habitué fonce moins (6 % du temps au-dessus de 10 m/s, lui 22 %).
 
+M029 : le robot joue avec le mât (`is_finished`, `mat_manque`, `come_back_to_end`). Chiffres refaits sur le tracé 8a311a4 : à refaire quand le tracé est figé.
+
 ## Outils (`jeu/essais/`)
 - `mesurer.py` : la commande pour un niveau. Lance `robot.gd` (`niveau=`, `passe=`) et `enfermee.gd` dans une copie du jeu.
 - `robot.gd` : joue et surveille. Compte en pas de physique : même partie à 15, 30 ou 60 images par seconde, donc une photo montre bien la partie de la graine.
@@ -24,4 +26,5 @@ Dès que l'utilisateur a joué le tutoriel : comparer ses chutes par endroit à 
 - Playwright garde `visibilityState` à « visible » même fenêtre réduite. `Debugger.pause` arrête vraiment la page.
 - Première version du robot : il gardait son but après une chute sur deux et coupait par le vide (75 fausses chutes). Toujours regarder la carte avant de croire les chiffres.
 - `enfermee.gd` remplace la caméra par `Eye` : si `bille.gd` demande une nouvelle fonction à la caméra, l'ajouter à `Eye`. Sinon chaque poussée échoue et la recherche ne vaut rien (arrivé en version 3 avec `get_push_heading`). Vérifier avec un puits de quatre blocs.
+- Débutant au raccourci : 9,2 puis 12,2 chutes par partie, mêmes graines, même tracé, seul le jeu avait changé (mât). Avant d'accuser le robot ou le niveau, rejouer l'ancien robot dans le jeu d'aujourd'hui et comparer les chutes graine par graine.
 - Un robot qui tombe toujours au même endroit : regarder d'abord s'il prend l'élan ou freine comme un humain, avant d'accuser le niveau.

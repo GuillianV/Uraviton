@@ -84,6 +84,14 @@ def count_passages(kinds: dict) -> dict[str, tuple[int, int]]:
     return {name: (falls[name], tries[name]) for name in tries}
 
 
+def count_missed(kinds: dict) -> dict[int, float]:
+    """Seed of each game that missed the mast -> when it did so first."""
+    first = {}
+    for event in kinds["mat_manque"]:
+        first[event["graine"]] = min(event["t"], first.get(event["graine"], event["t"]))
+    return first
+
+
 def middle(values: list[float]) -> str:
     values = sorted(values)
     return f"{values[0]:.0f} / {values[len(values) // 2]:.0f} / {values[-1]:.0f}" if values else "–"
@@ -125,7 +133,9 @@ def draw(folder: Path, shape: dict, plays: dict, pits: list) -> None:
         labels = []
         for road in shape["chemins"]:
             for point in road["points"]:
-                if point["role"]:
+                if point["role"] == "arrivee":
+                    spot(point["x"], point["z"], max(1.25 * scale, 4), (20, 130, 60, 255))  # the mast, as wide as it is touched
+                elif point["role"]:
                     pen.line([at(point["x"] + side * point["rx"] * point["demi"], point["z"] + side * point["rz"] * point["demi"]) for side in (-1, 1)], fill=(20, 130, 60), width=4)
                 falls, tries = passages.get(point["passage"], (0, 0))
                 if tries:
@@ -144,6 +154,8 @@ def draw(folder: Path, shape: dict, plays: dict, pits: list) -> None:
         for kind in ("coincee", "enfermee", "abandon"):
             for event in kinds[kind]:
                 spot(event["x"], event["z"], 7, (240, 150, 0, 230))
+        for event in kinds["mat_manque"]:
+            spot(event["px"], event["pz"], 4, (240, 220, 0, 230))
         for x, _, z in pits:
             spot(x, z, 9, (150, 0, 170, 255))
         for point, text, color in labels:  # each name beside its place, lower when a fall or another name is already there
@@ -157,7 +169,7 @@ def draw(folder: Path, shape: dict, plays: dict, pits: list) -> None:
             pen.rectangle((box[0] - 2, box[1] - 1, box[2] + 2, box[3] + 1), fill=(25, 30, 45, 215))
             pen.line((at(point["x"], point["z"]), (box[0] - 2, (box[1] + box[3]) / 2)), fill=(*color, 110))
             pen.text((u, v), text, fill=color, font=font)
-    pen.text((10, high + 36), "Rouge : dernier sol touché avant une chute. Orange : bille coincée ou abandon. Violet : creux fermé. Bleu : trajets. Vert : départ, relais, arrivée. "
+    pen.text((10, high + 36), "Rouge : dernier sol touché avant une chute. Orange : bille coincée ou abandon. Jaune : mât manqué. Violet : creux fermé. Bleu : trajets. Vert : départ, relais, mât. "
         "À côté d'un nom : chutes / passages.", fill="white", font=font)
     image.save(folder / "carte.png")
 
@@ -172,6 +184,10 @@ def write(folder: Path, title: str, shape: dict, plays: dict, pits: list | None,
     row(f"temps à l'arrivée, chutes comprises : le plus court / milieu / le plus long (s)", lambda k: middle([e["duree"] for e in k["arrivee"]]))
     row("arrivées sans une chute", lambda k: len({e["graine"] for e in k["arrivee"]} - {e["graine"] for e in k["chute"]}))
     row("chutes par partie", lambda k: f"{len(k['chute']) / max(len(k['partie']), 1):.1f}")
+    row("mât touché du premier coup / parties arrivées", lambda k: f"{len({e['graine'] for e in k['arrivee']} - set(count_missed(k)))} / {len(k['arrivee'])}")
+    row("mâts manqués (passages à côté), en tout", lambda k: len(k["mat_manque"]))
+    row("du premier mât manqué à l'arrivée (s)", lambda k: middle([e["duree"] - count_missed(k)[e["graine"]] for e in k["arrivee"] if e["graine"] in count_missed(k)]))
+    row("chutes après un mât manqué", lambda k: sum(e["t"] > count_missed(k).get(e["graine"], 1e9) for e in k["chute"]))
     for kind in ALERTS:
         if kind in ALERTS[:3] or any(plays[player][kind] for player in PLAYERS):
             row(f"`{kind}`", lambda k: len(k[kind]))
@@ -190,6 +206,8 @@ def write(folder: Path, title: str, shape: dict, plays: dict, pits: list | None,
         for kind in ("coincee", "enfermee", "abandon", "trop_bas", "saut_de_place"):
             for event in plays[player][kind][:5]:
                 lines.append(f"- {label}, `{kind}`, graine {event['graine']}, à {event['t']} s : x {event['x']}, y {event['y']}, z {event['z']}")
+        for event in plays[player]["mat_manque"][:5]:
+            lines.append(f"- {label}, mât manqué, graine {event['graine']}, à {event['t']} s : passé à {event['distance']:.1f} m du milieu du mât, à {event['v']:.0f} m/s")
     if pits is None:
         lines.append("- **Creux fermés : pas de réponse**, la recherche n'est pas allée au bout.")
     else:
