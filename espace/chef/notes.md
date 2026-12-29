@@ -163,3 +163,4 @@
 - Publier dès que M072 + M074 + l'écran de M075 sont rendus et contrôlés (testeur : grand vol, fausses chutes, triangles, mêmes gestes). M076/M077 avec si prêtes, sinon v11. Attention : publier prend toute la base, donc vérifier ce que M076 a déjà envoyé.
 - Le mot est choisi : Uravi (22:01 UTC), ajouté à M075. Mes phrases de publication disent aussi « ton Uravi ». Hauts faits : planche à donner à l'artiste après la v10 (deux îlots, 30 et plus, arbre par îlot + grand arbre).
 - D007 (22:11 UTC, 755ce9d) : avant/après du sable et de la terre regardés (loin, pres, roulant_sable, roulant_terre) : conformes. À lui montrer : docs/artiste/textures/pres.jpg d'abord, puis loin.jpg. S'il n'aime pas : retouche à l'artiste, sans retenir le reste.
+- M072 rendue (22:14 UTC). À vérifier avec la v10 : l'export navigateur (pas refait par l'artiste), et si la terre unie montre moins la vitesse (supposé).
