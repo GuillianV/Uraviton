@@ -2,11 +2,11 @@
 
 **Avis : corriger deux pannes avant de publier.** Toutes deux donnent à la bille un mouvement que le joueur n'a pas demandé, et il le prendrait pour la conduite. Le reste peut partir.
 
-Essayé : 300 parties d'une minute d'un robot qui glisse le doigt, 120 parties de gestes énormes (200 à 3000 pixels), et 10 essais dans un navigateur de téléphone.
+Essayé : 300 parties d'une minute d'un robot qui glisse le doigt, 120 parties de gestes énormes (200 à 3000 pixels), et 10 situations dans un navigateur de téléphone. Les 300 parties et 9 situations sur 10 (toutes sauf l'onglet caché) ont été refaites sur la version `596f1f4`, celle où le jeu remplit la page : mêmes résultats, sauf l'écran couché, corrigé ici.
 
 ## À corriger avant de publier
 
-**1. Un deuxième doigt qui touche l'écran lance la bille de travers.** Dans le navigateur, 4 essais sur 4 quand le pouce bouge encore après l'arrivée de l'autre doigt. Rien d'anormal (2 essais) si seul le dernier doigt posé bouge, comme avec deux pouces qui se relaient.
+**1. Un deuxième doigt qui touche l'écran lance la bille de travers.** Dans le navigateur, 6 essais sur 6 quand le pouce bouge encore après l'arrivée de l'autre doigt. Rien d'anormal (4 essais) si seul le dernier doigt posé bouge, comme avec deux pouces qui se relaient.
 - Le pouce monte de 40 pixels, un autre doigt se pose sans bouger, le pouce monte encore de 10. Le jeu reçoit 190 pixels vers la gauche et 50 vers le bas : la bille part à gauche à 11 m/s, et 1 s après la caméra a tourné de 90°.
 - Le saut reçu est exactement l'écart entre les deux doigts : le déplacement d'un doigt semble compté depuis la place de l'autre (déduit des chiffres, pas lu dans le moteur).
 - Endroit : partout. Sans graine, l'essai est écrit d'avance. Image : `version1/deuxieme_doigt.jpg` (avant, peu après, plus d'1 s après).
@@ -20,7 +20,7 @@ Essayé : 300 parties d'une minute d'un robot qui glisse le doigt, 120 parties d
 ## Peut attendre
 - **La bille roule vers le joueur plus de 2 s, caméra non tournée** : 43 fois en 300 parties, 5,2 s au plus (graine 185, à 8,9 s, x = -3, z = 15). La caméra attend 0,35 s après chaque geste vers soi : des gestes rapprochés la bloquent. Le plan dit « presque 2 s » : ce peut être bien plus long.
 - **Bille cachée derrière un bloc jaune plus de 0,5 s** : 15 fois en 300 parties (graine 157, à 6,5 s, x = 11, z = 12). Image : `version1/cachee_graine157.jpg`.
-- **Écran couché** : le jeu reste jouable, tout petit entre deux bandes noires, et le même geste pousse 2,2 fois plus fort.
+- **Écran couché** : le jeu reste jouable, dans un carré au milieu, avec une bande noire de chaque côté. On voit bien moins loin devant. Le geste pousse aussi fort que debout.
 - **Gestes énormes** : la bille passe parfois par-dessus un mur (65 parties sur 120), tombe et revient au départ. Jamais avec le robot normal.
 
 ## Cherché, pas trouvé

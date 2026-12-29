@@ -10,6 +10,7 @@ Après correction : relancer `jointures.tscn`, `navigateur.py /tmp/nav doigt_qui
 - `navigateur.py` : coupe le dessin 3D, sinon 2 images par seconde et le jeu tourne au ralenti.
 
 ## Pièges
+- D'autres postes changent le jeu pendant une mission : `base recevoir` juste avant d'envoyer, puis refaire les essais si `jeu/` a bougé.
 - `PLACES` et `WAYS` du robot sont écrits pour `terrain_essai.tscn` : à refaire pour les niveaux.
 - Playwright garde `visibilityState` à « visible » même fenêtre réduite. `Debugger.pause` arrête vraiment la page.
 - Première version du robot : il gardait son but après une chute sur deux et coupait par le vide (75 fausses chutes). Toujours regarder la carte avant de croire les chiffres.
