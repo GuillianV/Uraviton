@@ -28,7 +28,7 @@
 - **Ce qu'on voit du chemin, à hauteur de caméra**, pas d'en haut : petites forêts, buissons, hautes herbes, fleurs, rochers, ruines. Toujours vrais : trous et virages lisibles, bille jamais cachée, couloir du grand vol libre.
 - **Essai de cuisson, un seul passage** : lumière et ombres des objets fixes calculées dans Blender (Cycles), la bille seule garde son ombre en direct. Avant et après : image, triangles, appels de dessin, Mo. Pas de gain, ou plus laid : on ne le fait pas. Se refait par une commande si le tracé bouge.
 - **Budget** : 110 000 triangles était supposé. La v7 dira si son téléphone tient ; mais à 59 images par seconde, l'écran est au maximum : cela prouve que ça passe, pas combien il reste. *Proposé* : monter par paliers, une version à la fois, en lisant les lignes `images`.
-- Ordre de l'artiste : retouche v7, feuilles et boules, essai de cuisson, île d'accueil, île fournie.
+- Ordre de l'artiste : île d'accueil (M059, elle seule retient le menu), essai de cuisson (M060), île fournie.
 
 ## Version 8 : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
 Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avant ; la v8 se publie dès qu'elle est prête, sans attendre son avis sur la v7** (17:01 UTC : « Même si je confirme pas la v7 envoie la v8 »). L'île d'accueil reprend le style de l'île de la v7. Un avis sur la v7 entre-temps : pris dans la v8 si c'est court, sinon dans la suivante. Rien du menu n'est branché dans `principal.tscn` avant la v7 publiée.
@@ -54,9 +54,9 @@ Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avan
 |---|---|---|
 | `res://regles/memoire.gd` | développeur | ce qui est gardé : `best_times(level)` (liste de `{time_s, day}`, trois au plus), `ball_id`, `feats`, `balls`, `stage` (0 ou 1) |
 | `res://accueil/accueil.tscn` | développeur | lieux touchés, caméra, boule qui roule ; d'abord en formes simples |
-| `res://art/accueil/ile_accueil.tscn` | artiste | l'île ; `set_stage(stage: int)` ; repères `Boule`, `Atelier`, `Arbre`, `Ilot1` |
+| `res://art/accueil/ile_accueil.tscn` | artiste | l'île ; `set_stage(stage: int)`, `show_feats(count: int)` ; repères `Boule`, `Atelier`, `Arbre`, `Ilot1` |
 | `res://art/boules/ID.tres` | artiste | la matière de chaque boule, `rouge` comprise |
-| `res://interface/feuille_niveau.tscn`, `feuille_atelier.tscn`, `feuille_arbre.tscn`, `accueil_boutons.tscn` | artiste | les feuilles ; signaux `play_pressed`, `back_pressed`, `ball_chosen(id)` |
+| `res://interface/feuille_niveau.tscn`, `feuille_atelier.tscn`, `feuille_arbre.tscn`, `accueil_boutons.tscn` | artiste | les feuilles, et `feuille_fin.tscn` (6 bis, 6 avec `has_next`) ; faites, mode d'emploi dans `docs/artiste/menu.md` ; signaux `play_pressed`, `back_pressed`, `ball_chosen(id)` |
 
 Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; feuilles et boules (artiste, **après** M051 et les retouches de la v7) ; habillage de l'île d'accueil, dès que l'artiste est libre ; branchement une fois la v7 publiée ; testeur ; mes contrôles ; publication avec une seule question.
 

@@ -133,3 +133,5 @@
 - À sa partie v7 : lire d'abord les lignes images de /avis/parties.jsonl, en déduire le premier palier de l'île fournie. Défaut connu à donner alors : bille dans les parois des trous (docs/testeur/ile.md, défaut 1).
 - Suite v8 : M056 (artiste) et M053 (développeur) en cours, M057 après M056 ; puis île d'accueil à l'artiste ; branchement permis maintenant. Le testeur a une mission quand l'accueil est branché.
 - Ne jamais chercher dans tout le disque (grep sur /) : des dossiers sont interdits. Rester dans /base/chef.
+- M056 rendue (17:42 UTC), regardée moi-même aux tailles 390x844 et 360x640 et comparée à la planche : conforme, sept boules distinctes. M057 annulée et redonnée en M060 après M059 (île d'accueil), pour ne pas retarder la v8.
+- Mission de branchement (développeur, après M053 et M059) : docs/artiste/menu.md et memoire.md ; record_s lu AVANT add_time ; feuilles après accueil_boutons ; caméra cadrée avec height ; icône du son à relire quand le jeu s'ouvre ; feuille_fin remplace resultat ; recommencer sans repasser par l'île ; mesurer l'ouverture contre /publie/v007.
