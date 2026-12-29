@@ -32,7 +32,7 @@ func _process(_delta: float) -> void:
 	if not scene:
 		return
 	var is_home := scene is Home
-	var state := {"ile": is_home, "zones": {}, "muet": AudioServer.is_bus_mute(0)}
+	var state := {"ile": is_home, "zones": {}, "muet": AudioServer.is_bus_mute(0), "ecran": _get_loading()}
 	var zones := HOME_ZONES if is_home else GAME_ZONES
 	for name: String in zones:
 		var button: Control = scene.get_node(zones[name])
@@ -55,6 +55,14 @@ func _process(_delta: float) -> void:
 	state.merge({"plus": _most, "noeuds": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "objets": Performance.get_monitor(Performance.OBJECT_COUNT),
 		"ressources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), "video_mo": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, "par_seconde": Engine.get_frames_per_second()})
 	JavaScriptBridge.eval("window.etat = %s" % JSON.stringify(state), true)
+
+
+## The loading screen: "plein" while it takes the fingers, "fondu" while it goes away, "" without it.
+func _get_loading() -> String:
+	var passage := get_tree().root.get_node_or_null(LoadingPassage.NAME)
+	if not passage or not passage.get_child_count():
+		return ""
+	return "plein" if passage.get_child(0).is_processing_input() else "fondu"
 
 
 func _count() -> void:

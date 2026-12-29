@@ -1,5 +1,5 @@
 # Tries to break the menu of the game in a phone browser: the real level with the simulated thumb, the sheets with real touches. Exports a copy that the page can watch (menu_sonde.gd).
-# From the root: xvfb-run -a -s "-screen 0 1600x1600x24" python jeu/essais/menu.py DOSSIER [garde] [parcours ile jeu allers doigts relire singe1 ...]     no name: all of them, 5 at a time ; « garde » : the export of the last time
+# From the root: xvfb-run -a -s "-screen 0 1600x1600x24" python jeu/essais/menu.py DOSSIER [garde] [taille=360x614] [parcours ile jeu allers doigts relire singe1 vrai attente_tape ...]     no name: all of them, 5 at a time ; « garde » : the export of the last time ; taille: of the page, 390x665 if left out
 # Writes pictures and the lines of the journal (DOSSIER/CAS.jsonl), that relire_menu.py plays again. Side effects: disk (DOSSIER), processes, a local server.
 import functools
 import http.server
@@ -20,13 +20,22 @@ from playwright.sync_api import sync_playwright
 
 GAME = Path(__file__).resolve().parents[1]
 ARGUMENTS = ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
-SIZE = (390, 665)
+SIZE = (390, 665)  # of the page; taille= changes it
+GAME_WIDTH = 390  # whatever the page is: the zones are told in this
 WAIT_MS = 40_000
 GAME_MS = 100_000
 START = """window.recus = []; window.ordre = {sans_3d: true}; addEventListener('message', e => e.data.uraviton && recus.push(e.data.uraviton));
 for (const name of ['instantiate', 'instantiateStreaming']) { const old = WebAssembly[name];
   WebAssembly[name] = async (...a) => { const made = await old.apply(WebAssembly, a); const all = [...Object.values((made.instance || made).exports), ...Object.values(a[1] || {}).flatMap(m => Object.values(m))];
     window.tas = all.find(x => x instanceof WebAssembly.Memory) || window.tas; return made } }"""
+
+
+# A page that freezes gets the taps of the freeze all at once when it wakes up: 150 taps are booked before, one each 40 ms. They stop as soon as the loading screen leaves the fingers to the game.
+STORM = """places => { window.orage = true; window.appuis = 0; const c = document.querySelector('canvas');
+  const send = (kind, at) => { const t = new Touch({identifier: 5, target: c, clientX: at[0], clientY: at[1]}), on = kind === 'end' ? [] : [t];
+    c.dispatchEvent(new TouchEvent('touch' + kind, {changedTouches: [t], touches: on, targetTouches: on, bubbles: true, cancelable: true})) };
+  for (let i = 0; i < 150; i++) setTimeout(() => { if (!window.orage || window.etat.ecran === 'fondu' || (!window.etat.ile && !window.etat.ecran)) { window.orage = false; return }
+    const at = places[i % places.length]; send('start', at); send('end', at); window.appuis++ }, 250 + i * 40) }"""
 
 
 def export(folder: Path) -> Path:
@@ -48,16 +57,17 @@ def export(folder: Path) -> Path:
 
 class Phone:
     def __init__(self, playwright, url: str, folder: Path, name: str):
-        self.name, self.folder, self.problems, self.errors, self.held = name, folder, [], [], {}
+        self.name, self.folder, self.problems, self.errors, self.held, self.console = name, folder, [], [], {}, Counter()
         self.browser = playwright.chromium.launch(executable_path="/usr/bin/chromium", args=ARGUMENTS, headless=False)
         context = self.browser.new_context(viewport={"width": SIZE[0], "height": SIZE[1]}, has_touch=True, is_mobile=True)
         context.add_init_script(START)
         self.page = context.new_page()
         self.page.on("pageerror", lambda error: self.errors.append(f"page : {error}"))
         self.page.on("console", lambda line: self.errors.append(f"console : {line.text[:300]}") if line.type == "error" else None)
+        self.page.on("console", lambda line: self.console.update([f"{line.type} : {line.text[:160]}"]) if "JOURNAL" not in line.text else None)
         self.page.goto(url)
         self.cdp = context.new_cdp_session(self.page)
-        self.until("etat.ile && etat.pret")
+        self.until("etat.ile" if name.endswith("_vite") else "etat.ile && etat.pret")
 
     # What the page tells
 
@@ -112,7 +122,7 @@ class Phone:
 
     def find(self, name: str) -> tuple[float, float]:
         x, y, _ = self.read(f"zones.{name}")
-        return x, y
+        return x * SIZE[0] / GAME_WIDTH, y * SIZE[0] / GAME_WIDTH
 
     def tap_at(self, x: float, y: float, ms: int = 50) -> None:
         self.touch("Start", (0, x, y))
@@ -137,7 +147,7 @@ class Phone:
         self.until("etat.lieu === 'ilot' && etat.feuille && etat.calme")
         self.wait(500)
         self.tap("ilot_jouer")
-        self.until(f"!etat.ile && recus.filter(e => e.kind === 'debut').length > {begun}")
+        self.until(f"!etat.ile && recus.filter(e => e.kind === 'debut').length > {begun} && etat.ecran === ''")
 
     def play_to_mast(self, seed: int, player: str = "rapide") -> None:
         won = self.count("reussite")
@@ -407,11 +417,99 @@ def fingers(p: Phone) -> None:
     p.is_alive("page arrêtée puis reprise")
 
 
+def real_level(p: Phone) -> None:
+    """The real level by touch, to the mast, four times: first game, after « Retour » twice, after « Recommencer »."""
+    for game, way in enumerate(["premier Jouer", "retour puis Jouer", "retour puis Jouer", "Recommencer"]):
+        if way == "Recommencer":
+            p.tap("fin_recommencer")
+            p.until("!etat.fini && !etat.feuille")
+        else:
+            if game:
+                p.go_home()
+            p.open_level()
+        p.wait(800)
+        p.check(p.read("chrono") == 0 and not p.read("part") and p.read("vitesse") < 0.05, f"{way} : chrono {p.read('chrono')}, vitesse {p.read('vitesse'):.4f}, bille {[round(x, 2) for x in p.read('bille')]}")
+        if not game:
+            p.picture("depart")
+        falls, begun_s = p.count("chute"), time.monotonic()
+        p.play_to_mast(game + 1)
+        p.check(p.read("fini"), f"{way} : au mât, chrono {p.read('chrono'):.2f} s ({time.monotonic() - begun_s:.0f} s de montre), {p.count('chute') - falls} chute, {p.read('note')}")
+        if game in (0, 2):
+            p.picture(f"fin{game + 1}")
+    p.go_home()
+    p.check(len(p.read("temps")) == 4 or len(p.read("temps")) == 3, f"temps gardés : {p.read('temps')}")
+    p.check(p.read("plus") == {"niveaux": 1, "scenes": 1, "billes": 1}, f"jamais deux niveaux à la fois : {p.read('plus')}")
+    p.picture("ile")
+
+
+def impatient(p: Phone, how: str, is_slow: bool) -> None:
+    """The loading screen comes once for each page: one way to be impatient for each case. is_slow: with the 3D picture, a few images per second here."""
+    p.page.evaluate(f"ordre.sans_3d = {'false' if is_slow else 'true'}")
+    if how == "vite":
+        p.until("etat.zones.jouer")
+        p.say(f"« Jouer » pendant que le niveau se construit : prêt {p.read('pret')}")
+    p.tap("jouer")
+    p.until("etat.lieu === 'ilot' && etat.feuille && etat.calme")
+    p.wait(500)
+    x, y = p.find("ilot_jouer")
+    p.page.evaluate("""window.vus = []; window.guet = setInterval(() => { const e = window.etat, last = vus.at(-1); if (!last || last[1] !== e.ecran || last[2] !== e.part || last[3] !== e.ile) vus.push([Math.round(performance.now()), e.ecran, !!e.part, e.ile]) }, 4)""")
+    if how in ("tape", "vite"):
+        p.page.evaluate(STORM, [[x, y], [195, 300], [330, 40], [60, 500], [195, 450]])
+    if how == "deja":
+        p.down(1, 195, 250)  # on the picture, before the tap
+    if how == "double":
+        p.tap_at(x, y, 15)
+        p.tap_at(x, y, 15)
+        p.tap_at(x, y, 15)
+    elif how == "deja":
+        p.down(0, x, y)
+        p.wait(40)
+        p.up(0)
+    else:
+        p.tap_at(x, y, 30)
+    count, ended_s = 0, time.monotonic() + 40
+    p.until("etat.ecran !== '' || !etat.ile")
+    if how in ("pose", "glisse"):
+        p.down(2, 195, 400)
+    while p.read("ile") or p.read("ecran") == "plein":
+        assert time.monotonic() < ended_s, "l'écran de chargement ne part pas"
+        count += 1
+        if how == "glisse":
+            p.move(2, 195, 400 - count % 2 * 60)  # up and down, never lifted
+        p.wait(15)
+    told = p.page.evaluate("[etat.chrono, etat.part, etat.vitesse, etat.ecran]")
+    p.page.evaluate("window.orage = false")
+    if how in ("tape", "vite"):
+        count = p.page.evaluate("window.appuis")
+    p.say(f"{count} gestes pendant l'écran ; quand il s'efface : chrono {told[0]}, parti {told[1]}, vitesse {told[2]:.3f}, écran « {told[3]} »")
+    p.wait(1500)
+    p.check(p.read("chrono") == 0 and not p.read("part") and p.read("vitesse") < 0.05, f"1,5 s plus tard, sans nouveau geste : chrono {p.read('chrono'):.2f}, vitesse {p.read('vitesse'):.4f}")
+    p.check(p.count("debut") == 1 and p.count("abandon") == 0, f"{p.count('debut')} départ, {p.count('abandon')} abandon ; muet {p.read('muet')}")
+    if p.held:
+        finger = next(iter(p.held))
+        x0, y0 = p.held[finger]
+        for step in range(1, 9):
+            p.move(finger, x0, y0 - 15 * step)
+            p.wait(16)
+        p.say(f"le doigt gardé glisse de 120 px : parti {p.read('part')}, vitesse {p.read('vitesse'):.2f}")
+        p.up(finger)
+        p.wait(200)
+        p.tap("recommencer")
+        p.wait(700)
+        p.check(p.read("chrono") == 0, "« recommencer » répond")
+    p.slide((195, 420), (195, 300))
+    p.say(f"un geste neuf de 120 px : parti {p.read('part')}, vitesse {p.read('vitesse'):.2f}")
+    seen = p.page.evaluate("(clearInterval(guet), vus)")
+    p.say("vu : " + ", ".join(f"{at - seen[0][0]} ms {screen or 'rien'}{' parti' if runs else ''}{' île' if home else ''}" for at, screen, runs, home in seen))
+    p.page.evaluate("ordre.sans_3d = true")
+    p.is_alive(f"chargement, {how}")
+
+
 def monkey(p: Phone, seed: int) -> None:
     """Forty seconds of anything, ten times per second. The seed gives the same fingers, not the same images."""
     dice, ended_s, done = random.Random(seed), time.monotonic() + 40, Counter()
     while time.monotonic() < ended_s:
-        names = [name for name, zone in p.read("zones").items() if zone[2] and 0 < zone[0] < SIZE[0] and 0 < zone[1] < SIZE[1]] or ["son"]
+        names = [name for name, zone in p.read("zones").items() if zone[2] and 0 < zone[0] < GAME_WIDTH and 0 < zone[1] < SIZE[1]] or ["son"]
         name, other = dice.choice(names), dice.choice(names)
         anywhere = (dice.uniform(5, 385), dice.uniform(5, 660))
         act = dice.choices(["appui", "double", "glisse", "deux", "ailleurs", "mat"], [5, 2, 3, 2, 2, 2])[0]
@@ -465,7 +563,8 @@ def short_session(p: Phone) -> None:
     p.wait(1500)
 
 
-CASES = {"parcours": tour, "relire": short_session, "ile": hurry_home, "jeu": hurry_game, "allers": trips, "doigts": fingers, **{f"singe{seed}": functools.partial(monkey, seed=seed) for seed in (1, 2, 3)}}
+CASES = {"parcours": tour, "relire": short_session, "ile": hurry_home, "jeu": hurry_game, "allers": trips, "doigts": fingers, "vrai": real_level, **{f"attente_{how}": functools.partial(impatient, how=how, is_slow=False) for how in ("tape", "double", "pose", "deja", "glisse", "vite")},
+         **{f"lent_{how}": functools.partial(impatient, how=how, is_slow=True) for how in ("tape", "pose", "glisse")}, **{f"singe{seed}": functools.partial(monkey, seed=seed) for seed in (1, 2, 3)}}
 
 
 def run(case: str, url: str, folder: Path) -> list[str]:
@@ -479,19 +578,26 @@ def run(case: str, url: str, folder: Path) -> list[str]:
         lines = p.lines()
         (folder / f"{case}.jsonl").write_text("".join(json.dumps(line) + "\n" for line in lines))
         p.say(f"journal : {dict(Counter(line['kind'] for line in lines))} ; {time.monotonic() - begun_s:.0f} s")
+        for text, count in p.console.items():
+            p.say(f"console, {count} fois : {text}")
         found = p.problems + p.errors
         p.browser.close()
         return [f"{case} : {problem}" for problem in found]
 
 
 def main() -> None:
-    folder, names = Path(sys.argv[1]).resolve(), sys.argv[2:] or list(CASES)
+    global SIZE
+    folder, names = Path(sys.argv[1]).resolve(), sys.argv[2:]
+    for name in [name for name in names if name.startswith("taille=")]:
+        SIZE = tuple(int(side) for side in name.removeprefix("taille=").split("x"))
+        names.remove(name)
     folder.mkdir(parents=True, exist_ok=True)
     web = folder / "web"
     if "garde" in names:  # the export of the last time
         names.remove("garde")
     else:
         web = export(folder)
+    names = names or list(CASES)
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *_):
             pass

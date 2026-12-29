@@ -25,7 +25,12 @@ M073 : virages de la caméra mesurés en v9, avant M076. Page `docs/testeur/vira
 
 M080 : tremplin du raccourci à 8 m (e282c5b) : rien n'empêche de publier. Page `docs/testeur/tremplin.md`.
 
+M085 : v10 (9bf4c8e) : rien n'empêche de publier. Page `docs/testeur/v10.md`. À regarder dans sa première partie en v10 : la durée du chargement au premier « Jouer », et les images par seconde au retour sur l'île (34 en v9).
+
 ## Outils (`jeu/essais/`)
+- `garde.gd` : parties d'affilée dans un seul programme, quittées de plusieurs façons, et ce qui reste au départ suivant. `panne=relais` doit sonner.
+- `cout.gd` : triangles et appels au plus pendant une partie du robot.
+- `menu.py` : `taille=360x614`, `vrai` (quatre parties jusqu'au mât), `attente_*` (doigts pendant le chargement), `lent_*` (3D dessinée).
 - `murs.gd`, options de M080 : `chemin=raccourci de=0 a=30` (un seul chemin, entre ces mètres), `pointe=1` (là où deux murs se rejoignent). Seuil `INSIDE_WALL_M` 0,25 m : sans lui, une bille arrêtée contre le bout d'un mur comptait comme traversée (21 fausses alertes).
 - `triangles.tscn` puis `deux_traces.py triangles` : ce qui change dans le sol solide, et où. À faire EN PREMIER quand le tracé change : 5 s, et ça dit où chercher.
 - `deux_traces.py gestes` : quand et où deux trajets se séparent.
@@ -87,3 +92,6 @@ M080 : tremplin du raccourci à 8 m (e282c5b) : rien n'empêche de publier. Page
 - Un arrondi à 0,0001 du temps et du cap invente 280°/s² d'à-coup par pas.
 - Tracé changé, même loin : le trajet des mêmes gestes n'est plus identique, et la partie d'une graine non plus. Contrôle : l'ancien tracé avec `decale=0.000001` s'écarte aussi vite. Ne pas demander « identique au bit près » dans ce cas, comparer les triangles.
 - 24 parties : le débutant semblait rater plus (57 -> 64 %) ; sur 805 sauts, 62,1 -> 62,4 %. Ne pas conclure sur 24.
+- La page est gelée pendant que le niveau se construit : des appuis envoyés un par un n'arrivent pas. `STORM` (`menu.py`) les réserve d'avance.
+- `ile.gd traces` : entre deux parties, la ligne droite du mât au départ invente des chutes. Ne garder que celles entre `debut` et `reussite` ; et les vraies chutes, trop brèves, manquent souvent.
+- Une variable du même nom dans `robot.gd` empêche une scène fille de s'ouvrir, et le programme attend jusqu'à la fin du délai : essayer 30 images d'abord.
