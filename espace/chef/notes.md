@@ -119,3 +119,5 @@
 - 29/12, 16:53 UTC, accord : VERSION 8 = LE MENU ÎLE, planche dans /ressources/menu (lue et regardée). Tout est dans PLAN.md (contenu, succès, noms de fichiers). La v7 passe avant ; v8 pas publiée avant son avis sur la v7 ; habillage de l'île d'accueil après cet avis aussi. Rien du menu dans principal.tscn avant la v7 : outils.jeu publier prend toute la base.
 - Données aussitôt au développeur : mémoire et succès + mesure du chargement d'avant, puis accueil en formes simples. Feuilles et boules à l'artiste : NE PAS donner avant M051 rendue et les retouches de la v7 faites. Niveaux, juge au repos (niveaux doit rester libre pour brancher l'île).
 - Ne pas raconter la liste des succès à l'utilisateur : il joue aussi, ils sont cachés.
+
+- 29/12, 17:01 UTC, accord : la v8 se publie dès qu'elle est prête, SANS attendre son avis sur la v7 ; l'habillage de l'île d'accueil n'attend plus non plus (style de l'île v7). Remplace la note de 16:53. La v7 sort quand même avant. M053 complétée. Artiste : feuilles et boules, puis île d'accueil, dès M051 rendue et les retouches de la v7 faites.

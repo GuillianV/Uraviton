@@ -23,7 +23,7 @@
    - Ordre : habillage et aspérités (M051), en même temps le testeur cherche les fausses chutes (M050) ; branchement ; une partie entière sur les deux voies, robot rapide et ses vols ; publication sans autre accord, il jugera en jouant. Pas de juge : le tracé n'a pas changé, je regarde moi-même les trous. **On ne publie pas l'île refusée.**
 
 ## Version 8 : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
-Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 passe avant ; la v8 ne se publie qu'après son avis sur la v7**, et l'habillage de l'île d'accueil attend cet avis. Rien du menu n'est branché dans `principal.tscn` avant la v7 publiée.
+Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avant ; la v8 se publie dès qu'elle est prête, sans attendre son avis sur la v7** (17:01 UTC : « Même si je confirme pas la v7 envoie la v8 »). L'île d'accueil reprend le style de l'île de la v7. Un avis sur la v7 entre-temps : pris dans la v8 si c'est court, sinon dans la suivante. Rien du menu n'est branché dans `principal.tscn` avant la v7 publiée.
 - **Un seul niveau**, un seul îlot, l'île à deux étapes : premier jour ; après une première arrivée (atelier construit, arbre qui a pris).
 - « Jouer » : la boule roule 1 à 2 s jusqu'à l'îlot (un appui pour passer), la feuille monte (record, trois meilleurs temps), « Jouer ». Fin : écran 6 bis ; l'écran 6 est prêt pour un deuxième niveau.
 - **Tout reste sur le téléphone** : temps, boule choisie, succès, noms déjà touchés. Seul le look des boules change. La roue n'ouvre que le son, coupé ou non.
@@ -48,7 +48,7 @@ Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 passe ava
 | `res://art/boules/ID.tres` | artiste | la matière de chaque boule, `rouge` comprise |
 | `res://interface/feuille_niveau.tscn`, `feuille_atelier.tscn`, `feuille_arbre.tscn`, `accueil_boutons.tscn` | artiste | les feuilles ; signaux `play_pressed`, `back_pressed`, `ball_chosen(id)` |
 
-Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; feuilles et boules (artiste, **après** M051 et les retouches de la v7) ; avis v7 ; habillage de l'île d'accueil ; branchement ; testeur ; mes contrôles ; publication avec une seule question.
+Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; feuilles et boules (artiste, **après** M051 et les retouches de la v7) ; habillage de l'île d'accueil, dès que l'artiste est libre ; branchement une fois la v7 publiée ; testeur ; mes contrôles ; publication avec une seule question.
 
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
