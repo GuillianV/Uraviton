@@ -15,7 +15,7 @@ Tout se place par rapport aux points nommés du tracé (« bord du vide », « p
 - **Le lac** est dans le creux du détour, là où le chemin a ses murs : table `LAKE`. Turquoise en aplats (`matieres/eau.gdshader`), avec de petites vagues lentes. C'est la seule eau de l'île.
 
 ## Décor
-`docs/artiste/modeles/ile_decor.gd` écrit `jeu/art/ile/decor.json`, que `ile.gd` lit. 147 objets : 135 sur le terrain, le reste sur 8 îlots de terre.
+`docs/artiste/modeles/ile_decor.gd` écrit `jeu/art/ile/decor.json`, que `ile.gd` lit. 144 objets : 132 sur le terrain, le reste sur 8 îlots de terre.
 
 | Table | Ce qu'elle dit |
 |---|---|
@@ -26,6 +26,8 @@ Tout se place par rapport aux points nommés du tracé (« bord du vide », « p
 | `HOLES` | les clôtures cassées des trois trous |
 
 Un modèle répété n'est dessiné qu'une fois par morceau d'île (MultiMesh). Au loin, Godot prend des formes plus simples (`DETAIL` 0,3 dans `ile.gd`) ; herbes et fougères n'ont pas d'ombre et s'arrêtent à 45 m. C'est ce qui tient le budget.
+
+**Le couloir du grand vol** (M045) : rien de x -2 à 16 et z -126 à -212, bille et caméra comprises (`FLIGHT` dans `ile_regards.gd`). Le placement pousse dehors ce qui y tombe, `ile.py` le vérifie. Seule exception, voulue par le chef : les deux clôtures cassées du trou jaune, jamais entre la caméra et la bille. Pour revoir ses vrais vols dans l'île : `vol=2b0cbd8e7975c99f/52 a=-145,-160,-175,-195` (`a` : des z).
 
 ## Neuf modèles
 Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisateur dans `/ressources/kaykit` et les allège ; il s'arrête si l'un d'eux a changé. Même matériau et même image que les dix objets d'avant. 13 584 triangles, 563 Ko.
@@ -43,12 +45,12 @@ Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisa
 | `ruine_colonne` | 2 000 | 67 | 3,6 x 3,0 |
 
 ## Mesuré
-**Triangles par image**, chemin, bille et ombres compris, en 390x665 (`compter.py`) : 117 endroits, **107 356 au plus**, pour un budget supposé de 110 000.
+**Triangles par image**, chemin, bille et ombres compris, en 390x665 (`compter.py`) : 117 endroits, **107 288 au plus**, pour un budget supposé de 110 000.
 
 | Où | Endroits | Le plus lourd | Appels de dessin, là |
 |---|---|---|---|
-| voie sûre | 76 | 107 356, à 240 m | 90 |
-| raccourci | 15 | 102 276, à 2 m | 84 |
+| voie sûre | 76 | 107 288, à 240 m | 90 |
+| raccourci | 15 | 101 890, à 2 m | 82 |
 | bille en vol, 6,8 m plus haut | 26 | 106 031, au départ | 108 |
 
 La v4 demandait 72 000 à 87 000 triangles et 74 appels au départ.

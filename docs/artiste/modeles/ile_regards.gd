@@ -8,6 +8,8 @@ const LATE_DEG: Array[float] = [-50.0, -25.0, 0.0, 25.0, 50.0]
 const AHEAD_M: Array[float] = [5.0, 10.0, 20.0, 30.0]  # 30 m: one second at 30 m/s
 const HALF_VIEW_DEG := 17.0  # half of what the phone shows from left to right
 const FAR_M := 48.0
+## The long flight of the user over the yellow hole, ball and camera (up to 12 m), on three real games: nothing stands there.
+const FLIGHT := AABB(Vector3(-2.0, -30.0, -212.0), Vector3(18.0, 44.0, 86.0))
 
 var _level: Level
 var _groups: Array[Dictionary] = []  # {place, stops: Array of {text, eye, looks: Array of [Vector3, String]}}, one for each place along the path
@@ -67,6 +69,15 @@ func find_hidden(mesh: Mesh, solid: TriangleMesh, at: Transform3D, most := 10000
 			if hidden.size() >= most:
 				return hidden
 	return hidden
+
+
+static func is_in_flight(mesh: Mesh, at: Transform3D) -> bool:
+	if not FLIGHT.intersects(at * mesh.get_aabb()):
+		return false
+	for spot in mesh.get_faces():
+		if FLIGHT.has_point(at * spot):
+			return true
+	return false
 
 
 func count() -> int:

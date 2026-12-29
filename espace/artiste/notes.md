@@ -37,3 +37,5 @@
 - Un signe tombe parfois là où il n'y a pas de terrain (ravin, triangle du choix) : lui faire un îlot, table `ROCKS`.
 - Au-dessus du grand trou, une clôture à la hauteur normale cachait la suite vers 420 m : la baisser de 0,65 m.
 - Regards lents (70 s) : trier d'abord ce qui est assez près pour gêner, 3 s et mêmes résultats.
+- 29/12/2026, M045 : couloir du grand vol vidé. `vol=SESSION/SECONDE` dans la vitrine `ile` remet la bille et la caméra là où elles étaient sur son téléphone.
+- `missions attendre` rend d'abord les vieilles réponses jamais lues : vérifier le numéro, relancer si ce n'est pas la bonne.

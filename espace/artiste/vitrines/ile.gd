@@ -2,6 +2,7 @@
 # Pictures: TAILLES=390x665 python espace/artiste/regarder.py DOSSIER res://vitrines/ile.tscn 0.5,1.5 a=205,250
 # Arguments: a=places in metres, one each second. chemin=raccourci. decor=v4: the published one, to compare. vue=x,z,metres: from above.
 # compte=/tmp/a.txt: writes there what is drawn at each place, five places each second. sol=1: the island without anything on it.
+# vol=2b0cbd8e7975c99f/52: the flight of a real game that starts after this second; a= is then a list of z, ball and camera as they really were.
 # haut=6: the ball that many metres above the floor. cap=40: the camera late in a turn, that many degrees to the left.
 extends Node3D
 
@@ -15,6 +16,7 @@ var _time_s := 0.0
 var _count_path := ""
 var _up_m := 0.0
 var _late_deg := 0.0
+var _flight: Array[Array] = []  # [ball, camera] as recorded on the phone
 
 
 func _ready() -> void:
@@ -34,6 +36,7 @@ func _ready() -> void:
 				_shown_s = 0.2
 			"haut": _up_m = parts[1].to_float()
 			"cap": _late_deg = parts[1].to_float()
+			"vol": _read_flight(parts[1].get_slice("/", 0), parts[1].get_slice("/", 1).to_float())
 			"vue": view = parts[1].split_floats(",")
 	var copy := "user://ile_%d.json" % OS.get_process_id()  # several of these run at the same time
 	FileAccess.open(copy, FileAccess.WRITE).store_string(JSON.stringify(data))
@@ -64,8 +67,35 @@ func _physics_process(delta: float) -> void:
 	if wanted == _shown or _places.is_empty():
 		return
 	_shown = wanted
+	if _flight:
+		_show_flight(_places[wanted])
+		return
 	_game.get_node("Bille").go_to(_road.get_place(_places[wanted]) + Vector3.UP * (Level.BALL_RADIUS_M + _up_m))
 	_game.get_node("Camera").place_behind(_road.slices[_road.find_slice(_places[wanted])].get_heading() + deg_to_rad(_late_deg))
+
+
+func _read_flight(session: String, from_s: float) -> void:
+	for line in FileAccess.get_file_as_string("/avis/traces.jsonl").split("\n", false):
+		if session not in line:
+			continue
+		var poses: Array = JSON.parse_string(line).get("poses", [])
+		for i in range(0, poses.size(), 11):
+			var p := poses.slice(i, i + 11)
+			if p[0] >= from_s and p[0] < from_s + 5.0:
+				_flight.append([Vector3(p[1], p[2], p[3]), Transform3D(Basis(Quaternion(p[7], p[8], p[9], p[10]).normalized()), Vector3(p[4], p[5], p[6]))])
+
+
+## The recorded moment nearest to this z.
+func _show_flight(z: float) -> void:
+	var best := _flight[0]
+	for moment in _flight:
+		if absf(moment[0].z - z) < absf(best[0].z - z):
+			best = moment
+	_game.get_node("Bille").go_to(best[0])
+	var camera: Camera3D = _game.get_node("Camera")
+	camera.set_physics_process(false)
+	camera.global_transform = best[1]
+	camera.reset_physics_interpolation()
 
 
 func _write(text: String) -> void:

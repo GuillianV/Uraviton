@@ -61,6 +61,10 @@ func _ready() -> void:
 			part = int(word.trim_prefix("part=").get_slice("/", 0))
 			parts = int(word.get_slice("/", 1))
 	if part == 0:
+		for thing: Array in things:
+			if _looks.is_in_flight(meshes[thing[0]][0], island.get_place(thing)):
+				_wrong += 0 if "cassee" in thing[0] else 1  # the signs of the yellow hole stay
+				print("ILE dans le couloir du grand vol : %s %s" % [thing[0], thing[1]])
 		var bodies := island.find_children("*", "CollisionObject3D", true, false).size() + island.find_children("*", "CollisionShape3D", true, false).size()
 		_wrong += bodies
 		print("ILE %d objets posés, %d dessins (un modèle répété n'en fait qu'un par morceau d'île), %d triangles, %d contact, %d regards" % [things.size(), shown, triangles, bodies, _looks.count()])

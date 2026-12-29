@@ -167,6 +167,8 @@ func _settle(thing: Array) -> String:
 	place = load("res://art/ile.gd").get_place(thing)
 	if _looks.find_gap(place * (model.some as PackedVector3Array), place.origin, model.reach * thing[3]) < NEAR_M:
 		return "trop près du chemin"
+	if _looks.is_in_flight(model.mesh, place):
+		return "dans le couloir du grand vol"
 	for other: Array in _things:
 		if _is_big(thing[0]) and _is_big(other[0]) and Vector2(other[1][0] - thing[1][0], other[1][2] - thing[1][2]).length() < 2.4:
 			return "dans un autre objet"
