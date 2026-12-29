@@ -67,7 +67,7 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 ## Ce qu'on ne fait pas
 Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits objets semés partout (l'herbe, elle, est voulue). **Refusé par l'utilisateur** : la terre à taches et cailloux, le sable à rayures orange, le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
-Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`. L'île vivante : `vivant/LISEZ-MOI.md`.
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu, la carte, le chargement et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`. L'île vivante : `vivant/LISEZ-MOI.md`.
 
 ## Regarder
 ```

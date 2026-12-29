@@ -77,3 +77,6 @@
 - 29/12/2026, M072 : terre et sable refaits, bord d'herbe irrégulier. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`. Avant/après avec `regarder.py`, mêmes arguments des deux côtés.
 - `*_gris.png` de `regarder.py` : la couleur en haut, le gris en dessous.
 - Essayé et retiré : ombres douces fortes sur la terre (l'air sale près de la bille). À plat l'image plaisait ; la juger sous la bille.
+- 29/12/2026, M075 : carte d'îlot, écran de chargement, « Uravi » dans `interface/mot.gd`. Tout est dans `docs/artiste/menu.md`. Vitrines `attente` (avec `doigt`) et `affiche` (l'image du chargement, par `affiche.py`).
+- `RenderingServer.frame_post_draw` n'arrive jamais en `--headless` : dans le jeu, attendre `process_frame`.
+- Plusieurs rendus de la même vue à comparer : `Engine.time_scale = 0`, sinon l'eau bouge entre deux.

@@ -13,9 +13,6 @@ reflected_light_source = 1
 [node name="FeuilleAtelier" instance=ExtResource("feuille")]
 script = ExtResource("script")
 
-[node name="Principal" parent="Papier"]
-text = "Prendre cette boule"
-
 [node name="Boules" type="TextureRect" parent="Papier"]
 mouse_filter = 2
 expand_mode = 1

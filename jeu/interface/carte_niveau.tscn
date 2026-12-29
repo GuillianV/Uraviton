@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://interface/feuille.tscn" id="feuille"]
+[ext_resource type="Script" path="res://interface/carte_niveau.gd" id="script"]
+
+[node name="CarteNiveau" instance=ExtResource("feuille")]
+script = ExtResource("script")
+
+[node name="Papier" parent="."]
+offset_left = 12.0
+offset_right = -12.0
+
+[node name="Retour" parent="Papier"]
+visible = false
+
+[node name="Principal" parent="Papier"]
+offset_left = -114.0
+anchor_left = 1.0
+offset_top = -84.0
+offset_right = -14.0
+offset_bottom = -20.0
+text = "Jouer"

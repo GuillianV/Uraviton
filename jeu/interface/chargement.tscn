@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/chargement.gd" id="script"]
+[ext_resource type="Script" path="res://interface/zone.gd" id="zone"]
+
+[node name="Chargement" type="CanvasLayer"]
+layer = 10
+script = ExtResource("script")
+
+[node name="Image" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("zone")

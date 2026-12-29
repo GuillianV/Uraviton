@@ -25,6 +25,7 @@ var _shown := ""
 func _ready() -> void:
 	super()
 	_picture.texture = _view.get_texture()
+	_main.text = BallWord.fill("Choisir {ce} {mot}")
 	_main.tapped.connect(_choose)
 
 
@@ -78,11 +79,11 @@ func _has_note() -> bool:
 
 
 func _draw_content() -> void:
-	_paper._write(Balls.NAMES.get(_shown, ""), Vector2(SIDE, TITLE_Y), TITLE_SIZE)
+	_paper._write(BallWord.fill(Balls.NAMES.get(_shown, "")), Vector2(SIDE, TITLE_Y), TITLE_SIZE)
 	if _has_note():
-		_paper._write("Seul le look change : toutes roulent pareil.", Vector2(SIDE, NOTE_Y), TEXT_SIZE)
+		_paper._write(BallWord.fill("Seul le look change : tes {mots} roulent pareil."), Vector2(SIDE, NOTE_Y), TEXT_SIZE)
 	if not _main.visible:
-		_paper._write("C’est ta boule", Vector2(_main.position.x + _main.size.x / 2.0, _main.position.y + _main.size.y / 2.0), 22, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		_paper._write(BallWord.fill("C’est {ton} {mot} !"), Vector2(_main.position.x + _main.size.x / 2.0, _main.position.y + _main.size.y / 2.0), 22, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## The real materials, in one picture taken once: nothing more to draw afterwards.
