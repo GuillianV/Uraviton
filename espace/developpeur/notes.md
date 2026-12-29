@@ -6,12 +6,14 @@ M004 : plus de bandes noires, base carrée et caméra à largeur fixe (« Les ta
 M005 : deuxième doigt et sauts aux jointures corrigés (« Les doigts » et « Les morceaux de sol qui se touchent » dans `conduite.md`).
 M009 (version 2) : bille lourde (poussée étalée), rebond des murs dans `bille.gd`, coins pleins, réglages du joueur (`jeu/regles/reglages_joueur.gd`).
 M011 : sons, choc, boutons et panneau branchés dans `jeu/regles/partie.gd` (« Les sons et l'éclat du choc » dans `conduite.md`). Le 404 du navigateur était `favicon.ico` : la page exportée déclare maintenant une icône vide.
+M012 (version 3) : sa bille dans `conduite.tres`, demi-tour de la caméra quand il fonce en arrière (« Le demi-tour de la caméra » dans `conduite.md`), barres élargies.
 Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono attendent la version 3 (PLAN.md).
 
 ## À savoir avant de changer
 - Le doigt s'ajoute dans `push()` et sert au pas de physique suivant. Ne pas le lire dans `_process` : la vitesse dépendrait des images par seconde.
 - `aim` (bille.gd) = vitesse demandée par le doigt, jamais tournée par un rebond. C'est ce qui permet à la caméra d'ignorer les rebonds.
 - `camera_wait_after_pull_s` : à 0,25 s, tirer plusieurs fois vers soi accélère beaucoup moins (0,65 m/s au lieu de 2,4 au troisième geste).
+- Demi-tour : `_pull_heading` garde le sens des gestes vers soi. Il doit finir aussi contre un mur, sinon tirer colle la bille au mur (vu par le robot, cas « mur » de `tests/demi_tour.gd`).
 - La caméra garde une direction choisie (`_way`). Sans elle, le demi-tour s'arrêtait à 105° quand la bille ralentissait.
 - `jeu/terrain/terrain_essai.tscn` se change à la main ou dans l'éditeur. « Bordures » est dessiné, sans collision.
 
@@ -23,6 +25,8 @@ Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono a
 - `camera_aim_mps_per_pixel` reste à 0,07 quand la poussée change, sinon la caméra répond autrement.
 
 ## Pièges
+- Quand la poussée baisse, des gestes de test trop courts font échouer `branchement`, `doigts` et `tailles` : allonger les gestes à la taille des siens, pas baisser les seuils.
+- `sondes/recul.py` rejoue ses gestes sur deux copies de `jeu/`. Partir avec le vrai temps depuis la dernière tirée, sinon la caméra tourne trop tôt.
 - Avec `--fixed-fps`, le son avance en temps réel : ne pas compter les sons par leur place de lecture. `tests/branchement.gd` regarde l'ordre des lecteurs.
 - `tests/branchement.tscn` efface `user://reglages.cfg`.
 - Dans le navigateur d'ici, attendre deux nouvelles `trace` avant de lire la place de la bille, pas une durée.

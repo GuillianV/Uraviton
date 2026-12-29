@@ -6,8 +6,8 @@ extends RefCounted
 const SAVED_PATH := "user://reglages.cfg"
 ## The names are those of bille/conduite.tres. jeu/tests/reglages.tscn plays with both ends of each one.
 const ROWS: Array[Dictionary] = [
-	{"name": "push_mps_per_pixel", "label": "Accélération", "min": 0.012, "max": 0.07},
-	{"name": "max_speed_mps", "label": "Vitesse maximum", "min": 7.0, "max": 16.0},
+	{"name": "push_mps_per_pixel", "label": "Accélération", "min": 0.006, "max": 0.07},
+	{"name": "max_speed_mps", "label": "Vitesse maximum", "min": 7.0, "max": 24.0},
 	{"name": "push_spread_s", "label": "Poids", "min": 0.0, "max": 0.5},
 	{"name": "turn_strength", "label": "Maniabilité", "min": 0.4, "max": 2.0},
 	{"name": "drag_per_s", "label": "Freinage", "min": 0.2, "max": 1.5},

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/demi_tour.gd" id="demi_tour"]
+
+[node name="DemiTour" type="Node3D"]
+script = ExtResource("demi_tour")

@@ -9,17 +9,19 @@
 
 Vu dans sa partie de la v2 (session 3f7a985d64a6d92c, 412 s, dont environ 326 s à rouler) :
 - 19 fois, la bille est revenue vers la caméra pendant 0,8 s ou plus. Son « pénible » (315 s) suit un recul de 2,2 s à 14,5 m/s ; juste avant, un autre de 3,8 s à 17 m/s. Il tire alors sans arrêt vers lui.
-- **Cause probable, lue dans `camera.gd`, à confirmer en rejouant ses gestes** : la caméra ne tourne que si le doigt n'a pas tiré vers le joueur depuis 0,35 s. Avec une bille lourde, il faut tirer sans arrêt : elle ne tourne presque jamais.
+- **Cause, confirmée en rejouant ses gestes** : la caméra ne tournait que si le doigt n'a pas tiré vers le joueur depuis 0,35 s. Avec une bille lourde, il faut tirer sans arrêt : elle ne tournait presque jamais.
 - 10 chutes, soit 1,8 par minute, 9 autour de la planche et de ses bouts (x 5 à 15). Aucune plainte à ce sujet. 58 à 60 images par seconde.
 - Deux réglages sont au bout de leur barre, ou presque : vitesse maximum (100) et accélération (1). Il aurait peut-être été plus loin : supposé, donc on élargit les barres.
 - Le son du choc : « pas ouf », il veut un « bonk ». L'éclat « colle bien », le rebond « est bien désormais ».
 
-## Version 3 : petite et vite
+## Version 3 : publiée le 29/12/2026, on attend son avis
 L'utilisateur, pour les niveaux : « juste v2, après on verra ». Cette version ne contient donc que ceci :
 1. Ses réglages deviennent ceux du jeu, tels quels ; « Remettre » les rend.
 2. La caméra se remet face à la direction quand il fonce en arrière. Elle reste pour un petit recul et pour un simple rebond.
 3. Les barres « accélération » (vers le bas) et « vitesse maximum » (vers le haut) vont plus loin.
-4. Un vrai « bonk » pour les chocs : « Le son est pas ouf, l'effet visuel colle bien, je préférerais un bonk ! Le rebond est bien désormais je pense. » L'éclat et le rebond ne changent pas. Si le son n'est pas prêt, on publie sans lui.
+4. Un vrai « bonk » pour les chocs : « Le son est pas ouf, l'effet visuel colle bien, je préférerais un bonk ! Le rebond est bien désormais je pense. » L'éclat et le rebond ne changent pas. Personne ne l'a écouté.
+
+Caméra, avec ses gestes vers soi sans pause (`tests/demi_tour.tscn`) : elle part à 0,60 s et est derrière la bille à 1,68 s ; 0° pour un recul à 2 m/s ou un rebond. Défaut possible à surveiller : après un demi-tour, si le doigt s'arrête plus de 0,35 s, un nouveau geste vers soi freine.
 
 ## Les 3 niveaux : en attente de sa décision
 Aucune mission là-dessus (format, menu, arrivée, dessin) avant qu'il le demande. Prévu alors : 20 à 60 s chacun, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts). Les noms des scènes à faire sont dans l'historique de ce fichier (2edda3b).

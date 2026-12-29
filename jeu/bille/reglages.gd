@@ -43,11 +43,14 @@ extends Resource
 @export var camera_turn_acceleration_deg_per_s2: float
 ## A slower ball does not turn the camera.
 @export var camera_turn_from_mps: float
+## A ball that comes back towards the player turns the camera from this speed, even while the finger pulls. Slower: the camera stays.
+@export var camera_back_from_mps: float
 ## A bounce that throws the ball further than this from the way the finger sent it does not turn the camera.
 @export var camera_ignored_bounce_deg: float
 ## How much one pixel of finger travel counts in the way the player wants. Apart from the push, so that a heavier ball keeps the same camera.
 @export var camera_aim_mps_per_pixel: float
-## The camera waits this long after the finger pulled towards the player.
+## The camera waits this long after the finger pulled towards the player, unless the ball already comes back fast.
+## After a U-turn, the finger must rest this long before a pull counts in the new view.
 @export var camera_wait_after_pull_s: float
 
 @export_group("Chute")

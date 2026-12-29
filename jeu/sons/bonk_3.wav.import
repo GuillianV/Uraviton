@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://isg4vekw24lr"
-path="res://.godot/imported/choc_moyen.wav-d2b4960bead6ec4dea21b20a8433e812.sample"
+uid="uid://di5cxakjgbq7g"
+path="res://.godot/imported/bonk_3.wav-834955a3f95bfbcd99a9e41cf3b1ad77.sample"
 
 [deps]
 
-source_file="res://sons/choc_moyen.wav"
-dest_files=["res://.godot/imported/choc_moyen.wav-d2b4960bead6ec4dea21b20a8433e812.sample"]
+source_file="res://sons/bonk_3.wav"
+dest_files=["res://.godot/imported/bonk_3.wav-834955a3f95bfbcd99a9e41cf3b1ad77.sample"]
 
 [params]
 

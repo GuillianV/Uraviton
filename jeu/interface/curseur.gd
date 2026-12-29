@@ -6,8 +6,8 @@ const TEXT_SIZE := 16
 const LINE_WIDTH := 8.0
 const KNOB_RADIUS := 11.0
 const SIDE := 15.0  # from the side of the zone to the end of the line
-const BASE_Y := 17.0
-const LINE_Y := 31.0
+const BASE_Y := 16.0
+const LINE_Y := 33.0  # 3 pixels between the tail of a « g » and the knob
 
 signal changed(value: float)
 

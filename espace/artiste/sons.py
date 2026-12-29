@@ -1,5 +1,5 @@
-# Makes every sound of the game, and checks each wave: peak, loudness, share heard by a phone speaker, jump at the loop.
-# A phone speaker gives almost nothing under 250 Hz (supposed): the weight of a hit comes from the harmonics above it.
+# Makes every sound of the game, and checks each wave: peak, loudness, what a phone speaker leaves of it, jump at the loop.
+# A phone speaker loses 12 dB for each octave under about 850 Hz (from patents on small speakers, not measured on his phone).
 # Side effect: writes jeu/sons/*.wav and the picture of the waves. Command line, from the root: python espace/artiste/sons.py PICTURE.png
 import struct
 import sys
@@ -11,15 +11,15 @@ from PIL import Image, ImageDraw
 RATE = 32000
 PEAK = 0.85  # never above: pitch and mixing keep some room
 LOOP_S = 3.0
-SPEAKER_HZ = 250
+SPEAKER_HZ = 850
 SOUNDS_DIR = Path("jeu/sons")
 random = np.random.default_rng(5)
 
-# Name: falling note, start and end (Hz), its time to fade (s), knock of the wall (Hz), its share, share of the dry tick
-HITS = {
-    "choc_leger": (300, 190, 0.045, 560, 0.7, 0.20),
-    "choc_moyen": (260, 130, 0.085, 430, 0.9, 0.28),
-    "choc_fort": (230, 85, 0.15, 320, 1.1, 0.36),
+# Name: note (Hz), its time to fade (s), how much higher it starts (1 = an octave), the "o" of the mouth when it opens, then closes (Hz)
+BONKS = {
+    "bonk_1": (330, 0.075, 0.7, 1500, 800),
+    "bonk_2": (392, 0.065, 0.9, 1450, 800),
+    "bonk_3": (294, 0.085, 1.1, 1400, 740),
 }
 # Name: hums of the matter (Hz, width, strength), depth of the grain, grains per second
 ROLLS = {
@@ -38,14 +38,17 @@ def make_noise(count: int, bands: list[tuple[float, float, float]]) -> np.ndarra
     return np.fft.irfft(shape * np.exp(2j * np.pi * random.random(len(pitch))), count)
 
 
-def make_hit(start_hz: float, end_hz: float, fade_s: float, knock_hz: float, knock_share: float, tick_share: float) -> np.ndarray:
-    t = np.arange(round(RATE * (fade_s * 6 + 0.02))) / RATE
-    pitch = end_hz + (start_hz - end_hz) * np.exp(-t / (fade_s * 0.35))
-    body = np.sin(2 * np.pi * np.cumsum(pitch) / RATE) * np.exp(-t / fade_s)
-    knock = sum(np.sin(2 * np.pi * knock_hz * ratio * t) * np.exp(-t * ratio / (fade_s * 0.6)) / ratio for ratio in (1, 1.52, 2.41))
-    noise = make_noise(len(t), [(1100, 700, 1.0)])
-    tick = noise / np.abs(noise).max() * np.exp(-t / 0.008)
-    wave = np.tanh(1.6 * (body + knock_share * knock + 0.25 * body**2)) + tick_share * tick  # pressed: dense, and rich above the falling note
+def make_bonk(note_hz: float, fade_s: float, drop: float, open_hz: float, closed_hz: float) -> np.ndarray:
+    """A hollow head: a note that falls at once, through a mouth that says "b-o-nk"."""
+    t = np.arange(round(RATE * fade_s * 5.5)) / RATE
+    pitch = note_hz * (1 + drop * np.exp(-t / 0.014) - 0.12 * np.minimum(1, t / (fade_s * 3)))
+    turn = 2 * np.pi * np.cumsum(pitch) / RATE
+    mouth = closed_hz + (open_hz - closed_hz) * np.exp(-t / (fade_s * 0.6))
+    voice = 0.5 * np.sin(turn)  # keeps it round
+    for harmonic in range(2, 9):
+        voice += np.exp(-(((harmonic * pitch - mouth) / 420) ** 2)) * np.sin(harmonic * turn)
+    wood = sum(np.sin(2 * np.pi * note_hz * ratio * t) for ratio in (2.76, 5.4)) * np.exp(-t / 0.007)
+    wave = np.tanh(1.5 * voice * np.exp(-t / fade_s) + 0.35 * wood)
     wave *= np.minimum(1, t / 0.0015) * np.minimum(1, (t[-1] - t) / 0.02)  # from zero to zero: no click
     return wave / np.abs(wave).max() * PEAK
 
@@ -58,6 +61,11 @@ def make_roll(bands: list[tuple[float, float, float]], depth: float, grain_hz: f
     return wave / wave.std() * 0.2  # the same loudness for every matter
 
 
+def through_speaker(wave: np.ndarray) -> np.ndarray:
+    ratio = np.fft.rfftfreq(len(wave), 1 / RATE) / SPEAKER_HZ
+    return np.fft.irfft(np.fft.rfft(wave) * ratio**2 / np.sqrt(1 + ratio**4), len(wave))
+
+
 def write_wav(name: str, wave: np.ndarray, *, is_loop: bool) -> None:
     data = np.round(wave * 32767).astype("<i2").tobytes()
     chunks = b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, RATE, RATE * 2, 2, 16) + b"data" + struct.pack("<I", len(data)) + data
@@ -66,17 +74,17 @@ def write_wav(name: str, wave: np.ndarray, *, is_loop: bool) -> None:
     (SOUNDS_DIR / f"{name}.wav").write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WAVE" + chunks)
 
 
-waves = {name: make_hit(*values) for name, values in HITS.items()} | {f"roule_{name}": make_roll(*values) for name, values in ROLLS.items()}
+random.random(27843)  # drawn by the hits of version 2: without it, the rolls he knows would change
+waves = {name: make_bonk(*values) for name, values in BONKS.items()} | {f"roule_{name}": make_roll(*values) for name, values in ROLLS.items()}
 sheet = Image.new("RGB", (900, 90 * len(waves)), "white")
 pen = ImageDraw.Draw(sheet)
 for row, (name, wave) in enumerate(waves.items()):
     is_loop = name.startswith("roule_")
     write_wav(name, wave, is_loop=is_loop)
-    power = np.abs(np.fft.rfft(wave)) ** 2
-    heard = power[np.fft.rfftfreq(len(wave), 1 / RATE) > SPEAKER_HZ].sum() / power.sum()
+    left = through_speaker(wave).std() / wave.std()
     steps = np.abs(np.diff(wave))
     seam = f", saut à la boucle {abs(wave[0] - wave[-1]):.3f} (dedans : jusqu'à {steps.max():.3f})" if is_loop else f", début {wave[0]:.3f}, fin {wave[-1]:.3f}"
-    print(f"{name:16} {len(wave) / RATE:.2f} s, crête {np.abs(wave).max():.2f}, force moyenne {wave.std():.2f}, au-dessus de {SPEAKER_HZ} Hz {heard:4.0%}{seam}")
+    print(f"{name:16} {len(wave) / RATE:.2f} s, crête {np.abs(wave).max():.2f}, force moyenne {wave.std():.2f}, reste au haut-parleur {20 * np.log10(left):.0f} dB{seam}")
     middle = row * 90 + 45
     for x, part in enumerate(np.array_split(wave, 900)):
         pen.line((x, middle - part.max() * 42, x, middle - part.min() * 42), fill="#0d1f38")
