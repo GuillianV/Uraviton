@@ -14,3 +14,6 @@
 - Pour la v2, à dire à l'artiste : écran toujours large de 390, hauteur variable ; `regarder.py` cherche « viewport_height=844 » qui n'existe plus, à corriger comme `tailles.sh`.
 - Limite connue : téléphone couché, des bandes restent (règle 5 : tenu debout, on ne corrige pas).
 - M003 rendue : 2 pannes bloquantes (deuxième doigt, sauts aux jointures) -> M005 au développeur. Le reste attend l'avis. Quand M005 est rendue : relancer moi-même jointures, robot et navigateur, regarder, publier la v1.
+- M005 rendue et vérifiée : robot graines 5001 à 5300 (208 chutes, 2 sauts au coin de la planche, x 11,9 z -0,15, bille déjà au-dessus du vide), jointures 0 saut, navigateur : le doigt qui frôle ne dévie plus la bille.
+- Publication de la v1 juste après cette note. Ensuite : aucune mission, attendre l'avis. À l'avis : roles/chef.md point 6, `rejeu liste` puis `voir`. Regarder d'abord les demi-tours, la planche, les images par seconde.
+- Avant la v2, à demander au testeur : « reçu » de essais/navigateur.py est faux avec deux doigts. Les glissés de traces.jsonl aussi (jeu/journal est à l'utilisateur) : se fier aux places des doigts.
