@@ -1,5 +1,5 @@
 # The robot plays one whole game of the real game, touches the mast, then a finger taps « Recommencer » and swipes once.
-# One image every 2 s, then every 0.5 s after the arrival. Only these are drawn: the rest of the game takes no time.
+# One image every 2 s (tous=0.2 to see the flights), then every 0.5 s after the arrival. Only these are drawn: the rest of the game takes no time.
 # part=1/5: one image out of 5, to run 5 programs at once. They play the same game: the seed decides everything.
 # xvfb-run -a godot --path jeu --rendering-method gl_compatibility --resolution 390x844 --fixed-fps 15 res://essais/film.tscn -- niveau=res://niveaux/tutoriel.json joueur=habitue graine=1 sortie=/tmp/f/1.jsonl photos=/tmp/f part=1/5
 # 15 images per second at least: the engine does at most 8 physics steps per image.
@@ -9,7 +9,6 @@ const TAP_S := 3.0  # after the arrival
 const SWIPE_S := 5.0
 const STOP_S := 7.0
 
-const EVERY_S := 2.0
 const EVERY_AFTER_S := 0.5
 
 var _after := 0
@@ -17,6 +16,7 @@ var _photos := ""
 var _part := 0
 var _parts := 1
 var _count := 0
+var _every_s := 2.0
 var _next_s := 0.0
 
 
@@ -29,8 +29,11 @@ func _ready() -> void:
 			var words := argument.trim_prefix("part=").split("/")
 			_part = int(words[0]) - 1
 			_parts = int(words[1])
+		elif argument.begins_with("tous="):
+			_every_s = float(argument.trim_prefix("tous="))
 	_changes.erase("photos")
 	_changes.erase("part")
+	_changes.erase("tous")
 	RenderingServer.render_loop_enabled = false
 
 
@@ -38,7 +41,7 @@ func _process(_delta: float) -> void:
 	var at_s := (_tick + _after) / float(TICKS_PER_S)
 	if not _photos or not _game or at_s < _next_s:
 		return
-	_next_s = at_s + (EVERY_AFTER_S if _after else EVERY_S) - 0.01
+	_next_s = at_s + (EVERY_AFTER_S if _after else _every_s) - 0.01
 	_count += 1
 	if (_count - 1) % _parts != _part:
 		return

@@ -14,22 +14,31 @@ const PANIC_AFTER_S := 3.0
 const ALIGNED_DEG := 30.0
 const ENTRY_PART := 0.6  # of the narrow speed, until the ball is aligned with the narrow path
 const VOID_AHEAD_S := 0.5
-const SEEN_AHEAD_M := 18.0  # of the path, on the screen
-const BRAKING_MPS2 := 9.0  # what a few swipes backwards take off
+const WALL_REACH_M := 14.0
+const AIRBORNE_M := 1.5  # above the path: it judges the ground there, not at its own height
 const BENDS_M: Array[float] = [3.0, 6.0, 12.0]  # a corner, a curve, a long curve
 const CAUTION := 0.8  # its speed after each fall at the same place, a jump excepted
 const LEAST_CAUTION := 0.45
 const FALL_NEAR_M := 4.0
 const COMING_BACK_MPS := 6.0  # to a mast it missed: slowly, to touch it this time
+const MAST_SEEN_M := 50.0  # from here it aims at the mast instead of pushing with all its strength
 const JUMP_STRAIGHT_DEG := 35.0  # the run-up begins when the way to the hole is about straight
 
 const PROFILES := {
 	"debutant": {"reaction_s": 0.35, "foresight": 0.5, "aim_deg": 15.0, "length_error": 0.35, "mistakes": 0.05, "shortest_px": 120.0, "longest_px": 380.0,
-		"flick_mps": 11.0, "flick_spread_mps": 3.0, "narrow_mps": 7.0, "jump_mps": 14.0, "turn_mps2": 8.0, "swipe_s": 0.15, "pause_s": 0.24, "hold_part": 0.1, "long_part": 0.0},
+		"flick_mps": 11.0, "flick_spread_mps": 3.0, "narrow_mps": 7.0, "jump_mps": 14.0, "turn_mps2": 8.0, "swipe_s": 0.15, "pause_s": 0.24, "hold_part": 0.1, "long_part": 0.0,
+		"seen_m": 18.0, "look_s": 0.45, "braking_mps2": 9.0, "longest_spread_px": 70.0, "pause_spread": 0.4, "swipe_spread": 0.35, "leans_on_walls": 0.0},
 	"habitue": {"reaction_s": 0.25, "foresight": 0.8, "aim_deg": 10.0, "length_error": 0.25, "mistakes": 0.02, "shortest_px": 120.0, "longest_px": 480.0,
-		"flick_mps": 13.0, "flick_spread_mps": 2.5, "narrow_mps": 8.0, "jump_mps": 17.0, "turn_mps2": 8.0, "swipe_s": 0.14, "pause_s": 0.16, "hold_part": 0.15, "long_part": 0.0},
+		"flick_mps": 13.0, "flick_spread_mps": 2.5, "narrow_mps": 8.0, "jump_mps": 17.0, "turn_mps2": 8.0, "swipe_s": 0.14, "pause_s": 0.16, "hold_part": 0.15, "long_part": 0.0,
+		"seen_m": 18.0, "look_s": 0.45, "braking_mps2": 9.0, "longest_spread_px": 70.0, "pause_spread": 0.4, "swipe_spread": 0.35, "leans_on_walls": 0.0},
 	"bon": {"reaction_s": 0.2, "foresight": 1.0, "aim_deg": 6.0, "length_error": 0.12, "mistakes": 0.005, "shortest_px": 80.0, "longest_px": 520.0,
-		"flick_mps": 14.0, "flick_spread_mps": 1.5, "narrow_mps": 9.0, "jump_mps": 17.0, "turn_mps2": 9.0, "swipe_s": 0.13, "pause_s": 0.15, "hold_part": 0.15, "long_part": 0.0},
+		"flick_mps": 14.0, "flick_spread_mps": 1.5, "narrow_mps": 9.0, "jump_mps": 17.0, "turn_mps2": 9.0, "swipe_s": 0.13, "pause_s": 0.15, "hold_part": 0.15, "long_part": 0.0,
+		"seen_m": 18.0, "look_s": 0.45, "braking_mps2": 9.0, "longest_spread_px": 70.0, "pause_spread": 0.4, "swipe_spread": 0.35, "leans_on_walls": 0.0},
+	# The user in version 6: full swipes, hardly any braking, the walls turn the ball. With no corner in sight, longer and straighter swipes.
+	"rapide": {"reaction_s": 0.25, "foresight": 0.9, "aim_deg": 6.0, "length_error": 0.12, "mistakes": 0.005, "shortest_px": 150.0, "longest_px": 370.0,
+		"flick_mps": 35.0, "flick_spread_mps": 2.0, "narrow_mps": 35.0, "jump_mps": 35.0, "turn_mps2": 30.0, "swipe_s": 0.12, "pause_s": 0.14, "hold_part": 0.0, "long_part": 0.0,
+		"seen_m": 32.0, "look_s": 0.8, "braking_mps2": 9.0, "longest_spread_px": 75.0, "pause_spread": 0.15, "swipe_spread": 0.15, "leans_on_walls": 1.0,
+		"straight_mps": 50.0, "straight_px": 460.0, "side_part": 0.54},
 }
 
 var profile: Dictionary
@@ -52,6 +61,7 @@ var _falls: Array[Vector2] = []  # where it fell in this game: it remembers
 var _seen: Array[Dictionary] = []
 var _swipe: Array[Vector2] = []
 var _rest := 0
+var _is_straight := false  # nothing turns ahead: it pushes with all its strength
 var _hold_left := 0
 var _hold_step := Vector2.ZERO
 var _is_holding := false
@@ -76,6 +86,25 @@ func set_path(points: Array[Vector3], is_dense := false) -> void:
 	_leg = 0
 	_along = 0.0
 	_reset_progress()
+
+
+## Another way from where the ball is: it slid to the other side of a wall.
+func change_path(points: Array[Vector3]) -> void:
+	set_path(points, true)
+	var best := INF
+	for leg in points.size() - 1:
+		var gap := Geometry3D.get_closest_point_to_segment(_ball.global_position, points[leg], points[leg + 1]).distance_to(_ball.global_position)
+		if gap < best:
+			best = gap
+			_leg = leg
+	_reset_progress()
+
+
+func is_walled_off() -> bool:
+	var place := _ball.global_position
+	var ahead := _get_ahead(4.0)
+	var ray := PhysicsRayQueryParameters3D.create(place, Vector3(ahead.x, place.y, ahead.y), 1, [_ball.get_rid()])
+	return not _ball.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func add_point(point: Vector3) -> void:
@@ -151,7 +180,7 @@ func _lift() -> void:
 	is_down = false
 	_is_holding = false
 	_swipe.clear()
-	_rest = maxi(7, roundi(profile.pause_s * TOUCHES_PER_S * exp(_dice.randfn(0.0, 0.4))) - 1)
+	_rest = maxi(7, roundi(profile.pause_s * TOUCHES_PER_S * exp(_dice.randfn(0.0, profile.pause_spread))) - 1)
 
 
 # --- What it knows
@@ -168,7 +197,15 @@ func _guess() -> Dictionary:
 	for moment in _seen:
 		speed += moment.push * profile.foresight
 	speed = speed.limit_length(_ball.settings.max_speed_mps) * exp(-_ball.settings.drag_per_s * late_s)
-	return {"place": _flat(seen.place) + (seen.speed + speed) / 2.0 * late_s, "speed": speed, "heading": seen.heading, "y": seen.place.y}
+	return {"place": _flat(seen.place) + (seen.speed + speed) / 2.0 * late_s, "speed": speed, "heading": seen.heading, "y": _get_floor_y(seen.place)}
+
+
+## High in the air, the ground to look for is that of the path.
+func _get_floor_y(place: Vector3) -> float:
+	if not _is_dense:
+		return place.y
+	var path_y := _get_place_ahead(0.0).y
+	return path_y if place.y > path_y + AIRBORNE_M else place.y
 
 
 func _follow() -> void:
@@ -212,7 +249,7 @@ func _find_nearest_leg(place: Vector3) -> void:
 			best = gap
 			_leg = leg
 		seen_m += _path[leg].distance_to(_path[leg + 1])
-		if seen_m > SEEN_AHEAD_M / 2.0:
+		if seen_m > profile.seen_m / 2.0:
 			break
 	var way := _flat(_path[_leg + 1]) - _flat(_path[_leg])
 	_along = clampf((_flat(place) - _flat(_path[_leg])).dot(way.normalized()), 0.0, way.length())
@@ -247,7 +284,7 @@ func _find_hole(place: Vector2) -> Dictionary:
 		return {}
 	var from_m := -1.0
 	var ahead := 0.0
-	while ahead < SEEN_AHEAD_M:
+	while ahead < profile.seen_m:
 		var point := _get_place_ahead(ahead)
 		var is_hole := not _has_ground(_flat(point), point.y)
 		if is_hole and from_m < 0.0:
@@ -263,7 +300,7 @@ func _find_hole(place: Vector2) -> Dictionary:
 ## The speed at which the next corners can be taken: the ball may use the width of the ground.
 func _get_corner_mps() -> float:
 	var slowest := INF
-	for ahead in range(0, int(SEEN_AHEAD_M), 2):
+	for ahead in range(0, int(profile.seen_m), 2):
 		var place := _get_place_ahead(ahead)
 		var before := (_get_ahead(ahead) - _get_ahead(ahead - 2.0)) if ahead > 0 else _get_ahead(1.0) - _get_ahead(0.0)
 		if not _has_ground(_flat(place), place.y):
@@ -276,9 +313,17 @@ func _get_corner_mps() -> float:
 				continue
 			if room < 0.0:
 				room = maxf(_get_width(_flat(place), before.normalized(), place.y) / 2.0 - 0.5, 0.4)
+			if profile.leans_on_walls and _has_wall(place, before.normalized()):
+				break
 			var radius := room / (1.0 - cos(minf(turn, PI / 2.0) / 2.0)) + (bend / turn if _is_dense else 0.0) * 0.5
-			slowest = minf(slowest, sqrt(profile.turn_mps2 * radius + 2.0 * BRAKING_MPS2 * maxf(ahead - 1.0, 0.0)))
+			slowest = minf(slowest, sqrt(profile.turn_mps2 * radius + 2.0 * profile.braking_mps2 * maxf(ahead - 1.0, 0.0)))
 	return slowest
+
+
+## A ball that does not turn here meets a wall, not the void.
+func _has_wall(place: Vector3, way: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(place, place + Vector3(way.x, 0.0, way.y) * WALL_REACH_M, 1, [_ball.get_rid()])
+	return not _ball.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func _get_caution() -> float:
@@ -325,14 +370,21 @@ func _sees_narrow(guess: Dictionary) -> bool:
 func _choose_target(guess: Dictionary) -> Vector2:
 	var hole := _find_hole(guess.place)
 	is_jumping = not hole.is_empty()
+	if _aims_at_mast():
+		return _flat(_path[-1])
 	if is_jumping and (hole.from_m < 6.0 or _is_line_on_ground(guess.place, _get_ahead(hole.from_m - 1.0), guess.y)):
 		return _get_ahead(hole.to_m + 1.0)
-	var far: float = (1.2 + 0.25 * guess.speed.length()) if is_narrow else (2.0 + 0.45 * guess.speed.length())
+	var far: float = (1.2 + 0.25 * guess.speed.length()) if is_narrow else (2.0 + profile.look_s * guess.speed.length())
 	for part: float in [1.0, 0.7, 0.45]:
 		var target := _get_ahead(far * part)
 		if _is_line_on_ground(guess.place, target, guess.y):
 			return target
 	return _get_ahead(far * 0.45)
+
+
+## The user looks at the mast from the last top, holes or not.
+func _aims_at_mast() -> bool:
+	return profile.has("side_part") and not is_coming_back and get_distance_to_end() < MAST_SEEN_M
 
 
 func _is_line_on_ground(from: Vector2, to: Vector2, y: float) -> bool:
@@ -371,7 +423,10 @@ func _put_finger() -> void:
 func _get_missing(guess: Dictionary) -> Vector2:
 	var way: Vector2 = (_choose_target(guess) - guess.place).normalized()
 	var wanted_mps: float = _dice.randfn(profile.flick_mps, profile.flick_spread_mps)
-	if is_jumping:
+	_is_straight = profile.has("straight_mps") and get_distance_to_end() > MAST_SEEN_M and _get_corner_mps() > profile.flick_mps
+	if _is_straight:
+		wanted_mps = profile.straight_mps
+	elif is_jumping:
 		wanted_mps = profile.jump_mps
 	else:
 		wanted_mps = minf(wanted_mps, _get_corner_mps())
@@ -383,17 +438,23 @@ func _get_missing(guess: Dictionary) -> Vector2:
 				wanted_mps *= ENTRY_PART
 		if _is_dense:
 			wanted_mps *= _get_caution()
-	var missing: Vector2 = (way * maxf(wanted_mps, 2.0) - guess.speed).rotated(guess.heading)
+	var lack: Vector2 = way * maxf(wanted_mps, 2.0) - guess.speed
+	if _aims_at_mast() and guess.speed.length() > _ball.settings.turn_full_from_mps:
+		# The ball takes a push from the side more strongly (turn_strength): the user corrects little here.
+		var along: Vector2 = lack.project(guess.speed)
+		lack = along + (lack - along) * profile.side_part
+	var missing: Vector2 = lack.rotated(guess.heading)
 	return missing.rotated(deg_to_rad(_dice.randfn(0.0, profile.aim_deg))) * maxf(0.2, _dice.randfn(1.0, profile.length_error))
 
 
 func _start_swipe(travel: Vector2) -> void:
-	travel = travel.limit_length(maxf(150.0, _dice.randfn(profile.longest_px, 70.0)))
+	var longest_px: float = profile.straight_px if _is_straight else profile.longest_px
+	travel = travel.limit_length(maxf(150.0, _dice.randfn(longest_px, profile.longest_spread_px)))
 	travel *= minf(1.0, minf(SCREEN_PX.x / maxf(absf(travel.x), 1.0), SCREEN_PX.y / maxf(absf(travel.y), 1.0)))
 	if travel.length() < (SMALLEST_FIX_PX if is_narrow or is_coming_back or _runs_to_void() else profile.shortest_px):
 		_rest = 4
 		return
-	var touches := clampi(roundi(profile.swipe_s * TOUCHES_PER_S * exp(_dice.randfn(0.0, 0.35))), 6, 24)
+	var touches := clampi(roundi(profile.swipe_s * TOUCHES_PER_S * exp(_dice.randfn(0.0, profile.swipe_spread))), 6, 24)
 	finger = _choose_finger_place(travel)
 	is_down = true
 	var done := 0.0

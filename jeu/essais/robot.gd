@@ -7,6 +7,7 @@
 extends Node3D
 
 const Thumb := preload("res://essais/joueur.gd")
+const Flights := preload("res://essais/vols.gd")
 const TICKS_PER_S := 120
 const TICKS_PER_TOUCH := 2  # a phone gives about 60 touch positions per second
 const GIVE_UP_S := 20.0  # no progress on the path: a player would start again
@@ -41,6 +42,7 @@ var _level: Level
 var _places := {}  # slice of the level -> the passage it belongs to
 var _passage := ""  # the last one whose floor was under the ball
 var _hole := ""  # the hole crossed since
+var _flights: Flights
 var _touched := {}  # the passages rolled on since the last return
 var _writes_trace := false
 var _changes := {}  # other values of the thumb (joueur.gd) or of the ball (conduite.tres), for this run only
@@ -91,6 +93,7 @@ var _mast_nearest := {}  # of this pass: distance, side, height, speed. Empty: t
 var _mast_farthest_m := 0.0  # since the last miss
 var _miss_tick := -9999
 var _must_notice_miss := false
+var _has_changed_way := false
 var _noted := {}
 var _totals := {}
 
@@ -135,12 +138,14 @@ func _begin() -> void:
 	_ball.wall_hit.connect(func(_place: Vector3, _normal: Vector3, _lost: float) -> void: _last_wall_tick = _tick)
 	if _level:
 		_read_level()
+		_flights = Flights.new(_level, get_tree().root.find_world_3d().direct_space_state, _ball)
 	_floors = _get_boxes("Terrain/Sols")
 	_walls = _get_boxes("Terrain/Murs") + _get_boxes("Terrain/Blocs")
 	_start = _ball.global_position
 	_before = _start
 	_tick = 0
 	_is_over = false
+	_has_changed_way = false
 	_was_down = false
 	_trace = {"session": "%s%d" % [_player_name, _seed], "kind": "trace", "largeur": 390, "hauteur": 700, "poses": [], "gestes": []}
 	_forget_pen(_start)
@@ -225,6 +230,11 @@ func _watch_passage(place: Vector3, is_on_floor: bool) -> void:
 		_touched[_passage] = true
 
 
+func _note_flight(flight: Dictionary) -> void:
+	if flight:
+		_note("vol", flight, _ball.global_position)
+
+
 func _forget_mast() -> void:
 	_mast_nearest = {}
 	_mast_farthest_m = 0.0
@@ -271,6 +281,11 @@ func _physics_process(_delta: float) -> void:
 	_watch()
 	# At each step, as the rules of the game do: a fast ball only brushes the mast for one or two of them.
 	if _level and _level.is_finished(_ball.global_position):
+		var flight := _flights.stop(_tick / float(TICKS_PER_S), _ball.global_position)  # it touches the mast in the air
+		if flight:
+			flight.tombe = false
+			flight.au_mat = true
+			_note_flight(flight)
 		_note("arrivee", {"duree": _tick / float(TICKS_PER_S), "mats_manques": _totals.mats_manques}, _ball.global_position)
 		_is_over = true
 		return
@@ -339,6 +354,11 @@ func _play() -> void:
 	if _must_notice_miss and _tick - _miss_tick >= _thumb.profile.reaction_s * TICKS_PER_S:
 		_must_notice_miss = false
 		_thumb.come_back_to_end()
+	# It wanted the shortcut and slid to the main road: it takes that one, as a player would.
+	if _through and not _has_changed_way and _thumb.is_panicking and _thumb.is_walled_off():
+		_has_changed_way = true
+		_thumb.change_path(_level.get_points(""))
+		_note("change_de_voie", {}, _ball.global_position)
 	if _path:
 		if not _level and _thumb.get_last_leg() and _thumb.get_distance_to_end() < REACHED_M:
 			_note("arrivee", {"duree": _tick / float(TICKS_PER_S)}, _ball.global_position)
@@ -408,6 +428,8 @@ func _watch() -> void:
 
 	if place.distance_to(_before) > 1.0:
 		_totals.chutes += 1
+		if _level:
+			_note_flight(_flights.stop(_tick / float(TICKS_PER_S), _before))
 		_note("chute", {"bord": _last_floor.get("name", "?"), "bx": _last_floor.get("x", 0.0), "bz": _last_floor.get("z", 0.0),
 			"bv": _last_floor.get("v", 0.0), "profondeur": _before.y, "duree": (_tick - int(_last_floor.get("tick", 0))) / float(TICKS_PER_S),
 			"depuis_retour": (_tick - _back_tick) / float(TICKS_PER_S), "doigt_pose": _thumb.is_down or not _swipe.is_empty()}, _before)
@@ -441,6 +463,7 @@ func _watch() -> void:
 	_watch_camera(place, speed, flat_mps)
 	if _level:
 		_watch_mast(place, flat_mps)
+		_note_flight(_flights.look(_tick / float(TICKS_PER_S), place, flat_mps))
 	if _tick % 60 == 0:
 		_note("ici", {"v": flat_mps, "cap": rad_to_deg(_camera.heading)}, place)
 	_before = place

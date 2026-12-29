@@ -1,4 +1,4 @@
-# Everything about one level and one road, in one command and under 5 minutes: the three players, the closed pits, a map.
+# Everything about one level and one road, in one command and under 5 minutes: the four players, the closed pits, the flights, a map.
 # python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json [raccourci] [--parties 24] [--sortie /tmp/mesure] [aim_deg=8 ...]
 # Writes FOLDER/mesure.md, FOLDER/carte.png and the games, one JSON line per event. Other arguments go to robot.gd.
 import argparse
@@ -14,17 +14,20 @@ import time
 from PIL import Image, ImageDraw, ImageFont
 
 GAME = Path(__file__).resolve().parents[1]
-PLAYERS = {"debutant": "débutant", "habitue": "habitué", "bon": "bon"}
+PLAYERS = {"debutant": "débutant", "habitue": "habitué", "bon": "bon", "rapide": "rapide"}
 PROGRAMS = 6  # the server is shared
 GAMES_PER_JOB = 2
 GAME_S = 180  # a game stops there
 LAST_START_S = 190  # no new job after that, so that all ends within 5 minutes
 STOP_S = 270
-ALERTS = ("coincee", "enfermee", "abandon", "bille_cachee", "saute_seule", "repart_seule", "trop_bas", "saut_de_place", "hors_du_sol_3s")
+FLIGHT_LONG_M = 10.0
+FLIGHT_HIGH_M = 1.0
+CUT_M = 5.0
+ALERTS = ("coincee", "enfermee", "abandon", "change_de_voie", "bille_cachee", "saute_seule", "repart_seule", "trop_bas", "saut_de_place", "hors_du_sol_3s")
 
 
 def run_all(copy: Path, folder: Path, level: str, road: str, games: int, others: list[str]) -> tuple[list[str], bool]:
-    """Plays in turns, one job of each player after the other: when time is short, all three lose as many games."""
+    """Plays in turns, one job of each player after the other: when time is short, all of them lose as many games."""
     began = time.monotonic()
     pits = folder / "creux.json"
     jobs = [("creux", ["res://essais/enfermee.tscn", "--", f"niveau={level}", f"sortie={pits}"])]
@@ -92,6 +95,43 @@ def count_missed(kinds: dict) -> dict[int, float]:
     return first
 
 
+def is_notable(flight: dict) -> bool:
+    """High, long, over a wall or a short cut: not the small hop at the top of every slope."""
+    return flight["haut"] >= FLIGHT_HIGH_M or flight["metres"] >= FLIGHT_LONG_M or bool(flight["murs"]) or get_saved(flight) >= CUT_M
+
+
+def get_saved(flight: dict) -> float:
+    """Metres of road that the ball did not have to roll. A flight that ends in a fall saves nothing."""
+    return 0.0 if flight["tombe"] else flight["chemin_m"] - flight["metres"]
+
+
+def tell_flights(plays: dict, shape: dict) -> list[str]:
+    """Facts, by the place where the ball leaves the ground."""
+    order = {point["passage"]: rank for rank, point in enumerate(point for road in shape["chemins"] for point in road["points"])}
+    places = defaultdict(lambda: defaultdict(list))
+    for player in PLAYERS:
+        for flight in plays[player]["vol"]:
+            if is_notable(flight):
+                places[flight["de"]][player].append(flight)
+    lines = ["", f"Vols (plus de {FLIGHT_LONG_M:.0f} m de long ou {FLIGHT_HIGH_M:.0f} m de haut, par-dessus un mur, ou {CUT_M:.0f} m de chemin gagnés). Des faits, pas des défauts. Parties où c'est arrivé, puis vols finis par une chute :", "",
+        "| Décolle de | " + " | ".join(PLAYERS.values()) + " | le plus long | le plus haut | par-dessus le mur de | chemin gagné, au plus | relais manqués |", "|---" * (len(PLAYERS) + 6) + "|"]
+    for place in sorted(places, key=lambda name: order.get(name, 999)):
+        flights = [flight for player in PLAYERS for flight in places[place][player]]
+        cells = []
+        for player in PLAYERS:
+            mine = places[place][player]
+            fallen = sum(flight["tombe"] for flight in mine)
+            cells.append((f"{len({flight['graine'] for flight in mine})}" + (f" ({fallen} chutes)" if fallen else "")) if mine else "–")
+        walls = Counter(name for flight in flights for name in {wall["mur"] for wall in flight["murs"]})
+        relays = Counter(name for flight in flights if not flight["tombe"] for name in flight["relais_manques"])
+        longest = max(flights, key=lambda flight: flight["metres"])
+        best = max(flights, key=get_saved)
+        cut = f"{get_saved(best):.0f} m, vers {best['a']} (graine {best['graine']}, {best['t0']} s)" if get_saved(best) >= CUT_M else "–"
+        tell = lambda counts: ", ".join(f"{name} x{count}" for name, count in counts.most_common(3)) or "–"
+        lines.append(f"| {place} | " + " | ".join(cells) + f" | {longest['metres']:.0f} m, {longest['duree_vol']:.1f} s | {max(flight['haut'] for flight in flights):.1f} m | {tell(walls)} | {cut} | {tell(relays)} |")
+    return lines
+
+
 def middle(values: list[float]) -> str:
     values = sorted(values)
     return f"{values[0]:.0f} / {values[len(values) // 2]:.0f} / {values[-1]:.0f}" if values else "–"
@@ -130,6 +170,9 @@ def draw(folder: Path, shape: dict, plays: dict, pits: list) -> None:
         pen.line([at(*place) for place in shape["trajet"]], fill=(255, 255, 255), width=2)
         for event in kinds["ici"]:
             spot(event["x"], event["z"], 1.5, (30, 90, 200, 70))
+        for flight in kinds["vol"]:
+            if is_notable(flight) and not flight["tombe"]:
+                pen.line((at(flight["dx"], flight["dz"]), at(flight["ax"], flight["az"])), fill=(0, 170, 190, 110), width=2)
         labels = []
         for road in shape["chemins"]:
             for point in road["points"]:
@@ -169,7 +212,7 @@ def draw(folder: Path, shape: dict, plays: dict, pits: list) -> None:
             pen.rectangle((box[0] - 2, box[1] - 1, box[2] + 2, box[3] + 1), fill=(25, 30, 45, 215))
             pen.line((at(point["x"], point["z"]), (box[0] - 2, (box[1] + box[3]) / 2)), fill=(*color, 110))
             pen.text((u, v), text, fill=color, font=font)
-    pen.text((10, high + 36), "Rouge : dernier sol touché avant une chute. Orange : bille coincée ou abandon. Jaune : mât manqué. Violet : creux fermé. Bleu : trajets. Vert : départ, relais, mât. "
+    pen.text((10, high + 36), "Rouge : dernier sol touché avant une chute. Orange : bille coincée ou abandon. Jaune : mât manqué. Violet : creux fermé. Bleu : trajets. Turquoise : vols. Vert : départ, relais, mât. "
         "À côté d'un nom : chutes / passages.", fill="white", font=font)
     image.save(folder / "carte.png")
 
@@ -181,10 +224,14 @@ def write(folder: Path, title: str, shape: dict, plays: dict, pits: list | None,
         lines.append(f"| {label} | " + " | ".join(str(tell(plays[player])) for player in PLAYERS) + " |")
 
     row("arrivées / parties", lambda k: f"{len(k['arrivee'])} / {len(k['partie'])}")
-    row(f"temps à l'arrivée, chutes comprises : le plus court / milieu / le plus long (s)", lambda k: middle([e["duree"] for e in k["arrivee"]]))
+    row("temps à l'arrivée, chutes comprises : le plus court / milieu / le plus long (s)", lambda k: middle([e["duree"] for e in k["arrivee"]]))
     row("arrivées sans une chute", lambda k: len({e["graine"] for e in k["arrivee"]} - {e["graine"] for e in k["chute"]}))
+    for mps in (10, 16):
+        row(f"temps au-dessus de {mps} m/s", lambda k: f"{100 * sum(e['v'] > mps for e in k['ici']) / max(len(k['ici']), 1):.0f} %")
+    row("vitesse la plus haute (m/s)", lambda k: f"{max((e['v'] for e in k['ici']), default=0):.0f}")
     row("chutes par partie", lambda k: f"{len(k['chute']) / max(len(k['partie']), 1):.1f}")
     row("mât touché du premier coup / parties arrivées", lambda k: f"{len({e['graine'] for e in k['arrivee']} - set(count_missed(k)))} / {len(k['arrivee'])}")
+    row("mât touché en plein vol", lambda k: sum(bool(f.get("au_mat")) for f in k["vol"]))
     row("mâts manqués (passages à côté), en tout", lambda k: len(k["mat_manque"]))
     row("du premier mât manqué à l'arrivée (s)", lambda k: middle([e["duree"] - count_missed(k)[e["graine"]] for e in k["arrivee"] if e["graine"] in count_missed(k)]))
     row("chutes après un mât manqué", lambda k: sum(e["t"] > count_missed(k).get(e["graine"], 1e9) for e in k["chute"]))
@@ -201,6 +248,7 @@ def write(folder: Path, title: str, shape: dict, plays: dict, pits: list | None,
             if name not in seen and any(all_ for _, all_ in tries):
                 seen.add(name)
                 lines.append(f"| {name} | {point['metre']:.0f} | " + " | ".join(f"{falls} / {all_} ({100 * falls / all_:.0f} %)" if all_ else "–" for falls, all_ in tries) + " |")
+    lines += tell_flights(plays, shape)
     lines.append("")
     for player, label in PLAYERS.items():
         for kind in ("coincee", "enfermee", "abandon", "trop_bas", "saut_de_place"):

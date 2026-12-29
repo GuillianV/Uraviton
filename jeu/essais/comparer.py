@@ -9,7 +9,7 @@ from pathlib import Path
 
 TRACES = Path("/avis/traces.jsonl")
 LONG_S = 0.5
-FALL_JUMP_M = 1.8  # in 0.1 s: faster than any roll, so it is the return to the start
+FALL_JUMP_MPS = 45.0  # faster than any ball (35 at most): it is the return to the start
 
 
 def rows(values: list[float], size: int) -> list[list[float]]:
@@ -88,7 +88,7 @@ def measure(games: list[tuple[list, list]]) -> dict[str, str]:
         was_near_s = -9.0
         for old, new in zip(poses, poses[1:]):
             step = math.dist(old[1:4], new[1:4])
-            if step > FALL_JUMP_M:
+            if step > FALL_JUMP_MPS * max(new[0] - old[0], 0.05):
                 falls += 1
                 plank_falls += old[0] - was_near_s < 1.5
                 entered_z = None
@@ -115,6 +115,8 @@ def measure(games: list[tuple[list, list]]) -> dict[str, str]:
         "vitesse moyenne (m/s)": f"{sum(speeds) / len(speeds):.1f}",
         "vitesse, quarts (m/s)": three(speeds, 1),
         "temps au-dessus de 10 m/s": f"{100 * sum(v > 10 for v in speeds) / len(speeds):.0f} %",
+        "temps au-dessus de 16 m/s": f"{100 * sum(v > 16 for v in speeds) / len(speeds):.0f} %",
+        "vitesse la plus haute (m/s)": f"{share(speeds, 0.995):.1f}",
         "temps sous 2 m/s": f"{100 * sum(v < 2 for v in speeds) / len(speeds):.0f} %",
         "gestes par seconde": f"{len(durations) / seconds:.2f}",
         "longueur d'un geste, quarts (px)": three(lengths, 0),
