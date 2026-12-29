@@ -82,3 +82,6 @@
 - Clôtures du trou jaune reçues (40f6229), M035 et M034 pas encore rendues.
 - M034 rendue (14:59 UTC), regardée moi-même avec les clôtures : le vide du trou jaune se lit dès le choix. decor.py « DECOR BON », verifier passe sur fb984b5. M036 donnée au juge (second et dernier passage). S'il dit prêt : navigateur, puis publier aussitôt.
 - M035 rendue (15:02 UTC), 17060cb = état à publier. Reste M036.
+- M036 rendue (15:11 UTC), juge : PRÊT. v004 PUBLIÉE le 29/12/2026 à 15:13 UTC (jeu de 17060cb), image de publication regardée. Question posée : passage trop dur, trop long, ou pas compris ?
+- M037 donnée à l'artiste (15:14 UTC) : île, première moitié, terrain et modèles dans une scène à part, un seul passage habillé, pas branchée. Les autres postes restent au repos jusqu'à l'avis.
+- À l'avis v4 : `rejeu liste` puis `voir` ; regarder d'abord le petit trou, le détour, le bord du vide (réserves du juge), le premier geste (devine-t-on qu'il faut glisser ?), la durée ; puis les lignes `images` de /avis/parties.jsonl AVANT de donner le remplissage de l'île.

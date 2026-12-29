@@ -2,7 +2,7 @@
 
 **Le jeu.** On pousse une bille au doigt, vue de derrière, sur un chemin suspendu fait de matières qu'on reconnaît. On va du départ à l'arrivée le plus vite possible, sans tomber. Un pouce, un téléphone tenu debout, un simple lien.
 
-## Version 4 : une première partie jouable
+## Version 4 : une première partie jouable, publiée le 29/12 à 15:13 UTC, avis attendu
 **Un seul niveau, le tutoriel.** Le lien s'ouvre sur la bille au départ, chrono à 0. Il part à la première poussée. On touche le mât du drapeau, on voit son temps, un appui et on recommence. Rien d'autre.
 
 **Il montre tout ce que la bille sait faire**, une chose à la fois, sans texte indispensable : pousser, tourner, freiner, prendre de l'élan, rebondir, sauter, tenir sur un passage étroit, revenir vers soi (la caméra se retourne). Chaque chose est d'abord vue sans danger, puis avec un risque ; les dernières se mélangent. 45 à 60 s pour quelqu'un qui le connaît (supposé, à mesurer). Un chemin sûr, et un raccourci risqué par un saut.
@@ -12,8 +12,8 @@
 2. Parcours en formes simples (niveaux), règles et branchement (développeur), style et objets Blender (artiste).
 3. Robot (testeur), puis juge, deux passages au plus.
 4. Sols naturels, mât d'arrivée, objets naturels qui guident (artiste, développeur), pendant que le parcours se finit.
-5. **Publier dès que le parcours se finit et que le juge le dit prêt.** La forme du sol ne bouge plus.
-6. **Version 5 : l'île.** Le chemin est posé dans une petite île décorée, avec un ravin là où l'on tombe, le plus souvent. De l'eau plus rarement, seulement là où il y a vraiment de l'eau : une rivière, un petit lac (choix de l'utilisateur, 13:51 UTC). Décor un cran plus détaillé, d'après son style (`/ressources/kaykit`, `style-qualitatif.md`) : sapins et chênes tirés d'`arbres_v2`, sous 5 000 triangles chacun, rochers avec mousse, souches et bois mort, herbes hautes, fougères, quelques ruines allégées ; peu de modèles, répétés et variés. Le terrain et les modèles se font pendant que l'utilisateur joue ; **on ne remplit l'île qu'après avoir lu les images par seconde de sa partie en version 4**.
+5. Publiée : le juge la dit prête, second passage. La forme du sol ne bouge plus sans avis de l'utilisateur.
+6. **Version 5 : l'île.** Le chemin est posé dans une petite île décorée, avec un ravin là où l'on tombe, le plus souvent. De l'eau plus rarement, seulement là où il y a vraiment de l'eau : une rivière, un petit lac (choix de l'utilisateur, 13:51 UTC). Décor un cran plus détaillé, d'après son style (`/ressources/kaykit`, `style-qualitatif.md`) : sapins et chênes tirés d'`arbres_v2`, sous 5 000 triangles chacun, rochers avec mousse, souches et bois mort, herbes hautes, fougères, quelques ruines allégées ; peu de modèles, répétés et variés. Le terrain et les modèles se font pendant que l'utilisateur joue, dans une scène à part (M037) ; **on ne remplit l'île qu'après avoir lu les images par seconde de sa partie en version 4**.
 
 ## Règles du niveau
 - **Aucun piège** : partout où la bille peut se poser, on revient au chemin avec des gestes, ou bien c'est une chute. Aucun creux fermé.
@@ -62,7 +62,8 @@ Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en q
 ## Suppositions à vérifier sur son téléphone
 - Ses réglages, choisis sur un terrain d'essai, conviennent aussi dans un niveau.
 - Une bille longue à arrêter (8,4 m depuis 8 m/s) ne rend pas le niveau trop dur : chemins larges d'abord.
-- Le tutoriel se comprend sans texte.
+- Le tutoriel se comprend sans texte, et un nouveau joueur devine qu'il faut glisser le doigt.
+- Trois réserves du juge, à regarder d'abord dans sa partie : le petit trou se voit 0,1 à 0,2 s avant ; le détour, le passage le plus plat, prend un cinquième du temps ; rien n'oblige à freiner avant le bord du vide.
 - Après un demi-tour de la caméra, une pause de plus de 0,35 s fait qu'un geste vers soi freine. Il ne s'en est pas plaint.
 
 ## Coupé
