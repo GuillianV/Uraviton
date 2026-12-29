@@ -1,4 +1,4 @@
-# Puts the things on the island: clusters along the paths, the signs of the turns and of the choice, a broken fence on each side of every hole.
+# Puts the things on the island: clusters along the paths, the signs of the turns and of the choice, a broken fence behind each side of every hole.
 # Everything is told from the path (name of a point, metres along it, metres out), so it follows the level. Run ile_terrain.gd before.
 # A thing that would hide the ball or the way, touch the path, or stand on nothing is moved outwards, then left out: the list at the end says so.
 # Writes res://art/ile/decor.json, read by ile.gd. python espace/artiste/ile.py refaire does both scripts, then measures.
@@ -7,7 +7,7 @@ extends SceneTree
 const LEVEL := "res://niveaux/tutoriel.json"
 const TARGET := "res://art/ile/decor.json"
 const SEED := 11
-const SUNK_M := 0.04
+const SUNK_M := 0.1
 const NEAR_M := 0.4  # from the outside of a path
 const STEEPEST_M := 0.55  # between the lowest and the highest ground under a foot
 const PUSH_M: Array[float] = [0.0, 1.5, 3.0, 4.5, 6.0]
@@ -42,6 +42,9 @@ const SIGNS: Array[Array] = [
 	[0, "bord du vide", 18.8, -2.0, "objets/cloture", 0.0, 1.1], [0, "bord du vide", 18.8, -5.5, "objets/cloture", 0.0, 1.1], [0, "bord du vide", 19.2, 1.2, "objets/fleurs", 0.0, 1.2],
 	[0, "virage gauche", 7.4, 1.9, "objets/cloture", 0.0, 1.15], [0, "virage gauche", 7.4, -1.8, "objets/cloture", 0.0, 1.15], [0, "virage gauche", 7.6, -5.0, "objets/fleurs", 0.0, 1.2],
 	[0, "virage gauche", 12.0, 3.0, "objets/chene", 40.0, 1.2], [0, "virage gauche", 13.0, -3.4, "objets/sapin", 0.0, 1.3], [0, "virage gauche", 10.4, 0.0, "objets/buisson", 0.0, 1.0],
+	# The choice: flowers towards the safe way, a fence between the two.
+	[0, "detour 1", -3.9, -7.2, "objets/fleurs", 80.0, 1.4], [0, "detour 1", -7.1, -7.3, "objets/fleurs", 100.0, 1.4], [0, "detour 1", -10.3, -7.2, "objets/fleurs", 80.0, 1.4],
+	[0, "detour 1", 11.3, 0.6, "objets/cloture", -48.0, 1.2], [0, "detour 1", 13.9, -2.2, "objets/cloture", -48.0, 1.2],
 	# The pocket: the way comes back.
 	[0, "rebond", 9.6, 1.8, "objets/cloture", 0.0, 1.15], [0, "rebond", 9.6, -1.8, "objets/cloture", 0.0, 1.15], [0, "rebond", 9.6, -5.4, "objets/cloture", 0.0, 1.15],
 	[0, "rebond", 9.6, -9.0, "objets/fleurs", 0.0, 1.3],
@@ -53,21 +56,18 @@ const SIGNS: Array[Array] = [
 	[0, "detour 3", 12.4, 1.8, "objets/cloture", 0.0, 1.2], [0, "detour 3", 12.4, -1.9, "objets/cloture", 0.0, 1.2], [0, "detour 3", 12.6, -5.2, "objets/fleurs", 0.0, 1.3],
 	[0, "detour 3", 17.0, 2.0, "objets/sapin", 0.0, 1.4], [0, "detour 3", 18.0, -3.6, "objets/chene", 100.0, 1.2],
 	# Behind the mast's place, on both sides: nothing behind the mast itself.
-	[0, "arrivee", 25.0, 10.5, "ile/sapin_touffu", 0.0, 1.0], [0, "arrivee", 28.0, 14.5, "objets/sapin", 0.0, 1.3], [0, "arrivee", 22.0, 13.0, "ile/rocher_mousse", 60.0, 0.9],
+	[0, "arrivee", 25.0, 10.5, "ile/sapin_touffu", 0.0, 1.0], [0, "arrivee", 28.0, 14.5, "objets/sapin", 0.0, 1.3], [0, "arrivee", 19.0, 11.5, "ile/rocher_mousse", 60.0, 0.9],
 	[0, "arrivee", 27.0, -11.5, "objets/chene", 20.0, 1.3], [0, "arrivee", 24.0, -14.5, "objets/buisson", 0.0, 1.1], [0, "arrivee", 30.0, -7.5, "objets/sapin", 0.0, 1.1],
 ]
-## Rocks in the ravine that carry a sign: the same, then half their size, metres under the path, and what stands there [file, right, ahead, degrees, size].
-const ROCKS: Array[Array] = [
-	# The choice: flowers towards the safe way, a fence between the two.
-	[0, "detour 1", -7.2, -7.1, Vector2(1.7, 5.4), 0.0, 0.3, [["objets/fleurs", 0.0, 3.2, 80.0, 1.4], ["objets/fleurs", -0.1, 0.0, 100.0, 1.4], ["objets/fleurs", 0.0, -3.2, 80.0, 1.4]]],
-	[0, "detour 1", 12.4, -0.6, Vector2(6.0, 2.3), -48.0, 0.2, [["objets/cloture", 1.6, 0.1, 0.0, 1.2], ["objets/cloture", -2.2, 0.1, 0.0, 1.2], ["objets/fleurs", -4.9, 0.0, 0.0, 1.2]]],
-]
-## [road, the lip of the hole, metres from the edge to the middle of the rock, half its size, metres before the lip, metres under it, size of the fence, metres from the edge to it]
+## The two sides of each hole, on the far bank of its gash, so that the gash stays open before the eye:
+## [road, the lip, metres from the middle of the path on the left, on the right, size]
 const HOLES: Array[Array] = [
-	[0, "petit trou", 3.3, Vector2(2.5, 1.5), 0.67, 0.45, 1.0, 3.0],
-	[1, "trou jaune", 3.3, Vector2(2.4, 1.3), 1.2, 0.45, 1.1, 3.2],
-	[0, "grand trou", 4.1, Vector2(3.3, 1.6), 0.8, 0.65, 1.1, 3.5],
+	[0, "planche ouverte", 5.2, 5.2, 1.1],
+	[0, "petit trou", 8.0, 8.0, 1.1],
+	[1, "trou jaune", 7.4, 7.4, 1.1],
+	[0, "grand trou", 11.5, 11.5, 1.2],
 ]
+const BANK_M := 0.9  # from the edge of the gash to the fence
 
 var _level: Level
 var _looks: RefCounted
@@ -76,7 +76,6 @@ var _water: TriangleMesh
 var _models := {}  # file -> {mesh, some of its points, reach, solid, foot}
 var _dice := RandomNumberGenerator.new()
 var _things: Array = []
-var _rocks: Array = []
 var _left_out := PackedStringArray()
 var _moved := 0
 
@@ -92,17 +91,15 @@ func _init() -> void:
 		else:
 			_ground.append(piece.mesh.generate_triangle_mesh())
 	land.free()
+	for row in HOLES:
+		_put_fences(row)
 	for row in SIGNS:
 		var frame := _get_arrival(row[0], row[1])
 		_put(row[4], frame * Vector3(row[3], 0.0, -row[2]), -frame.basis.z, _get_degrees(frame) + row[5], row[6], "%s : signe" % row[1])
 	for row in CLUSTERS:
 		_put_cluster(row)
-	for row in ROCKS:
-		_put_rock(row)
-	for row in HOLES:
-		_put_fences(row)
-	FileAccess.open(TARGET, FileAccess.WRITE).store_string(JSON.stringify({"objets": _things, "rochers": _rocks}, "", false).replace("],[\"", "],\n[\"") + "\n")
-	print("DECOR %d objets posés, dont %d poussés vers le dehors, %d rochers ; %d laissés de côté" % [_things.size(), _moved, _rocks.size(), _left_out.size()])
+	FileAccess.open(TARGET, FileAccess.WRITE).store_string(JSON.stringify({"objets": _things}, "", false).replace("],[\"", "],\n[\"") + "\n")
+	print("DECOR %d objets posés, dont %d poussés vers le dehors ; %d laissés de côté" % [_things.size(), _moved, _left_out.size()])
 	for text in _left_out:
 		print("DECOR laissé : " + text)
 	_level.free()
@@ -167,7 +164,7 @@ func _settle(thing: Array) -> String:
 	place = load("res://art/ile.gd").get_place(thing)
 	if _looks.find_gap(place * (model.some as PackedVector3Array), place.origin, model.reach * thing[3]) < NEAR_M:
 		return "trop près du chemin"
-	if _looks.is_in_flight(model.mesh, place):
+	if "cassee" not in thing[0] and _looks.is_in_flight(model.mesh, place):  # the signs of the yellow hole stay
 		return "dans le couloir du grand vol"
 	for other: Array in _things:
 		if _is_big(thing[0]) and _is_big(other[0]) and Vector2(other[1][0] - thing[1][0], other[1][2] - thing[1][2]).length() < 2.4:
@@ -212,33 +209,34 @@ func _find_ground(at: Vector3) -> float:
 	return highest
 
 
-# --- Rocks in the ravine
-
-func _add_rock(middle: Vector3, half: Vector2, degrees: float, things: Array) -> void:
-	_rocks.append([[snappedf(middle.x, 0.01), snappedf(middle.y, 0.01), snappedf(middle.z, 0.01)], [half.x, half.y], snappedf(degrees, 0.1), things])
-
-
-func _put_rock(row: Array) -> void:
-	var frame := _get_arrival(row[0], row[1])
-	var middle: Vector3 = frame * Vector3(row[3], -row[6], -row[2])
-	var degrees: float = _get_degrees(frame) + row[5]
-	var turned := Transform3D(Basis(Vector3.UP, deg_to_rad(degrees)), middle)
-	var things: Array = []
-	for part: Array in row[7]:
-		things.append(_stand(part[0], turned * Vector3(part[1], 0.0, -part[2]), degrees + part[3], part[4]))
-	_add_rock(middle, row[4], degrees, things)
-
+# --- Holes
 
 func _put_fences(row: Array) -> void:
 	var road := _level.roads[row[0]]
 	var lip := road.points[road.find_point(row[1])]
 	var slice := road.slices[road.find_slice(lip.at_m - 0.6)]
-	var top: Vector3 = Vector3(lip.en[0], lip.en[1] - row[5], lip.en[2]) - slice.way * row[4]
 	var degrees := rad_to_deg(slice.get_heading())
 	for side: float in [-1.0, 1.0]:
-		var fence := _stand("objets/cloture_cassee", top + slice.right * side * (slice.half_m + row[7]), degrees + (0.0 if side < 0.0 else 180.0), row[6])
-		_add_rock(top + slice.right * side * (slice.half_m + row[2]), row[3], degrees, [fence])
+		var problem := ""
+		for step in 60:  # the nearest place that suits: farther behind the gash, then farther from the path
+			var at := _find_far_bank(Vector3(lip.en[0], 0.0, lip.en[2]), slice, side * (row[2 if side < 0.0 else 3] + 0.5 * (step / 6)))
+			at += slice.way * (BANK_M + 0.5 * (step % 6))
+			var thing := ["objets/cloture_cassee", [snappedf(at.x, 0.1), 0.0, snappedf(at.z, 0.1)], snappedf(fposmod(degrees + (0.0 if side < 0.0 else 180.0), 360.0), 1.0), row[4]]
+			problem = _settle(thing)
+			if not problem:
+				_things.append(thing)
+				break
+		if problem:
+			_left_out.append("%s : trou, cloture_cassee (%s)" % [row[1], problem])
 
 
-func _stand(file: String, at: Vector3, degrees: float, size: float) -> Array:
-	return [file, [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01)], snappedf(degrees, 0.1), size]
+## Straight ahead from beside the lip: over the gash, to the lawn behind it.
+func _find_far_bank(lip: Vector3, slice: LevelRoad.Slice, aside: float) -> Vector3:
+	var at := lip + slice.right * aside
+	var was_in := false
+	for i in 240:
+		var is_in := _find_ground(at + slice.way * 0.1 * i) < -3.0
+		if was_in and not is_in:
+			return at + slice.way * 0.1 * i
+		was_in = is_in
+	return at

@@ -17,7 +17,9 @@ Le nom est celui du fichier et du niveau, gardé du prototype ; le dessin est na
 | granit | **dalles de pierre dans l'herbe** | 74 | 83 | sol dur, murs du fond, gros blocs |
 | plastique | **sable jaune**, vagues | 88 | 92 | le tremplin du raccourci, et lui seul : il attire l'oeil |
 | pelouse de l'île | vert sombre, sans bandes | 60 | 73 | autour du chemin : **on ne roule pas dessus** |
-| terre | brune, en couches | 49 | 67 | les parois des entailles, plus sombres au fond, et la falaise de la côte |
+| terre | brune, en couches | 49 | 67 | la falaise de la côte, et elle seule |
+| entaille | haut net et clair, puis brun de plus en plus sombre, **sans couches** | pas mesurée | | les trous : la profondeur se lit par le noir du fond |
+| roche | deux gris-beige chauds, en bandes | pas mesurée | | les petites marches, loin du chemin ; jamais blanche |
 | eau | **turquoise à plat**, plus clair au bord | pas mesurée | | le lac, et la mer tout autour, plus foncée au large : jamais dans un trou |
 | sable | crème | pas mesurée | | la plage, et elle seule |
 | vide | bleu de nuit | 12 près, 39 loin | 45, 61 | la version publiée, sans île ; il disparaît avec elle |

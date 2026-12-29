@@ -42,3 +42,7 @@
 - 29/12/2026, M048 : une seule île, terrain nu. Tout est dans `docs/artiste/ile.md`. `ile_terrain.gd` est réécrit : des points, une seule triangulation, la hauteur de la pelouse tirée par le chemin. Le décor de M043 n'est plus lu.
 - `regarder.py` veut la scène entière (`res://vitrines/ile.tscn`) : avec un nom faux il montre le jeu publié sans rien dire. Une place `a=` par seconde : instants 0.5,1.5,2.5.
 - Défauts trouvés en regardant : entailles trop étroites, le trou ne se voyait pas venir ; côte trop découpée ; pelouse qui descendait jusqu'au sable dans les coins de la côte.
+- 29/12/2026, M051 : île habillée, aspérités, trous plus profonds. Tout est dans `docs/artiste/ile.md`.
+- Défauts trouvés en regardant : marches de roche prises dans la triangulation = éclats, les faire en pièce à part ; marche ronde et plate = soucoupe, la fondre dans la pelouse par derrière ; roche à l'ombre = ardoise bleue, redresser la normale dans `ile.gdshader`.
+- Une marche trop près de la côte ou d'une entaille dépasse dans le vide : `ile.py` mesure son pied. La pousser vers le chemin peut la faire tomber dans l'entaille voisine.
+- La planche ne se voit qu'à 18 m : 30 m avant, on est dans le virage.

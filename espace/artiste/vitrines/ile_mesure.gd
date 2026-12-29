@@ -4,10 +4,12 @@
 extends Node3D
 
 const NEAR_M := 0.3
+const CALM_M := 6.0  # farther from the path than this, the land may go up a little: 0.3 m for each metre
 
 var _level: Level
 var _looks: RefCounted
 var _ground: Array[TriangleMesh] = []
+var _rocks: TriangleMesh  # steps of rock laid over the lawn
 var _wrong := 0
 
 
@@ -17,10 +19,8 @@ func _ready() -> void:
 	_looks = load("res://ile_regards.gd").new(_level)
 	var island: Node3D = load("res://art/ile.tscn").instantiate()
 	add_child(island)
-	var places: Dictionary = island.read() if island.has_method("read") else {"objets": [], "rochers": []}  # the bare land
+	var places: Dictionary = island.read() if island.has_method("read") else {"objets": []}  # the bare land
 	var things: Array = places.objets.duplicate()
-	for rock: Array in places.rochers:
-		things.append_array(rock[3])
 	var solids: Array[Dictionary] = []  # name, mesh to look through, where it stands
 	var triangles := 0
 	var shown := 0
@@ -31,6 +31,8 @@ func _ready() -> void:
 			var solid: TriangleMesh = look.mesh.generate_triangle_mesh()
 			if look.name.begins_with("Terrain"):
 				_ground.append(solid)
+			if look.name == "TerrainRochers":
+				_rocks = solid
 			solids.append({"name": look.name, "mesh": look.mesh, "solid": solid, "at": look.global_transform})
 			triangles += look.mesh.get_faces().size() / 3
 		elif look is MultiMeshInstance3D:
@@ -120,7 +122,7 @@ func _is_floor_near(spot: Vector3) -> bool:
 	return _level.roads.any(func(road: LevelRoad) -> bool: return road.slices.any(func(slice: LevelRoad.Slice) -> bool: return slice.has_floor and slice.place.distance_to(spot) < 1.5))
 
 
-## The land is one single piece. Beside the path it is never higher than the nearest floor: no hill in a flight, none before the eye.
+## The land is one single piece. Beside the path it is never higher than the nearest floor; farther, knolls are small. Whether they hide the way is measured with the looks.
 func _measure_land() -> void:
 	var piece_of := {}  # corner -> next corner of its piece
 	var find := func(corner: Vector3) -> Vector3:
@@ -131,13 +133,21 @@ func _measure_land() -> void:
 	var highest := -INF
 	var where := Vector3.ZERO
 	var spots := {}
+	var edges := {}  # of the steps of rock -> how many faces hold it
 	for land in _ground:
 		var faces := land.get_faces()
 		for i in range(0, faces.size(), 3):
+			if absf((faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized().y) < 0.001:
+				continue  # hung straight down on the side of the path, beside a gash: not land
 			for k in 3:
 				var corner := faces[i + k].snappedf(0.01)
-				piece_of.get_or_add(corner, corner)
 				spots[corner] = true
+				if land == _rocks:
+					var ends := [corner, faces[i + (k + 1) % 3].snappedf(0.01)]
+					ends.sort()
+					edges[ends] = edges.get(ends, 0) + 1
+					continue
+				piece_of.get_or_add(corner, corner)
 				piece_of[find.call(corner)] = find.call(faces[i].snappedf(0.01))
 	var pieces := {}
 	for corner: Vector3 in piece_of:
@@ -155,11 +165,20 @@ func _measure_land() -> void:
 		for near in floors:
 			if near.x < nearest + 1.0:  # a high lip and a low landing are neighbours
 				floor_y = maxf(floor_y, near.y)
-		if spot.y - floor_y > highest:
-			highest = spot.y - floor_y
+		var over := spot.y - floor_y - 0.3 * maxf(nearest - CALM_M, 0.0)
+		if over > highest:
+			highest = over
 			where = spot
-	print("SOL terre en %d morceau(x) ; au plus haut, %.2f m par rapport au chemin le plus proche, en %s" % [pieces.size(), highest, where.round()])
-	if pieces.size() != 1 or highest > 0.3:
+	print("SOL terre en %d morceau(x) ; au plus haut, %.2f m par rapport à ce qui est permis (le chemin le plus proche ; à plus de 6 m, 0,3 m de plus par mètre), en %s" % [pieces.size(), highest, where.round()])
+	var least := INF  # an open edge is a foot: under the lawn
+	for ends: Array in edges:
+		if edges[ends] == 1:
+			for end: Vector3 in ends:
+				if _get_ground(end) - end.y < least:
+					least = _get_ground(end) - end.y
+					where = end
+	print("SOL marches de roche : pied à %.2f m au moins sous la pelouse, en %s" % [least, where.round()])
+	if least < 0.1 or pieces.size() != 1 or highest > 0.3:
 		_wrong += 1
 
 

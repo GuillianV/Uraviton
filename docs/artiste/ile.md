@@ -1,57 +1,54 @@
-# L'île (M048 : une seule île, terrain nu)
-`jeu/art/ile.tscn` : aujourd'hui **le terrain, le lac et la mer, sans décor**. Le jeu ne la charge pas. Quatre images : `docs/artiste/ile/`.
+# L'île (M048 : une seule île ; M051 : habillée, avec plus d'aspérités)
+`jeu/art/ile.tscn` : le terrain, le lac, la mer et le décor. Le jeu ne la charge pas encore. Cinq images : `docs/artiste/ile/`.
 
 La première île (M037, M043) est refusée par l'utilisateur : le chemin y flottait entre des mini-îles. Maintenant le chemin est incrusté dans une seule île, d'un seul morceau.
 
 ## Si le tracé bouge
 ```
-godot --headless --path jeu --script "$PWD/docs/artiste/modeles/ile_terrain.gd"   # le terrain, 3 s
-python espace/artiste/ile.py           # contacts, vue cachée, pelouse, un seul morceau
+python espace/artiste/ile.py refaire   # le terrain, le décor, puis contacts, vue cachée, pelouse, un seul morceau
 python espace/artiste/compter.py       # triangles par image à 117 endroits
 ```
 Tout se place par rapport aux points nommés du tracé (« bord du vide 2 », « petit trou »...) : si un point change de nom, corriger les tables.
 
 ## Terrain et eau
-`docs/artiste/modeles/ile_terrain.gd` : 10 008 triangles en 8 morceaux, 166 Ko avec l'eau, sans ombre portée ni contact.
-- **La pelouse part du bord du chemin**, 0,13 m sous lui au plus près, des deux côtés. Un chemin haut tire la terre à lui : le belvédère, la grande montée, le sommet et les tremplins sont des collines. Plus loin, la pelouse ne fait que des creux, jamais de bosse au-dessus du chemin.
-- **Cinq entailles**, et elles seules : table `GASHES` (contour en mètres, vu par la bille qui arrive). Parois et fond de terre brune. Elles sont larges de chaque côté du chemin et commencent avant la lèvre : à 30 m/s, c'est par les côtés qu'on voit un trou.
+`docs/artiste/modeles/ile_terrain.gd` : 10 769 triangles en 9 morceaux, 186 Ko avec l'eau, sans ombre portée ni contact.
+- **La pelouse part du bord du chemin**, 0,13 m sous lui au plus près, des deux côtés. Un chemin haut tire la terre à lui : le belvédère, la grande montée, le sommet et les tremplins sont des collines.
+- **Cinq entailles**, et elles seules : table `GASHES` (contour en mètres, vu par la bille qui arrive). Haut net et clair, puis terre de plus en plus sombre, sans couches : avec des couches, la paroi ressemblait à une marche. Même lumière sur toutes les parois, sinon celle du bord du vide était noire. Une face de cette terre pend aussi sous le bord du chemin (`_hang_apron`). Elles sont larges de chaque côté du chemin et commencent avant la lèvre : à 30 m/s, c'est par les côtés qu'on voit un trou.
+- **Aspérités**, à plus de 6 m du chemin : bosses et creux (`KNOLLS`), pointes et criques (`CAPES`), cinq marches de roche (`OUTCROPS`). Une marche est une pièce à part, pied enfoncé, qui se fond dans la pelouse par derrière. Une bosse monte de 0,3 m de plus par mètre d'éloignement, au plus.
 - **Le lac** : table `LAKE`, dans le creux du détour. **La mer** : 5,6 m plus bas que le départ, tout autour, derrière une falaise basse et du sable.
 - **Bord sans mur** : la bordure blanche du chemin, puis l'entaille brune ou la pelouse vert sombre.
 
-## Mesuré sur le terrain nu
+## Mesuré
 | Mesure | Résultat |
 |---|---|
 | Contact | 0 |
-| Morceaux de terre | 1 |
+| Morceaux de terre | 1 ; pied des marches de roche à 0,34 m au moins sous la pelouse |
 | Pelouse sous le chemin | 0,13 m au plus près |
 | Fond des trous | 1,47 m plus bas que la hauteur où une chute compte |
-| Regards | 22 508, aucun caché par le terrain (ce qu'une bosse du chemin cache déjà n'est pas compté) |
-| Triangles par image, 390x665 | 82 671 au plus, sans décor ; budget 110 000 |
+| Regards | 22 508, aucun gêné |
+| Triangles par image, 390x665 | **109 270 au plus**, sur 117 endroits ; budget 110 000 |
 
-Regardé en 390x665, en couleur : départ, bord du vide, planche, petit trou, trou jaune, grande montée, grand trou. En gris ou avec le voile : une partie d'entre eux.
+Regardé en 390x665, en couleur et en gris, 30 m avant : bord du vide, planche, petit trou, grand trou ; trou jaune à 25 m (le raccourci commence là) et avant le choix.
 
-## Faible, sur le terrain nu
-- **La mer et la pelouse ont presque la même clarté en gris** : leur limite ne se voit que par la couleur. Elle ne sert pas à jouer.
-- La paroi du bord du vide est à l'ombre, presque noire vue du chemin : on lit le danger, moins la terre.
-- Le sommet cache le grand trou jusqu'en haut de la montée, comme avant : c'est le chemin lui-même. Après, il se voit à plus de 30 m.
-- Toucher la pelouse = une chute : le jeu la reconnaît à la matière `ile.tres`, à garder (`tests/pelouse.tscn` la trouve). Pas essayé en roulant sur tout ce terrain : à faire au branchement.
+## Faible
+- **La planche ne se voit pas 30 m avant** : on est dans le virage, on regarde ailleurs. On la voit à 18 m. C'est le tracé.
+- **Budget presque plein** : 730 triangles de reste. Pour ajouter un objet, en ôter un ou baisser `DETAIL`.
+- La mer et la pelouse ont presque la même clarté en gris. Cela ne sert pas à jouer.
+- Le sommet cache le grand trou jusqu'en haut de la montée : c'est le chemin lui-même. Après, il se voit à plus de 30 m.
+- Toucher la pelouse = une chute : le jeu la reconnaît à la matière `ile.tres`, à garder (`tests/pelouse.tscn` la trouve). Le dessus des marches de roche est aussi de la pelouse ; leur paroi verticale n'en est pas. Pas essayé en roulant sur tout le terrain : à faire au branchement.
 - Pas vu sur un vrai téléphone.
 
-## Pour l'habillage (mission suivante)
-Tout ce qui suit décrit le décor **de l'île refusée**. Les fichiers sont gardés, mais `ile.tscn` ne les lit plus : y remettre le script `ile.gd`. À refaire d'abord : `ROCKS` et `HOLES` (des îlots, interdits maintenant), puis les places de `SIGNS` et `CLUSTERS`. `ile.py refaire` lance le terrain puis l'ancien décor.
-
 ## Décor
-`docs/artiste/modeles/ile_decor.gd` écrit `jeu/art/ile/decor.json`, que `ile.gd` lit. 144 objets : 132 sur le terrain, le reste sur 8 îlots de terre.
+`docs/artiste/modeles/ile_decor.gd` écrit `jeu/art/ile/decor.json`, que `ile.gd` lit. 146 objets, tous posés sur l'île, enfoncés de 0,1 m. Un objet trop en pente ou dans le couloir du grand vol est laissé de côté (7), et le script le dit.
 
 | Table | Ce qu'elle dit |
 |---|---|
 | `KINDS` | 8 sortes de grappes : un grand objet et 2 à 4 petits |
 | `CLUSTERS` | où sont les grappes le long du chemin ; entre elles, la pelouse reste vide |
 | `SIGNS` | clôtures et fleurs des virages, dites depuis la bille qui arrive : mètres devant, mètres à droite |
-| `ROCKS` | les îlots du choix : fleurs à gauche, clôture dans le triangle |
-| `HOLES` | les clôtures cassées des trois trous |
+| `HOLES` | les clôtures cassées des trois trous et de la planche, sur le bord lointain de l'entaille |
 
-Un modèle répété n'est dessiné qu'une fois par morceau d'île (MultiMesh). Au loin, Godot prend des formes plus simples (`DETAIL` 0,3 dans `ile.gd`) ; herbes et fougères n'ont pas d'ombre et s'arrêtent à 45 m. C'est ce qui tient le budget.
+Un modèle répété n'est dessiné qu'une fois par morceau d'île (MultiMesh). Au loin, Godot prend des formes plus simples (`DETAIL` 0,27 dans `ile.gd`) ; herbes et fougères n'ont pas d'ombre et s'arrêtent à 45 m. C'est ce qui tient le budget.
 
 **Le couloir du grand vol** (M045) : rien de x -2 à 16 et z -126 à -212, bille et caméra comprises (`FLIGHT` dans `ile_regards.gd`). Le placement pousse dehors ce qui y tombe, `ile.py` le vérifie. Seule exception, voulue par le chef : les deux clôtures cassées du trou jaune, jamais entre la caméra et la bille. Pour revoir ses vrais vols dans l'île : `vol=2b0cbd8e7975c99f/52 a=-145,-160,-175,-195` (`a` : des z).
 
@@ -76,5 +73,3 @@ TAILLES=390x665 python espace/artiste/regarder.py /tmp/ile res://vitrines/ile.ts
 TAILLES=1200x800 python espace/artiste/regarder.py /tmp/haut res://vitrines/ile.tscn 1 oeil=-178,185,155,17,-5,-88
 ```
 Une place par seconde. On peut ajouter `chemin=raccourci`, `haut=6` (bille en l'air), `cap=40` (caméra en retard), `vue=0,-30,110` (de dessus), `decor=v4` pour comparer.
-
-L'île refusée, avec son décor, demandait 107 288 triangles au plus : l'habillage a donc environ 27 000 triangles par image.

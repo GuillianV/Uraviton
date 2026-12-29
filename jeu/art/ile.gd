@@ -6,7 +6,7 @@ const PLACES := "res://art/ile/decor.json"
 const PIECE_M := 48.0  # what is not seen is not drawn, one piece of the island at a time
 const LOW := ["ile/herbes_hautes", "ile/fougere"]  # no shadow, and nothing at all far away
 const LOW_SEEN_M := 45.0
-const DETAIL := 0.3  # under 1: simpler shapes sooner with the distance, to stay under 110 000 triangles for each picture
+const DETAIL := 0.27  # under 1: simpler shapes sooner with the distance, to stay under 110 000 triangles for each picture
 
 
 func _ready() -> void:
@@ -14,15 +14,11 @@ func _ready() -> void:
 	var groups := {}  # [file, piece] -> where: one drawing for all that look the same there
 	for thing: Array in places.objets:
 		_add_to(groups, thing)
-	for rock: Array in places.rochers:
-		_add_rock(rock)
-		for thing: Array in rock[3]:
-			_add_to(groups, thing)
 	for key: Array in groups:
 		_add_all(key[0], groups[key])
 
 
-## {objets: [[file, [x, y, z], degrees around y, size]], rochers: [[middle of the top, half its size, degrees, things on it]]}
+## {objets: [[file, [x, y, z], degrees around y, size]]}
 static func read() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(PLACES))
 
@@ -61,20 +57,3 @@ func _add_all(file: String, places: Array) -> void:
 		look.visibility_range_end = LOW_SEEN_M
 	add_child(look, true)
 	model.free()
-
-
-func _add_rock(rock: Array) -> void:
-	var cone := CylinderMesh.new()
-	cone.top_radius = 1.0
-	cone.bottom_radius = 0.35
-	cone.height = 1.0 + 0.6 * Vector2(rock[1][0], rock[1][1]).length()
-	cone.radial_segments = 20
-	cone.rings = 1
-	cone.material = preload("res://art/matieres/ilot.tres")
-	var look := MeshInstance3D.new()
-	look.name = "Rocher"
-	look.mesh = cone
-	look.position = Vector3(rock[0][0], rock[0][1] - cone.height / 2.0, rock[0][2])
-	look.rotation_degrees.y = rock[2]
-	look.scale = Vector3(rock[1][0], 1.0, rock[1][1])
-	add_child(look, true)

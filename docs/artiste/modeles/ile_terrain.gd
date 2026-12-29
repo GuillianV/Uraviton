@@ -18,11 +18,35 @@ const HILL_HALF_M := 10.0  # a hill has lost half of its height this far from th
 const DIP_M := 1.3  # hollows, never bumps: the lawn stays under the path
 const EDGE_STEP_M := 1.6
 
+# --- What breaks the evenness, small and far from the path: nothing changes nearer than CALM_M
+const CALM_M := 6.0
+const ROUGH_UP_M := 0.45
+const NO_BUMP := Rect2(-4.0, -214.0, 22.0, 90.0)  # x, z: under the long flight of the user
+## Knolls (hollows under 0): [road, point, metres after it, side (-1 left), metres out from the edge, radius, height]
+const KNOLLS: Array[Array] = [
+	[0, "depart", 12.0, -1.0, 15.0, 9.0, 1.5], [0, "relais elan", 10.0, 1.0, 14.0, 9.0, 1.3], [0, "poche", 2.0, 1.0, 17.0, 9.0, 1.6],
+	[0, "apres", 4.0, -1.0, 21.0, 8.0, 1.4], [0, "choix", 8.0, -1.0, 13.0, 7.0, -0.8], [0, "detour 1", 22.0, 1.0, 14.0, 8.0, 1.2],
+	[1, "sable jaune", 0.0, 1.0, 18.0, 9.0, 1.6], [0, "grande montee", 12.0, 1.0, 17.0, 8.0, -0.9], [0, "sommet", 6.0, -1.0, 16.0, 8.0, 1.3],
+	[0, "ile", 20.0, 1.0, 14.0, 8.0, 1.4], [0, "ile", 24.0, -1.0, 13.0, 7.0, 1.0]]
+## Small steps of rock with a rim, the lawn on top: [road, point, metres after it, side, metres out, radius of each step, height of one step]
+const OUTCROPS: Array[Array] = [
+	[0, "depart", 22.0, -1.0, 14.0, [4.6, 2.5], 1.0], [0, "poche", 5.0, 1.0, 16.0, [5.0, 2.7], 1.0], [0, "apres", 8.0, -1.0, 18.0, [4.2, 2.3], 0.9],
+	[0, "sommet", 2.0, -1.0, 16.0, [4.0], 1.0], [0, "ile", 16.0, 1.0, 14.0, [4.2, 2.3], 0.9]]
+const OUTCROP_SIDES := 9
+const ROCKS := 999  # their piece of the land
+const OUTCROP_SUNK_M := 1.0
+const OUTCROP_IN_M := 0.25  # from the foot of a step to its top
+
 # --- The coast and the sea
 const COAST_M := 17.0  # of land beside the path
 const OTHER_LAND_M := 9.0  # beside a gash and the lake
 const ROUND_M := 45.0  # bays narrower than twice this are filled
 const COAST_ROUGH_M := 7.0
+## Points of land (coves under 0): [road, point, metres after it, side, metres out to the sea, half of the width]
+const CAPES: Array[Array] = [
+	[0, "depart", 20.0, -1.0, 8.0, 10.0], [0, "virage gauche", 4.0, 1.0, -5.0, 8.0], [0, "relais elan", 14.0, 1.0, 4.0, 8.0], [0, "belvedere", 6.0, 1.0, -5.0, 8.0], [0, "poche", 4.0, 1.0, 9.0, 10.0],
+	[0, "apres", 6.0, -1.0, 8.0, 9.0], [0, "choix", 12.0, -1.0, -5.0, 8.0], [1, "sable jaune", 2.0, 1.0, 9.0, 10.0], [1, "bas jaune", 10.0, 1.0, -4.0, 8.0],
+	[0, "sommet", 4.0, -1.0, 8.0, 9.0], [0, "sommet", -8.0, 1.0, 5.0, 7.0], [0, "ile", 18.0, 1.0, 7.0, 9.0], [0, "ile", 6.0, 1.0, -3.0, 6.0]]
 const COAST_LIP_Y := -1.9
 const SEA_Y := -5.6
 const SEA_FAR_M := 3000.0
@@ -38,6 +62,8 @@ const GASHES: Array[Array] = [
 const BRIDGES: Array[Array] = [[0, "planche ouverte", "planche fin"]]  # the path passes over the gash
 const LIP_STEP_M := 0.9
 const FOOT_IN_M := 0.75
+const APRON_OUT_M := 0.02
+const APRON_UNDER_M := 0.03  # under the floor
 const SLAB_SHOWN_M := 0.9  # beside a gash, the side of the path is seen that much
 
 # --- The lake: round pools that melt into one, outside a turn: [metres ahead of the corner, metres to the right, radius], seen by a ball that arrives
@@ -48,7 +74,7 @@ const LAKE_SIDES := 44
 const LAKE_Y := -1.0
 const BANK_UP_M := 0.25
 
-enum Kind {LAWN, EARTH, SAND}
+enum Kind {LAWN, EARTH, SAND, GASH, ROCK}
 
 var _level: Level
 var _slices: Array[Dictionary] = []
@@ -58,6 +84,7 @@ var _dice := RandomNumberGenerator.new()
 var _pools: Array[Vector3] = []  # x, z, radius
 var _lake := PackedVector2Array()
 var _gashes: Array[Dictionary] = []  # {outline, bottom}
+var _knolls: Array[Dictionary] = []  # {at, radius, height}
 var _coast := PackedVector2Array()
 var _coast_out := PackedVector2Array()  # its directions
 var _foot := PackedVector2Array()  # of the cliff of the coast
@@ -75,6 +102,8 @@ func _init() -> void:
 	_dice.seed = 5
 	_level = Level.open(LEVEL)
 	_read_roads()
+	for row in KNOLLS:
+		_knolls.append({"at": _get_beside(row), "radius": row[5], "height": row[6]})
 	_dig_lake()
 	_cut_gashes()
 	_draw_coast()
@@ -84,6 +113,7 @@ func _init() -> void:
 	_put_coast()
 	_put_grid()
 	_join_spots()
+	_put_outcrops()
 	_save()
 	_level.free()
 	quit(0)
@@ -161,7 +191,23 @@ func _get_gap(at: Vector2, outline: PackedVector2Array) -> float:
 	return sqrt(best)
 
 
+## [road, point, metres after it, side, metres out from the edge]
+func _get_beside(row: Array) -> Vector2:
+	var road := _level.roads[row[0]]
+	return _flat(road.slices[road.find_slice(road.points[road.find_point(row[1])].at_m + row[2])].get_corner(row[3], row[4]))
+
+
 # --- The height of the lawn
+
+func _get_bump(at: Vector2, nearest: float) -> float:
+	if NO_BUMP.has_point(at):
+		return 0.0
+	var bump := ROUGH_UP_M * 2.0 * _noise.get_noise_2dv(at * 2.6 + Vector2(40, 300))
+	for knoll in _knolls:
+		var part := clampf(1.0 - (at.distance_to(knoll.at) / knoll.radius) ** 2, 0.0, 1.0)
+		bump += knoll.height * part * part
+	return bump * smoothstep(CALM_M, CALM_M + 5.0, nearest)
+
 
 ## The path pulls the land to its own height: a high path lies on a hill, whose sides go down to the plain.
 func _get_lawn(at: Vector2) -> float:
@@ -183,6 +229,7 @@ func _get_lawn(at: Vector2) -> float:
 	height -= DIP_M * smoothstep(4.0, 14.0, nearest) * clampf(0.5 + 1.3 * _noise.get_noise_2dv(at), 0.0, 1.0)
 	if _coast:
 		height = lerpf(COAST_LIP_Y + 0.6 * _noise.get_noise_2dv(at * 2.0), height, smoothstep(-1.0, 12.0, _get_gap(at, _coast)))
+	height += _get_bump(at, nearest) * (smoothstep(-2.0, 5.0, _get_gap(at, _coast)) if _coast else 1.0)
 	height = lerpf(LAKE_Y + BANK_UP_M, height, smoothstep(0.5, 9.0, _find_shore(at)))
 	return minf(height, low - LAWN_DOWN_M)
 
@@ -276,15 +323,40 @@ func _get_area(outline: PackedVector2Array) -> float:
 
 func _put_gashes() -> void:
 	for gash in _gashes:
-		for at in _walk(gash.outline, LIP_STEP_M):
-			var is_path := _runs.any(func(run: PackedVector2Array) -> bool: return _get_gap(at, run) < 0.03)
-			_add_spot(at, _find_floor(at)[0] - SLAB_SHOWN_M if is_path else _get_lawn(at) - 0.15, 0.0, 0.3)
+		var line := _walk(gash.outline, LIP_STEP_M)
+		var on_path: Array[bool] = []
+		for at in line:
+			on_path.append(_runs.any(func(run: PackedVector2Array) -> bool: return _get_gap(at, run) < 0.03))
+			_add_spot(at, _find_floor(at)[0] - SLAB_SHOWN_M if on_path[-1] else _get_lawn(at) - 0.15, SLAB_SHOWN_M if on_path[-1] else 0.0, 0.3)
+		for i in line.size():
+			if on_path[i - 1] and on_path[i]:
+				_hang_apron(line[i - 1], line[i], gash.outline)
 		for foot in Geometry2D.offset_polygon(gash.outline, -FOOT_IN_M, Geometry2D.JOIN_ROUND):
 			for at in _walk(foot, LIP_STEP_M * 1.3):
 				_add_spot(at, gash.bottom + 0.5 * _dice.randf(), 4.0, 0.4)
 		for foot in Geometry2D.offset_polygon(gash.outline, -FOOT_IN_M - 2.4, Geometry2D.JOIN_ROUND):
 			for at in _walk(foot, 2.8):
 				_add_spot(at, gash.bottom + 0.2 - 0.5 * _dice.randf(), 4.6, 1.0)
+
+
+## The side of the path is drawn like the gash, with its pale edge, or the landing looked like a step.
+func _hang_apron(from: Vector2, to: Vector2, outline: PackedVector2Array) -> void:
+	var out := (to - from).normalized().orthogonal()
+	if not Geometry2D.is_point_in_polygon((from + to) / 2.0 + out * 0.1, outline):
+		out = -out
+	var corners: Array[Vector3] = []
+	for at: Vector2 in [from, to]:
+		var floor_y: float = _find_floor(at)[0]
+		at += out * APRON_OUT_M
+		corners.append(Vector3(at.x, floor_y - APRON_UNDER_M, at.y))
+		corners.append(Vector3(at.x, floor_y - SLAB_SHOWN_M - 0.05, at.y))
+	for three: Array in [[0, 1, 2], [2, 1, 3]]:
+		var face: Array = three.map(func(i: int) -> Vector3: return corners[i])
+		var depths: Array = three.map(func(i: int) -> float: return SLAB_SHOWN_M if i % 2 else 0.0)
+		if (face[2] - face[0]).cross(face[1] - face[0]).dot(Vector3(out.x, 0.0, out.y)) < 0.0:
+			face.reverse()
+			depths.reverse()
+		_draw_face(Kind.GASH, face, depths)
 
 
 # --- The coast
@@ -307,7 +379,18 @@ func _draw_coast() -> void:
 		if Geometry2D.is_point_in_polygon(line[i] + out * 0.5, line):
 			out = -out
 		_coast_out.append(out)
-		_coast.append(line[i] + out * COAST_ROUGH_M * (_noise.get_noise_2dv(line[i] * 0.8 + Vector2(90, 0)) + 0.12 * _noise.get_noise_2dv(line[i] * 3.0)))
+		_coast.append(line[i] + out * COAST_ROUGH_M * (_noise.get_noise_2dv(line[i] * 0.8 + Vector2(90, 0)) + 0.25 * _noise.get_noise_2dv(line[i] * 3.0)))
+	for row in CAPES:
+		var beside := _get_beside([row[0], row[1], row[2], row[3], 0.0])
+		var nearest := 0
+		for i in line.size():
+			if line[i].distance_to(beside) < line[nearest].distance_to(beside):
+				nearest = i
+		for i in line.size():
+			_coast[i] += _coast_out[nearest] * row[4] * exp(-(line[i].distance_to(line[nearest]) / row[5]) ** 2)
+	for i in _coast.size():
+		var out := -(_coast[(i + 1) % _coast.size()] - _coast[i - 1]).normalized().orthogonal()
+		_coast_out[i] = out if out.dot(_coast_out[i]) > 0.0 else -out
 
 
 func _get_largest(outlines: Array[PackedVector2Array]) -> PackedVector2Array:
@@ -332,6 +415,40 @@ func _put_coast() -> void:
 		_add_spot(_foot[i], SEA_Y + 0.9 + 0.3 * _dice.randf(), 1.6, 0.3)
 	for at in _get_coast(8.0):
 		_add_spot(at, SEA_Y - 0.6, 0.0, 0.8)
+
+
+# --- Steps of rock
+
+## Laid over the lawn, their feet under it: a wall of rock in front, towards the path; behind, the lawn goes up to its top.
+func _put_outcrops() -> void:
+	for row in OUTCROPS:
+		var first := _get_beside(row)
+		var front: Vector2 = (_get_beside([row[0], row[1], row[2], row[3], 0.0]) - first).normalized().rotated(_dice.randf_range(-0.6, 0.6))
+		for k in row[5].size():
+			var middle: Vector2 = first - front * (row[5][0] - row[5][k]) * 0.5  # the higher step stands behind the lower one
+			var top: float = _get_lawn(middle) + row[6] * (k + 1)
+			var rings: Array[PackedVector3Array] = [[], [], []]  # foot, rim, where the lawn begins
+			for i in OUTCROP_SIDES:
+				var angle := TAU * (i + _dice.randf_range(-0.25, 0.25)) / OUTCROP_SIDES
+				var way := (Vector2(0.8, 1.3) * Vector2.from_angle(angle)).rotated(front.angle())
+				var out: float = row[5][k] * _dice.randf_range(0.8, 1.15)
+				var outs := [out, out - OUTCROP_IN_M, out - OUTCROP_IN_M - _dice.randf_range(0.1, 0.6)]
+				var down: float = row[6] * (k + 1.5) * smoothstep(0.35, -0.9, cos(angle)) + 0.25 * _dice.randf()
+				for ring in 3:
+					var at: Vector2 = middle + way * outs[ring]
+					rings[ring].append(Vector3(at.x, _get_lawn(at) - OUTCROP_SUNK_M - down if ring == 0 else top - down, at.y))
+			for i in OUTCROP_SIDES:
+				for ring in 2:
+					_draw_rock_face(Kind.ROCK, [rings[ring][i - 1], rings[ring][i], rings[ring + 1][i]], middle)
+					_draw_rock_face(Kind.ROCK, [rings[ring][i - 1], rings[ring + 1][i], rings[ring + 1][i - 1]], middle)
+				_draw_rock_face(Kind.LAWN, [rings[2][i - 1], rings[2][i], Vector3(middle.x, top - 0.1, middle.y)], middle)
+
+
+func _draw_rock_face(kind: Kind, corners: Array, middle: Vector2) -> void:
+	var out := (corners[2] - corners[0] as Vector3).cross(corners[1] - corners[0])
+	if out.dot((corners[0] + corners[1] + corners[2]) / 3.0 - Vector3(middle.x, corners[0].y - 3.0, middle.y)) < 0.0:
+		corners.reverse()
+	_draw_face(kind, corners, [0.0, 0.0, 0.0], ROCKS)
 
 
 # --- Spots, then triangles
@@ -404,7 +521,9 @@ func _join_spots() -> void:
 			if (b - a).length() > 25.0 or (c - a).length() > 25.0:
 				continue  # across a bay
 			kind = Kind.EARTH if Geometry2D.is_point_in_polygon(middle, _foot) else Kind.SAND
-		elif Geometry2D.is_point_in_polygon(middle, _lake) or _gashes.any(func(gash: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(middle, gash.outline)):
+		elif _gashes.any(func(gash: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(middle, gash.outline)):
+			kind = Kind.GASH
+		elif Geometry2D.is_point_in_polygon(middle, _lake):
 			kind = Kind.EARTH
 		elif three.any(func(number: int) -> bool: return _depths[number] > 0.0):
 			kind = Kind.EARTH  # in a corner of the coast, a face that goes down to the foot of the cliff
@@ -416,14 +535,19 @@ func _add_face(kind: Kind, three: Array) -> void:
 	if (corners[2] - corners[0]).cross(corners[1] - corners[0]).y < 0.0:  # the front of a face is where its corners turn clockwise
 		corners = [corners[0], corners[2], corners[1]]
 		three = [three[0], three[2], three[1]]
-	var number := floori((corners[0] + corners[1] + corners[2]).z / 3.0 / CHUNK_M)
+	_draw_face(kind, corners, three.map(func(i: int) -> float: return _depths[i]))
+
+
+func _draw_face(kind: Kind, corners: Array, depths: Array, number := 0) -> void:
+	if number != ROCKS:
+		number = floori((corners[0] + corners[1] + corners[2]).z / 3.0 / CHUNK_M)
 	var tools: Dictionary = _chunks.get_or_add(number, {})
 	if kind not in tools:
 		tools[kind] = SurfaceTool.new()
 		tools[kind].begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 3:
-		tools[kind].set_uv(Vector2(_depths[three[i]], kind))
-		tools[kind].set_smooth_group(-1 if kind == Kind.EARTH else 0)
+		tools[kind].set_uv(Vector2(depths[i], kind))
+		tools[kind].set_smooth_group(0 if kind in [Kind.LAWN, Kind.SAND] else -1)
 		tools[kind].add_vertex(corners[i])
 
 
@@ -489,7 +613,7 @@ func _save() -> void:
 		joined.commit(mesh)
 		mesh.surface_set_material(0, load("res://art/matieres/ile.tres"))
 		var piece := MeshInstance3D.new()
-		piece.name = "Terrain%d" % (10 - number)
+		piece.name = "TerrainRochers" if number == ROCKS else "Terrain%d" % (10 - number)
 		piece.mesh = mesh
 		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(piece)
