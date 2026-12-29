@@ -60,4 +60,4 @@ $ile quoi=tirs pas=8 graine=1 tirs=2972 suivi=1 sortie=/tmp/un.jsonl      # un s
 $ile quoi=traces session=2b0cbd8e7975c99f sortie=/tmp/v.jsonl             # aussi 8ec68dcbe5ebbe95 et 0fd75a7708d9e458
 python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json                    # le robot, 160 s ; ajouter raccourci
 ```
-« Sans » a été mesuré avec l'ancien décor : une copie du niveau où `decor` vaut `res://art/decor_tutoriel.tscn`.
+« Sans » : une copie du niveau où `decor` est vide. Les parties ont été jouées avec l'ancien décor, retiré depuis ; sans décor, mêmes chutes sur 6 parties refaites.
