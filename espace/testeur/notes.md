@@ -21,7 +21,10 @@ M063 : menu de la v8 (75a7261) essayé, page `docs/testeur/menu.md`. Un seul blo
 
 M070 : conduite de la v9 (0,0162 et 0,0758) : rien n'empêche de publier. Page `docs/testeur/v9.md`. À regarder dans sa première partie en v9 : la planche (il y est tombé en v8, 81,5 s de la session 2f29) et la longueur de ses vols jaunes.
 
+M073 : virages de la caméra mesurés en v9, avant M076. Page `docs/testeur/virages.md`. À refaire quand M076 est faite : `python jeu/essais/virages.py 29bbf20 jeu`, puis ajouter la colonne « après ».
+
 ## Outils (`jeu/essais/`)
+- `virages.py` (et `virages.gd`) : sa session v9 redonnée à une ou plusieurs caméras, 35 s par version du jeu. `detail=1` : chaque virage, série et rebond.
 - `grand_vol.py` : ses six vrais vols jaunes repris 0,7 s avant, avec d'autres réglages ; 25 variations chacun, 35 s. Compare des réglages, ne prédit pas sa distance.
 - `murs.gd` : la sonde du développeur, plus un doigt qui pousse vers le mur (`doigt=26`). Six programmes, 5 minutes, dans une copie à un seul fil de physique.
 - `thumb_mps_per_pixel=0.01386` (`mesurer.py`, `robot.gd`) : le pouce garde les gestes d'une autre conduite. Quand la poussée change, mesurer les deux : pouce habitué, et pas encore.
@@ -72,3 +75,7 @@ M070 : conduite de la v9 (0,0162 et 0,0758) : rien n'empêche de publier. Page `
 - Plusieurs reprises sur la même bille : les réglages de la précédente restent. Toujours tous les donner (deux colonnes identiques m'ont alerté).
 - Le journal note 390 de large pour tout le monde : c'est le jeu, pas le téléphone.
 - « Il n'est jamais tombé là » : relire les lignes `chute` de `/avis/parties.jsonl` avant de l'écrire. C'était faux pour la planche.
+- `virages.py` : la bille menée sur ses places doit garder un saut de vitesse aux murs. Avec une vitesse lissée, la caméra suivait une direction qui n'avait jamais existé (40° d'écart).
+- `virages.py` lit la garde de direction dans `camera.get_push_heading()`. Si M076 la met ailleurs, les lignes « poussée reçue » sont fausses : les adapter d'abord.
+- Une rotation déjà commencée avant un rebond n'est pas la faute du rebond : ne compter que ce qui dépasse la direction d'avant (3 alertes sur 7, puis 1).
+- Un arrondi à 0,0001 du temps et du cap invente 280°/s² d'à-coup par pas.
