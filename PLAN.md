@@ -1,3 +1,30 @@
 # Plan du jeu
 
-À écrire par le chef avant la première mission.
+**Le jeu.** On pousse une bille au doigt, vue de derrière, sur un chemin de matières qu'on reconnaît (herbe, granit, quartz, bois, plastique). On va jusqu'à l'arrivée sans tomber, le plus vite possible. Trois niveaux de moins d'une minute, un pouce, un téléphone tenu debout.
+
+## Version 1 : la bille seule
+Question posée à l'utilisateur : **la conduite te plaît-elle ?**
+- Un terrain d'essai d'environ 40 x 40 m : herbe plate, rampe douce, virages entre des bords, passage étroit, blocs à contourner, un bord sur le vide.
+- Le jeu s'ouvre directement sur la bille, sans menu. Une chute ramène au départ en moins d'une seconde.
+- Une caméra qui ne se retourne pas quand la bille rebondit.
+- Matières et lumière lisibles.
+
+## Version 2 : après l'avis sur la version 1
+3 niveaux, arrivée, chrono, recommencer en un appui, choix du niveau, sons (roulement, choc, arrivée) et bouton pour les couper.
+
+## Décisions
+| Décision | Raison |
+|---|---|
+| La poussée reste celle du prototype : le déplacement du doigt pousse, doigt immobile = rien | C'est l'idée de l'utilisateur. On règle la force, on ne change pas le principe |
+| La caméra est refaite | Dans le prototype elle suit la vitesse : au rebond elle fait demi-tour et le même geste pousse à l'envers (lu dans le code, pas encore senti sur un téléphone) |
+| Une seule conduite dans la version 1, pas de choix A ou B | L'avis ne porte que sur la version entière : avec deux conduites on ne saurait pas laquelle est jugée |
+| Un petit terrain au lieu de 100 x 100 m | Chaque situation à quelques secondes du départ |
+| Le format des niveaux attend la version 2 | Il dépend d'une conduite pas encore jugée |
+| Les images de 2023 ne sont gardées que si leur licence est trouvée | Règle 6. Sinon l'artiste les refait par programme |
+
+## Suppositions à vérifier sur le téléphone
+- 0,18 m/s par pixel (écran large de 390) est une bonne force.
+- 60 images par seconde : rien ne permet de le mesurer ici.
+
+## Coupé
+Tonneaux à pousser, grand cylindre penché, boîte à 16 m de haut, menu et sons en version 1. Boutique, compte, monnaie, publicité, quatrième niveau : jamais dans cette étape.
