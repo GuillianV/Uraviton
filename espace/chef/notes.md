@@ -31,3 +31,5 @@
 - Pour les niveaux (v3) : pas de jointure de sol le long du chemin ; bille plus longue à arrêter (10,9 m depuis 8 m/s), donc chemins plus larges et virages plus doux.
 - M008 rendue (docs/testeur/robot.md) : robot « habitué » à 12 % près de l'utilisateur ; `essais/enfermee.tscn` cherche les creux fermés, 0 dans la v2, à lancer sur chaque niveau. Avec la bille lourde le robot tombe 2,08 fois par minute contre 0,76 (bord nord de la plaine, planche) : pas une prévision, ne retarde pas la v2. À comparer à la première vraie partie de la v2.
 - Reste M011 (branchement), puis vérifier moi-même et publier.
+- M011 rendue, vérifiée moi-même (verifier, navigateur, panneau en deux tailles, chocs en images). v002 PUBLIÉE le 29/12/2026 à 11:05 UTC. Aucune mission avant l'avis.
+- À l'avis : `rejeu liste` pour ses réglages (champ settings), les mettre dans conduite.tres par le développeur AVANT les niveaux. Comparer chutes par minute, vitesse et images par seconde avec la v1 et le robot. Petite retouche en attente pour l'artiste : le rond du curseur touche le « g » de « Freinage » (3 pixels).
