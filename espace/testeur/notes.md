@@ -2,7 +2,7 @@
 
 ## État
 M003 (version 1) : `docs/testeur/version1.md`, les deux pannes sont corrigées.
-M008 (robot réglé sur la vraie partie) : `docs/testeur/robot.md`.
+M008 (robot réglé sur la vraie partie) : `docs/testeur/robot.md`. Réglé sur la version 1 (`d6a538b`), seulement essayé sur la version 2.
 Ensuite, version 2 (bille lourde, chocs, panneau de réglages) : dès qu'une partie arrive, `comparer.py` avec sa session, corriger `PROFILES`, relancer `enfermee.tscn`.
 
 ## Outils (`jeu/essais/`)
@@ -13,6 +13,8 @@ Ensuite, version 2 (bille lourde, chocs, panneau de réglages) : dès qu'une par
 - `joueur.gd` : le pouce et ses trois sortes. `comparer.py` : robot et vraies parties côte à côte. `enfermee.tscn` : les creux fermés.
 
 ## Pièges
+- Une alerte à 0 ne prouve rien tant qu'on ne l'a pas vue sonner : ajouter la panne exprès dans une copie. Une attente fixe après le geste avait rendu `repart_seule` muette avec la bille lourde.
+- `repart_seule` lit `_coming_push` de `bille.gd` : si ce nom change, elle recommence à sonner sans raison.
 - Chaque partie a son monde physique neuf (`_begin`). Sans cela, la même graine divergeait après 25 à 37 s selon les parties jouées avant.
 - `enfermee.gd` : une case n'est « bonne » que si une bille lente et au sol en revient. Compter les vols cachait un creux sur deux avec les graines 2 et 3.
 - Vérifier une graine tirée du MILIEU d'un lot, pas la première : la première marchait toujours.

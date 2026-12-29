@@ -43,8 +43,10 @@
 
 ## Le creux fermé est trouvé
 ```
-godot --headless --path jeu --fixed-fps 60 res://essais/enfermee.tscn -- image=/tmp/creux.png     # 25 s
+godot --headless --path /tmp/v1/jeu --fixed-fps 60 res://essais/enfermee.tscn -- image=/tmp/creux.png     # 25 s ; version 1 : voir « Refaire »
 ```
+**Dans la version 2 reçue le 29/12, les coins sont pleins : 0 creux fermé**, 3 recherches sur 3 (même commande avec `--path jeu`, `graine=1`, `2`, `3`). Dans la version 1 :
+
 **Deux creux, pas un** : x -9, z -19 (celui de l'utilisateur) et **x -19, z -19**, derrière l'autre coin coupé. 0 bille sur 100 en ressort en 20 s, avec des gestes jusqu'à 370 px. Image : `robot/creux.png`, en rouge.
 - Une bille est posée tous les 50 cm sur tout ce qui est solide (5162), puis poussée dans tous les sens. Celles qui ne reviennent ni au chemin ni par une chute désignent un creux ; 100 autres le vérifient.
 - 12 recherches sur 12 (6 graines, avec le chemin entier ou un chemin court) trouvent ces deux creux et rien d'autre. Sur une copie du terrain sans les deux coins, 3 sur 3 ne trouvent rien.
@@ -54,9 +56,31 @@ godot --headless --path jeu --fixed-fps 60 res://essais/enfermee.tscn -- image=/
 ## Vu en passant
 **La bille saute encore, rarement, à l'entrée des virages** (z = 0, x de -19 à -11), toujours à 10 m/s ou plus : 5 fois en 300 parties, de 4 à 7 cm d'après sa vitesse vers le haut. Exemple : graine 41 de l'habitué, à 23,4 s. Avant la correction du développeur : 221 sauts en 300 parties, avec l'ancien robot.
 
+## Avec la bille lourde de la version 2
+**À ne pas lire comme une prévision** : personne n'a encore joué cette version, et le robot n'a pas été réglé dessus. Même habitué, 120 parties, 144 minutes :
+
+| Mesure | Version 1 | Version 2 |
+|---|---|---|
+| chutes par minute | 0,76 | 2,08 |
+| parties sans chute | 70 sur 180 | 7 sur 120 |
+| planche : chutes / traversées | 83 / 257 | 93 / 37 |
+| longueur d'un geste, milieu (px) ; gestes par seconde | 145 ; 1,62 | 321 ; 2,21 |
+| temps au-dessus de 10 m/s | 15 % | 27 % |
+
+- 142 chutes sur 299 au bord nord de la plaine, devant le vide (31 sur 164 en version 1) : la bille n'est pas arrêtée ou tournée à temps. Carte : `robot/chutes_habitue_v2.png`.
+- Le robot vise toujours les mêmes vitesses, donc il allonge ses gestes, jusqu'au plus long permis (370 px). Un humain ralentira peut-être : c'est la première chose à regarder dans la prochaine partie.
+- Sauts à plat : 7 en 120 parties, dont 4 à l'entrée des virages.
+- `repart_seule` et `jointures.gd` sont adaptés à cette bille : 0 fausse alerte en 18 parties, 0 saut en 240 passages droits. Une fausse poussée de 1 m/s, ajoutée exprès, est vue 21 fois sur 51 : l'alerte en manque donc une partie.
+
 ## Refaire, et jouer un niveau
+Les chiffres de la version 1 se refont sur elle :
 ```
-sh jeu/essais/lancer.sh /tmp/hab 30 1 joueur=habitue duree=72 trace=1      # 180 parties : 80 s ; debutant et bon : 10 au lieu de 30
+mkdir /tmp/v1 && git archive d6a538b jeu | tar -x -C /tmp/v1 && cp -r jeu/essais /tmp/v1/jeu/
+godot --headless --path /tmp/v1/jeu --import
+```
+Puis, depuis la racine, avec `/tmp/v1/jeu/essais/lancer.sh` pour la version 1 ou `jeu/essais/lancer.sh` pour la version 2 :
+```
+sh /tmp/v1/jeu/essais/lancer.sh /tmp/hab 30 1 joueur=habitue duree=72 trace=1      # 180 parties : 80 s ; debutant et bon : 10 au lieu de 30
 python jeu/essais/comparer.py "utilisateur=d679cb8968b9aaa1:2.9-75.5" "partie 2=4ec1268d16c4c660" "habitué=/tmp/hab"
 python jeu/essais/carte.py /tmp/hab /tmp/carte.png
 ```

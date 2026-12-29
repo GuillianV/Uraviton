@@ -63,9 +63,11 @@ var _penned_px := 0.0
 var _start := Vector3.ZERO
 var _before := Vector3.ZERO
 var _speeds: Array[float] = []
+var _dues: Array[float] = []
 var _old_vy := 0.0
 var _last_floor := {}
 var _last_push_tick := -9999
+var _last_wall_tick := -9999
 var _back_tick := -9999
 var _must_notice_return := false
 var _off_ground_ticks := 0
@@ -115,11 +117,13 @@ func _begin() -> void:
 	_trace = {"session": "%s%d" % [_player_name, _seed], "kind": "trace", "largeur": 390, "hauteur": 700, "poses": [], "gestes": []}
 	_forget_pen(_start)
 	_speeds.clear()
+	_dues.clear()
 	_old_vy = 0.0
 	_last_floor = {}
 	_swipe.clear()
 	_rest_touches = 0
 	_last_push_tick = -9999
+	_last_wall_tick = -9999
 	_back_tick = -9999
 	_must_notice_return = false
 	_off_ground_ticks = 0
@@ -298,6 +302,7 @@ func _watch() -> void:
 		_back_tick = _tick
 		_must_notice_return = true
 		_speeds.clear()
+		_dues.clear()
 		_off_ground_ticks = 0
 		_still_from = place
 		_still_tick = _tick
@@ -354,14 +359,25 @@ func _watch_walls(place: Vector3) -> void:
 			_note_once("sur_un_mur", {"quoi": box.name}, place)
 
 
+## A heavy ball takes a push little by little: the speed that it is still to receive from the finger. 0 in version 1.
+func _get_due_mps() -> float:
+	if not "_coming_push" in _ball:
+		return 0.0
+	return _ball._coming_push.length() * maxf(1.0, _ball.settings.turn_strength)
+
+
 func _watch_alone(place: Vector3, speed: Vector3, flat_mps: float) -> void:
 	_speeds.append(flat_mps)
+	_dues.append(_get_due_mps())
+	if _is_near_wall(place):
+		_last_wall_tick = _tick  # a bounce gives speed back
 	if _speeds.size() <= 12:
 		return
 	var old: float = _speeds.pop_front()
+	var given: float = maxf(0.0, _dues.pop_front() - _get_due_mps())  # by the finger, during these 12 steps
 	var is_flat := absf(place.y - 0.5) < 0.05 or absf(place.y - 2.2633) < 0.05
 	var on_ramp := absf(place.x) < 3.6 and place.z < 0.8 and place.z > -10.8
-	if _tick - _last_push_tick > 14 and is_flat and not on_ramp and flat_mps - old > 0.3:
+	if _tick - _last_push_tick > 14 and is_flat and not on_ramp and flat_mps - old > 0.3 + given and _tick - _last_wall_tick > 18:
 		_note_once("repart_seule", {"avant": old, "apres": flat_mps}, place)
 	# A landing also throws the ball up: there it was going down just before.
 	if speed.y > 1.0 and absf(_old_vy) < 0.5 and is_flat and not on_ramp and not _is_near_wall(place):
