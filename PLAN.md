@@ -53,6 +53,8 @@ Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en q
 | Sols naturels à la place du gris et des planches, sous les mêmes noms dans les fichiers | Sa demande ; seule l'image change, ni la conduite ni le tracé |
 | On guide avec rochers, souches, clôtures de rondins, fleurs | Il refuse barrières et panneaux de chantier |
 | L'île attend la v5 | Elle ne doit pas retarder la première partie jouable |
+| Le geste compte en part de la largeur de l'écran, comme aujourd'hui | Mesuré : 0,5 % d'écart au plus entre écrans de 360 à 430 et de 30 à 120 images par seconde (`docs/testeur/ecrans.md`) ; compter en pixels changerait la conduite. Sur un grand téléphone, le pouce fait donc un trajet un peu plus long |
+| Le chrono en temps réel attend l'après v4 | Sous 15 images par seconde, le jeu ralentit et le temps affiché est trop bon ; jamais vu chez l'utilisateur (52 à 60) |
 | Le trou du raccourci doit se voir avant le choix ; le petit trou et le détour, plat, attendent son avis | Le juge, premier passage : seul le premier empêche de publier |
 | Le bonk reste comme il est | Aucun son avant la toute fin, sa demande |
 | La poussée du prototype reste : le doigt qui glisse pousse, doigt immobile = rien | C'est son idée |
@@ -61,7 +63,6 @@ Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en q
 - Ses réglages, choisis sur un terrain d'essai, conviennent aussi dans un niveau.
 - Une bille longue à arrêter (8,4 m depuis 8 m/s) ne rend pas le niveau trop dur : chemins larges d'abord.
 - Le tutoriel se comprend sans texte.
-- Le même geste donne la même vitesse sur un écran de 360, 390 ou 430 de large, et à 30, 60 ou 120 images par seconde. À mesurer par le testeur, sans retarder la v4 ; sinon les temps ne se comparent pas.
 - Après un demi-tour de la caméra, une pause de plus de 0,35 s fait qu'un geste vers soi freine. Il ne s'en est pas plaint.
 
 ## Coupé
