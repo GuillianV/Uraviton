@@ -1,0 +1,84 @@
+# What the game keeps: written, read again by another memory as after a restart, and a missing or damaged file that stops nothing.
+# godot --headless --path jeu --fixed-fps 60 res://tests/memoire.tscn
+extends Node3D
+
+## What the file holds -> what must be left of it: times of level 1, feats, ball, places touched.
+const DAMAGED := {
+	"": [[], [], "rouge", false],
+	"{\"times\":{\"1\":[{\"time_s\":3": [[], [], "rouge", false],
+	"[1, 2]": [[], [], "rouge", false],
+	"null": [[], [], "rouge", false],
+	"{\"times\":[],\"feats\":{},\"ball\":7,\"touched\":\"arbre\"}": [[], [], "rouge", false],
+	"{\"times\":{\"1\":5},\"feats\":[\"mur\",\"inconnu\",3,\"mur\"],\"ball\":\"galet\",\"touched\":[null,\"arbre\"]}": [[], ["mur"], "rouge", true],
+	"{\"times\":{\"1\":[{\"time_s\":30,\"day\":\"2026-12-01\"},{\"time_s\":-1,\"day\":\"x\"},{\"time_s\":\"2\",\"day\":\"x\"},{\"day\":\"x\"},{\"time_s\":4},9,{\"time_s\":20,\"day\":\"2026-12-02\"}]},\"feats\":[\"mur\"],\"ball\":\"agate\"}": [[20.0, 30.0], ["mur"], "agate", false],
+}
+
+var _path := "user://test_memoire_%d.json" % OS.get_process_id()
+var _failures := PackedStringArray()
+
+
+func _ready() -> void:
+	_check_new_player()
+	_check_kept()
+	_check_damaged()
+	_check_no_room()
+	DirAccess.remove_absolute(_path)
+	for failure in _failures:
+		printerr("ECHEC ", failure)
+	get_tree().quit(1 if _failures else 0)
+
+
+func _check_new_player() -> void:
+	var memory := GameMemory.new(_path)
+	_check("sans fichier : aucun temps, aucun succès, la rouge, le premier jour", _read(memory) == [[], [], "rouge", false] and memory.balls == ["rouge"] and memory.stage == 0)
+
+
+func _check_kept() -> void:
+	var memory := GameMemory.new(_path)
+	for time_s: float in [31.5, 45.41, 27.13, 60.0, 29.9]:
+		memory.add_time(1, time_s)
+	memory.add_time(2, 12.0)
+	memory.choose_ball("agate")
+	_check("une boule pas encore gagnée ne se choisit pas", memory.ball_id == "rouge")
+	memory.add_feat("mur")
+	memory.add_feat("mur")
+	_check("un succès autre qu'une arrivée laisse l'île au premier jour", memory.stage == 0)
+	memory.add_feat("arrivee")
+	memory.choose_ball("agate")
+	memory.touch_place("arbre")
+	var again := GameMemory.new(_path)
+	_check("relue : %s" % [_read(again)], _read(again) == [[27.13, 29.9, 31.5], ["mur", "arrivee"], "agate", true])
+	_check("relue : le jour de chaque temps", again.best_times(1).all(func(time: Dictionary) -> bool: return time.day == Time.get_date_string_from_system()))
+	_check("relue : un autre niveau a ses temps, un niveau jamais fini n'en a pas", again.best_times(2).size() == 1 and again.best_times(3).is_empty())
+	_check("relue : les boules gagnées et l'île d'après une arrivée", again.balls == ["rouge", "agate", "jaune"] and again.stage == 1)
+	_check("relue : un lieu pas touché ne l'est pas", not again.is_touched("atelier"))
+	again.add_time(1, 28.0)
+	_check("un temps de plus après la relecture se range avec les autres", _read(GameMemory.new(_path))[0] == [27.13, 28.0, 29.9])
+
+
+func _check_damaged() -> void:
+	for text: String in DAMAGED:
+		var file := FileAccess.open(_path, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		var found := _read(GameMemory.new(_path))
+		_check("abîmé « %s » : %s" % [text.left(60), found], found == DAMAGED[text])
+		var memory := GameMemory.new(_path)
+		memory.add_time(1, 10.0)
+		_check("  et il se remplit de nouveau", _read(GameMemory.new(_path))[0][0] == 10.0)
+
+
+func _check_no_room() -> void:
+	var memory := GameMemory.new("user://dossier_absent/memoire.json")
+	memory.add_time(1, 10.0)
+	_check("un téléphone qui ne garde rien : le jeu continue", memory.best_times(1).size() == 1)
+
+
+func _read(memory: GameMemory) -> Array:
+	return [memory.best_times(1).map(func(time: Dictionary) -> float: return time.time_s), memory.feats, memory.ball_id, memory.is_touched("arbre")]
+
+
+func _check(what: String, is_right: bool) -> void:
+	print("%s : %s" % ["oui" if is_right else "NON", what])
+	if not is_right:
+		_failures.append(what)

@@ -15,6 +15,7 @@ M038 : poussée +10 %, `turn_strength` +20 %, plafond `max_push_mps` (« La reto
 M040 : `max_speed_mps` 35. Sonde des murs : `sondes/murs.*` (à une fourche il n'y a pas de mur : `_is_on_other_floor`).
 M041 : le doigt compte en pixels du téléphone (`_get_phone_scale` dans `bille.gd`). `push()` reçoit déjà des pixels du téléphone. Sonde du plafond : `sondes/plafond.py`.
 M044 : toucher la pelouse de l'île est une chute (`is_in_lawn`, `_find_lawn` dans `niveau.gd`), lue dans les triangles dessinés avec `ile.tres`. Sondes, dans une copie dont le décor est `ile.tscn` : `sondes/pelouse.gd` (vols), `sondes/pelouse_partie.gd` (ses parties, bords, image).
+M052 : `regles/memoire.gd` (`GameMemory`) et `regles/succes.gd` (`FeatWatcher`), pas branchés : `memory` de `partie.gd` est nul dans le jeu publié. Tout est dans `docs/developpeur/memoire.md`. Temps d'ouverture : `python -m espace.developpeur.ouverture`, à refaire contre `/publie/v007` après le menu.
 
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
@@ -59,3 +60,6 @@ M044 : toucher la pelouse de l'île est une chute (`is_in_lawn`, `_find_lawn` da
 - `get_floor_material()` garde le contact d'avant pendant un pas après `go_to` : attendre 0,1 s avant de croire à un atterrissage.
 - Même suite de gestes, même trajet au bit près seulement avec `worker_pool/max_threads=1`. Sans lui, deux passages du même jeu diffèrent parfois (vu aussi en v6, 2 min au hasard) : pour comparer deux versions, toujours l'`override.cfg`.
 - `user://` est le même dossier pour tous les postes d'ici : deux `verifier` en même temps peuvent se gêner. Un échec isolé de `tests/reglages` (« reste après un rechargement », 1 fois sur 8 pendant M044) en vient sans doute : relancer. Un nouveau test met `OS.get_process_id()` dans ses noms de fichiers.
+- `user://` au navigateur passe dans IndexedDB (`/userfs`, `FILE_DATA`) quelques images après l'écriture : plusieurs secondes ici pendant l'ouverture. Un essai qui ferme la page doit lire la base, pas attendre une durée.
+- Playwright : `wait_for_function` avec `polling=` prend une promesse pour un oui. Boucler sur `evaluate`.
+- `FeatWatcher` compte les places : une bille déplacée par un test ou une sonde passe pour un vol. Appeler `begin()` ou `fall()` au déplacement, comme `partie.gd`.

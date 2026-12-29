@@ -13,6 +13,9 @@ const PANEL := preload("res://interface/panneau.tscn")
 ## For our trials only: the panel of settings, and the values it kept. Never in the published game.
 @export var has_panel := false
 
+## Where the times and the feats of this game are kept. Null: nothing is kept, as in the game without a menu, in the tests and with the robot. Give it before adding this scene.
+var memory: GameMemory
+
 var level: Level
 var player_settings: PlayerSettings  # only with the panel
 
@@ -25,6 +28,7 @@ var _finish: Node3D
 var _time_s := 0.0
 var _is_running := false
 var _is_finished := false
+var _feats: FeatWatcher  # only with a memory
 
 
 func _ready() -> void:
@@ -52,6 +56,8 @@ func _physics_process(delta: float) -> void:
 		_ball.linear_velocity = level.hold(place, _ball.linear_velocity, delta)
 		return
 	_run_clock(delta)
+	if _feats:
+		_feats.look(place, delta)
 	if level:
 		if level.is_finished(place):
 			_end()
@@ -62,6 +68,8 @@ func _physics_process(delta: float) -> void:
 			_back_heading = relay.heading
 	if _is_fallen(place):
 		Journal.note("chute", {"niveau": _get_number(), "x": snappedf(place.x, 0.1), "y": snappedf(place.y, 0.1), "z": snappedf(place.z, 0.1)})
+		if _feats:
+			_feats.fall()
 		_go_back()
 
 
@@ -76,6 +84,8 @@ func _begin() -> void:
 		_finish.raise_flag()
 	_back_place = _start
 	_back_heading = level.start.heading if level else 0.0
+	if _feats:
+		_feats.begin()
 	_go_back()
 	Journal.note("debut", {"niveau": _get_number()})
 
@@ -92,6 +102,9 @@ func _end() -> void:
 	_is_finished = true
 	_ball.ignore_finger()
 	Journal.note("reussite", {"niveau": _get_number(), "duree": snappedf(_time_s, 0.01)})
+	if memory:
+		memory.add_time(_get_number(), _time_s)
+		_feats.finish(_time_s)
 	_finish.celebrate()
 	_show_result(true)
 
@@ -133,6 +146,9 @@ func _open_level() -> void:
 	_finish.position = level.finish.place + Vector3.DOWN * Level.BALL_RADIUS_M
 	_finish.rotation.y = level.finish.heading
 	add_child(_finish)
+	if memory:
+		_feats = FeatWatcher.new(level, _ball.get_rid())
+		_feats.obtained.connect(memory.add_feat)
 
 
 func _add_panel() -> void:
