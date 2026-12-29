@@ -1,45 +1,112 @@
-# The island of version E (ground baked by Cycles, no live shadow but that of the ball), full of grass that moves in the wind.
-# Everything that moves does so in a shader. Nothing of it stands on the path.
-extends "res://vitrines/cuisson/ile_cuite.gd"
+# The living island: ground baked by Cycles, no live shadow but that of the ball, full of plants and of grass that moves in the wind.
+# Everything that moves does so in a shader, and nothing here touches the ball. Its files are written by espace/artiste/vivant.py.
+extends "res://art/ile.gd"
 
-const HERE := "res://vitrines/vivant/"
 ## The one number for a slower phone: 1 all the grass, 0.5 every second clump, 0 none.
 @export_range(0.0, 1.0) var density := 1.0
 
-const CELL_M := 8.0
-const NEAR_M := 12.0  # from the camera to the middle of a cell: farther, each blade is one triangle instead of two
+const NEAR_M := 12.0  # from the camera to the middle of a cell of grass: farther, each blade is one triangle instead of two
 const SEEN_M := 44.0
+const CELL_M := 8.0
+const FLOWER_CELL_M := 16.0  # as in vivant.py
+const PER_CLUMP := 12  # numbers of a MultiMesh
 const SIMPLER := 0.2  # DETAIL of the island of today is 0.27: the triangles saved here pay for the grass
-const PER_CLUMP := 6  # numbers for each clump in herbe.bin: x, y, z, degrees, height, flower or not
+const FEW := ["ruine_mur", "ruine_colonne", "cloture", "cloture_cassee", "tronc_couche", "souche_creuse", "rocher_mousse", "chene_large", "sapin_touffu", "rocher"]
+const FEW_PIECE_M := 1000.0  # fewer drawings for what is rare
+const LOW_CELL_M := 48.0  # the low things are drawn by squares, and not at all from so far:
+const LOW_SEEN := {"fougere": 42.0, "fleurs": 42.0, "pierres": 50.0, "buisson": 80.0}
+const SIGN_SIZE := 1.15  # larger flowers show the way: seen from everywhere
 const FOOT := Color(0.275, 0.48, 0.21)  # the lawn as it is on the screen, before the light
 const FRESH := Color(0.41, 0.69, 0.19)
 const DRY := Color(0.54, 0.72, 0.22)
+const SUN := Vector3(1.0, 0.888, 0.673) * 0.52  # soleil.tscn, in linear light
+const SKY := Vector3(0.448, 0.638, 1.0) * 0.42  # ambiance.tres
+const WARMTH := Vector3(0.319, 0.163, 0.064)  # objets.tres
 ## file -> [metres at the top, from this height, top]: what moves, and how much
 const SWAYS := {"sapin": [0.16, 0.9, 5.0], "sapin_touffu": [0.16, 0.9, 5.5], "chene": [0.20, 1.6, 4.5], "chene_large": [0.20, 1.6, 5.0],
 	"buisson": [0.10, 0.1, 1.3], "fougere": [0.16, 0.05, 0.8], "fleurs": [0.13, 0.1, 1.3]}
 const SHADED := ["fougere", "fleurs", "pierres"]
+## Added to the shaders of the ground: the baked sun, sky and light sent back, instead of the live shadows. Its drawing does not change.
+const GROUND_CODE := """
+uniform sampler2D baked_ground : filter_linear, repeat_disable;
+uniform vec4 baked_zone;
+uniform vec3 baked_back;
+varying float baked_sun;
 
+vec3 read_baked(vec3 at, vec3 way) {
+	vec2 spot = (at.xz + way.xz * 0.3 - baked_zone.xy) / baked_zone.zw;
+	if (spot != clamp(spot, 0.0, 1.0)) {
+		return vec3(1.0, 1.0, 0.0);
+	}
+	vec3 baked = texture(baked_ground, spot).rgb;
+	return baked * baked;
+}
+
+void light() {
+	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * baked_sun * LIGHT_COLOR / PI;
+}
+
+void fragment() {"""
+## Added to the lawn. The sown grass stops at SEEN_M: farther, its clumps and its flowers are drawn on the ground, or the hills are bare.
+const MEADOW_CODE := """
+		float away = distance(place.xz, CAMERA_POSITION_WORLD.xz);
+		float far = smoothstep(22.0, 40.0, away);
+		vec3 clumps = texture(picture, place.zx / 31.0).rgb * tint;
+		float patch_ = 0.5 + 0.5 * sin(place.x * 0.31 + 2.0 * sin(place.z * 0.17)) * sin(place.z * 0.27 + 1.3);
+		colour = mix(colour, clumps * mix(vec3(0.95, 1.0, 0.9), vec3(1.75, 1.42, 1.0), smoothstep(0.3, 0.75, patch_)), far * 0.85);
+		vec2 cell = floor(place.xz / 1.1);
+		vec3 luck = fract(sin(vec3(dot(cell, vec2(12.99, 78.23)), dot(cell, vec2(39.35, 11.13)), dot(cell, vec2(73.16, 52.24)))) * 43758.5);
+		float bed = sin(place.x * 0.23 + 1.7) * sin(place.z * 0.19 + 0.6) + 0.35 * sin(place.x * 0.71 - place.z * 0.53);
+		float dot_ = 1.0 - smoothstep(0.16, 0.24, distance(fract(place.xz / 1.1), 0.25 + 0.5 * luck.xy));
+		vec3 petal = luck.z < 0.55 ? vec3(0.97, 0.95, 0.90) : (luck.z < 0.8 ? vec3(0.72, 0.56, 0.90) : vec3(0.97, 0.82, 0.35));
+		colour = mix(colour, petal, dot_ * step(0.45, bed) * far * (1.0 - smoothstep(75.0, 120.0, away)));
+		colour = mix(colour, colour * vec3(1.55, 1.32, 1.1), get_gust(place.xz, TIME) * 0.55);
+"""
+const GROUND_END := """
+	vec3 baked = %s;
+	baked_sun = baked.r;
+	AO = baked.g;
+	EMISSION = ALBEDO * baked_back * baked.b;
+}"""
+
+var _here: String = get_script().resource_path.get_base_dir() + "/"
+var _light: Dictionary
+var _ground: Texture2D
+var _feet: Texture2D
+var _grass: Texture2D
+var _materials := {}  # material of the ground -> the same, baked
 var _seen_materials := {}
 
 
 func _ready() -> void:
-	_light = JSON.parse_string(FileAccess.get_file_as_string(HERE + "lumiere.json"))
+	_light = _read("lumiere.json")
 	_ground = _open("lumiere_sol.webp")
 	_feet = _open("lumiere_pieds.webp")
-	var groups := {}
-	for thing: Array in JSON.parse_string(FileAccess.get_file_as_string(HERE + "decor.json")).objets:
-		_add_to(groups, thing)
+	_grass = _open("herbe.webp", true)
+	var groups := {}  # [file, piece x, piece z] -> where
+	for thing: Array in _read("decor.json").objets:
+		var is_low: bool = thing[0].get_file() in LOW_SEEN and not (thing[0].get_file() == "fleurs" and thing[3] > SIGN_SIZE)
+		var key := [thing[0], floori(thing[1][0] / LOW_CELL_M), floori(thing[1][2] / LOW_CELL_M)] if is_low else [thing[0], null, floori(thing[1][2] / (FEW_PIECE_M if thing[0].get_file() in FEW else PIECE_M))]
+		if key not in groups:
+			groups[key] = []
+		groups[key].append(get_place(thing))
 	for key: Array in groups:
 		_add_all(key[0], groups[key])
 		var look: MultiMeshInstance3D = get_child(-1)
 		look.material_override = _get_seen(key[0].get_file())
 		look.lod_bias = SIMPLER
+		look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		look.visibility_range_end = 0.0 if key[1] == null else LOW_SEEN[key[0].get_file()]
 	_sow()
 	_add_butterflies()
 
 
+func _read(file: String) -> Variant:
+	return JSON.parse_string(FileAccess.get_file_as_string(_here + file))
+
+
 func _open(file: String, is_tiled := false) -> Texture2D:
-	var picture := Image.load_from_file(HERE + file)
+	var picture := Image.load_from_file(_here + file)
 	if is_tiled:
 		picture.generate_mipmaps()
 	return ImageTexture.create_from_image(picture)
@@ -62,53 +129,56 @@ func _get_lights() -> Dictionary:
 	return {"zone": _get_zone(), "sun_way": way, "sun": SUN, "sky": SKY, "back": _get_back("sol")}
 
 
+func _get_zone() -> Vector4:
+	return Vector4(_light.zone[0], _light.zone[1], _light.zone[2], _light.zone[3])
+
+
+func _get_back(of: String) -> Vector3:
+	return Vector3(_light.tint[of][0], _light.tint[of][1], _light.tint[of][2])
+
+
 func _make_material(shader: String, values: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = load(HERE + shader + ".gdshader")
+	material.shader = load(_here + shader + ".gdshader")
 	for value: String in values:
 		material.set_shader_parameter(value, values[value])
 	return material
 
 
 ## Each cell has its grass twice: near, and simpler farther. Only one of the two is drawn.
+## herbe.bin is already what a MultiMesh takes: number of cells, [x, y, z, flower or not, clumps] of each, then the clumps.
 func _sow() -> void:
-	var numbers := FileAccess.get_file_as_bytes(HERE + "herbe.bin").to_float32_array()
-	var cells := {}
-	for i in range(0, numbers.size(), PER_CLUMP):
-		var key := Vector3i(floori(numbers[i] / CELL_M), floori(numbers[i + 2] / CELL_M), int(numbers[i + 5]))
-		if key not in cells:
-			cells[key] = PackedInt32Array()
-		cells[key].append(i)
+	var numbers := FileAccess.get_file_as_bytes(_here + "herbe.bin").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).to_float32_array()
 	var values := _get_lights()
 	values.merge({"baked_ground": _ground, "foot": FOOT, "fresh": FRESH, "dry": DRY, "seen_m": SEEN_M})
 	var material := _make_material("herbe", values)
 	var looks := [[_make_clump(5, true, false), _make_clump(4, false, false)], [_make_clump(3, true, true), _make_clump(3, false, true)]]
-	for key: Vector3i in cells:
-		var middle := Vector3((key.x + 0.5) * CELL_M, 0.0, (key.y + 0.5) * CELL_M)
-		for i: int in cells[key]:
-			middle.y += numbers[i + 1] / cells[key].size()
-		var places: Array[Transform3D] = []
-		for i: int in cells[key]:
-			var high := numbers[i + 4]
-			var wide := minf(0.45 + 0.6 * high, 0.8)
-			var shape := Basis(Vector3.UP, deg_to_rad(numbers[i + 3])) * Basis.from_scale(Vector3(wide, high, wide))
-			places.append(Transform3D(shape, Vector3(numbers[i], numbers[i + 1], numbers[i + 2]) - middle))
+	var from := 1 + int(numbers[0]) * 5
+	for cell in int(numbers[0]):
+		var head := numbers.slice(1 + cell * 5, 6 + cell * 5)
+		var count := int(head[4])
+		var clumps := numbers.slice(from, from + count * PER_CLUMP)
+		from += count * PER_CLUMP
+		var wider := (FLOWER_CELL_M - CELL_M) * 0.5 * head[3]
+		var box := AABB()
 		for is_far in 2:
 			var many := MultiMesh.new()
 			many.transform_format = MultiMesh.TRANSFORM_3D
-			many.mesh = looks[key.z][is_far]
-			many.instance_count = places.size()
-			for i in places.size():
-				many.set_instance_transform(i, places[i])
-			many.visible_instance_count = roundi(places.size() * density)
+			many.mesh = looks[int(head[3])][is_far]
+			many.instance_count = count
+			many.buffer = clumps
+			many.visible_instance_count = roundi(count * density)
 			var look := MultiMeshInstance3D.new()
 			look.name = "Herbe"
 			look.multimesh = many
 			look.material_override = material
-			look.position = middle
+			look.position = Vector3(head[0], head[1], head[2])
 			look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			look.visibility_range_begin = NEAR_M * is_far
-			look.visibility_range_end = SEEN_M + CELL_M * 0.5 if is_far else NEAR_M
+			if not is_far:
+				box = many.get_aabb()
+			look.custom_aabb = box  # Godot measures the distance to the middle of the box: with two boxes, a cell could be in neither range
+			look.visibility_range_begin = (NEAR_M + wider) * is_far
+			look.visibility_range_end = SEEN_M + CELL_M * 0.5 + wider if is_far else NEAR_M + wider
 			add_child(look, true)
 
 
@@ -155,16 +225,16 @@ func _add_flower(points: PackedVector3Array, colours: PackedColorArray, at: Vect
 		colours.append_array([Color(1.0, luck, 0.5), Color(1.0, luck, 1.0), Color(1.0, luck, 1.0)])
 
 
-## Beside the path, never over it: [x, y of the lawn, z, metres round it].
+## Beside the path, never over it: a place every 14 m or so, on the lawn.
 func _add_butterflies() -> void:
-	var homes := [[-9.0, -0.4, 2.0], [-8.5, -0.4, -9.0], [9.0, -0.4, -6.0], [-7.5, -0.5, -22.0], [10.5, -0.4, -12.0], [-6.5, -0.4, -28.0], [13.0, -0.5, -33.0], [30.5, -0.5, -20.0], [32.5, -0.5, -30.0], [15.0, -0.5, -42.0], [32.5, -0.5, -44.0]]
+	var homes: Array = _read("papillons.json")
 	var wings := ArrayMesh.new()
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	var points := PackedVector3Array()
 	var colours := PackedColorArray()
 	for side: float in [-1.0, 1.0]:
-		points.append_array([Vector3(0, 0, 0.10), Vector3(side * 0.24, 0, 0.16), Vector3(side * 0.13, 0, -0.02), Vector3(0, 0, 0.04), Vector3(side * 0.17, 0, -0.02), Vector3(side * 0.08, 0, -0.17)])
+		points.append_array([Vector3(0, 0, 0.14), Vector3(side * 0.34, 0, 0.23), Vector3(side * 0.18, 0, -0.03), Vector3(0, 0, 0.05), Vector3(side * 0.24, 0, -0.03), Vector3(side * 0.11, 0, -0.24)])
 		colours.append_array([Color.BLACK, Color.WHITE, Color.WHITE, Color.BLACK, Color.WHITE, Color.WHITE])
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_COLOR] = colours
@@ -176,7 +246,7 @@ func _add_butterflies() -> void:
 	many.instance_count = homes.size()
 	for i in homes.size():
 		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(homes[i][0], homes[i][1], homes[i][2])))
-		many.set_instance_custom_data(i, Color(fmod(i * 0.618, 1.0), 1.25, 1.1, 0.0))
+		many.set_instance_custom_data(i, Color(fmod(i * 0.618, 1.0), 1.5, 1.2, 0.0))
 	var look := MultiMeshInstance3D.new()
 	look.name = "Papillons"
 	look.multimesh = many
@@ -186,21 +256,49 @@ func _add_butterflies() -> void:
 	add_child(look, true)
 
 
-## The ground of the trial of M060, with the new picture. On the lawn the gust passes as a paler wave; on the path nothing moves.
+## The path takes its lighter picture (espace/artiste/vivant/chemin.gd). The old one stays, hidden: the ball reads there what it rolls on.
+func bake_ground(level: Node3D) -> void:
+	var old: MeshInstance3D = level.find_child("Chemin", true, false).find_child("Dessin", true, false)
+	var path := MeshInstance3D.new()
+	path.name = "Chemin"
+	path.mesh = load(_here + "chemin.res")
+	for surface in path.mesh.get_surface_count():
+		path.set_surface_override_material(surface, old.get_active_material(surface))
+	add_child(path, true)
+	old.hide()
+	for part: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var picture := part as MeshInstance3D
+		if picture == old or not picture or not picture.mesh:
+			continue
+		for i in picture.mesh.get_surface_count():
+			var material := picture.get_active_material(i) as ShaderMaterial
+			if material and material.shader.resource_path.get_file() in ["sol.gdshader", "ile.gdshader"]:
+				picture.set_surface_override_material(i, _get_baked(material))
+
+
+## The same drawing, in the baked light. On the lawn the gust passes as a paler wave; on the path nothing moves but the tufts.
 func _get_baked(old: ShaderMaterial) -> ShaderMaterial:
 	if old in _materials:
 		return _materials[old]
 	var is_lawn := old.shader.resource_path.get_file() == "ile.gdshader"
 	var matter := old.resource_path.get_file().get_basename()
-	var material := super(old)
-	if matter == "herbe" or is_lawn:
-		material.set_shader_parameter("picture", _open("herbe.webp", true))
-		material.set_shader_parameter("picture_m", 5.0)
-	var code := material.shader.code
+	var reading := "read_baked(place, facing.y > 0.5 ? vec3(0.0) : normalize(facing))"
+	if is_lawn:  # never black under the trees; holes, cliffs and rocks keep their light of today: they are seen by their own dark
+		reading = "UV.y < 0.5 || (UV.y > 1.5 && UV.y < 2.5) ? mix(vec3(0.0, 0.45, 0.0), vec3(1.0), read_baked(place, vec3(0.0))) : vec3(1.0, 1.0, 0.0)"
+	elif matter in ["quartz", "granit"]:  # a wall is seen from far: always in the sun, never as dark as the hole or the corner it stands in
+		reading = "(facing.y > 0.5 ? vec3(1.0, 1.0, 0.0) : mix(vec3(1.0, 1.0, 0.0), read_baked(place, normalize(facing)), vec3(0.0, 0.35, 1.0)))"
+	var code := old.shader.code.strip_edges().replace("void fragment() {", GROUND_CODE).left(-1) + GROUND_END % reading
 	if is_lawn:
-		code = code.replace("render_mode specular_disabled;", "render_mode specular_disabled;\n#include \"%svent.gdshaderinc\"" % HERE)
-		code = code.replace("* tint;\n\t} else if (UV.y < 1.5)", "* tint;\n\t\tcolour = mix(colour, colour * vec3(1.55, 1.32, 1.1), get_gust(place.xz, TIME) * 0.55);\n\t} else if (UV.y < 1.5)")
-	elif matter in ["quartz", "granit"]:
-		code = code.replace("read_baked(place, facing.y > 0.5 ? vec3(0.0) : normalize(facing))", "(facing.y > 0.5 ? vec3(1.0, 1.0, 0.0) : read_baked(place, normalize(facing)))")  # no pixel for the top of a wall
+		code = code.replace("render_mode specular_disabled;", "render_mode specular_disabled;\n#include \"%svent.gdshaderinc\"" % _here)
+		code = code.replace("* tint;\n\t} else if (UV.y < 1.5)", "* tint;\n" + MEADOW_CODE + "\t} else if (UV.y < 1.5)")
+	var material: ShaderMaterial = old.duplicate()
+	material.shader = Shader.new()
 	material.shader.code = code
+	var values := {"baked_ground": _ground, "baked_zone": _get_zone(), "baked_back": _get_back("sol")}
+	if is_lawn or matter == "herbe":
+		values.merge({"picture": _grass, "picture_m": 5.0})
+	for value: String in values:
+		material.set_shader_parameter(value, values[value])
+	_materials[old] = material
 	return material

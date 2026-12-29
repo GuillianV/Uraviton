@@ -64,3 +64,12 @@
 - Compter aussi au départ (2 et 8 m) et en roulant : six arrêts seuls avaient caché 158 642 triangles. L'herbe proche coûte le plus ; découper les objets en carrés plus petits n'ôte rien et ajoute 40 appels.
 - `compte=` fait défiler les places plus vite : photos et comptes dans deux passages séparés.
 - Le vent se prouve caméra immobile (`a=64`, plusieurs instants) : la différence entre images montre ce qui bouge, et que le chemin ne bouge pas.
+- 29/12/2026, M067 : toute l'île vivante, touffes au pied des murs. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`. Une commande refait tout : `vivant.py refaire`.
+- Coût caché : l'image du chemin faisait 31 174 triangles ; ses morceaux plats joints (`chemin.gd`), 13 884. Chercher là avant d'ôter des plantes.
+- Un seul dessin pour toute l'île d'un objet rare coûte moins d'appels et moins de triangles qu'un par morceau.
+- Un `chene` ne descend jamais sous 320 triangles, même au loin. Les niveaux de détail ne se lisent que sous `xvfb`.
+- Lumière cuite du sol lue sur une face de mur = bandes noires : les murs sont toujours au soleil.
+- `visibility_range` se mesure au milieu de la boîte de l'objet : deux dessins qui se relaient doivent avoir la même `custom_aabb`, sinon un carré d'herbe disparaît entre les deux.
+- `ile_decor.gd` ne regarde qu'un point du pied sur cinq : des chênes flottaient. `fournir.gd` les regarde tous.
+- Colline où l'on ne peut rien poser (couloir du grand vol) : la dessiner dans le shader du sol, elle ne coûte aucun triangle.
+- Vitrine : `mur=1` ou `mur=-1` met la bille contre un mur.

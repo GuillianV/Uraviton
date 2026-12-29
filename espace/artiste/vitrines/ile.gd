@@ -17,6 +17,7 @@ var _time_s := 0.0
 var _count_path := ""
 var _up_m := 0.0
 var _late_deg := 0.0
+var _aside := 0.0  # mur=1: the ball against the right wall, mur=-1: the left one
 var _flight: Array[Array] = []  # [ball, camera] as recorded on the phone
 
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 				_count_path = parts[1]
 				_shown_s = 0.2
 			"haut": _up_m = parts[1].to_float()
+			"mur": _aside = parts[1].to_float()
 			"cap": _late_deg = parts[1].to_float()
 			"vol": _read_flight(parts[1].get_slice("/", 0), parts[1].get_slice("/", 1).to_float())
 			"vue", "oeil": view = parts[1].split_floats(",")
@@ -74,7 +76,9 @@ func _physics_process(delta: float) -> void:
 	if _flight:
 		_show_flight(_places[wanted])
 		return
-	_game.get_node("Bille").go_to(_road.get_place(_places[wanted]) + Vector3.UP * (Level.BALL_RADIUS_M + _up_m))
+	var slice := _road.slices[_road.find_slice(_places[wanted])]
+	var aside := slice.right * _aside * (slice.half_m - Level.BALL_RADIUS_M)
+	_game.get_node("Bille").go_to(_road.get_place(_places[wanted]) + aside + Vector3.UP * (Level.BALL_RADIUS_M + _up_m))
 	_game.get_node("Camera").place_behind(_road.slices[_road.find_slice(_places[wanted])].get_heading() + deg_to_rad(_late_deg))
 
 

@@ -1,5 +1,5 @@
-# M064, trial: the first turn full of grass, in the wind. Arguments: those of ile.gd (a=, compte=, vue=, oeil=), and
-# densite=0.5: half of the grass. roule=1: the ball really rolls, pushed as by a finger, with the camera of the game.
+# M067: the whole island alive, in the wind (first turn: M064). Arguments: those of ile.gd (a=, compte=, vue=, oeil=), and
+# densite=0.5: half of the grass. sans=Herbe,chene: hides what bears these names, to know what each one costs. roule=1: the ball really rolls, pushed as by a finger, with the camera of the game.
 extends "res://vitrines/ile.gd"
 
 const WANTED_MPS := 9.0
@@ -11,9 +11,12 @@ var _ball: RigidBody3D
 
 func _ready() -> void:
 	var island: Node3D = load("res://vitrines/vivant/ile_vivante.gd").new()
+	var hidden := PackedStringArray()
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("densite="):
 			island.density = argument.get_slice("=", 1).to_float()
+		if argument.begins_with("sans="):
+			hidden = argument.get_slice("=", 1).split(",")
 		_rolls = _rolls or argument == "roule=1"
 	super()
 	var old := _game.level.find_child("Ile", true, false) as Node3D
@@ -25,6 +28,9 @@ func _ready() -> void:
 	island.bake_ground(_game.level)
 	for part: GeometryInstance3D in _game.level.find_children("*", "GeometryInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for name_start in hidden:
+		for part in _game.level.find_children(name_start + "*", "", true, false):
+			part.hide()
 	_ball = _game.get_node("Bille")
 	if _rolls:
 		_ball.go_to(_road.get_place(_places[0]) + Vector3.UP * Level.BALL_RADIUS_M)

@@ -1,54 +1,59 @@
-# Premier passage vivant (M064)
+# L'île vivante (M067)
 
-Le premier virage, rempli d'herbe qui bouge au vent. C'est un essai, à part : rien n'est branché dans le jeu, et `ile.tscn` n'a pas changé. Il remplit un rectangle de 104 sur 142 m autour du premier virage ; au-delà, l'île n'est ni cuite ni semée.
+Tout le tracé, les deux voies, au niveau du passage de M064 que l'utilisateur a aimé. **À part : rien n'est branché dans le jeu**, `ile.tscn`, le tracé et les contacts n'ont pas changé.
 
-- `vivant.mp4` : 11 s, la bille roule de 5 à 69 m, avec la caméra du jeu, en 390x665, sans son. Elle est poussée par un programme, à 9 m/s au plus : l'utilisateur va environ deux fois plus vite.
-- `roule.jpg` : huit moments de ce film. `arrets.jpg` et `arrets_gris.jpg` : six endroits, bille posée.
+- `tour1.jpg` à `tour4.jpg` : le tour, une image tous les 15 m, bille posée, 390x665. `raccourci.jpg` : l'autre voie. `*_gris.jpg` : les mêmes en gris.
+- `vivant.mp4` : 27 s sans son, trois morceaux qui partent de 5, 130 et 280 m, avec la caméra du jeu. La bille est poussée par un programme, à 9 m/s au plus : l'utilisateur va environ deux fois plus vite.
 
-## Ce qui change depuis l'essai M060
-- **Herbe** : 26 686 touffes dans ce passage, serrées et hautes près du mur, plus rares et plus larges au loin. Quand la pelouse est plus basse que le chemin, l'herbe est plus haute, pour dépasser du mur.
-- **Vent** : une vague penche l'herbe et l'éclaircit, tous les 17 m environ, à 5 m/s. Fleurs, buissons et feuillages suivent, moins fort ; pierre et bois non. Tout se fait dans les shaders, rien par objet.
-- **Sol** : brins dessinés sur le chemin et la pelouse, à la place des aplats. Le chemin garde ses bandes, et le vent ne le touche pas.
-- **Papillons** : onze, au-dessus de la pelouse.
-- **Corrigés** : troncs bruns, plus corail ; ombre lisse au pied des murs, sans dents de scie.
-- **Gardé** : lumière du sol cuite dans Blender ; seule la bille fait une ombre en direct.
+## Ce qui change depuis M064
+- **Touffes au pied des murs, côté intérieur** : 4 732, au vent. Moins sur la terre, le sable et la pierre que sur l'herbe. Milieu dégagé ; aucune à un bord sans mur ni devant un trou. Image seulement : aucun contact.
+- **Dehors** : 61 536 touffes d'herbe, dont 4 849 en fleur, et 1 033 objets. Chaque lieu a ses plantes : sapinière, clairière, jardin de pierre, éboulis, bois mort, pré fleuri, lac, montagne, verger. Collines du fond garnies.
+- **Départ allégé** : les morceaux plats du chemin sont joints, 13 884 triangles au lieu de 31 174, même forme.
+- **Papillons** : 43, 40 % plus grands et un peu plus clairs. **Chênes** écartés de l'entaille ; plus aucun objet ne flotte.
 
 ## Ce que ça coûte
-Triangles et appels de dessin, caméra du jeu, 390x665. Limite : 110 000 triangles.
+Caméra du jeu, 390x665, bille posée. Limite : 110 000 triangles.
 
 | Endroit | Toute l'herbe | La moitié | Sans |
 |---|---|---|---|
-| 2 m | 109197 triangles, 136 appels | 97883 triangles, 136 appels | 86482 triangles, 107 appels |
-| 8 m | 102935 triangles, 134 appels | 94898 triangles, 133 appels | 86978 triangles, 104 appels |
-| 14 m | 103739 triangles, 137 appels | 95766 triangles, 136 appels | 87830 triangles, 104 appels |
-| 26 m | 88795 triangles, 115 appels | 84773 triangles, 115 appels | 80705 triangles, 96 appels |
-| 36 m | 84595 triangles, 108 appels | 81154 triangles, 107 appels | 76773 triangles, 87 appels |
-| 44 m | 74509 triangles, 75 appels | 66553 triangles, 75 appels | 58529 triangles, 46 appels |
-| 54 m | 66493 triangles, 65 appels | 61392 triangles, 64 appels | 56321 triangles, 44 appels |
-| 64 m | 87373 triangles, 100 appels | 79671 triangles, 99 appels | 72185 triangles, 75 appels |
+| 0 m | 96418 triangles, 117 appels | 81795 triangles, 117 appels | 67286 triangles, 89 appels |
+| 60 m | 72522 triangles, 78 appels | 62647 triangles, 78 appels | 52823 triangles, 54 appels |
+| 120 m | 79274 triangles, 94 appels | 69659 triangles, 94 appels | 60112 triangles, 71 appels |
+| 188 m | 66812 triangles, 78 appels | 61983 triangles, 78 appels | 57204 triangles, 60 appels |
+| 263 m | 75052 triangles, 88 appels | 66038 triangles, 88 appels | 57100 triangles, 69 appels |
+| 320 m | 66998 triangles, 75 appels | 58349 triangles, 75 appels | 49751 triangles, 54 appels |
+| 381 m | 65517 triangles, 75 appels | 55591 triangles, 75 appels | 45746 triangles, 57 appels |
+| 435 m | 55706 triangles, 65 appels | 48318 triangles, 65 appels | 40993 triangles, 48 appels |
 
-- En roulant : 103 799 triangles et 134 appels au plus. Compté quatre fois par seconde, de 5 à 69 m.
-- L'île de la v7, au même endroit : 106 508 et 103 appels à 2 m, 107 756 et 99 appels à 14 m. Donc **autant de triangles, mais 30 à 40 appels de plus** au départ.
-- La fluidité sur un vrai téléphone n'est pas mesurée.
+- Partout, compté à 117 places : **96 418 triangles et 117 appels au plus**, au départ. L'île de la v7 : 106 508 et 103 appels ; M064 : 109 197 et 136 appels. Donc moins de triangles que la v7, mais encore 14 appels de plus.
+- En roulant, pendant le film : 91 097 triangles et 112 appels au plus. Dans le couloir du grand vol : 90 466 triangles au plus.
+- Fichiers : 1,6 Mo (`espace/artiste/vitrines/vivant/`). Limite : 5 Mo.
 
-**Baisser l'herbe** : un seul nombre, `density` dans `ile_vivante.gd`, de 0 à 1. Il retire des touffes partout à la fois. Pour l'essayer : `densite=0.5`.
+**Baisser l'herbe** : un seul nombre, `density` dans `ile_vivante.gd`, de 0 à 1. Pour l'essayer : `densite=0.5`.
 
-## Vérifié, caméra immobile
-Six images en 3 s, à 26 et à 64 m : l'herbe, les fleurs et le bord des feuillages changent ; dans la moitié basse de l'image, donc le chemin et la bille, aucun point ne change. Aucune touffe ne peut passer au-dessus du chemin, même au plus fort du vent : sa hauteur est limitée par sa distance au mur.
+## Vérifié
+- `ile.py vivante` : bon. Aucun contact, aucun pied en l'air, couloir du grand vol libre (sauf les deux clôtures cassées du trou jaune, voulues). `outils.jeu verifier` passe, pelouse comprise.
+- Ses trois grands vols de la v6 et son dernier passage de la v8, rejoués avec sa bille et sa caméra : rien devant la bille, chemin et trous visibles.
+- Bille collée au mur, à gauche et à droite, 16 places : toujours entière.
+- Sept endroits comparés à la v7, à la même distance : trous et virages se voient d'aussi loin.
+- Vent, caméra immobile à 64 m : l'herbe, les touffes au pied des murs et les feuillages bougent ; le chemin et la bille non.
 
 ## Ce qui reste faible
-- Tenu debout, l'écran est surtout rempli par le chemin : l'herbe n'est qu'une bande derrière les murs. En mettre plus demanderait de l'herbe sur les bords du chemin lui-même, ou des murs moins hauts : pas à moi de le décider.
-- La colline au loin, vers 64 m, reste une pelouse sans touffes.
-- Le départ (2 m) est à 109 197 triangles : aucune marge. Pour toute l'île, il faudra alléger là.
-- Les papillons sont petits : on les remarque à peine.
-- La cuisson couvre ce passage seulement ; elle prend 6 minutes.
+- **La fluidité sur un vrai téléphone n'est pas mesurée**, ni l'export dans le navigateur avec ces fichiers.
+- La grande colline du couloir du grand vol est dessinée, pas plantée : on n'y pose rien. De près, elle a de l'herbe ; de loin, elle paraît plus lisse que le reste.
+- Sous le bout de quelques murs, au bord des trous, un fin trait clair : il était déjà dans la v7.
+- **Bille dans les parois des trous** (`docs/testeur/ile.md`, défaut 1) : pas corrigé, le terrain seul ne suffit pas. `jeu/parcours/niveau.gd` ne compte que les faces presque plates (normale y > 0,6), donc pas une paroi raide. Supposé : compter aussi les parois une fois la bille sous le sol du chemin. C'est au développeur.
 
 ## Refaire
 ```
-python espace/artiste/vivant.py lumiere   # cuit la lumière du sol, 6 min
-python espace/artiste/vivant.py sol       # l'image des brins
-python espace/artiste/vivant.py herbe     # sème ; à refaire si le tracé bouge
-python espace/artiste/vivant.py images    # les arrêts, et le tableau dans tableau.md
-python espace/artiste/vivant.py film      # le film et roule.jpg
+python espace/artiste/vivant.py refaire   # tout, 16 min ; à lancer si le tracé bouge
+python espace/artiste/vivant.py images    # le tour et le tableau, 6 min
+python espace/artiste/vivant.py film
+python espace/artiste/ile.py vivante      # contacts, vue, pieds, couloir du vol
+SCENE=res://vitrines/vivant.tscn python espace/artiste/compter.py
 ```
-La scène : `espace/artiste/vitrines/vivant.tscn`. Le vent est réglé dans `vitrines/vivant/vent.gdshaderinc`.
+Une étape seule : `objets`, `lumiere`, `sol` ou `herbe` à la place de `refaire`. La scène : `espace/artiste/vitrines/vivant.tscn`. `mur=1` ou `mur=-1` met la bille contre un mur. Les plantes de chaque lieu : `PLANTS` et `PARTS` de `espace/artiste/vivant/fournir.gd`. Le vent : `vitrines/vivant/vent.gdshaderinc`.
+
+## Pour la brancher, après la v8
+- `importer="keep"` dans le `.import` de ses images, et `*.webp`, `*.bin`, `*.json` dans `include_filter` : sinon elles manquent dans le navigateur.
+- Appeler `bake_ground(level)` une fois le niveau construit, et couper les ombres de tout sauf de la bille (voir `_ready` de `vitrines/vivant.gd`).

@@ -4,6 +4,7 @@ Measured: nothing on the path, nothing before the ball or the way (on the floor 
 python espace/artiste/ile.py          the numbers
 python espace/artiste/ile.py refaire  first the land, then what stands on it: after any change of the level
 python espace/artiste/ile.py temoin   with a bush and some lawn on the path, and a bush in the air: must say À REVOIR
+python espace/artiste/ile.py vivante  the same measures for what stands on the living island (vitrines/vivant/decor.json)
 """
 
 import shutil
@@ -25,6 +26,8 @@ with tempfile.TemporaryDirectory() as folder:
     game = Path(folder) / "jeu"
     shutil.copytree(BASE / "jeu", game)
     shutil.copy(BASE / "espace/artiste/vitrines/ile_mesure.gd", game)
+    if "vivante" in sys.argv:
+        shutil.copy(BASE / "espace/artiste/vitrines/vivant/decor.json", game / "art/ile/decor.json")
     shutil.copy(BASE / "docs/artiste/modeles/ile_regards.gd", game)
     (game / "ile_mesure.tscn").write_text(SCENE)
     commands = [["timeout", "100", "godot", "--path", str(game), "--headless", "res://ile_mesure.tscn", "--", f"part={i}/{PARTS}", *sys.argv[1:]] for i in range(PARTS)]

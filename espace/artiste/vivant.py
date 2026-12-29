@@ -1,10 +1,13 @@
-# M064: the first turn, full of grass that moves in the wind, on a ground baked by Cycles. A trial, never in the published game.
-# From the root: python espace/artiste/vivant.py lumiere   bakes the ground (when the path or the things have moved)
+# M064, M067: the island full of plants and of grass that moves in the wind, on a ground baked by Cycles.
+# From the root: python espace/artiste/vivant.py refaire   all that follows, in order, when the path has moved
+#                python espace/artiste/vivant.py objets    places the things, and joins the flat parts of the path
+#                python espace/artiste/vivant.py lumiere   bakes the ground (when the path or the things have moved)
 #                python espace/artiste/vivant.py sol       paints the picture of the grass, and the colours with brown trunks
 #                python espace/artiste/vivant.py herbe     sows the grass
 #                python espace/artiste/vivant.py images    pictures and count, in docs/artiste/vivant/
 #                python espace/artiste/vivant.py film      the video, the ball really rolling, in docs/artiste/vivant/
 # Side effects: processes (Godot, Blender on 6 threads), disk (temporary copies of the game, the files written below).
+import gzip
 import json
 import math
 import os
@@ -14,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -21,17 +25,16 @@ from PIL import Image, ImageDraw
 
 HERE = Path("espace/artiste")
 OUT = HERE / "vitrines/vivant"
-OLD = HERE / "vitrines/cuisson/decor.json"
 TARGET = Path("docs/artiste/vivant")
 SCENE = "res://vitrines/vivant.tscn"
-PLACES_M = [14, 26, 36, 44, 54, 64]
-COUNTED_M = [2, 8, *PLACES_M]  # the start is the heaviest
-SOWN = ("ile/herbes_hautes", "objets/touffe")  # the grass that is sown takes their place, for far fewer triangles
-IN_THE_WAY = ([-2.8, -33.0], [3.8, -33.5])  # two oaks that hid the gash, seen from 26 and 36 m
-ZONE = (-42.0, -104.0, 104.0, 142.0)  # that of cuisson/sortir.gd
+SHEETS = [("tour1", range(0, 120, 15)), ("tour2", range(120, 240, 15)), ("tour3", range(240, 360, 15)), ("tour4", [360, 375, 390, 405, 420, 435, 448, 450]),
+          ("raccourci", [2, 8, 14, 20, 26, 34, 42, 52], "chemin=raccourci")]
+COUNTED_M = [0, 60, 120, 188, 263, 320, 381, 435]
+ZONE = (-70.0, -292.0, 134.0, 330.0)  # x, z, width, length: the whole lawn
 SIDE = 1024
 FPS = 30
-FILM_S = 11
+FILM_S = 9  # from each of these places
+FILM_FROM_M = [5, 130, 280]
 GROUND_M = 5.0  # side of the picture of the grass
 
 
@@ -57,19 +60,30 @@ def save_light(numbers, target):
     Image.fromarray((np.sqrt(np.clip(numbers, 0, 1)) * 255 + 0.5).astype(np.uint8), "RGB").save(target, "WEBP", method=6, quality=88)
 
 
+def place():
+    """The things, from the path of the level."""
+    run(["godot", "--headless", "--path", "jeu", "--script", Path(HERE, "vivant/chemin.gd").resolve(), "--", (OUT / "chemin.res").resolve()], 200, "CHEMIN")
+    run(["godot", "--headless", "--path", "jeu", "--script", Path(HERE, "vivant/fournir.gd").resolve(), "--", (OUT / "decor.json").resolve()], 900, "DECOR")
+
+
 def bake():
-    things = [thing for thing in json.loads(OLD.read_text())["objets"] if thing[0] not in SOWN and [thing[1][0], thing[1][2]] not in map(list, IN_THE_WAY)]
-    (OUT / "decor.json").write_text(json.dumps({"objets": things}, separators=(",", ":")) + "\n")
     with tempfile.TemporaryDirectory() as folder:
         game, work = copy_game(folder), Path(folder, "cuisson")
         shutil.copy(OUT / "decor.json", game / "vitrines/cuisson/decor.json")  # the list that sortir.gd reads
         work.mkdir()
-        run(["godot", "--headless", "--path", game, "--script", Path(HERE, "cuisson/sortir.gd").resolve(), "--", work], 100, "SORTI")
-        run(["blender", "-b", "--python-exit-code", 1, "-P", HERE / "vivant/cuire_sol.py", "--", work, 6], 3000, "CUIT")
+        run(["godot", "--headless", "--path", game, "--script", Path(HERE, "cuisson/sortir.gd").resolve(), "--", work, ",".join(map(str, ZONE))], 200, "SORTI")
+        run(["blender", "-b", "--python-exit-code", 1, "-P", HERE / "vivant/cuire_sol.py", "--", work, 6], 7000, "CUIT")
         for name in ("sol", "pieds"):
             save_light(np.load(work / f"{name}.npy"), OUT / f"lumiere_{name}.webp")
         tint = json.loads((work / "teinte.json").read_text())
     (OUT / "lumiere.json").write_text(json.dumps({"zone": ZONE, "tint": {k: [round(v, 3) for v in t] for k, t in tint.items()}}) + "\n")
+
+
+def remake():
+    place()
+    paint()
+    sow()
+    bake()
 
 
 # --- The picture of the ground
@@ -159,74 +173,155 @@ BEND = 0.64  # and in a gust, for each metre of its height: herbe.gdshader, 0.50
 DENSEST = 10.0  # clumps for each square metre, beside the path
 
 
-def sow():
+# The grass of each place, the same places as in vivant/fournir.gd: [road, to this metre, how high, share of flowers]
+PLACES = [(0, 84, 1.0, 0.22), (0, 114, 0.85, 0.08), (0, 146, 1.0, 0.36), (0, 186, 0.9, 0.2), (0, 211, 0.6, 0.1), (0, 247, 1.15, 0.06), (0, 262, 0.9, 0.25),
+          (0, 300, 1.05, 0.5), (0, 353, 1.35, 0.1), (0, 412, 0.75, 0.22), (0, 999, 1.0, 0.36), (1, 999, 0.7, 0.16)]
+FLIGHT = (-2.0, 16.0, -212.0, -126.0)  # x, z: the great jump. No thing there, so more grass and flowers, but low
+TUFTS_PER_M = 9.0  # inside the path, along each wall, where there are some
+TUFTS_COVER = (0.8, 0.4, 0.4, 0.35)  # share of the walls with tufts: grass, earth, stone, sand
+CELL_M, FLOWER_CELL_M = 8.0, 16.0
+
+
+def read_ground():
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder, "terrain.bin")
-        run(["godot", "--headless", "--path", "jeu", "--script", Path(HERE, "vivant/terrain.gd").resolve(), "--", file], 100, "TERRAIN")
+        run(["godot", "--headless", "--path", "jeu", "--script", Path(HERE, "vivant/terrain.gd").resolve(), "--", file], 200, "TERRAIN")
         raw, lists, at = file.read_bytes(), [], 0
-        for _ in range(3):
+        for _ in range(4):
             n = int(np.frombuffer(raw, np.uint32, 1, at)[0])
             lists.append(np.frombuffer(raw, np.float32, n, at + 4).astype(float))
             at += 4 + 4 * n
-    lawn, gash, road = lists[0].reshape(-1, 3, 3), lists[1].reshape(-1, 2), lists[2].reshape(-1, 6)
+    return lists[0].reshape(-1, 3, 3), lists[1].reshape(-1, 2), lists[2].reshape(-1, 8), lists[3].reshape(-1, 11)
+
+
+def look_at_path(points, road, reach=40.0):
+    """For each point: metres to the outside of the wall beside it; metres to the path, whatever the way; how far below it; the nearest slice."""
+    n = len(points)
+    beside, far, drop, nearest = np.full(n, np.inf), np.full(n, np.inf), np.zeros(n), np.zeros(n, int)
+    keys = np.floor(points[:, [0, 2]] / 10.0).astype(int)
+    order = np.lexsort(keys.T)
+    for mine in np.split(order, np.flatnonzero(np.diff(keys[order], axis=0).any(axis=1)) + 1):
+        flat = points[mine][:, [0, 2]]
+        near = np.flatnonzero(np.hypot(*(road[:, :2] - flat.mean(axis=0)).T) < reach + 14.0)
+        if not len(near):
+            continue
+        rx, rz, ux, uz, half, ry = road[near, :6].T
+        dx, dz = flat[:, :1] - rx, flat[:, 1:] - rz
+        across, along = np.abs(dx * ux + dz * uz), np.abs(dz * ux - dx * uz)
+        beside[mine] = np.where(along < 0.6, across - half - WALL_M, np.inf).min(axis=1)
+        here = np.hypot(np.maximum(across - half - WALL_M, 0), np.maximum(along - 0.5, 0))
+        best = here.argmin(axis=1)
+        far[mine], nearest[mine] = here.min(axis=1), near[best]
+        drop[mine] = np.clip(ry[best] - points[mine, 1], 0, 1.0)
+    return beside, far, drop, nearest
+
+
+def grow_tufts(foot, chance):
+    """At the foot of the walls, inside the path: low, in groups, never where a hole comes (vivant/terrain.gd leaves these places out)."""
+    each = foot[np.repeat(np.arange(len(foot)), chance.poisson(TUFTS_PER_M * 0.4, len(foot)))]  # a slice each 0.4 m or so
+    n = len(each)
+    along, inside = chance.uniform(-0.25, 0.25, n), 0.06 + 0.34 * chance.random(n) ** 1.5
+    at = each[:, :3] + each[:, [3, 7, 4]] * (inside[:, None] * (1, 0, 1)) + each[:, [5, 7, 6]] * along[:, None]
+    groups = make_noise(8, 3.4)(at[:, [0, 2]])
+    limits = np.array([np.quantile(groups, 1 - cover) for cover in TUFTS_COVER])[each[:, 8].astype(int)]
+    strong = np.clip((groups - limits) / 0.12, 0, 1)  # lower at the ends of a group
+    height = (0.24 + 0.2 * strong) * chance.uniform(0.8, 1.1, n) * (1.1 - 0.9 * inside)  # under half of the ball
+    ok = groups > limits
+    return at[ok] - (0, 0.03, 0), height[ok]
+
+
+def sow():
+    lawn, gash, road, foot = read_ground()
     chance = np.random.default_rng(64)
-    x, z, width, length = ZONE
-    middle = lawn.mean(axis=1)
-    lawn = lawn[(middle[:, 0] > x) & (middle[:, 0] < x + width) & (middle[:, 2] > z) & (middle[:, 2] < z + length)]
     areas = np.linalg.norm(np.cross(lawn[:, 1] - lawn[:, 0], lawn[:, 2] - lawn[:, 0])[:, [0, 2, 1]] * (0, 0, 1), axis=1) / 2  # seen from above
     count = int(areas.sum() * DENSEST)
     chosen = lawn[chance.choice(len(lawn), count, p=areas / areas.sum())]
     a, b = np.sqrt(chance.random((count, 1))), chance.random((count, 1))
     points = chosen[:, 0] * (1 - a) + chosen[:, 1] * a * (1 - b) + chosen[:, 2] * a * b
+    beside, far, drop, nearest = look_at_path(points, road)
     flat = points[:, [0, 2]]
-    beside, far, drop = np.full(count, np.inf), np.full(count, np.inf), np.zeros(count)
-    for rx, rz, ux, uz, half, ry in road:  # metres to the outside of the wall; metres to the path, whatever the way, and below it
-        away = flat - (rx, rz)
-        across, along = np.abs(away @ (ux, uz)), np.abs(away @ (-uz, ux))
-        beside = np.where(along < 0.6, np.minimum(beside, across - half - 0.6), beside)
-        here = np.hypot(np.maximum(across - half - 0.6, 0), np.maximum(along - 0.5, 0))
-        drop = np.where(here < far, np.clip(ry - points[:, 1], 0, 1.0), drop)
-        far = np.minimum(far, here)
+    x0, x1, z0, z1 = FLIGHT
+    in_flight = (flat[:, 0] > x0) & (flat[:, 0] < x1) & (flat[:, 1] > z0) & (flat[:, 1] < z1)
+    place = np.array([next(i for i, (number, to, *_) in enumerate(PLACES) if number == slice_[6] and slice_[7] <= to) for slice_ in road])[nearest]
+    high, share = np.array([p[2] for p in PLACES])[place], np.array([p[3] for p in PLACES])[place]
     to_gash = find_nearest(flat, gash, 4.0)
     patches, tall = make_noise(1, 5.0)(flat), make_noise(2, 9.0)(flat)
     keep = np.interp(far, [0, 4, 9, 16, 26, 38], [1, 0.9, 0.5, 0.24, 0.13, 0]) * np.interp(patches, [0.3, 0.55], [0.55, 1.0])
+    keep *= np.where(flat[:, 1] > 20, 0.45, 1.0)  # behind the start, right under the camera: it cost more than any other place
+    keep = np.where(in_flight, np.maximum(keep, np.interp(far, [4, 12], [0.9, 0.5])), keep)
     ok = (beside > 0.12) & (far > 0.12) & (to_gash > 0.25) & (chance.random(count) < keep)
     drop *= np.interp(far, [4, 7], [1, 0])
-    points, flat, far, to_gash, tall, patches, drop = (part[ok] for part in (points, flat, far, to_gash, tall, patches, drop))
+    points, flat, far, to_gash, tall, drop, high, share, in_flight = (part[ok] for part in (points, flat, far, to_gash, tall, drop, high, share, in_flight))
     n = len(points)
-    height = np.interp(tall, [0.3, 0.5, 0.68], [0.30, 0.48, 0.92]) * chance.uniform(0.75, 1.25, n)
+    height = np.interp(tall, [0.3, 0.5, 0.68], [0.30, 0.48, 0.92]) * chance.uniform(0.75, 1.25, n) * high
     height = np.maximum(height, np.interp(far, [0.1, 1.0, 2.5, 4.0], [0.9, 1.25, 1.0, 0.3]) * chance.uniform(0.7, 1.15, n) + drop)  # seen over the wall, even from a lower lawn
     height = np.minimum(height, np.interp(far, [0.1, 1.2, 3.0], [1.0, 1.35, 1.35]) + drop)  # a little over the wall, whose white edge stays seen
     height = np.minimum(height, np.interp(to_gash, [0.3, 3.5], [0.26, 1.2]))  # and the hole
     height *= np.interp(far, [8, 25], [1.0, 1.35])  # fewer but larger, far away
+    height = np.where(in_flight & (far > 3), np.minimum(height, 0.6), height)
     height = np.minimum(height, (far + WALL_M - LEAN_M) / BEND)  # the tip of a blade in the strongest gust stays outside the path
     ok = height > 0.15
-    points, flat, far, to_gash, height = (part[ok] for part in (points, flat, far, to_gash, height))
-    n = len(points)
-    is_flower = (make_noise(3, 6.0)(flat) > 0.6) & (chance.random(n) < 0.22) & (far < 14) & (to_gash > 1.5)
-    order = chance.permutation(n)  # any first part of the list is a thinner lawn, everywhere
-    table = np.stack([points[:, 0], points[:, 1] - 0.03, points[:, 2], chance.uniform(0, 360, n), height, is_flower], axis=1)[order]
-    table.astype("<f4").tofile(OUT / "herbe.bin")
-    print(f"HERBE {n} touffes, {is_flower.sum()} fleuries, hauteur moyenne {height.mean():.2f} m, {(OUT / 'herbe.bin').stat().st_size // 1000} Ko")
+    points, flat, far, to_gash, height, share, in_flight = (part[ok] for part in (points, flat, far, to_gash, height, share, in_flight))
+    is_flower = (make_noise(3, 6.0)(flat) > np.where(share > 0.3, 0.5, 0.6)) & (chance.random(len(points)) < share + 0.1 * in_flight) & (far < 14) & (to_gash > 1.5)
+    tufts, low = grow_tufts(foot, chance)
+    save_grass(np.concatenate([points - (0, 0.03, 0), tufts]), np.concatenate([height, low]), np.concatenate([is_flower, np.zeros(len(tufts), bool)]), chance)
+    # Butterflies: one place every 14 m or so beside each path.
+    good = points[(far > 1.8) & (far < 4.5) & (to_gash > 2.0) & ~in_flight]
+    homes = []
+    for at in good[chance.permutation(len(good))]:
+        if all(math.dist(at[[0, 2]], (home[0], home[2])) > 12.0 for home in homes):
+            homes.append(at.round(1).tolist())
+    (OUT / "papillons.json").write_text(json.dumps(homes) + "\n")
+    print(f"HERBE {len(points)} touffes dehors, dont {is_flower.sum()} fleuries ; {len(tufts)} au pied des murs, dedans ; {len(homes)} papillons ; {(OUT / 'herbe.bin').stat().st_size // 1000} Ko")
+
+
+def save_grass(at, height, is_flower, chance):
+    """Ready for the game, that has no loop to do: for each cell, the numbers that a MultiMesh takes as they are. Rounded, so that the file packs well.
+    {number of cells, then for each: x, y, z of the middle, flower or not, clumps; then all the clumps, 12 numbers each}, float32, gzip."""
+    order = chance.permutation(len(at))  # any first part of a cell is a thinner lawn, everywhere
+    at, height, is_flower = at[order], height[order], is_flower[order]
+    height = np.maximum(np.round(height * 32), 5) / 32
+    turn = chance.integers(0, 32, len(at)) * math.tau / 32
+    wide = np.minimum(0.45 + 0.6 * height, 0.8)
+    side = np.where(is_flower, FLOWER_CELL_M, CELL_M)
+    keys = np.stack([np.floor(at[:, 0] / side), np.floor(at[:, 2] / side), is_flower], axis=1).astype(int)
+    by_cell = np.lexsort(keys.T)  # stable: the order inside a cell stays the drawn one
+    heads, bodies = [], []
+    for mine in np.split(by_cell, np.flatnonzero(np.diff(keys[by_cell], axis=0).any(axis=1)) + 1):
+        middle = np.array([(keys[mine[0], 0] + 0.5) * side[mine[0]], round(at[mine, 1].mean() * 8) / 8, (keys[mine[0], 1] + 0.5) * side[mine[0]]])
+        x, y, z = (np.round((at[mine] - middle) * 64) / 64).T
+        c, s, none = (wide * np.cos(turn))[mine], (wide * np.sin(turn))[mine], np.zeros(len(mine))
+        heads.append([*middle, is_flower[mine[0]], len(mine)])
+        bodies.append(np.stack([c, none, s, x, none, height[mine], none, y, -s, none, c, z], axis=1))
+    numbers = np.concatenate([[len(heads)], np.ravel(heads), np.concatenate(bodies).ravel()]).astype("<f4")
+    (OUT / "herbe.bin").write_bytes(gzip.compress(numbers.tobytes(), 9, mtime=0))
 
 
 # --- To look at
 
 def look():
-    """The same places as the trial of M060, still, and what is drawn there, with all the grass, half of it and none."""
+    """A picture every 15 m of the safe way and every 8 m of the shortcut, still; then what is drawn with all the grass, half of it and none."""
     TARGET.mkdir(parents=True, exist_ok=True)
     table = {}
-    instants = ",".join(str(i + 0.5) for i in range(len(PLACES_M)))
     with tempfile.TemporaryDirectory() as folder:
         def see(name, places, *more):
+            instants = ",".join(str(i + 0.5) for i in range(len(places)))
             run([sys.executable, HERE / "regarder.py", Path(folder, name), SCENE, instants, "a=" + ",".join(map(str, places)), *more], 400, "rien", env=os.environ | {"TAILLES": "390x665"})
-        see("images", PLACES_M)  # apart: while it counts, the scene goes faster from place to place
-        for density in ("1", "0.5", "0"):
+        for name, places, *more in SHEETS:
+            see(name, places, *more)
+            for grey in ("", "_gris"):
+                wide = Image.open(Path(folder, name, f"390x665{grey}.png")).convert("RGB")
+                step = (wide.width + 8) // len(places)
+                sheet = Image.new("RGB", (step * 4 - 8, wide.height * 2 + 8), "white")
+                for i in range(len(places)):
+                    sheet.paste(wide.crop((i * step, 0, i * step + step - 8, wide.height)), (i % 4 * step, i // 4 * (wide.height + 8)))
+                if grey:
+                    sheet = sheet.convert("L").reduce(2)
+                sheet.save(TARGET / f"{name}{grey}.jpg", quality=84)
+        for density in ("1", "0.5", "0"):  # apart: while it counts, the scene goes faster from place to place
             count = Path(folder, f"{density}.txt")
             see(density, COUNTED_M, f"compte={count}", f"densite={density}")
             table[density] = {m: numbers for m, *numbers in re.findall(r"à (\d+) m : (\d+) triangles, (\d+) appels", count.read_text())}
-        for name in ("390x665", "390x665_gris"):
-            Image.open(Path(folder, "images", f"{name}.png")).convert("RGB").save(TARGET / f"{name.replace('390x665', 'arrets')}.jpg", quality=88)
     lines = ["| Endroit | Toute l'herbe | La moitié | Sans |", "|---|---|---|---|"]
     lines += [f"| {m} m | " + " | ".join("{} triangles, {} appels".format(*table[d].get(str(m), "??")) for d in table) + " |" for m in COUNTED_M]
     (TARGET / "tableau.md").write_text("\n".join(lines) + "\n")
@@ -234,29 +329,31 @@ def look():
 
 
 def film():
-    """The ball rolls, pushed as by a finger, with the camera of the game. No sound."""
+    """The ball rolls, pushed as by a finger, with the camera of the game, from three places. No sound."""
     TARGET.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
-        game, frames, count = copy_game(folder), Path(folder, "images"), Path(folder, "compte.txt")
-        frames.mkdir()
+        game = copy_game(folder)
         project = game / "project.godot"
         project.write_text(re.sub(r"(window_height_override)=\d+", r"\1=665", re.sub(r"(window_width_override)=\d+", r"\1=390", project.read_text())))
         run(["godot", "--headless", "--path", game, "--import"], 200, "rien")
-        run(["xvfb-run", "-a", "-s", "-screen 0 1000x1000x24", "godot", "--path", game, "--rendering-method", "gl_compatibility", "--resolution", "390x665",
-             "--fixed-fps", FPS, "--write-movie", frames / "i.png", "--quit-after", FPS * FILM_S, SCENE, "--", "a=5", "roule=1", f"compte={count}"], 580, "rien")
-        found = sorted(frames.glob("*.png"))[2:]  # the first ones are empty
-        run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", FPS, "-start_number", 2, "-i", frames / "i%08d.png", "-c:v", "libx264", "-crf", 21, "-pix_fmt", "yuv420p",
-             "-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2", "-movflags", "+faststart", TARGET / "vivant.mp4"], 200, "rien")
-        steps = [int(len(found) * k / 8 + len(found) / 16) for k in range(8)]
-        first = Image.open(found[0])
-        sheet = Image.new("RGB", (first.width * 4 + 24, first.height * 2 + 8), "white")
-        for k, i in enumerate(steps):
-            sheet.paste(Image.open(found[i]).convert("RGB"), ((k % 4) * (first.width + 8), (k // 4) * (first.height + 8)))
-        sheet.save(TARGET / "roule.jpg", quality=88)
-        lines = count.read_text().splitlines()
+
+        def roll(from_m):
+            frames, part = Path(folder, f"images{from_m}"), Path(folder, f"{from_m}.mp4")
+            frames.mkdir()
+            run(["xvfb-run", "-a", "-s", "-screen 0 1000x1000x24", "godot", "--path", game, "--rendering-method", "gl_compatibility", "--resolution", "390x665", "--fixed-fps", FPS,
+                 "--write-movie", frames / "i.png", "--quit-after", FPS * FILM_S, SCENE, "--", f"a={from_m}", "roule=1", f"compte={folder}/{from_m}.txt"], 900, "rien")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", FPS, "-start_number", 2, "-i", frames / "i%08d.png", "-c:v", "libx264", "-crf", 26, "-maxrate", "1300k", "-bufsize", "2600k", "-pix_fmt", "yuv420p",  # the first pictures are empty
+                 "-vf", "crop=trunc(iw/2)*2:trunc(ih/2)*2", part], 200, "rien")
+            return part
+
+        with ThreadPoolExecutor(3) as pool:
+            parts = list(pool.map(roll, FILM_FROM_M))
+        Path(folder, "liste.txt").write_text("".join(f"file '{part}'\n" for part in parts))
+        run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", 0, "-i", Path(folder, "liste.txt"), "-c", "copy", "-movflags", "+faststart", TARGET / "vivant.mp4"], 200, "rien")
+        lines = [line for from_m in FILM_FROM_M for line in Path(folder, f"{from_m}.txt").read_text().splitlines()]
     worst = max(lines, key=lambda line: int(re.search(r"(\d+) triangles", line)[1]))
-    print(f"FILM {len(found) / FPS:.1f} s, {(TARGET / 'vivant.mp4').stat().st_size // 1000} Ko ; de « {lines[0]} » à « {lines[-1]} » ; le plus lourd : {worst}")
+    print(f"FILM {(TARGET / 'vivant.mp4').stat().st_size // 1000} Ko ; {len(lines)} comptes, le plus lourd : {worst}")
 
 
 if __name__ == "__main__":
-    {"lumiere": bake, "sol": paint, "herbe": sow, "images": look, "film": film}[sys.argv[1]]()
+    {"refaire": remake, "objets": place, "lumiere": bake, "sol": paint, "herbe": sow, "images": look, "film": film}[sys.argv[1]]()

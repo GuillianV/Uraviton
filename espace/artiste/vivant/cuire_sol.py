@@ -15,7 +15,7 @@ from mathutils.bvhtree import BVHTree
 
 folder = Path(sys.argv[sys.argv.index("--") + 1])
 threads = int(sys.argv[sys.argv.index("--") + 2])
-PIXELS_PER_M = 12
+PIXELS_PER_M = 10  # the whole island in one picture, under the 4096 pixels of a phone
 SUN = np.array([1.0, 0.888, 0.673]) * 0.52  # soleil.tscn, in linear light
 SKY = np.array([0.448, 0.638, 1.0]) * 0.42  # ambiance.tres
 SOFT_DEG = 3.0
@@ -23,6 +23,7 @@ WALLS = ("quartz", "granit")
 LOW = ("fougere", "fleurs", "pierres")  # they take the light of their place, without their own shade
 LOW_STEP = 6
 LOW_M = 0.4
+LOWEST_M = -3.5  # under it, only the sea and the bottom of the holes, that keep their own light
 ATLAS = Path(__file__).resolve().parents[3] / "jeu/art/objets/couleurs.png"
 
 data = json.loads((folder / "scene.json").read_text())
@@ -110,7 +111,7 @@ for row in range(height):
     for column in range(width):
         x, y = left + (column + 0.5) / PIXELS_PER_M, -(top + (row + 0.5) / PIXELS_PER_M)
         hit, _, number, _ = tree.ray_cast(Vector((x, y, 40.0)), down)
-        if hit is not None and not is_wall[number]:
+        if hit is not None and hit.z > LOWEST_M and not is_wall[number]:
             spots.append((x, y, hit.z + 0.03))
             pixels.append((row, column))
 spots, pixels = np.array(spots), np.array(pixels)
