@@ -67,10 +67,11 @@ Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avan
 
 Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; feuilles et boules (artiste, **après** M051 et les retouches de la v7) ; habillage de l'île d'accueil, dès que l'artiste est libre ; branchement une fois la v7 publiée ; testeur ; mes contrôles ; publication avec une seule question.
 
-## Version 9 : plus d'accélération, et la bille qu'on envoie soi-même (son avis sur la v8, 29/12, 20:39 UTC)
+## Version 9, publiée le 29/12 à 21:41 UTC : plus d'accélération, et la bille qu'on envoie soi-même (son avis sur la v8, 20:39 UTC)
 « Il manque un peu d'acceleration quand meme, améliore ça, depuis l'ile, je ne peux pas envoyer ma boule sur le niveau que je veux ». Sort dès que les deux sont prêtes, **sans attendre l'île vivante**.
 - **Accélération** : la v7 l'avait affaiblie d'environ 8 % chez lui. On croyait son téléphone large de 390 ; le journal note 390 pour tous, c'est la largeur du jeu. Ses traces disent plutôt 360. Poussée 0,01386 -> 0,0162 : la moitié lui rend la v6, l'autre est le « un peu » demandé. Visée de la caméra 0,07 -> 0,0758, comme en v6 chez lui. Le même geste reste égal sur tous les téléphones. Rien d'autre ne bouge.
 - **Île d'accueil** : pont ouvert au doigt, bille plus vive, arrivée sur l'îlot = la feuille s'ouvre ; toucher l'îlot y envoie la bille. « Jouer » reste. Prévu pour plusieurs îlots, un seul aujourd'hui.
+- **Île contrôlée** (M069, `docs/developpeur/accueil.md`) : ses gestes habituels vers le pont arrivent au drapeau, un geste court s'arrête sur le pont et un second finit, jamais à l'eau. Le développeur avait vu deux essais échouer avec la 3D allumée ; refaits par moi dans deux cas, tout passe, cause pas trouvée. Pas vérifié : vrai téléphone, Safari, fluidité.
 - La vraie largeur du téléphone sera notée, pour ne plus supposer.
 - **Conduite contrôlée** (M070, `docs/testeur/v9.md`) : rien n'empêche de publier. 0 mur traversé sur 55 116 tirs, 384 parties du robot finies sur 384, ses grands vols passent. **À surveiller** : la planche, 12 chutes sur 60 passages pour le robot habitué contre 3 sur 51 en v8 ; lui y est tombé une fois en v8. Le tracé ne bouge pas : il ne s'en plaint pas.
 
