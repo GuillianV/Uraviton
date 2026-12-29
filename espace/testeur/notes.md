@@ -15,7 +15,10 @@ M033 : même geste sur tous les écrans, page `docs/testeur/ecrans.md`. À refai
 M042 : joueur « rapide » réglé sur les 3 parties v6 (sessions 8ec68dcbe5ebbe95 et 2b0cbd8e7975c99f), page `docs/testeur/rapide.md`. À faire ensuite : juger l'île avec lui (le décor n'est pas compté dans `bille_cachee`, il faut regarder les images), et le comparer à toute nouvelle partie, surtout par le détour.
 Écarts qui restent : vol jaune plus court (46 m contre 52 à 69), presque jamais de coupe au bord du vide.
 
+M050 : l'île habillée et branchée (a1933b1) ne fait pas tomber à tort une bille qui roule ; seule exception, un rebond sur l'arête du bord (graine 1, tir 2972). Page `docs/testeur/ile.md`. À refaire (`ile.gd`, `mesurer.py`) si le terrain, le tracé ou `is_fallen` changent.
+
 ## Outils (`jeu/essais/`)
+- `ile.gd` : l'île et la chute. `marges` (chaque place du chemin), `tirs` (billes lancées partout), `traces` (vraies parties). Un cas se rejoue avec `tirs=2972 suivi=1`, mêmes `graine` et `pas`.
 - `vols.gd` : décollage, longueur, hauteur, murs survolés, relais manqués ; sert au robot et à `relire.tscn`, qui relit les vraies parties (`/avis/traces.jsonl`).
 - `film.gd` : `tous=0.2` donne une image toutes les 0,2 s. Pour une chute : `tous=T duree=T+1`, sans `part`, ne dessine que 0 et T secondes.
 - `ecrans.py` (et `ecrans.gd`) : écarts en % selon la largeur et les images ; avec `navigateur`, le même geste dans six Chromium et la vitesse recalculée.
@@ -35,7 +38,7 @@ M042 : joueur « rapide » réglé sur les 3 parties v6 (sessions 8ec68dcbe5ebbe
 - Chaque partie a son monde physique neuf (`_begin`). Sans cela, la même graine divergeait après 25 à 37 s selon les parties jouées avant.
 - `enfermee.gd` : une case n'est « bonne » que si une bille lente et au sol en revient. Compter les vols cachait un creux sur deux avec les graines 2 et 3.
 - Vérifier une graine tirée du MILIEU d'un lot, pas la première : la première marchait toujours.
-- D'autres postes changent le jeu pendant une mission : `base recevoir` juste avant d'envoyer, puis refaire les essais si `jeu/` a bougé.
+- D'autres postes changent le jeu pendant une mission : `base recevoir` juste avant d'envoyer, puis refaire les essais si `jeu/` a bougé. En M050 la mission disait « le décor ne change pas la forme », et le terrain avait changé : comparer `git diff HEAD...origin/main --stat` avant d'écrire la page.
 - `PLACES` et `WAYS` du robot, `carte.py` et `comparer.py` : terrain d'essai seulement. Sur un niveau : `niveau=` et `passe=`.
 - Playwright garde `visibilityState` à « visible » même fenêtre réduite. `Debugger.pause` arrête vraiment la page.
 - Première version du robot : il gardait son but après une chute sur deux et coupait par le vide (75 fausses chutes). Toujours regarder la carte avant de croire les chiffres.
@@ -46,3 +49,7 @@ M042 : joueur « rapide » réglé sur les 3 parties v6 (sessions 8ec68dcbe5ebbe
 - Au plus 8 pas de physique par image en temps réel : sous 15 images par seconde, jeu et chrono au ralenti. `--fixed-fps` N'A PAS cette limite (361 pas contre 241 à 10 images par seconde) : il cache le ralenti. Mesurer ces cas en temps réel (`rythme=`).
 - Une vitesse lue « tant de ms après » dans le navigateur d'ici ne vaut rien : 0,49 à 1,00 m/s pour le même geste. Compter en pas de physique.
 - `Time` et une horloge partie de 0 : le premier geste en temps réel arrivait d'un coup. Toujours regarder le témoin régulier.
+- Copier la bille des milliers de fois avec `duplicate()` fait parfois planter Godot, même hors d'un pas de physique. Passer par `PackedScene` (`ile.gd`). Et compter les parts rendues : une part plantée laisse un fichier vide, sans bruit.
+- Un essai qui s'arrête au premier signe ne dit pas la suite : `contre_le_bord` semblait sans danger, il fallait laisser rouler la bille pour voir qui serait revenu.
+- Comparer deux terrains : graine par graine, regarder si la PREMIÈRE chute part du même endroit. Ensuite les parties ne se ressemblent plus, et leur total ne dit rien.
+- Une erreur de script se perd derrière les lignes `JOURNAL` : `--check-only --script` avant de lancer un lot.
