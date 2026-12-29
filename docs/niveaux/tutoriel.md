@@ -80,7 +80,7 @@ Ailleurs, aucune chute. Trois petits sauts sans raison connue (`saute_seule`), t
 
 0 creux fermé, 0 bille coincée. L'écart chez le débutant est trop petit pour dire que c'est plus facile. Le « 48 s » du pilote, plus haut, date de l'ancienne forme.
 
-Ces chiffres sont ceux du tremplin de 6 m de large. À 8 m (v10), le robot n'est pas relancé. Les vrais grands vols de l'utilisateur, rejoués avant et après (`python jeu/essais/grand_vol.py`), donnent les mêmes longueurs au milieu à 1 m près, et autant de chutes.
+Ces chiffres sont ceux du tremplin de 6 m de large. À 8 m (v10), le robot n'est pas relancé. Les vrais grands vols de l'utilisateur, rejoués avant et après (`python jeu/essais/grand_vol.py`), donnent les mêmes longueurs au milieu à 2 m près, et autant de chutes.
 
 ## Le trou jaune se voit avant le choix
 La lèvre est plus basse (0,9 au lieu de 1,5), la réception un peu relevée (0,4), et les murs s'arrêtent 2,5 m avant la lèvre. Le trou et la réception n'ont pas bougé sur la carte. Photos en 390x665, bille arrêtée, avec les clôtures cassées de l'artiste :
