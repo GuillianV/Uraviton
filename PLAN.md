@@ -33,6 +33,8 @@
 - **Dans l'ordre** : un premier passage vivant, en vidéo, à lui montrer (M064) ; puis toute l'île (M067) ; à part, et publiée après la v8.
 - **Premier passage rendu (M064), regardé** : `docs/artiste/vivant/vivant.mp4`. Bords pleins, herbe qui penche en vagues, brins dessinés au sol ; en roulant, 103 799 triangles au plus, comme la v7, avec 30 à 40 appels de dessin de plus au départ.
 - **Film vu par lui, 20:11 UTC : « Oui vas-y »**, pour toute l'île, avec en plus **de l'herbe au vent sur les bords du chemin, au pied des murs**. Image seulement : la bille passe à travers sans ralentir. Milieu dégagé, bille toujours visible, rien à un bord sans mur ni devant un trou. Remplace mon choix de n'en mettre aucune sur le chemin.
+- **Toute l'île rendue (M067, 21:41 UTC), regardée tous les 15 m sur les deux voies** : `docs/artiste/vivant/vivant.mp4`, `tour1.jpg` à `tour4.jpg`, `raccourci.jpg`. Remplie partout, touffes au pied des murs, milieu dégagé, aucune touffe à un bord sans mur ni devant un trou. 96 418 triangles au plus (v7 : 106 508), 117 appels de dessin (v7 : 103), 1,6 Mo. Pas mesuré : la fluidité sur un vrai téléphone ; `density` baisse l'herbe si besoin.
+- **Version 10 = cette île**, dans l'ordre : rangée dans le jeu sans la brancher (artiste, M071) ; branchée, et la bille qui s'enfonce dans les parois corrigée (développeur) ; testeur ; mes contrôles ; publiée. Une retouche de la v9 peut sortir entre-temps sans l'emporter. Rien d'autre dans la v10.
 - Ordre de l'artiste : île d'accueil (M059, elle seule retient le menu), essai de cuisson (M060), île fournie.
 
 ## Version 8, publiée le 29/12 à 20:18 UTC : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
