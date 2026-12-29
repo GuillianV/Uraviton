@@ -2,7 +2,7 @@
 
 1. **Personne ici ne sait si c'est amusant.** On n'écrit jamais « c'est fun ». On écrit ce qu'on a mesuré ou vu, et ce qu'on suppose.
 2. **La bille d'abord.** Tant qu'elle n'est pas agréable, un niveau, une image ou un son en plus ne sert à rien.
-3. **Petit et fini** plutôt que grand et à moitié. Une bille, 3 niveaux, recommencer, chrono. Pas de boutique, de compte, de monnaie, de publicité, de quatrième niveau, de mode en plus.
+3. **Petit et fini** plutôt que grand et à moitié. Une bille, un niveau, une arrivée, un chrono, recommencer. Pas de boutique, de compte, de monnaie, de publicité, de deuxième niveau, de mode en plus.
 4. **C'est le jeu de l'utilisateur.** Son idée reste : une bille en 3D, poussée au doigt, vue de derrière, des matières qu'on reconnaît. On améliore, on ne remplace pas par un autre jeu.
 5. **Un pouce, un téléphone tenu debout.** Tout se joue et se lit ainsi. Le jeu commence en moins de 2 appuis et se recommence en 1.
 6. **Images, sons et modèles** : faits ici (par programme), ou libres de droits (CC0) avec leur source dans `docs/artiste/sources.md`. Rien d'autre, même « pour essayer ».

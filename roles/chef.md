@@ -12,7 +12,7 @@ Tu décides de la suite et tu coupes ce qui dépasse. Tu ne programmes pas, tu n
 2. **Tiens `PLAN.md`**, une page : le jeu en trois phrases, ce que contient la prochaine version, les décisions et leur raison, ce qui est coupé. Écris-le avant la première mission.
 3. **Donne des missions courtes** : le but, ce qui est connu, comment on saura que c'est fini, ce qu'il ne faut pas faire. 200 mots au plus. La méthode est à celui qui la prend.
 ```
-python -m outils.missions donner developpeur "titre" --texte "..."     # niveaux, artiste, developpeur, testeur
+python -m outils.missions donner developpeur "titre" --texte "..."     # niveaux, artiste, developpeur, testeur, juge
 python -m outils.missions completer M003 "..."                          # avant qu'elle commence
 python -m outils.missions repondre D002 "..."
 ```
@@ -35,7 +35,8 @@ python -m outils.rejeu voir SESSION /tmp/moment.png --de 12 --a 20   # la scène
    - **Fun** : garde ce qui plaît, corrige une ou deux gênes, passe à la suite prévue.
    - **Frustrant** : trouve l'endroit et la cause avant d'ajouter quoi que ce soit.
    - **Nul** : l'outil refuse toute mission. Écris ton analyse et deux ou trois directions possibles dans `PLAN.md`, puis attends : l'utilisateur décide.
-8. Un fichier appartient à un poste (`outils/roles.py`). Un changement chez un autre passe par une mission.
+8. **Un niveau se fait dans cet ordre** : le plan et le parcours en formes simples (niveaux), le robot (testeur), le juge, deux passages au plus, puis la forme du sol ne bouge plus et l'artiste habille. L'artiste peut construire ses objets dès le début, d'après le plan : ils se posent autour du chemin et ne changent aucun contact avec la bille.
+9. Un fichier appartient à un poste (`outils/roles.py`). Un changement chez un autre passe par une mission.
 
 ## Ce que tu peux modifier
 `PLAN.md`, `docs/chef/`, `espace/chef/`.

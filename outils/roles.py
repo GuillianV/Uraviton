@@ -3,7 +3,7 @@ import re
 
 ADMIN_POST = "administrateur"  # the user's own maintenance, from outside the containers
 LEAD_POST = "chef"
-POSTS = (LEAD_POST, "niveaux", "artiste", "developpeur", "testeur")
+POSTS = (LEAD_POST, "niveaux", "artiste", "developpeur", "testeur", "juge")
 WORKER_POSTS = POSTS[1:]
 
 USER_ONLY_PATTERN = re.compile(r"^(REGLES\.md|CLAUDE\.md|OBJECTIF\.txt|\.gitignore)$|^(outils|test|roles|serveur|\.claude|docs/original)/|^jeu/journal/")
@@ -13,6 +13,7 @@ FOLDERS = {
     "artiste": ("jeu/art/", "jeu/sons/", "jeu/interface/"),
     "developpeur": ("jeu/",),
     "testeur": ("jeu/essais/",),
+    "juge": (),
 }
 
 
