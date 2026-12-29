@@ -1,7 +1,8 @@
 # The robot player: a simulated thumb (joueur.gd) pushes through Bille.push, and what happens is written as JSON lines.
 # godot --headless --path jeu --fixed-fps 60 res://essais/robot.tscn -- graine=1 parties=50 joueur=habitue sortie=/tmp/r.jsonl
 # Any value of the thumb or of the ball can be tried: ... aim_deg=8 push_mps_per_pixel=0.05
-# On a level: scene=res://niveaux/x.tscn chemin=/tmp/chemin.json, a list of points [[x, y, z], ...] from the start to the finish.
+# On a level: niveau=res://niveaux/x.json passe=raccourci. For all the numbers and the map at once: mesurer.py
+# On another scene: scene=res://x.tscn chemin=/tmp/chemin.json, a list of points [[x, y, z], ...] from the start to the finish.
 # Everything counts physics steps, so a seed gives the same game at any number of images per second.
 extends Node3D
 
@@ -32,6 +33,13 @@ var _is_wild := false
 var _player_name := "habitue"
 var _scene := "res://principal.tscn"
 var _path: Array[Vector3] = []  # empty: wanders on the test ground
+var _level_path := ""
+var _through := ""  # the road of the level to take, empty: the main one
+var _level: Level
+var _places := {}  # slice of the level -> the passage it belongs to
+var _passage := ""  # the last one whose floor was under the ball
+var _hole := ""  # the hole crossed since
+var _touched := {}  # the passages rolled on since the last return
 var _writes_trace := false
 var _changes := {}  # other values of the thumb (joueur.gd) or of the ball (conduite.tres), for this run only
 var _out: FileAccess
@@ -65,6 +73,7 @@ var _before := Vector3.ZERO
 var _speeds: Array[float] = []
 var _dues: Array[float] = []
 var _old_vy := 0.0
+var _is_flat := false
 var _last_floor := {}
 var _last_push_tick := -9999
 var _last_wall_tick := -9999
@@ -90,6 +99,8 @@ func _ready() -> void:
 			"fou": _is_wild = parts[1] == "1"
 			"joueur": _player_name = parts[1]
 			"scene": _scene = parts[1]
+			"niveau": _level_path = parts[1]
+			"passe": _through = parts[1]
 			"trace": _writes_trace = parts[1] == "1"
 			"chemin":
 				for point: Array in JSON.parse_string(FileAccess.get_file_as_string(parts[1])):
@@ -104,9 +115,20 @@ func _begin() -> void:
 	get_tree().root.world_3d = World3D.new()
 	_dice.seed = _seed
 	_game = load(_scene).instantiate()
+	if _level_path:
+		_game.level_path = _level_path
 	add_child(_game)
+	_level = _game.get("level")
+	if _level_path and not _level:
+		push_error("le niveau ne s'ouvre pas : " + _level_path)
+		get_tree().quit(1)
+		set_physics_process(false)
+		return
 	_ball = get_tree().get_first_node_in_group("bille")
 	_camera = _ball.camera
+	_ball.wall_hit.connect(func(_place: Vector3, _normal: Vector3, _lost: float) -> void: _last_wall_tick = _tick)
+	if _level:
+		_read_level()
 	_floors = _get_boxes("Terrain/Sols")
 	_walls = _get_boxes("Terrain/Murs") + _get_boxes("Terrain/Blocs")
 	_start = _ball.global_position
@@ -144,9 +166,61 @@ func _begin() -> void:
 		else:
 			push_error("réglage inconnu : " + key)
 	if _path:
-		_thumb.set_path(_path.duplicate())
+		_thumb.set_path(_path.duplicate(), _level != null)
 	else:
 		_wander_from(0)
+
+
+func _read_level() -> void:
+	_places.clear()
+	_passage = ""
+	_hole = ""
+	_touched.clear()
+	for road in _level.roads:
+		for slice in road.slices:
+			var name_of: String = slice.point.nom if slice.point.nom else "point %d" % slice.point.number
+			_places[slice] = name_of if road == _level.roads[0] else "%s / %s" % [road.name, name_of]
+	if _path:
+		return
+	_path = _level.get_points(_through)
+	if _through and _level.roads.all(func(road: LevelRoad) -> bool: return road.name != _through):
+		push_error("chemin inconnu : " + _through)
+		get_tree().quit(1)
+	# For the map
+	var roads := []
+	for road in _level.roads:
+		var quads := []
+		for i in road.slices.size() - 1:
+			if road.slices[i].has_floor:
+				var quad := []
+				for corner: Vector3 in [road.slices[i].get_corner(-1.0), road.slices[i].get_corner(1.0), road.slices[i + 1].get_corner(1.0), road.slices[i + 1].get_corner(-1.0)]:
+					quad.append([snappedf(corner.x, 0.01), snappedf(corner.z, 0.01)])
+				quads.append(quad)
+		var points := []
+		for point in road.points:
+			var place := road.get_place(point.at_m)
+			var right := road.slices[road.find_slice(point.at_m)].right
+			var slice := road.slices[road.find_slice(point.at_m)]
+			points.append({"passage": _places[slice], "metre": snappedf(point.at_m, 0.1), "x": place.x, "z": place.z, "rx": right.x, "rz": right.z, "demi": slice.half_m, "role": point.role})
+		roads.append({"nom": road.name, "sol": quads, "points": points})
+	_note("niveau", {"chemins": roads, "trajet": _path.map(func(p: Vector3) -> Array: return [snappedf(p.x, 0.01), snappedf(p.z, 0.01)])}, _ball.global_position)
+
+
+## Which passage is under the ball, for the falls: a hole counts when the ball was over it after the last floor.
+func _watch_passage(place: Vector3, is_on_floor: bool) -> void:
+	var slice := _level._find_nearest(place)
+	if not slice.has_floor:
+		_hole = _places[slice]
+		_touched[_hole] = true
+	elif is_on_floor:
+		_passage = _places[slice]
+		_hole = ""
+		_touched[_passage] = true
+
+
+func _is_on_finish(place: Vector3) -> bool:
+	var gap: Vector3 = place - _level.finish.place
+	return absf(gap.dot(_level.finish.way)) < 1.0 and absf(gap.y) < 3.0 and absf(gap.dot(_level.finish.way.cross(Vector3.UP))) < _level.finish.half_m
 
 
 func _get_boxes(path: String) -> Array[Dictionary]:
@@ -180,6 +254,8 @@ func _end() -> void:
 	_totals["duree"] = _tick / float(TICKS_PER_S)
 	if _writes_trace:
 		_out.store_line(JSON.stringify(_trace))
+	if _level:
+		_note("vie", {"passages": _touched.keys(), "chute_a": ""}, _ball.global_position)
 	_note("partie", _totals, _ball.global_position)
 	remove_child(_game)
 	_game.free()
@@ -226,7 +302,7 @@ func _play() -> void:
 		else:
 			_wander_from(0)
 	if _path:
-		if _thumb.get_last_leg() and _thumb.get_distance_to_end() < REACHED_M:
+		if _is_on_finish(_ball.global_position) if _level else (_thumb.get_last_leg() and _thumb.get_distance_to_end() < REACHED_M):
 			_note("arrivee", {"duree": _tick / float(TICKS_PER_S)}, _ball.global_position)
 			_is_over = true
 			return
@@ -282,7 +358,7 @@ func _push(travel: Vector2) -> void:
 	_last_push_tick = _tick
 	_still_px += travel.length()
 	_penned_px += travel.length()
-	_penned_ways[posmod(roundi(travel.rotated(-_camera.heading).angle() / (PI / 4.0)), 8)] = true
+	_penned_ways[posmod(roundi(travel.rotated(-_camera.get_push_heading()).angle() / (PI / 4.0)), 8)] = true
 
 
 # --- Watching
@@ -297,7 +373,14 @@ func _watch() -> void:
 		_note("chute", {"bord": _last_floor.get("name", "?"), "bx": _last_floor.get("x", 0.0), "bz": _last_floor.get("z", 0.0),
 			"bv": _last_floor.get("v", 0.0), "profondeur": _before.y, "duree": (_tick - int(_last_floor.get("tick", 0))) / float(TICKS_PER_S),
 			"depuis_retour": (_tick - _back_tick) / float(TICKS_PER_S), "doigt_pose": _thumb.is_down or not _swipe.is_empty()}, _before)
-		if place.distance_to(_start) > 0.2:
+		if _level:
+			var lost_at := _hole if _hole else _passage
+			_touched[lost_at] = true
+			_note("vie", {"passages": _touched.keys(), "chute_a": lost_at, "bx": _last_floor.get("x", 0.0), "bz": _last_floor.get("z", 0.0)}, _before)
+			_touched.clear()
+			_hole = ""
+			_thumb.remember_fall(Vector2(_last_floor.get("x", 0.0), _last_floor.get("z", 0.0)))
+		if place.distance_to(_game._back_place if _level else _start) > 0.2:
 			_note_once("saut_de_place", {}, place)
 		_back_tick = _tick
 		_must_notice_return = true
@@ -309,7 +392,7 @@ func _watch() -> void:
 		_still_px = 0.0
 		_forget_pen(place)
 	if _back_tick >= 0 and _tick - _back_tick == TICKS_PER_S:
-		_note("retour", {"ecart_1s": place.distance_to(_start), "vitesse_1s": flat_mps}, place)
+		_note("retour", {"ecart_1s": place.distance_to(_game._back_place if _level else _start), "vitesse_1s": flat_mps}, place)
 
 	_watch_ground(place, flat_mps)
 	_watch_walls(place)
@@ -338,6 +421,9 @@ func _watch_ground(place: Vector3, flat_mps: float) -> void:
 			_note_once("dans_le_sol", {"quoi": box.name}, place)
 	var ray := PhysicsRayQueryParameters3D.create(place, place + Vector3.DOWN * 4.0, 1, [_ball.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	_is_flat = not hit.is_empty() and hit.normal.y > 0.9999 and absf(place.y - hit.position.y - 0.5) < 0.05
+	if _level:
+		_watch_passage(place, not hit.is_empty() and place.y - hit.position.y < 0.8)
 	if hit:
 		var body: CollisionObject3D = hit.collider
 		var shape: Node = body.shape_owner_get_owner(body.shape_find_owner(hit.shape))
@@ -347,7 +433,8 @@ func _watch_ground(place: Vector3, flat_mps: float) -> void:
 	_off_ground_ticks += 1
 	if _off_ground_ticks == 3 * TICKS_PER_S:
 		_note("hors_du_sol_3s", {}, place)
-	if place.y < _start.y - _ball.settings.fall_depth_m - 0.5:
+	# A level says itself how deep one can fall at each place: half a metre more, and the ball should have come back.
+	if _level.is_fallen(place + Vector3.UP * 0.5) if _level else place.y < _start.y - _ball.settings.fall_depth_m - 0.5:
 		_note_once("trop_bas", {}, place)
 
 
@@ -375,8 +462,8 @@ func _watch_alone(place: Vector3, speed: Vector3, flat_mps: float) -> void:
 		return
 	var old: float = _speeds.pop_front()
 	var given: float = maxf(0.0, _dues.pop_front() - _get_due_mps())  # by the finger, during these 12 steps
-	var is_flat := absf(place.y - 0.5) < 0.05 or absf(place.y - 2.2633) < 0.05
-	var on_ramp := absf(place.x) < 3.6 and place.z < 0.8 and place.z > -10.8
+	var is_flat := _is_flat if _level else absf(place.y - 0.5) < 0.05 or absf(place.y - 2.2633) < 0.05
+	var on_ramp := not _level and absf(place.x) < 3.6 and place.z < 0.8 and place.z > -10.8
 	if _tick - _last_push_tick > 14 and is_flat and not on_ramp and flat_mps - old > 0.3 + given and _tick - _last_wall_tick > 18:
 		_note_once("repart_seule", {"avant": old, "apres": flat_mps}, place)
 	# A landing also throws the ball up: there it was going down just before.

@@ -1,11 +1,12 @@
 # Notes du testeur
 
 ## État
-M003 (version 1) : `docs/testeur/version1.md`, les deux pannes sont corrigées.
-M008 (robot réglé sur la vraie partie) : `docs/testeur/robot.md`. Réglé sur la version 1 (`d6a538b`), seulement essayé sur la version 2.
-Ensuite, version 2 (bille lourde, chocs, panneau de réglages) : dès qu'une partie arrive, `comparer.py` avec sa session, corriger `PROFILES`, relancer `enfermee.tscn`.
+M003, M008 : finies. M023 : `mesurer.py` mesure un niveau et un chemin en une commande, page `docs/testeur/robot.md`.
+Ensuite, dès que `jeu/niveaux/tutoriel.json` existe : `mesurer.py` sur chaque chemin, REGARDER `carte.png`, rendre les passages les plus ratés avec une graine et une image.
+Dès que l'utilisateur a joué le tutoriel : comparer ses chutes par endroit à celles de l'habitué. Écart connu : l'habitué fonce moins (6 % du temps au-dessus de 10 m/s, lui 22 %).
 
 ## Outils (`jeu/essais/`)
+- `mesurer.py` : la commande pour un niveau. Lance `robot.gd` (`niveau=`, `passe=`) et `enfermee.gd` dans une copie du jeu.
 - `robot.gd` : joue et surveille. Compte en pas de physique : même partie à 15, 30 ou 60 images par seconde, donc une photo montre bien la partie de la graine.
 - `lancer.sh` : copie le jeu avec un seul fil de physique. Même résultat, deux fois plus vite ou plus.
 - `navigateur.py` : coupe le dessin 3D, sinon 2 images par seconde et le jeu tourne au ralenti.
@@ -19,6 +20,8 @@ Ensuite, version 2 (bille lourde, chocs, panneau de réglages) : dès qu'une par
 - `enfermee.gd` : une case n'est « bonne » que si une bille lente et au sol en revient. Compter les vols cachait un creux sur deux avec les graines 2 et 3.
 - Vérifier une graine tirée du MILIEU d'un lot, pas la première : la première marchait toujours.
 - D'autres postes changent le jeu pendant une mission : `base recevoir` juste avant d'envoyer, puis refaire les essais si `jeu/` a bougé.
-- `PLACES` et `WAYS` du robot sont écrits pour `terrain_essai.tscn`. Sur un niveau : `chemin=`. `carte.py` ne lit que le terrain d'essai.
+- `PLACES` et `WAYS` du robot, `carte.py` et `comparer.py` : terrain d'essai seulement. Sur un niveau : `niveau=` et `passe=`.
 - Playwright garde `visibilityState` à « visible » même fenêtre réduite. `Debugger.pause` arrête vraiment la page.
 - Première version du robot : il gardait son but après une chute sur deux et coupait par le vide (75 fausses chutes). Toujours regarder la carte avant de croire les chiffres.
+- `enfermee.gd` remplace la caméra par `Eye` : si `bille.gd` demande une nouvelle fonction à la caméra, l'ajouter à `Eye`. Sinon chaque poussée échoue et la recherche ne vaut rien (arrivé en version 3 avec `get_push_heading`). Vérifier avec un puits de quatre blocs.
+- Un robot qui tombe toujours au même endroit : regarder d'abord s'il prend l'élan ou freine comme un humain, avant d'accuser le niveau.

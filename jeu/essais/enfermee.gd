@@ -1,6 +1,7 @@
 # Looks for closed pits: places where the ball can lie, and from where no swipe brings it back to the path nor makes it fall.
 # godot --headless --path jeu --fixed-fps 60 res://essais/enfermee.tscn -- image=/tmp/creux.png
-# On a level: scene=res://niveaux/x.tscn chemin=/tmp/chemin.json   ([[x, y, z], ...], from the start to the finish)
+# On a level: niveau=res://niveaux/x.json   (all its roads count; mesurer.py runs it with the rest)
+# On another scene: scene=res://x.tscn chemin=/tmp/chemin.json   ([[x, y, z], ...], from the start to the finish)
 # 1. A ball is laid every 0.5 m on everything solid, tops of walls too, and pushed about at random for 15 s.
 #    When a ball comes back, every place where it lay or rolled slowly is known as good: the others stop when they roll there.
 #    Not the places it flew over: a ball that jumps across a pit does not prove that one can leave it.
@@ -15,7 +16,7 @@ const LEVEL_M := 1.2  # and at about its height
 const FIRST_S := 15.0
 const SECOND_S := 20.0
 const TRIES_PER_PIT := 100
-const LONGEST_SWIPE_PX := 370.0  # the longest of the user
+const LONGEST_SWIPE_PX := 540.0  # 9 swipes out of 10 of the user are shorter
 const SHORTEST_SWIPE_PX := 60.0
 const MOST_TRIES := 1200  # in all, so that a level full of pits still ends in about a minute
 const CELL_M := 0.5
@@ -27,9 +28,15 @@ const TICKS_PER_S := 120
 class Eye extends Camera3D:
 	var heading := 0.0
 
+	func get_push_heading() -> float:
+		return heading
+
 
 var _scene := "res://principal.tscn"
 var _image := ""
+var _level_path := ""
+var _level: Level
+var _out := ""  # the closed pits as JSON, for mesurer.py
 var _only_path := ""
 var _dice := RandomNumberGenerator.new()
 var _legs: Array[PackedVector3Array] = []
@@ -53,9 +60,19 @@ func _ready() -> void:
 			"scene": _scene = parts[1]
 			"chemin": _only_path = parts[1]
 			"image": _image = parts[1]
+			"niveau": _level_path = parts[1]
+			"sortie": _out = parts[1]
 			"graine": _dice.seed = int(parts[1])
 	var game: Node = load(_scene).instantiate()
+	if _level_path:
+		game.level_path = _level_path
 	add_child(game)
+	_level = game.get("level")
+	if _level_path and not _level:
+		push_error("le niveau ne s'ouvre pas : " + _level_path)
+		get_tree().quit(1)
+		set_physics_process(false)
+		return
 	add_child(_eye)
 	_ball = get_tree().get_first_node_in_group("bille")
 	_ball.freeze = true
@@ -93,6 +110,12 @@ func _physics_process(_delta: float) -> void:
 
 
 func _read_path() -> void:
+	if _level:
+		for road in _level.roads:
+			var places := _level.get_points(road.name)
+			for index in places.size() - 1:
+				_legs.append(PackedVector3Array([places[index], places[index + 1]]))
+		return
 	if _only_path:
 		var points := PackedVector3Array()
 		for point: Array in JSON.parse_string(FileAccess.get_file_as_string(_only_path)):
@@ -124,7 +147,7 @@ func _get_gap(place: Vector3) -> Vector3:
 
 
 func _is_back(place: Vector3) -> bool:
-	if place.y < _ball.global_position.y - _ball.settings.fall_depth_m:
+	if _level.is_fallen(place) if _level else place.y < _ball.global_position.y - _ball.settings.fall_depth_m:
 		return true
 	var gap := _get_gap(place)
 	return Vector2(gap.x, gap.z).length() < NEAR_M and absf(gap.y) < LEVEL_M
@@ -233,6 +256,8 @@ func _finish() -> void:
 		print("%s x %.1f, y %.1f, z %.1f : %d billes sur %d reviennent, %d y avaient fini au premier essai ; le centre de la bille y bouge de %.1f x %.1f m" % [
 			"CREUX FERMÉ" if pit.back == 0 else "sortie difficile", center.x, center.y, center.z, pit.back, _tries, pit.places.size(), box.size.x, box.size.z])
 	print("%d creux fermé(s), %d billes posées partout" % [closed.size(), _laid])
+	if _out:
+		FileAccess.open(_out, FileAccess.WRITE).store_string(JSON.stringify(closed.map(func(c: Vector3) -> Array: return [c.x, c.y, c.z])))
 	if _image:
 		_draw_map(closed)
 	get_tree().quit(1 if closed else 0)
