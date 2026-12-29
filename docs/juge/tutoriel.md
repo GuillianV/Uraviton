@@ -52,7 +52,9 @@ La bande blanche se voit de loin, mais elle est la même devant le trou de 0,5 m
 ## Ce que je n'ai pas vérifié
 - Aucune personne n'a joué ce niveau. Le robot classe les passages, il ne prédit pas les chutes de quelqu'un.
 - Les distances viennent de photos avec la bille arrêtée. En mouvement, je n'ai regardé qu'une partie de l'habitué, jusqu'au petit trou.
-- Un débutant est resté enfermé près du raccourci (graine 1). Cela ressemble à l'erreur du robot déjà décrite par le testeur, je ne l'ai pas prouvé.
+- Je n'ai pas vu le niveau avec son décor. À revoir quand il sera posé.
+
+**Avec le testeur** (`docs/testeur/tutoriel.md`, arrivé après mes mesures) : mêmes chiffres. Il conclut que rien de ce qu'il a mesuré n'empêche de publier. Son robot connaît le tracé : il ne peut pas dire qu'un trou se voit mal.
 
 ## Refaire les mesures
 Chutes et arrivées : `python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json`, puis la même avec `raccourci` (24 parties par joueur).
