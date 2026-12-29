@@ -46,7 +46,7 @@ Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en q
 |---|---|
 | Pas de menu : le lien ouvre sur la bille | Un seul niveau, rien à choisir |
 | Pas de meilleur temps gardé | Il a demandé : voir son temps et recommencer, rien de plus. À lui proposer ensuite |
-| Le panneau de réglages reste | Il l'a demandé en v2 ; l'enlever est sa décision |
+| Le panneau de réglages disparaît du jeu publié (v4) ; la conduite vient seulement de `conduite.tres` | Sa décision, 14:10 UTC : « la physique doit être la même pour tout le monde » |
 | Le sol est fait dans le jeu, Blender ne fait que les objets | Il a refusé les sols, chemins et falaises faits dans Blender (`style-qualitatif.md`) |
 | Style KayKit, esprit Super Battle Golf : coloré, rond, joueur. Le rouge reste à la bille | Sa demande ; la bille doit se voir partout |
 | L'arrivée est un mât à toucher, au sol ou en l'air ; le manquer ne finit rien, et la place est fermée pour ne pas tomber | Sa demande. Touché à moins de 0,5 m : supposé juste, à voir quand il joue |
@@ -60,6 +60,7 @@ Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en q
 - Ses réglages, choisis sur un terrain d'essai, conviennent aussi dans un niveau.
 - Une bille longue à arrêter (8,4 m depuis 8 m/s) ne rend pas le niveau trop dur : chemins larges d'abord.
 - Le tutoriel se comprend sans texte.
+- Le même geste donne la même vitesse sur un écran de 360, 390 ou 430 de large, et à 30, 60 ou 120 images par seconde. À mesurer par le testeur, sans retarder la v4 ; sinon les temps ne se comparent pas.
 - Après un demi-tour de la caméra, une pause de plus de 0,35 s fait qu'un geste vers soi freine. Il ne s'en est pas plaint.
 
 ## Coupé
