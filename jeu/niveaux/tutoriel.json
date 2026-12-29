@@ -1,7 +1,7 @@
 {
   "nom": "tutoriel",
   "numero": 1,
-  "decor": "res://art/decor_tutoriel.tscn",
+  "decor": "res://art/ile.tscn",
   "note": "Le plan : docs/niveaux/tutoriel.md. x a droite, -z devant.",
   "chemins": [
     {
