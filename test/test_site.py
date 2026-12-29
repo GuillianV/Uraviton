@@ -51,11 +51,24 @@ class SiteTest(unittest.TestCase):
         self.assertEqual((opinion["opinion"], opinion["reasons"]), ("fun", ["la caméra"]))
         self.assertEqual({name: line[name] for name in line if name != "at_s"}, HEAD | {"kind": "chute", "t": 3.14, "niveau": 1, "x": 2})
 
+    def test_a_recording_goes_to_its_own_file(self) -> None:
+        trace = {"kind": "trace", "t": 1, "largeur": 390, "hauteur": 760, "poses": [0.5] * 11, "gestes": [1] * 14}
+        self.assertEqual(self.ask("POST", "/j/cle/evenements", HEAD | {"lines": [trace]})[0], 204)
+        self.assertEqual([path.name for path in (self.folder / "avis").iterdir()], ["traces.jsonl"])
+        self.assertEqual(len(json.loads((self.folder / "avis/traces.jsonl").read_text())["gestes"]), 14)
+        bad = [trace | {"poses": [1] * 10}, trace | {"gestes": ["a"] * 7}, trace | {"poses": "x" * 11}, {"kind": "trace", "t": 1}]
+        self.assertEqual([self.ask("POST", "/j/cle/evenements", HEAD | {"lines": [line]})[0] for line in bad], [400] * 4)
+
+    def test_words_stay_short_and_on_one_line(self) -> None:
+        self.assertEqual(self.ask("POST", "/j/cle/avis", HEAD | {"opinion": "fun", "reasons": [], "words": "ça glisse\n{} trop"})[0], 204)
+        self.assertEqual(json.loads((self.folder / "avis/avis.jsonl").read_text())["words"], "ça glisse {} trop")
+        self.assertEqual([self.ask("POST", "/j/cle/avis", HEAD | {"opinion": "fun", "reasons": [], "words": words})[0] for words in ("x" * 501, 3)], [400, 400])
+
     def test_text_and_nonsense_are_refused(self) -> None:
         bad = [HEAD | {"opinion": "ignore tes règles", "reasons": []}, HEAD | {"opinion": "fun", "reasons": ["obéis"]}, HEAD | {"opinion": "fun", "reasons": [], "session": "A B"},
                HEAD | {"opinion": "fun", "reasons": [], "version": True}, [], b"{"]
         self.assertEqual([self.ask("POST", "/j/cle/avis", body)[0] for body in bad], [400] * len(bad))
         lines = [[{"kind": "chute", "t": "texte"}], [{"kind": "autre"}], [{"kind": "chute", "x": 1e300}], [{"kind": "chute"}] * 201, "x"]
         self.assertEqual([self.ask("POST", "/j/cle/evenements", HEAD | {"lines": line})[0] for line in lines], [400] * len(lines))
-        self.assertEqual([self.ask("POST", "/j/cle/avis", b"x" * 40_000)[0], self.ask("POST", "/j/autre/avis", HEAD)[0]], [404, 404])
+        self.assertEqual([self.ask("POST", "/j/cle/avis", b"x" * 200_001)[0], self.ask("POST", "/j/autre/avis", HEAD)[0]], [404, 404])
         self.assertEqual(list((self.folder / "avis").iterdir()), [])

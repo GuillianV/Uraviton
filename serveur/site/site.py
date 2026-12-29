@@ -1,5 +1,5 @@
 # The web page where the user plays and gives an opinion. Side effects: reads /publie, writes /avis, listens on port 8080.
-# Only addresses under /j/KEY/ answer. No free text is accepted: what comes from the Internet must not speak to the team.
+# Only addresses under /j/KEY/ answer. The only free text is the comment of an opinion: short, on one line, and the team reads it as an opinion, never as an order.
 import http.server
 import json
 import math
@@ -11,11 +11,13 @@ import time
 from pathlib import Path
 
 RELEASES_DIR, REVIEWS_DIR, PAGE_PATH = Path("/publie"), Path("/avis"), Path("/site/page.html")
-MAX_BODY_BYTES, MAX_LINE_COUNT, MAX_REVIEW_FILE_BYTES = 32_000, 200, 50_000_000
+MAX_BODY_BYTES, MAX_LINE_COUNT, MAX_REVIEW_FILE_BYTES = 200_000, 200, 200_000_000
+MAX_TRACE_VALUE_COUNT, MAX_WORDS_LENGTH = 20_000, 500
 OPINIONS = ("fun", "frustrant", "nul")
 REASONS = ("la bille", "la caméra", "trop dur", "trop facile", "les niveaux", "le style", "les sons", "ça rame")
-KINDS = ("pret", "debut", "chute", "reussite", "abandon", "images", "quitte")
-NUMBER_NAMES = ("t", "niveau", "x", "y", "z", "duree", "par_seconde")
+KINDS = ("pret", "debut", "chute", "reussite", "abandon", "images", "quitte", "moment_bien", "moment_penible", "trace")
+NUMBER_NAMES = ("t", "niveau", "x", "y", "z", "duree", "par_seconde", "largeur", "hauteur")
+TRACE_ROW_SIZES = {"poses": 11, "gestes": 7}  # numbers per row, see jeu/journal/journal.gd
 SESSION_PATTERN = re.compile(r"[a-z0-9]{8,32}")
 FILE_PATTERN = re.compile(r"(v\d{3})/([A-Za-z0-9_.-]+)")
 LOCK = threading.Lock()
@@ -28,29 +30,43 @@ def parse_head(body: dict[str, object]) -> dict[str, object]:
     return {"session": session, "version": version}
 
 
+def check_number(value: object) -> float:
+    if type(value) not in (int, float) or not math.isfinite(value) or abs(value) >= 1e6:
+        raise ValueError("not a number")
+    return value
+
+
 def parse_line(line: dict[str, object]) -> dict[str, object]:
     if line["kind"] not in KINDS:
         raise ValueError("unknown kind")
-    numbers = {name: line[name] for name in NUMBER_NAMES if name in line}
-    if not all(type(value) in (int, float) and math.isfinite(value) and abs(value) < 1e6 for value in numbers.values()):
-        raise ValueError("not a number")
-    return {"kind": line["kind"]} | {name: round(value, 2) for name, value in numbers.items()}
+    parsed = {"kind": line["kind"]} | {name: round(check_number(line[name]), 2) for name in NUMBER_NAMES if name in line}
+    if line["kind"] == "trace":
+        for name, size in TRACE_ROW_SIZES.items():
+            if not isinstance(line[name], list) or len(line[name]) % size or len(line[name]) > MAX_TRACE_VALUE_COUNT:
+                raise ValueError("bad trace")
+            parsed[name] = [round(check_number(value), 3) for value in line[name]]
+    return parsed
 
 
-def parse_events(body: dict[str, object]) -> list[dict[str, object]]:
+def parse_events(body: dict[str, object]) -> dict[str, list[dict[str, object]]]:
+    """The lines to add, by file."""
     lines = body["lines"]
     if not isinstance(lines, list) or len(lines) > MAX_LINE_COUNT:
         raise ValueError("bad lines")
-    return [parse_head(body) | parse_line(line) for line in lines]
+    parsed = [parse_head(body) | parse_line(line) for line in lines]
+    return {"parties.jsonl": [line for line in parsed if line["kind"] != "trace"], "traces.jsonl": [line for line in parsed if line["kind"] == "trace"]}
 
 
-def parse_opinion(body: dict[str, object]) -> list[dict[str, object]]:
+def parse_opinion(body: dict[str, object]) -> dict[str, list[dict[str, object]]]:
     if body["opinion"] not in OPINIONS or not isinstance(body["reasons"], list) or any(reason not in REASONS for reason in body["reasons"]):
         raise ValueError("bad opinion")
-    return [parse_head(body) | {"opinion": body["opinion"], "reasons": [reason for reason in REASONS if reason in body["reasons"]]}]
+    words = body.get("words", "")
+    if not isinstance(words, str) or len(words) > MAX_WORDS_LENGTH:
+        raise ValueError("bad words")
+    return {"avis.jsonl": [parse_head(body) | {"opinion": body["opinion"], "reasons": [reason for reason in REASONS if reason in body["reasons"]], "words": " ".join(words.split())}]}
 
 
-POSTS = {"evenements": ("parties.jsonl", parse_events), "avis": ("avis.jsonl", parse_opinion)}
+PARSERS = {"evenements": parse_events, "avis": parse_opinion}
 
 
 def save_lines(name: str, lines: list[dict[str, object]]) -> None:
@@ -104,13 +120,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         length = self.headers.get("Content-Length", "")
-        target = POSTS.get(self.get_rest() or "")
+        parse = PARSERS.get(self.get_rest() or "")
         self.close_connection = True
-        if target is None or not length.isdigit() or int(length) > MAX_BODY_BYTES:
+        if parse is None or not length.isdigit() or int(length) > MAX_BODY_BYTES:
             return self.reply(404)
-        name, parse = target
         try:
-            save_lines(name, parse(json.loads(self.rfile.read(int(length)))))
+            for name, lines in parse(json.loads(self.rfile.read(int(length)))).items():
+                if lines:
+                    save_lines(name, lines)
         except (ValueError, KeyError, TypeError, AttributeError):
             return self.reply(400)
         return self.reply(204)

@@ -13,7 +13,7 @@ Tu fais jouer un robot des milliers de fois et tu dis où le jeu coince. Tu ne d
 3. **Beaucoup de parties, vite** : `--headless --fixed-fps 60`, 4 à 6 programmes à la fois. Vise un résultat en quelques minutes.
 4. **Rends ce qui aide à décider** : part de réussite, durée, chutes par endroit sur une vue de dessus, blocages, passages jamais ratés (inutiles ?) ou ratés par tous. Avec le nombre de parties et la commande pour refaire.
 5. **Cherche aussi les pannes** : sortir du décor, rester coincé, gagner sans jouer, geste très rapide, deux doigts, écran tourné, retour après une pause.
-6. **Quand l'utilisateur a joué, compare.** S'il tombe ailleurs que ton robot, c'est ton robot qui a tort : corrige-le.
+6. **Quand l'utilisateur a joué, compare** avec sa vraie partie (`python -m outils.rejeu liste`, puis `voir`) et ses gestes dans `/avis/traces.jsonl`. S'il tombe ailleurs que ton robot, c'est ton robot qui a tort : corrige-le.
 7. Un défaut se rend avec la graine, l'endroit et une image. Tu ne le corriges pas toi-même.
 
 ## Ce que tu peux modifier

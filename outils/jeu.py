@@ -134,6 +134,7 @@ def publish(note: str) -> None:
         raise SystemExit("seul le chef publie")
     if find_unshared_work() or subprocess.run(["git", "diff", "--quiet", "HEAD", "origin/main"], check=False).returncode:
         raise SystemExit("publie seulement la base commune : « python -m outils.base recevoir » d'abord")
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()  # to show a play of this version again
     version = max((int(entry["version"]) for entry in load_entries() if entry["kind"] == "publication"), default=0) + 1
     with tempfile.TemporaryDirectory() as folder:
         built = Path(folder) / f"v{version:03d}"
@@ -146,7 +147,7 @@ def publish(note: str) -> None:
     temporary = config.RELEASES_DIR / "derniere.tmp"
     temporary.write_text(json.dumps({"version": version}))
     temporary.replace(config.RELEASES_DIR / "derniere.json")
-    save_entries(lambda _: [{"kind": "publication", "version": version, "text": note}])
+    save_entries(lambda _: [{"kind": "publication", "version": version, "text": note, "commit": commit}])
     print(f"v{version:03d} publiée, l'utilisateur peut y jouer. Image : /tmp/publication_v{version:03d}.png")
 
 

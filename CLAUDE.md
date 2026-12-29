@@ -24,7 +24,7 @@ But : une bille **agréable à piloter au doigt** et **3 niveaux courts**, jouab
 | `/original` | son projet Unity, en lecture seule |
 | `docs/TON_POSTE/` | ce que tu écris pour les autres |
 | `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
-| `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) et ce qu'il a fait en jouant (`parties.jsonl`) |
+| `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) ce qu'il a fait en jouant (`parties.jsonl`) et ses gestes (`traces.jsonl`) |
 
 ## Outils
 ```
@@ -37,6 +37,7 @@ python -m outils.base envoyer "ce qui change"   # vérifie tes droits, essaie le
 python -m outils.jeu verifier                   # import, scène principale, tests : 10 s
 python -m outils.jeu photo /tmp/a.png --scene res://x.tscn --instants 1,3,6 -- arguments_du_jeu
 python -m outils.jeu navigateur /tmp/b.png      # export et essai dans un navigateur de téléphone : 30 s
+python -m outils.rejeu liste                    # les parties de l'utilisateur ; « voir » en refait un moment en images
 ```
 - **Regarde tes images** avec Read. Un écran qu'on n'a pas regardé n'est pas fini.
 - Godot seul : `godot --headless --path jeu ...`, et `--fixed-fps 60` pour jouer plus vite que le temps réel. Lance `--import` après avoir ajouté une image ou un son, et envoie les fichiers `.import` et `.uid` avec.

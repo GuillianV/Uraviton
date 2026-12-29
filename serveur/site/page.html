@@ -13,8 +13,11 @@
   iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
   #vide { flex: 1; display: grid; place-items: center; padding: 24px; text-align: center; color: #aeb8c2; }
   button { font: inherit; color: inherit; border: 0; cursor: pointer; min-height: 48px; }
-  #barre { display: flex; align-items: center; gap: 12px; padding: 4px 12px calc(4px + env(safe-area-inset-bottom)); background: #1d232a; }
-  #version { flex: 1; font-size: 14px; color: #aeb8c2; }
+  #barre.attente { display: none; }
+  #barre { display: flex; align-items: center; gap: 8px; padding: 4px 12px calc(4px + env(safe-area-inset-bottom)); background: #1d232a; }
+  .moment { flex: 1; background: #2c343d; border-radius: 10px; min-height: 44px; padding: 0 8px; font-size: 15px; }
+  #version { color: #aeb8c2; font-size: 14px; font-weight: 400; }
+  textarea { width: 100%; font: inherit; color: inherit; background: #14181d; border: 1px solid #3d4854; border-radius: 12px; padding: 10px 12px; margin-top: 16px; resize: none; user-select: text; -webkit-user-select: text; }
   #donner { background: #e8eef4; color: #14181d; font-weight: 600; border-radius: 10px; padding: 0 20px; min-height: 44px; }
   dialog { width: 100%; max-width: 520px; margin: auto auto 0; border: 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); background: #1d232a; color: inherit; border-radius: 18px 18px 0 0; }
   dialog::backdrop { background: rgb(0 0 0 / .55); }
@@ -33,12 +36,13 @@
 </head>
 <body>
 <div id="vide">Chargement…</div>
-<div id="barre"><span id="version"></span><button id="donner" hidden>Donner mon avis</button></div>
+<div id="barre" class="attente"><button class="moment" data-kind="moment_bien">Là, bien</button><button class="moment" data-kind="moment_penible">Là, pénible</button><button id="donner">Mon avis</button></div>
 <dialog id="avis">
-  <h1>Alors, c'était comment ?</h1>
+  <h1>Alors, c'était comment ? <span id="version"></span></h1>
   <div class="choix" id="opinions"></div>
   <p>À cause de quoi ? (si tu veux)</p>
   <div class="raisons" id="raisons"></div>
+  <textarea id="mots" rows="2" maxlength="500" placeholder="Dis-le avec tes mots, si tu veux" aria-label="Dis-le avec tes mots"></textarea>
   <div class="fin"><button id="retour">Continuer à jouer</button><button id="envoyer" disabled>Envoyer</button></div>
 </dialog>
 <script>
@@ -46,7 +50,7 @@ const OPINIONS = { fun: "Fun", frustrant: "Frustrant", nul: "Nul" };
 const REASONS = ["la bille", "la caméra", "trop dur", "trop facile", "les niveaux", "le style", "les sons", "ça rame"];
 const get = id => document.getElementById(id);
 const session = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
-let version = 0, lines = [], opinion = null, lastLevel = null;
+let version = 0, lines = [], opinion = null, lastLevel = null, lastGame = null;
 const reasons = new Set();
 
 function sendEvents() {
@@ -57,12 +61,23 @@ function sendEvents() {
 addEventListener("message", event => {
   if (event.origin !== location.origin || !event.data?.uraviton) return;
   lines.push(event.data.uraviton);
+  lastGame = { t: event.data.uraviton.t, at: performance.now() };
   if ("niveau" in event.data.uraviton) lastLevel = event.data.uraviton.niveau;
 });
 setInterval(sendEvents, 5000);
+// Seconds of the game itself, which stops when the phone sleeps: a replay needs them. The game speaks every second.
+const getGameTime = () => lastGame ? lastGame.t + Math.min((performance.now() - lastGame.at) / 1000, 1) : 0;
+const addLine = kind => lines.push({ kind, t: getGameTime(), ...(lastLevel === null ? {} : { niveau: lastLevel }) });
+for (const button of document.querySelectorAll(".moment")) button.onclick = () => {
+  addLine(button.dataset.kind);
+  const text = button.textContent;
+  button.textContent = "Noté";
+  button.disabled = true;
+  setTimeout(() => { button.textContent = text; button.disabled = false; }, 1200);
+};
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "hidden") return;
-  lines.push({ kind: "quitte", t: performance.now() / 1000, ...(lastLevel === null ? {} : { niveau: lastLevel }) });
+  addLine("quitte");
   sendEvents();
 });
 
@@ -86,10 +101,10 @@ get("retour").onclick = () => get("avis").close();
 get("envoyer").onclick = async () => {
   get("envoyer").disabled = true;
   sendEvents();
-  const answer = await fetch("avis", { method: "POST", body: JSON.stringify({ session, version, opinion, reasons: [...reasons] }) }).catch(() => null);
+  const answer = await fetch("avis", { method: "POST", body: JSON.stringify({ session, version, opinion, reasons: [...reasons], words: get("mots").value }) }).catch(() => null);
   if (!answer?.ok) { get("envoyer").disabled = false; get("envoyer").textContent = "Pas parti, réessayer"; return; }
   get("avis").close();
-  get("donner").textContent = "Avis envoyé, merci";
+  get("donner").textContent = "Merci !";
   get("donner").disabled = true;
 };
 
@@ -99,8 +114,8 @@ fetch("derniere.json").then(answer => answer.json()).then(latest => {
   const name = "v" + String(version).padStart(3, "0");
   const frame = Object.assign(document.createElement("iframe"), { src: name + "/index.html", title: "Le jeu", allow: "autoplay; fullscreen; gyroscope; accelerometer" });
   get("vide").replaceWith(frame);
-  get("version").textContent = "Version " + version;
-  get("donner").hidden = false;
+  get("version").textContent = "version " + version;
+  get("barre").classList.remove("attente");
 }).catch(() => { get("vide").textContent = "Le jeu ne se charge pas. Réessaie dans un moment."; });
 </script>
 </body>
