@@ -2,7 +2,7 @@
 
 **Le jeu.** On pousse une bille au doigt, vue de derrière, sur un chemin suspendu fait de matières qu'on reconnaît. On va du départ à l'arrivée le plus vite possible, sans tomber. Un pouce, un téléphone tenu debout, un simple lien.
 
-## Version 4 : une première partie jouable, publiée le 29/12 à 15:13 UTC, avis attendu
+## Version 4 : une première partie jouable, publiée le 29/12 à 15:13 UTC, avis « Fun » à 15:17
 **Un seul niveau, le tutoriel.** Le lien s'ouvre sur la bille au départ, chrono à 0. Il part à la première poussée. On touche le mât du drapeau, on voit son temps, un appui et on recommence. Rien d'autre.
 
 **Il montre tout ce que la bille sait faire**, une chose à la fois, sans texte indispensable : pousser, tourner, freiner, prendre de l'élan, rebondir, sauter, tenir sur un passage étroit, revenir vers soi (la caméra se retourne). Chaque chose est d'abord vue sans danger, puis avec un risque ; les dernières se mélangent. 45 à 60 s pour quelqu'un qui le connaît (supposé, à mesurer). Un chemin sûr, et un raccourci risqué par un saut.
@@ -13,7 +13,8 @@
 3. Robot (testeur), puis juge, deux passages au plus.
 4. Sols naturels, mât d'arrivée, objets naturels qui guident (artiste, développeur), pendant que le parcours se finit.
 5. Publiée : le juge la dit prête, second passage. La forme du sol ne bouge plus sans avis de l'utilisateur.
-6. **Version 5 : l'île.** Le chemin est posé dans une petite île décorée, avec un ravin là où l'on tombe, le plus souvent. De l'eau plus rarement, seulement là où il y a vraiment de l'eau : une rivière, un petit lac (choix de l'utilisateur, 13:51 UTC). Décor un cran plus détaillé, d'après son style (`/ressources/kaykit`, `style-qualitatif.md`) : sapins et chênes tirés d'`arbres_v2`, sous 5 000 triangles chacun, rochers avec mousse, souches et bois mort, herbes hautes, fougères, quelques ruines allégées ; peu de modèles, répétés et variés. Le terrain et les modèles se font pendant que l'utilisateur joue, dans une scène à part (M037) ; **on ne remplit l'île qu'après avoir lu les images par seconde de sa partie en version 4**.
+6. **Version 5 : retouche de la conduite** (M038, publiée par le développeur) : un peu plus d'accélération, plus de maniabilité, un plafond à la poussée totale.
+7. **Version 6 : l'île.** Le chemin est posé dans une petite île décorée, avec un ravin là où l'on tombe, le plus souvent. De l'eau plus rarement, seulement là où il y a vraiment de l'eau : une rivière, un petit lac (choix de l'utilisateur, 13:51 UTC). Décor un cran plus détaillé, d'après son style (`/ressources/kaykit`, `style-qualitatif.md`) : sapins et chênes tirés d'`arbres_v2`, sous 5 000 triangles chacun, rochers avec mousse, souches et bois mort, herbes hautes, fougères, quelques ruines allégées ; peu de modèles, répétés et variés. Le terrain et les modèles se font pendant que l'utilisateur joue, dans une scène à part (M037) ; son téléphone tient 58 à 60 images par seconde en version 4 : **on peut la remplir**, après avoir regardé M037.
 
 ## Règles du niveau
 - **Aucun piège** : partout où la bille peut se poser, on revient au chemin avec des gestes, ou bien c'est une chute. Aucun creux fermé.
@@ -36,10 +37,13 @@
 | v1 | Fun, la caméra | « fluide et bien ». Bille trop légère : corrigé en v2 |
 | v2 | Fun, la bille | ses six réglages sont dans `conduite.tres`. La caméra se retourne quand il fonce en arrière : corrigé en v3 |
 | v3 | Fun | « Tout est bien sauf le bruit du bonk » |
-| images du nouveau style, 13:34 UTC | « Le green me plait, le goudron bof et le parquet j'aime pas » ; pas de barrières de chantier, ni drapeaux d'arrivée, ni coupe ; un mât à toucher « comme dans Mario » ; des plateformes « incrustées dans une petite île décorée » | l'herbe reste ; sols naturels et mât en v4, île en v5 |
+| v4 | Fun | « il manque de maniabilité et surtout, très légèrement d'accélération », et un plafond à l'accélération maximum : corrigé en v5. Il n'a rien dit du petit trou, du détour ni de la planche : on ne sait pas |
+| images du nouveau style, 13:34 UTC | « Le green me plait, le goudron bof et le parquet j'aime pas » ; pas de barrières de chantier, ni drapeaux d'arrivée, ni coupe ; un mât à toucher « comme dans Mario » ; des plateformes « incrustées dans une petite île décorée » | l'herbe reste ; sols naturels et mât en v4, île en v6 |
 
 **La conduite, la caméra et le rebond ne bougent plus sans sa demande.**
 Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en quittant la rampe par la droite, vers l'herbe d'en face. **Supposé** : il cherche un raccourci en sautant. D'où le raccourci du tutoriel.
+
+Vu dans sa partie de la v4 (222 s, 58 à 60 images par seconde) : trois arrivées, 45,4 s, 40,2 s, 27,1 s, toujours par le raccourci jaune, sans y tomber ; une chute, au bord du vide. La troisième fois, 102 gestes, près de 4 par seconde, et plus de 14 m/s 59 % du temps. **Déduit** : le tutoriel se finit sans aide pour lui, et le robot « habitué » (44 à 50 s) est bien plus lent que lui. **Supposé** : le plafond qu'il demande vise ces gestes enchaînés, qui s'ajoutent ; s'il voulait dire la vitesse, il le dira en essayant. Il n'a jamais pris le détour : cette partie ne le juge pas.
 
 ## Décisions
 | Décision | Raison |
@@ -52,8 +56,8 @@ Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en q
 | L'arrivée est un mât à toucher, au sol ou en l'air ; le manquer ne finit rien, et la place est fermée pour ne pas tomber | Sa demande. Touché à moins de 0,5 m : supposé juste, à voir quand il joue |
 | Sols naturels à la place du gris et des planches, sous les mêmes noms dans les fichiers | Sa demande ; seule l'image change, ni la conduite ni le tracé |
 | On guide avec rochers, souches, clôtures de rondins, fleurs | Il refuse barrières et panneaux de chantier |
-| L'île attend la v5 | Elle ne doit pas retarder la première partie jouable |
-| Le geste compte en part de la largeur de l'écran, comme aujourd'hui | Mesuré : 0,5 % d'écart au plus entre écrans de 360 à 430 et de 30 à 120 images par seconde (`docs/testeur/ecrans.md`) ; compter en pixels changerait la conduite. Sur un grand téléphone, le pouce fait donc un trajet un peu plus long |
+| L'île attend la v6 | Elle ne doit pas retarder la première partie jouable |
+| Le geste compte en pixels du téléphone, plus en part de la largeur (M039) | « La physique doit être la même pour tout le monde » : le même geste donnait +12 % sur un écran de 360 et -14 % sur 430. Rien ne change sur 390, le sien |
 | Le chrono en temps réel attend l'après v4 | Sous 15 images par seconde, le jeu ralentit et le temps affiché est trop bon ; jamais vu chez l'utilisateur (52 à 60) |
 | Le trou du raccourci doit se voir avant le choix ; le petit trou et le détour, plat, attendent son avis | Le juge, premier passage : seul le premier empêche de publier |
 | Le bonk reste comme il est | Aucun son avant la toute fin, sa demande |

@@ -85,3 +85,8 @@
 - M036 rendue (15:11 UTC), juge : PRÊT. v004 PUBLIÉE le 29/12/2026 à 15:13 UTC (jeu de 17060cb), image de publication regardée. Question posée : passage trop dur, trop long, ou pas compris ?
 - M037 donnée à l'artiste (15:14 UTC) : île, première moitié, terrain et modèles dans une scène à part, un seul passage habillé, pas branchée. Les autres postes restent au repos jusqu'à l'avis.
 - À l'avis v4 : `rejeu liste` puis `voir` ; regarder d'abord le petit trou, le détour, le bord du vide (réserves du juge), le premier geste (devine-t-on qu'il faut glisser ?), la durée ; puis les lignes `images` de /avis/parties.jsonl AVANT de donner le remplissage de l'île.
+- 29/12, 15:17 UTC : avis FUN sur la v4 (session 0fd75a7708d9e458), analyse dans PLAN.md. M038 « Retouche » au développeur (accélération +10 %, maniabilité +20 %, plafond), il publie la v5. Accord de 15:18 : plafond sur l'accélération totale ; M038 déjà commencée, donc vérifié dans son code (89963a4) : max_push_mps = 7 sur la poussée en attente totale, 7 % de ses gestes coupés. Pas de correction.
+- M039 au développeur : geste en pixels du téléphone (360/390/430), pas publié, part avec l'île.
+- Île : images par seconde lues (58 à 60), remplissage permis. Quand M037 est rendue : regarder les images, puis mission de remplissage et branchement, testeur, contrôles, v6.
+- Le robot « habitué » est trop lent (44 à 50 s contre 27) : à recaler sur ses parties v4 et v5 seulement quand une mesure en aura besoin.
+- rejeu voir : le panneau du résultat reste affiché après « Recommencer » ; c'est l'outil qui ne rejoue pas l'appui, pas le jeu.
