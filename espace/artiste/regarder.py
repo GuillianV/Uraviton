@@ -1,7 +1,9 @@
 # Takes the pictures a style check needs: colour, grey, and pale as under the sun, at the phone sizes, all at once.
 # "photo --taille" always gives the size written in project.godot, so each size gets its own copy of the game.
+# The scenes of espace/artiste/vitrines are added to the copy, as res://vitrines/: the parts of the artist in the real game.
 # Side effects: processes, disk (DOSSIER and temporary copies). Command line, from the root: python espace/artiste/regarder.py DOSSIER [res://scene.tscn] [instants]
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -10,22 +12,23 @@ from pathlib import Path
 
 from PIL import Image
 
-SIZES = ("390x844", "360x640", "430x932")
+SIZES = ("390x665", "360x640", "430x932")  # the first is the phone of the user
 VEIL = 0.35  # share of white light added by the sun on the glass: a guess, not a measure
 
 target_dir = Path(sys.argv[1])
 scene = sys.argv[2] if len(sys.argv) > 2 else "res://art/vitrine.tscn"
 instants = sys.argv[3] if len(sys.argv) > 3 else "0.25,0.9,1.55,2.2,2.85"
 target_dir.mkdir(parents=True, exist_ok=True)
-subprocess.run(["godot", "--headless", "--path", "jeu", "--import"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 with tempfile.TemporaryDirectory() as folder:
     runs = []
     for size in SIZES:
         game_dir = Path(folder) / size / "jeu"
         shutil.copytree("jeu", game_dir)
+        shutil.copytree("espace/artiste/vitrines", game_dir / "vitrines")
         width, height = size.split("x")
         project = game_dir / "project.godot"
-        project.write_text(project.read_text().replace("viewport_width=390", f"viewport_width={width}").replace("viewport_height=844", f"viewport_height={height}"))
+        text = re.sub(r"(window_width_override)=\d+", rf"\1={width}", project.read_text())
+        project.write_text(re.sub(r"(window_height_override)=\d+", rf"\1={height}", text))
         command = [sys.executable, "-m", "outils.jeu", "photo", str(target_dir.resolve() / f"{size}.png"), "--scene", scene, "--instants", instants, "--taille", size]
         runs.append(subprocess.Popen(command, cwd=game_dir.parent, env=os.environ | {"PYTHONPATH": str(Path.cwd())}))
     if any([run.wait() for run in runs]):

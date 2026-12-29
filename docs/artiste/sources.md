@@ -13,11 +13,15 @@ Site 3dtextures.me. Page de licence lue le 29/12/2026, https://3dtextures.me/abo
 
 Comment on le sait : même nom et même numéro, et l'aperçu de chaque page, comparé à l'œil, montre la même matière. Les fichiers eux-mêmes n'ont pas été retéléchargés pour les comparer octet par octet.
 
+## Police : CC0
+`jeu/interface/vegur_gras.otf` : « Vegur » gras, version 0.701, https://dotcolon.net/fonts/vegur (`Vegur-Bold.otf` de `vegur_0701.zip`). Page lue le 29/12/2026 : licence CC0 1.0.
+
 ## Fait ici
 | Fichier | Comment |
 |---|---|
 | `jeu/art/matieres/{herbe,granit,quartz,bois}.jpg` | `espace/artiste/matieres.py`, à partir des images ci-dessus, recolorées |
-| plastique, bille, ciel, soleil | par programme, sans image |
+| `jeu/sons/*.wav` | `espace/artiste/sons.py` |
+| plastique, bille, ciel, soleil, choc, dessins des boutons | par programme, sans image |
 
 ## Pas repris
 Le ciel de montagne (« Alps ») et les rampes du projet Unity : origine non cherchée, donc à ne pas utiliser.

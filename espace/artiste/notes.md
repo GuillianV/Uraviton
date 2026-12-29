@@ -1,5 +1,9 @@
 # Notes de l'artiste
 - 29/12/2026, M002 : matières, ciel, soleil, vitrine (`res://art/vitrine.tscn`). Style dans `docs/artiste/style.md`.
+- 29/12/2026, M010 : panneau, boutons, choc, sons. Scènes d'essai dans `espace/artiste/vitrines/`, copiées par `regarder.py` et `ecouter.py`, jamais publiées.
+- Sons : `compress/mode=0` dans les `.import`. La boucle est écrite dans le `.wav`. Écouter dans le navigateur : les volumes n'y sont pas ceux de Godot.
+- Choc essayé et retiré : anneau et traits par-dessus la bille (faisait un viseur).
+- `mesurer.py` a ses cadres pour l'ancienne photo de 390x844 : à recaler sur 390x665 avant de s'en servir.
 - `outils.jeu photo --taille` ne change pas la taille de l'image (toujours celle de `project.godot`). `regarder.py` contourne avec une copie du jeu par taille.
 - Image nouvelle : mettre `mipmaps/generate=true` et `detect_3d/compress_to=0` dans son `.import`, sinon elle scintille au loin.
 - Essayé et retiré : point bleu sur la bille (faisait un œil) ; soleil à 0,58 et plus (quartz blanc pur).

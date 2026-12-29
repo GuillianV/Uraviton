@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/ecran_jeu.gd" id="ecran"]
+[ext_resource type="Script" path="res://interface/bouton.gd" id="bouton"]
+
+[node name="EcranJeu" type="CanvasLayer"]
+script = ExtResource("ecran")
+
+[node name="Son" type="Control" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -128.0
+offset_top = 12.0
+offset_right = -76.0
+offset_bottom = 64.0
+script = ExtResource("bouton")
+drawing = 2
+
+[node name="Recommencer" type="Control" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 64.0
+script = ExtResource("bouton")
+drawing = 1

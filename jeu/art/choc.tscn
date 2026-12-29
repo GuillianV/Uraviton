@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/choc.gd" id="script"]
+[ext_resource type="Shader" path="res://art/choc.gdshader" id="shader"]
+
+[sub_resource type="QuadMesh" id="carre"]
+
+[sub_resource type="ShaderMaterial" id="matiere"]
+render_priority = 10
+shader = ExtResource("shader")
+
+[node name="Choc" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Dessin" type="MeshInstance3D" parent="."]
+material_override = SubResource("matiere")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+mesh = SubResource("carre")
+physics_interpolation_mode = 2

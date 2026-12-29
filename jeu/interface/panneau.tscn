@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/panneau.gd" id="panneau"]
+[ext_resource type="Script" path="res://interface/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://interface/bouton.gd" id="bouton"]
+
+[node name="Panneau" type="CanvasLayer"]
+layer = 2
+script = ExtResource("panneau")
+
+[node name="Plaque" type="Control" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -54.0
+script = ExtResource("zone")
+
+[node name="Remettre" type="Control" parent="Plaque"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -54.0
+offset_right = 140.0
+offset_bottom = -2.0
+script = ExtResource("bouton")
+text = "Remettre"
+
+[node name="Envoyer" type="Control" parent="Plaque"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 148.0
+offset_top = -54.0
+offset_right = -8.0
+offset_bottom = -2.0
+script = ExtResource("bouton")
+text = "Envoyer mes réglages"
+is_dark = true
+
+[node name="Ouvrir" type="Control" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 64.0
+offset_bottom = 64.0
+script = ExtResource("bouton")
+drawing = 3
