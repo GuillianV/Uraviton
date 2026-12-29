@@ -4,7 +4,8 @@
 M001 (version 1) : conduite, caméra, terrain, chute, Journal niveau 0. Mesures et explications : `docs/developpeur/conduite.md`.
 M004 : plus de bandes noires, base carrée et caméra à largeur fixe (« Les tailles d'écran » dans `conduite.md`).
 M005 : deuxième doigt et sauts aux jointures corrigés (« Les doigts » et « Les morceaux de sol qui se touchent » dans `conduite.md`).
-M009 (version 2) : bille lourde (poussée étalée), rebond des murs dans `bille.gd`, coins pleins, réglages du joueur (`jeu/regles/reglages_joueur.gd`). Branchement du panneau, des sons et du choc : mission suivante, code prêt dans « Les réglages du joueur » de `conduite.md`.
+M009 (version 2) : bille lourde (poussée étalée), rebond des murs dans `bille.gd`, coins pleins, réglages du joueur (`jeu/regles/reglages_joueur.gd`).
+M011 : sons, choc, boutons et panneau branchés dans `jeu/regles/partie.gd` (« Les sons et l'éclat du choc » dans `conduite.md`). Le 404 du navigateur était `favicon.ico` : la page exportée déclare maintenant une icône vide.
 Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono attendent la version 3 (PLAN.md).
 
 ## À savoir avant de changer
@@ -22,6 +23,9 @@ Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono a
 - `camera_aim_mps_per_pixel` reste à 0,07 quand la poussée change, sinon la caméra répond autrement.
 
 ## Pièges
+- Avec `--fixed-fps`, le son avance en temps réel : ne pas compter les sons par leur place de lecture. `tests/branchement.gd` regarde l'ordre des lecteurs.
+- `tests/branchement.tscn` efface `user://reglages.cfg`.
+- Dans le navigateur d'ici, attendre deux nouvelles `trace` avant de lire la place de la bille, pas une durée.
 - Une vitesse lue juste après un geste est trop basse : attendre 0,3 s (poussée étalée).
 - Sonde : `espace/developpeur/sondes/`. Copier dans une copie de `jeu/tests/`, avec une scène comme `chute.tscn`. `recharge.*` : scène principale d'une copie exportée, puis `recharge.py DOSSIER`.
 - Avant de comparer des réglages en parallèle : `godot --check-only -s script.gd`, sinon une erreur de lecture fait attendre chaque `timeout`.

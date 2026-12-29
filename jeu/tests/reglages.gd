@@ -124,11 +124,11 @@ func _check_kept(ours: Dictionary) -> void:
 
 	var fresh: DrivingSettings = ResourceLoader.load(_ball.settings.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	var reloaded := PlayerSettings.new(_with_path(fresh), PATH)
-	for row in reloaded.get_rows():
-		_check(is_equal_approx(row.value, chosen[row.name]), "%s reste après un rechargement" % row.label)
+	for row in PlayerSettings.ROWS:
+		_check(is_equal_approx(fresh.get(row.name), chosen[row.name]), "%s reste après un rechargement" % row.label)
 	reloaded.reset()
-	for row in reloaded.get_rows():
-		_check(is_equal_approx(row.value, ours[row.name]), "« Remettre » rend notre %s" % row.label)
+	for row in PlayerSettings.ROWS:
+		_check(is_equal_approx(fresh.get(row.name), ours[row.name]), "« Remettre » rend notre %s" % row.label)
 	_player.reset()
 	_check(_get_values() == ours, "« Remettre » rend nos valeurs à la bille")
 	_player.send()
@@ -152,8 +152,8 @@ func _with_path(settings: DrivingSettings) -> DrivingSettings:
 
 func _get_values() -> Dictionary:
 	var values := {}
-	for row in _player.get_rows():
-		values[row.name] = row.value
+	for row in PlayerSettings.ROWS:
+		values[row.name] = _ball.settings.get(row.name)
 	return values
 
 

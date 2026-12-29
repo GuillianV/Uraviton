@@ -8,6 +8,10 @@
 [ext_resource type="Environment" path="res://art/ambiance.tres" id="ambiance"]
 [ext_resource type="PackedScene" path="res://art/soleil.tscn" id="soleil"]
 [ext_resource type="Material" path="res://art/matieres/bille.tres" id="m_bille"]
+[ext_resource type="PackedScene" path="res://sons/sons.tscn" id="sons"]
+[ext_resource type="PackedScene" path="res://art/choc.tscn" id="choc"]
+[ext_resource type="PackedScene" path="res://interface/ecran_jeu.tscn" id="ecran_jeu"]
+[ext_resource type="PackedScene" path="res://interface/panneau.tscn" id="panneau"]
 
 [sub_resource type="PhysicsMaterial" id="rebond"]
 friction = 0.1
@@ -57,3 +61,11 @@ transform = Transform3D(1, 0, 0, 0, 0.891, 0.454, 0, -0.454, 0.891, 0, 5.2, 22)
 script = ExtResource("camera")
 ball = NodePath("../Bille")
 settings = ExtResource("conduite")
+
+[node name="Sons" parent="." instance=ExtResource("sons")]
+
+[node name="Choc" parent="." instance=ExtResource("choc")]
+
+[node name="EcranJeu" parent="." instance=ExtResource("ecran_jeu")]
+
+[node name="Panneau" parent="." instance=ExtResource("panneau")]

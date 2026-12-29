@@ -37,6 +37,8 @@ Les mêmes gestes faits deux fois donnent le même trajet, à moins de 0,01 mm.
 ```
 godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn     # aussi avec 30 et 120
 godot --headless --path jeu --fixed-fps 60 res://tests/reglages.tscn     # les réglages du joueur, aux deux bouts
+godot --headless --path jeu --fixed-fps 60 res://tests/branchement.tscn  # sons, éclats, recommencer, panneau
+python -m espace.developpeur.navigateur_panneau /tmp/panneau             # le vrai jeu exporté, touché au doigt en 390x665 et 360x640
 godot --headless --path jeu --fixed-fps 60 res://tests/coins.tscn        # 162 billes lâchées dans les deux coins
 godot --headless --path jeu --fixed-fps 60 res://tests/chute.tscn        # temps de retour au départ
 godot --headless --path jeu --fixed-fps 60 res://tests/parcours.tscn     # passe par toutes les parties du terrain
@@ -66,18 +68,9 @@ godot --headless --path /tmp/v1/jeu --fixed-fps 60 res://tests/conduite.tscn
 
 À chaque bout, et tout au plus bas ou au plus haut ensemble : pas de saut en croisant une jointure, pas de mur traversé, jamais plus vite que la limite.
 
-**Pour brancher le panneau** (`$Principal.player_settings`) :
-```gdscript
-panel.show_settings(player_settings.get_rows())
-panel.setting_changed.connect(player_settings.change)
-panel.reset_pressed.connect(func() -> void:
-	player_settings.reset()
-	panel.show_settings(player_settings.get_rows()))
-panel.send_pressed.connect(player_settings.send)
-```
+**Le panneau compte de 0 à 100** : 0 est la colonne « De », 100 la colonne « À ». `slide()` change cette place en unité de `conduite.tres`, et c'est cette valeur qui est gardée et envoyée. Le branchement est dans `jeu/regles/partie.gd`.
 - Les valeurs sont gardées dans `user://reglages.cfg`. Vérifié dans un vrai navigateur, sur une copie du jeu : elles sont là si la page est rechargée 0,1 s après le changement ou plus tard, pas si elle l'est au même instant.
 - Quand nous changeons une de nos valeurs, celle que le joueur avait gardée pour ce réglage est oubliée : une nouvelle version se joue telle que nous l'avons faite.
-- L'accélération vaut 0,026 : l'afficher telle quelle ne dit rien au joueur. Une position sur une barre suffit.
 
 ## Essayer d'autres réglages
 Toutes les valeurs sont dans `jeu/bille/conduite.tres`. L'unité est dans le nom, l'explication dans `jeu/bille/reglages.gd`.
@@ -103,6 +96,16 @@ godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn -- push_mps
 
 ## Le rebond des murs
 Il est calculé dans `bille.gd`, pas par la matière : un mur est un contact presque vertical (normale à moins de 0,3 de hauteur). Le mur rend `wall_bounce` à partir de 10 m/s, et la moitié de cette part à très petite vitesse. Ce qui restait à venir de la poussée contre le mur est oublié, sinon il freinerait le rebond.
+
+## Les sons et l'éclat du choc
+- `bille.gd` envoie `wall_hit` une fois par choc contre un mur, un bloc ou l'arête du haut d'un mur. `partie.gd` le passe au son et à l'éclat.
+- Un même mur ne compte de nouveau que si la bille l'a quitté depuis 0,1 s. Un autre mur, dans un coin, compte tout de suite.
+- La vitesse perdue est le changement de vitesse contre le mur, rebond compris : 3,0 pour un mur tapé à 3 m/s, 8,0 à 6 m/s, 19,1 à 12 m/s. L'artiste n'a ni son ni image sous 1 m/s.
+- Doigt appuyé 2 s contre un mur en le longeant, ou bille tenue 2 s dans un coin : aucun choc. En arrivant dans un coin à 8,5 m/s, 4 rebonds de plus en plus faibles s'entendent. Quatre gestes forts contre lui, accélération et rebond au plus haut : 3 chocs.
+- Le roulement suit la matière du dessin posé sous la bille. Une matière nouvelle demande un son du même nom dans `jeu/sons/sons.gd`.
+
+## Recommencer
+Bille arrêtée au départ, caméra derrière elle, réglages gardés, `abandon` écrit dans le Journal. Le chrono, prévu en version 3, sera à remettre dans `_go_to_start()` ou `_restart()` de `partie.gd`.
 
 ## Comment la caméra choisit
 Elle retient une direction et tourne vers elle. Cette direction devient celle de la bille seulement si :

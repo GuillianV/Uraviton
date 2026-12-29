@@ -4,6 +4,12 @@ extends RigidBody3D
 const RADIUS_M := 0.5
 const SMALLEST_AIM_MPS := 0.01
 const STEEPEST_WALL_NORMAL := 0.3  # height of the normal of a contact: under this it is a wall, over this a floor or an edge
+const STEEPEST_HIT_NORMAL := 0.7  # the top edge of a wall can be hit too; over this the ball lands
+const NEW_HIT_AFTER_S := 0.1  # without touching that wall: a ball that rolls along it hits it once
+const SAME_WALL_COS := 0.9
+
+## Once for each hit against a wall or a block. normal: from the wall to the ball. lost_mps: the change of speed along it.
+signal wall_hit(place: Vector3, normal: Vector3, lost_mps: float)
 
 @export var settings: DrivingSettings
 @export var camera: Camera3D
@@ -15,6 +21,8 @@ var since_pull_s := INF
 var _waiting_travel := Vector2.ZERO
 var _coming_push := Vector3.ZERO  # what the finger gave and the ball has not taken yet: a heavy ball takes it slowly
 var _sent := Vector3.ZERO  # the speed on the ground plane before the last step: a wall already changed the present one
+var _sent_up_mps := 0.0
+var _walls: Array[Dictionary] = []  # touched lately, two in a corner: {normal, since_s}
 var _deaf_s := 0.0
 var _finger_places := {}  # the last place of each finger on the screen, by its number
 
@@ -50,8 +58,22 @@ func go_to(place: Vector3) -> void:
 	_waiting_travel = Vector2.ZERO
 	_coming_push = Vector3.ZERO
 	_sent = Vector3.ZERO
+	_sent_up_mps = 0.0
+	_walls.clear()
 	_deaf_s = settings.deaf_after_fall_s
 	reset_physics_interpolation()
+
+
+## What the ball rolls on: the name of the file of its material, without a floor "".
+func get_floor_material() -> String:
+	var state := PhysicsServer3D.body_get_direct_state(get_rid())
+	for contact in state.get_contact_count():
+		var body := state.get_contact_collider_object(contact) as CollisionObject3D
+		if not body or state.get_contact_local_normal(contact).y < STEEPEST_HIT_NORMAL:
+			continue
+		var shape: Node = body.shape_owner_get_owner(body.shape_find_owner(state.get_contact_collider_shape(contact)))
+		return shape.get_node("Dessin").mesh.surface_get_material(0).resource_path.get_file().get_basename()
+	return ""
 
 
 func _physics_process(delta: float) -> void:
@@ -61,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	_waiting_travel = Vector2.ZERO
 
 	var before := _bounce(Vector3(linear_velocity.x, 0.0, linear_velocity.z))
+	_tell_hit(before, delta)
 	var push_mps := travel * settings.push_mps_per_pixel
 	_coming_push += push_mps * (1.0 - settings.push_direct_part)
 	var taken := _coming_push * (1.0 - exp(-delta / maxf(settings.push_spread_s, 0.001)))
@@ -73,6 +96,32 @@ func _physics_process(delta: float) -> void:
 	angular_velocity = Vector3.UP.cross(rolling) / RADIUS_M
 	aim = (aim + travel * settings.camera_aim_mps_per_pixel).limit_length(maxf(rolling.length(), SMALLEST_AIM_MPS))
 	_sent = rolling
+	_sent_up_mps = linear_velocity.y
+
+
+## Only tells: it changes nothing in the driving. Two new walls touched at the same step make one hit, the strongest.
+func _tell_hit(speed: Vector3, delta: float) -> void:
+	var change := speed - _sent + Vector3.UP * (linear_velocity.y - _sent_up_mps)
+	for wall in _walls:
+		wall.since_s += delta
+	_walls = _walls.filter(func(wall: Dictionary) -> bool: return wall.since_s <= NEW_HIT_AFTER_S)
+	var state := PhysicsServer3D.body_get_direct_state(get_rid())
+	var strongest := -1
+	var lost_mps := 0.0
+	for contact in state.get_contact_count():
+		var normal := state.get_contact_local_normal(contact)
+		if absf(normal.y) >= STEEPEST_HIT_NORMAL:
+			continue
+		var known := _walls.find_custom(func(wall: Dictionary) -> bool: return normal.dot(wall.normal) > SAME_WALL_COS)
+		if known >= 0:
+			_walls[known].since_s = 0.0
+			continue
+		_walls.append({"normal": normal, "since_s": 0.0})
+		if change.dot(normal) > lost_mps:
+			strongest = contact
+			lost_mps = change.dot(normal)
+	if strongest >= 0:
+		wall_hit.emit(state.get_contact_local_position(strongest), state.get_contact_local_normal(strongest), lost_mps)
 
 
 ## The part of a push that goes sideways to the ball is made stronger or weaker. A slow ball goes where it is pushed.

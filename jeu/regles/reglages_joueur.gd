@@ -1,19 +1,20 @@
 # The settings that the player may change while playing. They act at once, and the phone keeps them.
-# The panel shows get_rows(), then calls change(), reset() or send().
+# The panel shows get_rows(), then calls slide(), reset() or send(). It counts from 0 to 100; what is kept and sent is in the units of bille/conduite.tres.
 class_name PlayerSettings
 extends RefCounted
 
 const SAVED_PATH := "user://reglages.cfg"
 ## The names are those of bille/conduite.tres. jeu/tests/reglages.tscn plays with both ends of each one.
 const ROWS: Array[Dictionary] = [
-	{"name": "push_mps_per_pixel", "label": "Accélération", "min": 0.012, "max": 0.07, "step": 0.002},
-	{"name": "max_speed_mps", "label": "Vitesse maximum", "min": 7.0, "max": 16.0, "step": 0.5},
-	{"name": "push_spread_s", "label": "Poids", "min": 0.0, "max": 0.5, "step": 0.05},
-	{"name": "turn_strength", "label": "Maniabilité", "min": 0.4, "max": 2.0, "step": 0.1},
-	{"name": "drag_per_s", "label": "Freinage", "min": 0.2, "max": 1.5, "step": 0.05},
-	{"name": "wall_bounce", "label": "Rebond", "min": 0.2, "max": 0.95, "step": 0.05},
+	{"name": "push_mps_per_pixel", "label": "Accélération", "min": 0.012, "max": 0.07},
+	{"name": "max_speed_mps", "label": "Vitesse maximum", "min": 7.0, "max": 16.0},
+	{"name": "push_spread_s", "label": "Poids", "min": 0.0, "max": 0.5},
+	{"name": "turn_strength", "label": "Maniabilité", "min": 0.4, "max": 2.0},
+	{"name": "drag_per_s", "label": "Freinage", "min": 0.2, "max": 1.5},
+	{"name": "wall_bounce", "label": "Rebond", "min": 0.2, "max": 0.95},
 ]
-const SMALLEST_STEP := 0.001  # a slider gives 0.30000000000000004
+const SMALLEST_STEP := 0.0001  # finer than one step of any slider
+const SLIDER_MAX := 100.0
 
 var _live: DrivingSettings
 var _ours: DrivingSettings  # as in the file, never changed
@@ -27,12 +28,19 @@ func _init(live: DrivingSettings, path := SAVED_PATH) -> void:
 	_load()
 
 
-## One line for each setting: name, label, min, max, step, value.
+## One line for each setting, for the panel: name, label, min, max, step, value.
 func get_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for row in ROWS:
-		rows.append(row.merged({"value": _live.get(row.name)}))
+		var place := roundf(inverse_lerp(row.min, row.max, _live.get(row.name)) * SLIDER_MAX)
+		rows.append({"name": row.name, "label": row.label, "min": 0.0, "max": SLIDER_MAX, "step": 1.0, "value": place})
 	return rows
+
+
+## place: from 0 to 100, as the panel shows it.
+func slide(name: String, place: float) -> void:
+	var row := _find_row(name)
+	change(name, lerpf(row.min, row.max, place / SLIDER_MAX))
 
 
 func change(name: String, value: float) -> void:
@@ -54,8 +62,12 @@ func send() -> void:
 
 
 func _apply(name: String, value: float) -> void:
-	var row: Dictionary = ROWS[ROWS.find_custom(func(one: Dictionary) -> bool: return one.name == name)]
+	var row := _find_row(name)
 	_live.set(name, snappedf(clampf(value, row.min, row.max), SMALLEST_STEP))
+
+
+func _find_row(name: String) -> Dictionary:
+	return ROWS[ROWS.find_custom(func(one: Dictionary) -> bool: return one.name == name)]
 
 
 ## A kept value is forgotten when ours changed since: a new version must be felt as we made it.
