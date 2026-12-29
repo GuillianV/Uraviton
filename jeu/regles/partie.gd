@@ -68,6 +68,8 @@ func _begin() -> void:
 	_is_finished = false
 	$EcranJeu.show_time(0.0)
 	_show_result(false)
+	if _finish:
+		_finish.raise_flag()
 	_back_place = _start
 	_back_heading = level.start.heading if level else 0.0
 	_go_back()
