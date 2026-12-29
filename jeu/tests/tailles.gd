@@ -42,9 +42,14 @@ func _ready() -> void:
 
 ## In pixels of the window, as the phone gives them.
 func _swipe(travel_px: float) -> void:
+	var from := Vector2(get_window().size) / 2.0
+	var touch := InputEventScreenTouch.new()
+	touch.position = from
+	touch.pressed = true
+	Input.parse_input_event(touch)
 	for step in GESTURE_STEPS:
 		var event := InputEventScreenDrag.new()
-		event.position = Vector2(get_window().size) / 2.0
+		event.position = from + Vector2(0.0, travel_px * (step + 1) / GESTURE_STEPS)
 		event.relative = Vector2(0.0, travel_px / GESTURE_STEPS)
 		Input.parse_input_event(event)
 		await get_tree().process_frame

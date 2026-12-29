@@ -12,6 +12,7 @@ const BALL_START := Vector3(0.0, 0.5, 0.0)
 var _world: Node3D
 var _ball: RigidBody3D
 var _camera: Camera3D
+var _finger := Vector2.ZERO
 var _angles_deg: Array[float] = []  # of the camera away from its first heading, one per image
 var _failures := PackedStringArray()
 
@@ -171,6 +172,7 @@ func _start() -> void:
 	_camera.position = BALL_START + Vector3(0, 3.5, 7)
 	_apply_command_line()
 	add_child(_world)
+	_touch()
 	_add_box(Vector3(FLOOR_SIZE_M, 1, FLOOR_SIZE_M), Vector3(0, -0.5, 0), 0.0)
 	await _wait(0.5)
 
@@ -203,8 +205,18 @@ func _swipe(travel: Vector2) -> void:
 		time_s += await _frame()
 
 
+func _touch() -> void:
+	_finger = Vector2.ZERO  # another place rounds the travels in another way
+	var event := InputEventScreenTouch.new()
+	event.position = _finger
+	event.pressed = true
+	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
+
+
 func _drag(travel: Vector2) -> void:
+	_finger += travel
 	var event := InputEventScreenDrag.new()
+	event.position = _finger
 	event.relative = travel
 	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))  # from pixels of the game to those of the window
 

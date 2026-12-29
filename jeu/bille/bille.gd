@@ -13,15 +13,23 @@ var since_pull_s := INF
 
 var _waiting_travel := Vector2.ZERO
 var _deaf_s := 0.0
+var _finger_places := {}  # the last place of each finger on the screen, by its number
 
 
 func _ready() -> void:
 	gravity_scale = settings.gravity_factor
 
 
+## event.relative is wrong with two fingers in a browser: Godot counts it from the place of the other finger.
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag:
-		push(event.relative)
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_finger_places[event.index] = event.position
+		else:
+			_finger_places.erase(event.index)
+	elif event is InputEventScreenDrag:
+		push(event.position - _finger_places.get(event.index, event.position))
+		_finger_places[event.index] = event.position
 
 
 ## The only door to move the ball, for the finger and for the robot. travel is in pixels of a screen 390 wide.

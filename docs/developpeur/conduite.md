@@ -43,6 +43,8 @@ godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn     # aussi
 godot --headless --path jeu --fixed-fps 60 res://tests/chute.tscn        # temps de retour au départ
 godot --headless --path jeu --fixed-fps 60 res://tests/parcours.tscn     # passe par toutes les parties du terrain
 godot --headless --path jeu --fixed-fps 60 res://tests/tailles.tscn      # même geste, même vitesse, sans bande, sur chaque taille
+godot --headless --path jeu --fixed-fps 60 res://tests/doigts.tscn       # un doigt de plus, deux pouces qui se relaient
+godot --headless --path jeu --fixed-fps 60 res://tests/jointures.tscn    # la bille reste au sol d'un morceau à l'autre
 ```
 Pour le prototype, avec le même banc (les lignes `ECHEC` sont normales, ce sont ses défauts) :
 ```
@@ -74,6 +76,32 @@ Elle retient une direction et tourne vers elle. Cette direction devient celle de
 1. la bille va à plus de 1,5 m/s ;
 2. elle va à peu près où le doigt l'a envoyée (moins de 60° d'écart). Un rebond ne compte donc pas ;
 3. le doigt n'a pas tiré vers le joueur depuis 0,35 s. Sinon la caméra tournerait entre deux gestes et le suivant pousserait à l'envers.
+
+## Les morceaux de sol qui se touchent
+**La panne** : la bille sautait en passant d'un sol plat à un autre. Le moteur Jolt prépare les chocs 2 cm d'avance. La bille « touchait » donc l'arête du morceau suivant avant d'y être, de biais, et au-delà de 1 m/s de choc elle rebondissait.
+
+**La solution**, dans `project.godot` : `speculative_contact_distance` (choc préparé d'avance) et `penetration_slop` (enfoncement permis) passent de 20 mm à 0,1 mm. Les deux vont ensemble : en changeant seulement le premier (à 0 ou 1 mm), il restait de 12 à 49 mm.
+
+| Écart le plus grand entre la bille et le sol, de 4 à 12 m/s | Avant | Maintenant |
+|---|---|---|
+| Six passages entre deux sols plats | 331 mm | 3 mm |
+| Pied de la rampe, en montant (vrai choc contre la pente) | 166 mm | 12 mm |
+| Haut de la rampe, en montant (vrai vol) | 407 mm | 80 mm |
+| Haut de la rampe, en descendant (vrai vol) | 700 mm | 101 mm |
+
+À 7 m/s et plus, la bille décolle un peu en haut de la rampe : c'est l'élan, pas une panne. À 4 m/s elle reste au sol, à 1 mm près.
+
+**Ce que cela impose aux niveaux de la version 2** :
+1. **Deux sols plats qui se touchent ont le dessus à la même hauteur, à 1 mm près.** Écrire les hauteurs en chiffres ronds, sans morceau posé « à peu près ». Une marche de 1 mm soulève la bille de 7 mm au plus, 2 mm : 27 mm, 5 mm : 101 mm, 10 mm : 168 mm, 20 mm : 301 mm (à 12 m/s, en montant la marche).
+2. Descendre une marche de 10 mm ne la soulève que de 9 mm.
+3. Rien d'autre : les morceaux peuvent avoir des tailles différentes, se croiser de biais (essayé à 40°), être dans un même corps ou dans des corps séparés.
+4. Un pied de pente est un vrai choc. Mesuré à 10° seulement : une pente plus raide sera à mesurer.
+5. Tout niveau nouveau passe par le robot du testeur, qui compte les sauts (`saute_seule`).
+
+## Les doigts
+Chaque doigt pousse selon son propre déplacement, compté par le jeu entre deux places de ce doigt. `event.relative` ne sert plus : dans un navigateur, Godot range la dernière place par rang dans la liste des doigts, pas par numéro de doigt. Avec deux doigts, il donnait l'écart entre les deux.
+- Un doigt posé sans bouger ne fait rien. Deux pouces qui se relaient poussent comme un seul. Deux doigts qui glissent ensemble poussent deux fois.
+- **Un geste simulé doit donc envoyer d'abord un `InputEventScreenTouch` appuyé, puis des `position` justes.** Le robot, qui passe par `push()`, n'est pas concerné.
 
 ## Pour le robot du testeur
 `Principal/Bille.push(Vector2)` est la seule porte, celle du doigt : un déplacement en pixels d'un écran large de 390, x vers la droite, y vers le bas. `Principal/Camera.heading` donne la direction de la caméra en radians. `jeu/tests/parcours.gd` est un exemple. La physique fait 120 pas par seconde.

@@ -28,6 +28,8 @@ pointing/emulate_touch_from_mouse=true
 
 3d/physics_engine="Jolt Physics"
 common/physics_ticks_per_second=120
+jolt_physics_3d/simulation/penetration_slop=0.0001
+jolt_physics_3d/simulation/speculative_contact_distance=0.0001
 common/physics_interpolation=true
 
 [rendering]
