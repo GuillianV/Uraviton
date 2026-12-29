@@ -1,6 +1,6 @@
 # L'île d'accueil (v8)
 
-`jeu/accueil/accueil.tscn`, à part, pas branché. Il marche au doigt, avec les feuilles, les boutons et les boules de l'artiste (`docs/artiste/menu.md`). L'île est encore en formes simples : `ile_accueil.tscn` prend sa place dès qu'elle existe, sans rien changer au code.
+`jeu/accueil/accueil.tscn`, à part, pas branché. Il marche au doigt, avec les feuilles, les boutons et les boules de l'artiste (`docs/artiste/menu.md`). L'île est celle de l'artiste (`docs/artiste/accueil.md`) ; sans elle, `ile_simple.gd` la remplace en formes simples.
 
 ## L'île : `res://art/accueil/ile_accueil.tscn` (artiste)
 1. La scène contient `res://accueil/reperes.tscn`, à l'origine, sans la tourner ni l'agrandir. C'est là que sont `Boule`, `Atelier`, `Arbre`, `Ilot1`, avec en plus `Ilot1/Mat`, `Chemin` et `Atelier/Socle`.
@@ -40,7 +40,8 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 ## Brancher (pas fait)
 1. `run/main_scene` de `project.godot` : `res://accueil/accueil.tscn`. L'accueil crée sa `GameMemory` et la donne à la partie, avec le niveau déjà construit ; la partie met la boule choisie.
 2. Dans `partie.gd`, reste à faire : `feuille_fin.tscn` à la place de `resultat.tscn`, et son `back_pressed` qui rouvre l'accueil avec la même `memory` (à donner avant `add_child`).
-3. « Le jardin » est écrit dans `LEVEL_NAME` (`accueil.gd`), pas lu dans `tutoriel.json`.
+3. `show_balls` de l'île n'est pas encore appelée : l'étagère de l'atelier reste vide. Lui donner `""` pour `shown`, car l'accueil pose déjà la boule du socle.
+4. « Le jardin » est écrit dans `LEVEL_NAME` (`accueil.gd`), pas lu dans `tutoriel.json`.
 
 ## Regarder et essayer
 ```
