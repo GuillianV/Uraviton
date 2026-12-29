@@ -49,7 +49,7 @@ Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avan
 
 | Fichier | Qui | Ce qu'il offre |
 |---|---|---|
-| `res://regles/memoire.gd` | développeur | ce qui est gardé : `best_times(level)`, `ball_id`, `feats`, `balls`, `stage` (0 ou 1) |
+| `res://regles/memoire.gd` | développeur | ce qui est gardé : `best_times(level)` (liste de `{time_s, day}`, trois au plus), `ball_id`, `feats`, `balls`, `stage` (0 ou 1) |
 | `res://accueil/accueil.tscn` | développeur | lieux touchés, caméra, boule qui roule ; d'abord en formes simples |
 | `res://art/accueil/ile_accueil.tscn` | artiste | l'île ; `set_stage(stage: int)` ; repères `Boule`, `Atelier`, `Arbre`, `Ilot1` |
 | `res://art/boules/ID.tres` | artiste | la matière de chaque boule, `rouge` comprise |
