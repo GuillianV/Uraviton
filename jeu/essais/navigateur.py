@@ -31,10 +31,10 @@ def export(folder: Path) -> Path:
 
 
 class Phone:
-    def __init__(self, playwright, url: str, folder: Path, name: str):
+    def __init__(self, playwright, url: str, folder: Path, name: str, *, size: tuple[int, int] = (390, 844), density: float = 1):
         self.name, self.folder = name, folder
         self.browser = playwright.chromium.launch(executable_path="/usr/bin/chromium", args=ARGUMENTS, headless=False)
-        self.context = self.browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+        self.context = self.browser.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=density, has_touch=True, is_mobile=True)
         self.page = self.context.new_page()
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
@@ -57,7 +57,7 @@ class Phone:
         self.page.wait_for_timeout(ms)
 
     def state(self) -> dict:
-        names = ["ms", "x", "y", "z", "vx", "vz", "cap", "evenements", "dx", "dy"]
+        names = ["ms", "x", "y", "z", "vx", "vz", "cap", "evenements", "dx", "dy", "pas"]
         return dict(zip(names, self.page.evaluate("etats[etats.length - 1]")))
 
     def say(self, moment: str) -> None:
@@ -267,4 +267,5 @@ def main() -> None:
         list(pool.map(lambda name: run(name, f"http://127.0.0.1:{server.server_port}/index.html" + ("?dessin" if name in DRAWN else ""), folder), names))
 
 
-main()
+if __name__ == "__main__":
+    main()

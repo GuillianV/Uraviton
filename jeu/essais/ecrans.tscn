@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://essais/ecrans.gd" id="ecrans"]
+
+[node name="Ecrans" type="Node3D"]
+script = ExtResource("ecrans")

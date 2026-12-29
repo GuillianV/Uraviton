@@ -10,7 +10,10 @@ Défaut connu du robot : au raccourci, s'il glisse sur la voie sûre au choix, i
 
 M032 : tracé final 34bc55c mesuré, rien n'empêche de publier. Page et images : `docs/testeur/tutoriel.md`, `docs/testeur/tutoriel/`.
 
+M033 : même geste sur tous les écrans, page `docs/testeur/ecrans.md`. À refaire si la conduite, la taille de l'écran du jeu ou le chrono changent.
+
 ## Outils (`jeu/essais/`)
+- `ecrans.py` (et `ecrans.gd`) : écarts en % selon la largeur et les images ; avec `navigateur`, le même geste dans six Chromium et la vitesse recalculée.
 - `film.gd` : une partie entière en images, puis un vrai appui sur « Recommencer ». Ne dessine que les images gardées : 14 s avec 5 programmes.
 - `mat_rate.gd` : 1008 billes lancées à côté du mât. À relancer si la place du mât change.
 - `mesurer.py` : la commande pour un niveau. Lance `robot.gd` (`niveau=`, `passe=`) et `enfermee.gd` dans une copie du jeu.
@@ -34,4 +37,6 @@ M032 : tracé final 34bc55c mesuré, rien n'empêche de publier. Page et images 
 - Débutant au raccourci : 9,2 puis 12,2 chutes par partie, mêmes graines, même tracé, seul le jeu avait changé (mât). Avant d'accuser le robot ou le niveau, rejouer l'ancien robot dans le jeu d'aujourd'hui et comparer les chutes graine par graine.
 - Un robot qui tombe toujours au même endroit : regarder d'abord s'il prend l'élan ou freine comme un humain, avant d'accuser le niveau.
 - `saute_seule` sonne aussi quand la bille frotte un mur : sur un niveau, `_walls` ne contient que les blocs, pas les murs (`Terrain/Murs` n'existe pas), donc `_is_near_wall` ne l'écarte pas. Les 7 de M032 étaient toutes cela. Avant de la rendre comme un défaut, chercher la distance au mur.
-- Au plus 8 pas de physique par image : pas moins de 15 images par seconde avec `--fixed-fps`.
+- Au plus 8 pas de physique par image en temps réel : sous 15 images par seconde, jeu et chrono au ralenti. `--fixed-fps` N'A PAS cette limite (361 pas contre 241 à 10 images par seconde) : il cache le ralenti. Mesurer ces cas en temps réel (`rythme=`).
+- Une vitesse lue « tant de ms après » dans le navigateur d'ici ne vaut rien : 0,49 à 1,00 m/s pour le même geste. Compter en pas de physique.
+- `Time` et une horloge partie de 0 : le premier geste en temps réel arrivait d'un coup. Toujours regarder le témoin régulier.
