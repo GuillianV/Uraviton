@@ -13,3 +13,4 @@
 - M004 rendue, cinq tailles regardées moi-même (`sh espace/developpeur/tailles.sh SORTIE.png`) : aucune bande, bille et chemin visibles partout. Reste M003, puis publier.
 - Pour la v2, à dire à l'artiste : écran toujours large de 390, hauteur variable ; `regarder.py` cherche « viewport_height=844 » qui n'existe plus, à corriger comme `tailles.sh`.
 - Limite connue : téléphone couché, des bandes restent (règle 5 : tenu debout, on ne corrige pas).
+- M003 rendue : 2 pannes bloquantes (deuxième doigt, sauts aux jointures) -> M005 au développeur. Le reste attend l'avis. Quand M005 est rendue : relancer moi-même jointures, robot et navigateur, regarder, publier la v1.

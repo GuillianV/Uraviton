@@ -19,13 +19,15 @@ Question posée à l'utilisateur : **la conduite te plaît-elle ?**
 | La caméra est refaite | Dans le prototype elle suit la vitesse : au rebond elle fait demi-tour et le même geste pousse à l'envers (lu dans le code, pas encore senti sur un téléphone) |
 | Une seule conduite dans la version 1, pas de choix A ou B | L'avis ne porte que sur la version entière : avec deux conduites on ne saurait pas laquelle est jugée |
 | Un petit terrain au lieu de 100 x 100 m | Chaque situation à quelques secondes du départ |
+| Deux pannes sont corrigées avant de publier : le deuxième doigt et les sauts aux jointures | Le joueur les prendrait pour la conduite (`docs/testeur/version1.md`). Les autres défauts trouvés peuvent attendre |
 | Le format des niveaux attend la version 2 | Il dépend d'une conduite pas encore jugée |
 | Les images de 2023 sont gardées, recolorées | Leur site les donne en CC0 (`docs/artiste/sources.md`). Le ciel de montagne et les rampes, d'origine inconnue, ne sont pas repris |
 
 ## Suppositions à vérifier sur le téléphone
 - 0,07 m/s par pixel (écran large de 390) est une bonne force. Le prototype avait 0,18 : un geste de 100 pixels faisait rouler la bille 14 m, contre 4,4 m maintenant (mesuré).
 - Une vitesse limitée à 12 m/s suffit pour s'amuser.
-- Lors d'un demi-tour, la bille roule vers le joueur presque 2 s avant que la caméra soit derrière elle : gênant ou non ?
+- Lors d'un demi-tour, la bille roule vers le joueur presque 2 s avant que la caméra soit derrière elle, et jusqu'à 5,2 s si les gestes vers soi se suivent de près (43 fois en 300 parties du robot) : gênant ou non ? À regarder dans les parties enregistrées avant d'y toucher.
+- La planche est l'endroit le plus dur : 166 des 228 chutes du robot. Un humain tombera peut-être ailleurs.
 - 60 images par seconde : rien ne permet de le mesurer ici.
 
 ## Coupé
