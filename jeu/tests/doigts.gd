@@ -3,7 +3,7 @@ extends Node3D
 
 const LEFT := Vector2(100, 700)
 const RIGHT := Vector2(290, 600)
-const STEP_PX := Vector2(0, -10)
+const STEP_PX := Vector2(0, -45)
 const SAME_MPS := 0.001
 
 @onready var _ball: RigidBody3D = $Principal/Bille

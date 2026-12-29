@@ -5,6 +5,7 @@ const RADIUS_M := 0.5
 const SMALLEST_AIM_MPS := 0.01
 const STEEPEST_WALL_NORMAL := 0.3  # height of the normal of a contact: under this it is a wall, over this a floor or an edge
 const STEEPEST_HIT_NORMAL := 0.7  # the top edge of a wall can be hit too; over this the ball lands
+const FINGER_MEMORY_S := 0.1
 const NEW_HIT_AFTER_S := 0.1  # without touching that wall: a ball that rolls along it hits it once
 const SAME_WALL_COS := 0.9
 
@@ -17,6 +18,9 @@ signal wall_hit(place: Vector3, normal: Vector3, lost_mps: float)
 ## The way that the finger asked for, on the ground plane. A bounce turns the ball, never the aim. Only the camera reads it.
 var aim := Vector3.ZERO
 var since_pull_s := INF
+var since_finger_s := INF
+## The last pixels of the finger, forgotten little by little: which way it slides, without its trembling.
+var finger_way := Vector2.ZERO
 
 var _waiting_travel := Vector2.ZERO
 var _coming_push := Vector3.ZERO  # what the finger gave and the ball has not taken yet: a heavy ball takes it slowly
@@ -55,6 +59,8 @@ func go_to(place: Vector3) -> void:
 	angular_velocity = Vector3.ZERO
 	aim = Vector3.ZERO
 	since_pull_s = INF
+	since_finger_s = INF
+	finger_way = Vector2.ZERO
 	_waiting_travel = Vector2.ZERO
 	_coming_push = Vector3.ZERO
 	_sent = Vector3.ZERO
@@ -79,7 +85,9 @@ func get_floor_material() -> String:
 func _physics_process(delta: float) -> void:
 	_deaf_s -= delta
 	since_pull_s = 0.0 if _waiting_travel.y > absf(_waiting_travel.x) else since_pull_s + delta
-	var travel := Vector3(_waiting_travel.x, 0.0, _waiting_travel.y).rotated(Vector3.UP, camera.heading)
+	since_finger_s = 0.0 if _waiting_travel else since_finger_s + delta
+	finger_way = finger_way * exp(-delta / FINGER_MEMORY_S) + _waiting_travel
+	var travel := Vector3(_waiting_travel.x, 0.0, _waiting_travel.y).rotated(Vector3.UP, camera.get_push_heading())
 	_waiting_travel = Vector2.ZERO
 
 	var before := _bounce(Vector3(linear_velocity.x, 0.0, linear_velocity.z))

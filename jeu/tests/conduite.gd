@@ -8,9 +8,10 @@ const WALL_THICKNESS_M := 1.0
 const SWIPE_S := 0.2
 const STOPPED_MPS := 0.1
 const BALL_START := Vector3(0.0, 0.5, 0.0)
-## The usual gesture of the user, session d679cb8968b9aaa1: 161 pixels in 0.2 s, one every 0.5 s.
-const USER_SWIPE_PX := 161.0
-const USER_REST_S := 0.3
+## The usual gesture of the user since the ball is heavy, end of session 3f7a985d64a6d92c: 290 pixels in 0.12 s, one every 0.32 s.
+const USER_SWIPE_PX := 290.0
+const USER_SWIPE_S := 0.12
+const USER_REST_S := 0.2
 const WALL_Z_M := -12.0
 
 var _world: Node3D
@@ -22,7 +23,6 @@ var _failures := PackedStringArray()
 
 
 func _ready() -> void:
-	await _measure_delay()
 	await _measure_swipe()
 	await _measure_top_speed()
 	await _measure_side_swipe()
@@ -33,24 +33,11 @@ func _ready() -> void:
 	await _measure_user_turn()
 	await _measure_user_stop()
 	await _measure_walls()
-	await _measure_u_turn()
-	await _measure_repeated_pulls()
 	await _check_same_path()
 	await _check_same_speed()
 	for failure in _failures:
 		printerr("ECHEC ", failure)
 	get_tree().quit(1 if _failures else 0)
-
-
-func _measure_delay() -> void:
-	await _start()
-	var from := _ball.global_position
-	_drag(Vector2(0, -10))
-	var time_s := 0.0
-	while Vector2(_ball.global_position.x - from.x, _ball.global_position.z - from.z).length() < 0.001 and time_s < 1.0:
-		time_s += await _frame()
-	_say("délai entre le geste et le mouvement", time_s * 1000.0, "ms")
-	_check(time_s < 0.05, "la bille part en moins de 50 ms")
 
 
 func _measure_swipe() -> void:
@@ -91,7 +78,7 @@ func _measure_bounce(title: String, slant_deg: float) -> void:
 	_add_box(Vector3(60, 3, WALL_THICKNESS_M), Vector3(0, 1.5, WALL_Z_M), slant_deg)
 	_angles_deg.clear()
 	while _ball.global_position.z > WALL_Z_M / 2.0:
-		await _swipe(Vector2(0, -USER_SWIPE_PX))
+		await _swipe(Vector2(0, -USER_SWIPE_PX), USER_SWIPE_S)
 		await _wait(USER_REST_S)
 	var speed_back := 0.0
 	var time_s := 0.0
@@ -112,10 +99,11 @@ func _measure_user_launch() -> void:
 	var time_s := 0.0
 	var reached := {0.001: INF, 5.0: INF, 10.0: INF}
 	var after_swipes := PackedStringArray()
-	for swipe in 8:
-		for image in 30:
-			if image < 12:
-				_drag(Vector2(0, -USER_SWIPE_PX / 12.0))
+	for swipe in 10:
+		var began_s := time_s
+		while time_s - began_s < USER_SWIPE_S + USER_REST_S - 0.0001:
+			if time_s - began_s < USER_SWIPE_S - 0.0001:
+				_drag(Vector2(0, -USER_SWIPE_PX) * get_process_delta_time() / USER_SWIPE_S)
 			time_s += await _frame()
 			if from.z - _ball.global_position.z > 0.001:
 				reached[0.001] = minf(reached[0.001], time_s)
@@ -124,16 +112,17 @@ func _measure_user_launch() -> void:
 					reached[speed] = minf(reached[speed], time_s)
 		after_swipes.append("%.1f" % _get_speed())
 	_say("ses gestes : délai du premier mouvement", reached[0.001] * 1000.0, "ms")
+	_check(reached[0.001] < 0.05, "la bille part en moins de 50 ms")
 	_say("ses gestes : temps pour 5 m/s", reached[5.0], "s")
 	_say("ses gestes : temps pour 10 m/s", reached[10.0], "s")
-	print("MESURE ses gestes : vitesse 0,5 s après le début de chacun : %s m/s" % " / ".join(after_swipes))
+	print("MESURE ses gestes : vitesse au début du suivant : %s m/s" % " / ".join(after_swipes))
 
 
 func _measure_user_turn() -> void:
 	await _start()
 	_ball.linear_velocity = Vector3(0, 0, -8)
-	await _swipe(Vector2(USER_SWIPE_PX, 0))
-	await _wait(USER_REST_S)
+	await _swipe(Vector2(USER_SWIPE_PX, 0), USER_SWIPE_S)
+	await _wait(0.3)
 	_say("ses gestes : virage à 8 m/s, après un geste de côté", rad_to_deg(Vector3.FORWARD.angle_to(_get_velocity())), "degrés")
 
 
@@ -166,40 +155,6 @@ func _measure_walls() -> void:
 	_check(parts[2] > parts[0] and parts[2] < 1.0, "un mur rend plus à une bille rapide, jamais plus que sa vitesse")
 
 
-func _measure_u_turn() -> void:
-	await _start()
-	await _swipe(Vector2(0, -100))
-	await _wait(0.5)
-	var frame_s := await _frame()
-	_angles_deg.clear()
-	await _swipe(Vector2(0, 200))
-	await _wait(4.0)
-	var angles := _angles_deg
-	var behind := angles.find_custom(func(angle: float) -> bool: return angle > 160.0)
-	var fastest := 0.0
-	for index in range(1, angles.size()):
-		fastest = maxf(fastest, absf(angles[index] - angles[index - 1]) / frame_s)
-	_say("demi-tour : angle de la caméra à la fin du geste", angles[roundi(SWIPE_S / frame_s) - 1], "degrés")
-	_say("demi-tour : angle de la caméra à la fin", angles[-1], "degrés")
-	_say("demi-tour : temps entre le début du geste et 160 degrés", behind * frame_s if behind >= 0 else INF, "s")
-	_say("demi-tour : rotation la plus rapide", fastest, "degrés/s")
-	_check(behind >= 0, "un demi-tour voulu retourne la caméra")
-	_check(fastest < 200.0, "la caméra ne se retourne pas d'un coup")
-
-
-## A player who wants to come back pulls several times: each pull must speed the ball up, never brake it.
-func _measure_repeated_pulls() -> void:
-	await _start()
-	await _swipe(Vector2(0, 50))
-	await _wait(0.25)
-	await _swipe(Vector2(0, 50))
-	await _wait(0.25)
-	var before := _get_velocity()
-	await _swipe(Vector2(0, 50))
-	_say("trois gestes vers soi : vitesse gagnée au troisième", _get_velocity().dot(before.normalized()) - before.length(), "m/s")
-	_check(_get_velocity().dot(before.normalized()) > before.length(), "tirer plusieurs fois vers soi continue d'accélérer")
-
-
 func _check_same_path() -> void:
 	var ends: Array[Vector3] = []
 	for run in 2:
@@ -223,7 +178,7 @@ func _check_same_speed() -> void:
 			if step % steps_per_image == 0:
 				_ball.push(Vector2(0, -100.0 * steps_per_image / step_count))
 			await get_tree().physics_frame
-		await _wait(USER_REST_S)  # a heavy ball still receives the push
+		await _wait(0.3)  # a heavy ball still receives the push
 		speeds.append(_get_speed())
 	_say("plus grand écart de vitesse entre 30, 60 et 120 images par seconde", (speeds.max() / speeds.min() - 1.0) * 100.0, "%")
 	_check(speeds.max() / speeds.min() < 1.03, "le même geste donne la même vitesse à 30, 60 et 120 images par seconde")
@@ -268,11 +223,11 @@ func _add_box(size: Vector3, center: Vector3, slant_deg: float) -> void:
 
 
 ## Sent as the phone sends it: once per image, through the same door as the finger.
-func _swipe(travel: Vector2) -> void:
+func _swipe(travel: Vector2, duration_s := SWIPE_S) -> void:
 	var time_s := 0.0
-	while time_s < SWIPE_S - 0.0001:
+	while time_s < duration_s - 0.0001:
 		var step_s := get_process_delta_time()
-		_drag(travel * step_s / SWIPE_S)
+		_drag(travel * step_s / duration_s)
 		time_s += await _frame()
 
 

@@ -2,7 +2,7 @@
 extends Node3D
 
 const SIZES: Array[Vector2i] = [Vector2i(360, 640), Vector2i(390, 700), Vector2i(390, 760), Vector2i(390, 844), Vector2i(430, 932), Vector2i(1170, 2100)]
-const GESTURE_WIDTH_PART := 0.25
+const GESTURE_WIDTH_PART := 0.75
 const GESTURE_STEPS := 12
 const LARGEST_GAP := 1.001
 

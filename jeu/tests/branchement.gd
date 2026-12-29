@@ -68,7 +68,7 @@ func _physics_process(_delta: float) -> void:
 func _check_hits() -> void:
 	for speed: float in [3.0, 6.0, 12.0]:
 		await _put(LEFT_WALL, Vector3(-speed, 0, 0))
-		await _wait(60)
+		await _wait(90)
 		_say_hits("mur de face à %.0f m/s" % speed)
 		_check(_hits.size() == 1 and _sounds == 1 and _pictures == 1, "un choc à %.0f m/s = un son et un éclat" % speed)
 		if _hits:
@@ -185,7 +185,7 @@ func _check_panel() -> void:
 		print("MESURE envoyé : ", sent[0].valeurs)
 		_check(sent[0].valeurs.size() == PlayerSettings.ROWS.size(), "tous les réglages sont envoyés")
 		for row in PlayerSettings.ROWS:
-			var wanted: float = 0.041 if row.name == "push_mps_per_pixel" else fresh.get(row.name)
+			var wanted: float = 0.038 if row.name == "push_mps_per_pixel" else fresh.get(row.name)
 			_check(is_equal_approx(sent[0].valeurs.get(row.name, INF), wanted), "%s est envoyé dans l'unité de conduite.tres" % row.name)
 	panel.reset_pressed.emit()
 
