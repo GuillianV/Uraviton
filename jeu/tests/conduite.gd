@@ -22,6 +22,11 @@ var _angles_deg: Array[float] = []  # of the camera away from its first heading,
 var _failures := PackedStringArray()
 
 
+## Without a screen, Godot opens a window 64 wide: as on a phone that narrow, the gestures would count six times less.
+func _enter_tree() -> void:
+	get_window().size = Vector2i(390, 844)
+
+
 func _ready() -> void:
 	await _measure_swipe()
 	await _measure_top_speed()

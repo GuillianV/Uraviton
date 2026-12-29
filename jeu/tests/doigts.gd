@@ -14,6 +14,7 @@ var _failures := PackedStringArray()
 
 
 func _ready() -> void:
+	get_window().size = Vector2i(390, 844)  # without a screen, 64 wide
 	var start := _ball.global_position
 	var alone := await _play(start, func() -> void:
 		_touch(0, LEFT, true)

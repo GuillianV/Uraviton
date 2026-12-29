@@ -19,6 +19,23 @@ Sa demande : « passe la à 35 m/s ». Seul `max_speed_mps` change (16 avant). L
 
 **Murs** : la bille lancée sur tous les murs du tutoriel, tous les 3 m, à 25, 30 et 35 m/s, à 90, 60, 45, 30 et 15° : 0 traversée sur 26 118 tirs, 24 passages par-dessus. Blocs et mât : 0 sur 1 440. Sonde : copier `espace/developpeur/sondes/murs.*` dans `tests/` d'une copie de `jeu/`, puis `godot --headless --path COPIE --fixed-fps 60 res://tests/murs.tscn -- pas=3 phases=4`.
 
+## Même geste, même vitesse sur tous les écrans (M041)
+**Un geste se compte en pixels du téléphone** (ceux des pages web, quelle que soit la densité), plus en part de la largeur. `bille.gd` le convertit avant `push()` : la poussée, la visée de la caméra et le demi-tour suivent donc la même règle.
+
+| Le même geste en pixels, contre 390 de large | Avant (docs/testeur/ecrans.md) | Maintenant |
+|---|---|---|
+| 360 de large, vitesse max / distance | +12 % / +18 % | 0,4 % / 0,5 % au plus |
+| 430 de large, vitesse max / distance | -14 % / -20 % | 0,3 % / 0,5 % au plus |
+| 390 de large | | identique : 160 essais, et toutes les mesures de `conduite`, `demi_tour` et `doigts` |
+
+« Maintenant » : 30, 60 et 120 images par seconde, cinq cas dont le virage et le demi-tour. À 15 images par seconde, 1 % au plus, sur les trois largeurs.
+
+**Dans un navigateur**, 200 pixels glissés poussent de : 199,9 (360 de large, densité 3), 200 (390, densités 1 et 3, et dans un cadre de page), 200,1 (412, densité 2,625), 199,9 (430, densité 3). Avant : 216,6 en 360 et 181,3 en 430.
+
+**Ce que cela change** : le même geste en part de la largeur ne donne plus la même vitesse. Sur 430, on a plus de place pour glisser, donc on peut pousser plus fort d'un seul geste.
+
+**Le plafond et la poussée de côté** : sur les gestes de la session 0fd75a7708d9e458, avec les réglages actuels, `max_push_mps` enlève **0,1 % de la poussée de côté** (0,7 m/s sur 518) et 1,4 % de toute la poussée. Aucun des 59 gestes surtout de côté n'est coupé de plus de 1 %. Calculé sans les murs, d'après l'enregistrement : `python espace/developpeur/sondes/plafond.py 0fd75a7708d9e458`.
+
 ## La retouche après la version 4 (M038)
 Son avis : « il manque de maniabilité et surtout, très légèrement d'accélération », et un plafond à l'accélération. Mêmes gestes, avant puis maintenant :
 
@@ -87,7 +104,7 @@ godot --headless --path jeu --fixed-fps 60 res://tests/branchement.tscn  # sons,
 godot --headless --path jeu --fixed-fps 60 res://tests/coins.tscn        # 162 billes lâchées dans les deux coins
 godot --headless --path jeu --fixed-fps 60 res://tests/chute.tscn        # temps de retour au départ
 godot --headless --path jeu --fixed-fps 60 res://tests/parcours.tscn     # passe par toutes les parties du terrain
-godot --headless --path jeu --fixed-fps 60 res://tests/tailles.tscn      # même geste, même vitesse, sans bande, sur chaque taille
+godot --headless --path jeu --fixed-fps 60 res://tests/tailles.tscn      # même geste en pixels du téléphone, même vitesse, sans bande, sur chaque taille et densité
 godot --headless --path jeu --fixed-fps 60 res://tests/doigts.tscn       # un doigt de plus, deux pouces qui se relaient
 godot --headless --path jeu --fixed-fps 60 res://tests/jointures.tscn    # la bille reste au sol d'un morceau à l'autre
 ```
@@ -204,21 +221,21 @@ Chaque doigt pousse selon son propre déplacement, compté par le jeu entre deux
 - **Un geste simulé doit donc envoyer d'abord un `InputEventScreenTouch` appuyé, puis des `position` justes.** Le robot, qui passe par `push()`, n'est pas concerné.
 
 ## Pour le robot du testeur
-`Principal/Bille.push(Vector2)` est la seule porte, celle du doigt : un déplacement en pixels d'un écran large de 390, x vers la droite, y vers le bas. `Principal/Camera.heading` donne la direction de la caméra en radians. `jeu/tests/parcours.gd` est un exemple. La physique fait 120 pas par seconde.
+`Principal/Bille.push(Vector2)` est la seule porte, celle du doigt : un déplacement en pixels du téléphone, x vers la droite, y vers le bas. `Principal/Camera.heading` donne la direction de la caméra en radians. `jeu/tests/parcours.gd` est un exemple. La physique fait 120 pas par seconde.
 
 **Nouveau en version 3** : pendant un demi-tour, un geste vers soi pousse selon `Principal/Camera.get_push_heading()`, pas selon `heading`. Hors demi-tour, les deux sont égaux. Un robot qui choisit son geste avec `heading` peut donc partir à l'envers à ce moment-là.
 
 **Depuis la version 2** : la poussée arrive en partie après le geste. Une vitesse se lit donc 0,3 s plus tard. `repart_seule`, qui n'attend que 14 pas, se déclenche 1 717 fois sur 90 parties, et `essais/jointures.gd` lance la bille d'une seule grande poussée : les deux sont à adapter par le testeur.
 
 ## Pour l'artiste
-L'écran du jeu fait toujours 390 de large, et sa hauteur change avec la page : 693 pour une page de 360 x 640, 845 pour 430 x 932. Ainsi, le même geste compte toujours le même nombre de pixels.
+L'écran du jeu fait toujours 390 de large, et sa hauteur change avec la page : 693 pour une page de 360 x 640, 845 pour 430 x 932. La conduite, elle, compte en pixels du téléphone (M041).
 
 ## Les tailles d'écran
 - `project.godot` : `keep_width` avec une base **carrée** de 390 x 390. Avec 844 de haut, une page moins haute avait des bandes à gauche et à droite. Il n'en reste que si la page est plus large que haute.
 - `window_width_override` et `window_height_override` donnent la taille de la fenêtre et des images de `outils.jeu photo` : 390 x 844. Elles ne changent rien sur le téléphone.
 - La caméra garde la même **largeur** de vue partout. Sur une page moins haute, on perd du ciel en haut et de l'herbe en bas, et la bille garde sa taille. `camera_fov_deg` reste l'angle du haut au bas d'un écran de 390 x 844, et l'image y est la même qu'avant.
 
-Mesuré avec la poussée de la version 1. Avec sa bille : 2,09 m/s sur les cinq tailles, une demi-seconde après un geste de trois quarts de la largeur.
+Mesuré avant M041, avec la poussée de la version 1, quand un geste comptait en part de la largeur. Depuis M041, un geste de 290 pixels du téléphone donne 2,31 m/s sur les cinq tailles, en densité 1 et 3.
 
 | Page | Vitesse après un geste d'un quart de la largeur, avant | Maintenant | Largeur de la bille, en part de l'écran, avant | Maintenant |
 |---|---|---|---|---|
@@ -236,6 +253,7 @@ sh espace/developpeur/tailles.sh /tmp/tailles.png 1                   # les cinq
 ## Limites
 - Les délais mesurés sont ceux du jeu. Ceux de l'écran tactile et du navigateur s'y ajoutent, et ne se mesurent pas ici. Le lissage de l'image ajoute aussi jusqu'à un pas de physique (8 ms).
 - Les images par seconde ne se jugent que sur le téléphone.
+- Le Journal note les gestes dans l'écran du jeu, large de 390, et pas la largeur du téléphone : les gestes d'un joueur sur un autre écran que 390 ne peuvent pas être rejoués à leur juste force.
 - Un mur qui dévie la bille de plus de 60° ne fait pas tourner la caméra tant que le joueur ne pousse pas dans la nouvelle direction.
 - Pendant le demi-tour, la bille roule encore vers le joueur : 1,1 s entre le début de la rotation et la caméra derrière elle.
 - **Une pause de plus de 0,35 s change le sens d'un geste vers soi** après le demi-tour : il freine. Dans sa partie, 5 à 10 % des pauses entre deux gestes vers soi sont plus longues que cela. À regarder dans sa prochaine partie.

@@ -3,7 +3,7 @@ class_name DrivingSettings
 extends Resource
 
 @export_group("Bille")
-## Speed given by one pixel of finger travel, on a screen 390 pixels wide.
+## Speed given by one pixel of finger travel, in pixels of the phone: the same on all widths and densities of screen.
 @export var push_mps_per_pixel: float
 ## The most push that can wait in the ball: what a stronger gesture gives above it is lost. The strongest acceleration is this over push_spread_s.
 @export var max_push_mps: float
@@ -49,7 +49,7 @@ extends Resource
 @export var camera_back_from_mps: float
 ## A bounce that throws the ball further than this from the way the finger sent it does not turn the camera.
 @export var camera_ignored_bounce_deg: float
-## How much one pixel of finger travel counts in the way the player wants. Apart from the push, so that a heavier ball keeps the same camera.
+## How much one pixel of finger travel, in pixels of the phone, counts in the way the player wants. Apart from the push, so that a heavier ball keeps the same camera.
 @export var camera_aim_mps_per_pixel: float
 ## The camera waits this long after the finger pulled towards the player, unless the ball already comes back fast.
 ## After a U-turn, the finger must rest this long before a pull counts in the new view.

@@ -13,6 +13,7 @@ M026 : la partie finit en touchant le mât (`Level.is_finished`, `hold`, `_build
 M030 : plus de panneau ni de réglages gardés dans le jeu publié ; `has_panel` (`partie.gd`) les remet pour un essai.
 M038 : poussée +10 %, `turn_strength` +20 %, plafond `max_push_mps` (« La retouche après la version 4 » dans `conduite.md`).
 M040 : `max_speed_mps` 35. Sonde des murs : `sondes/murs.*` (à une fourche il n'y a pas de mur : `_is_on_other_floor`).
+M041 : le doigt compte en pixels du téléphone (`_get_phone_scale` dans `bille.gd`). `push()` reçoit déjà des pixels du téléphone. Sonde du plafond : `sondes/plafond.py`.
 
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
@@ -49,6 +50,7 @@ M040 : `max_speed_mps` 35. Sonde des murs : `sondes/murs.*` (à une fourche il n
 - Beaucoup d'essais : copie de `jeu/` avec `override.cfg` et `[threading] worker_pool/max_threads=1`, deux fois plus rapide (`jointures` avec 6 départs : 5 s au lieu de 13).
 - Les totaux « reçu » de `essais/navigateur.py` et les glissés de `traces.jsonl` viennent de `event.relative` : faux avec deux doigts. Se fier aux vitesses et aux places.
 - Toujours `timeout 60 godot ...` : une erreur de lecture d'un script laisse la scène tourner sans fin.
+- Sans écran, la fenêtre fait 64 x 64, même avec `--resolution` : un essai qui pose un vrai doigt doit d'abord faire `get_window().size = Vector2i(390, 844)`, sinon ses gestes comptent six fois moins. `push()` n'est pas concerné.
 - Geste simulé sans écran : passer par `event.xformed_by(get_window().get_final_transform())`, sinon les pixels sont multipliés.
 - « Jolt Physics job system exceeded... » avec `--fixed-fps` : simple avertissement, déjà là avec le prototype.
 - Taille des images de « photo » : `window_*_override` dans project.godot, pas `--taille`. `tailles.sh` le fait pour cinq tailles.

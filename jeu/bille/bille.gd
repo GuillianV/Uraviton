@@ -15,6 +15,9 @@ signal wall_hit(place: Vector3, normal: Vector3, lost_mps: float)
 @export var settings: DrivingSettings
 @export var camera: Camera3D
 
+## Pixels of the screen in one pixel of the phone, the unit of the web pages: 2 or 3 on most phones.
+var screen_density := DisplayServer.screen_get_scale()
+
 ## The way that the finger asked for, on the ground plane. A bounce turns the ball, never the aim. Only the camera reads it.
 var aim := Vector3.ZERO
 var since_pull_s := INF
@@ -43,11 +46,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_finger_places.erase(event.index)
 	elif event is InputEventScreenDrag:
-		push(event.position - _finger_places.get(event.index, event.position))
+		push((event.position - _finger_places.get(event.index, event.position)) * _get_phone_scale())
 		_finger_places[event.index] = event.position
 
 
-## The only door to move the ball, for the finger and for the robot. travel is in pixels of a screen 390 wide.
+## The game is always 390 wide, the phone is not: the same gesture must push the same on both.
+func _get_phone_scale() -> float:
+	return get_viewport().get_final_transform().get_scale().x / screen_density
+
+
+## The only door to move the ball, for the finger and for the robot. travel is in pixels of the phone.
 func push(travel: Vector2) -> void:
 	if _deaf_s <= 0.0:
 		_waiting_travel += travel
