@@ -1,4 +1,4 @@
-# The island around the tutorial, in the coordinates of its level. Only pictures: nothing here touches the ball. Not in the game yet.
+# The island around the tutorial, in the coordinates of its level. Only pictures: nothing here touches the ball.
 # What stands on it is in ile/decor.json, written by docs/artiste/modeles/ile_decor.gd from the path of the level: change it there.
 extends Node3D
 

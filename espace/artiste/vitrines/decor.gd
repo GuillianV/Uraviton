@@ -27,7 +27,7 @@ func _ready() -> void:
 	_put("rocher", Vector3(8.9, -0.7, -25.7), 200, 0.8)
 	# The fork: the shortcut goes to the right
 	_add_islet(Vector3(5.6, -0.4, -19.6), 1.6)
-	_put("souche", Vector3(5.6, -0.4, -19.6), 0, 0.8)
+	_put("../ile/souche_creuse", Vector3(5.6, -0.4, -19.6), 0, 0.8)
 	# The first bend, to the right
 	_add_islet(Vector3(-3.4, -0.5, -45.0), 8.0)
 	for degrees: float in [38.0, 56.0, 74.0]:
@@ -88,7 +88,7 @@ func _add_islet(place: Vector3, radius: float) -> void:
 	cone.height = 0.8 + radius * 0.7
 	cone.radial_segments = 20
 	cone.rings = 1
-	cone.material = load("res://art/matieres/ilot.tres")
+	cone.material = load("res://vitrines/ilot.tres")
 	look.mesh = cone
 	look.position = place + Vector3.DOWN * cone.height / 2.0
 	add_child(look)

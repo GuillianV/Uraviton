@@ -1,6 +1,6 @@
-# The island in the real game, without changing the game: the tutorial is opened with another decor, real ball and real camera.
+# The island in the real game: the tutorial, real ball and real camera, at any place.
 # Pictures: TAILLES=390x665 python espace/artiste/regarder.py DOSSIER res://vitrines/ile.tscn 0.5,1.5 a=205,250
-# Arguments: a=places in metres, one each second. chemin=raccourci. decor=v4: the published one, to compare. vue=x,z,metres: from above.
+# Arguments: a=places in metres, one each second. chemin=raccourci. vue=x,z,metres: from above.
 # compte=/tmp/a.txt: writes there what is drawn at each place, five places each second. sol=1: the island without anything on it.
 # vol=2b0cbd8e7975c99f/52: the flight of a real game that starts after this second; a= is then a list of z, ball and camera as they really were.
 # oeil=x,y,z,x,y,z: from the first place, towards the second.
@@ -30,7 +30,6 @@ func _ready() -> void:
 		match parts[0]:
 			"a": _places = parts[1].split_floats(",")
 			"chemin": road = 1
-			"decor": data.decor = "res://art/decor_tutoriel.tscn"
 			"sol": data.decor = "res://art/ile/terrain.scn"
 			"compte":
 				_count_path = parts[1]

@@ -46,3 +46,5 @@
 - Défauts trouvés en regardant : marches de roche prises dans la triangulation = éclats, les faire en pièce à part ; marche ronde et plate = soucoupe, la fondre dans la pelouse par derrière ; roche à l'ombre = ardoise bleue, redresser la normale dans `ile.gdshader`.
 - Une marche trop près de la côte ou d'une entaille dépasse dans le vide : `ile.py` mesure son pied. La pousser vers le chemin peut la faire tomber dans l'entaille voisine.
 - La planche ne se voit qu'à 18 m : 30 m avant, on est dans le virage.
+- 29/12/2026, M055 : bord de la mer lu dans une image des distances (`rivage.res`, écrite par `ile_terrain.gd`) ; des anneaux de triangles se croisent dans les criques. Sans écran, Godot enregistre les couleurs d'une matière à `null` : écrire le `.tres` en texte.
+- M055, ancien décor retiré : `decor_tutoriel`, `decor.py`, `decor_tutoriel.md`, `souche.glb` (dans git avant cette date). `ilot.tres` ne sert plus qu'à la vitrine `decor`. `touffe` et `pierres` gardées pour l'île fournie, encore posées nulle part.

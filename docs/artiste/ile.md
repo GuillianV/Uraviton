@@ -1,5 +1,5 @@
 # L'île (M048 : une seule île ; M051 : habillée, avec plus d'aspérités)
-`jeu/art/ile.tscn` : le terrain, le lac, la mer et le décor. Le jeu ne la charge pas encore. Cinq images : `docs/artiste/ile/`.
+`jeu/art/ile.tscn` : le terrain, le lac, la mer et le décor. C'est le décor du tutoriel. Cinq images : `docs/artiste/ile/`.
 
 La première île (M037, M043) est refusée par l'utilisateur : le chemin y flottait entre des mini-îles. Maintenant le chemin est incrusté dans une seule île, d'un seul morceau.
 
@@ -53,7 +53,7 @@ Un modèle répété n'est dessiné qu'une fois par morceau d'île (MultiMesh). 
 **Le couloir du grand vol** (M045) : rien de x -2 à 16 et z -126 à -212, bille et caméra comprises (`FLIGHT` dans `ile_regards.gd`). Le placement pousse dehors ce qui y tombe, `ile.py` le vérifie. Seule exception, voulue par le chef : les deux clôtures cassées du trou jaune, jamais entre la caméra et la bille. Pour revoir ses vrais vols dans l'île : `vol=2b0cbd8e7975c99f/52 a=-145,-160,-175,-195` (`a` : des z).
 
 ## Neuf modèles
-Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisateur dans `/ressources/kaykit` et les allège ; il s'arrête si l'un d'eux a changé. Même matériau et même image que les dix objets d'avant. 13 584 triangles, 563 Ko.
+Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisateur dans `/ressources/kaykit` et les allège ; il s'arrête si l'un d'eux a changé. Même matériau et même image que les neuf objets de `jeu/art/objets/`. 13 584 triangles, 563 Ko.
 
 | Modèle | Triangles | Ko | Large x haut (m) |
 |---|---|---|---|
@@ -72,4 +72,4 @@ Faits par `docs/artiste/modeles/ile_objets.py`, qui lit les scripts de l'utilisa
 TAILLES=390x665 python espace/artiste/regarder.py /tmp/ile res://vitrines/ile.tscn 0.5,1.5,2.5 a=8,187,352
 TAILLES=1200x800 python espace/artiste/regarder.py /tmp/haut res://vitrines/ile.tscn 1 oeil=-178,185,155,17,-5,-88
 ```
-Une place par seconde. On peut ajouter `chemin=raccourci`, `haut=6` (bille en l'air), `cap=40` (caméra en retard), `vue=0,-30,110` (de dessus), `decor=v4` pour comparer.
+Une place par seconde. On peut ajouter `chemin=raccourci`, `haut=6` (bille en l'air), `cap=40` (caméra en retard), `vue=0,-30,110` (de dessus).

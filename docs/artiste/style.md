@@ -35,8 +35,8 @@ En gris, herbe, terre battue et dalles se ressemblent : un danger se montre par 
 ## Lumière
 Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensemble. Quand on roule vers le soleil, les objets sont vus du côté de l'ombre : `objets.tres` y ajoute un peu de couleur chaude, sinon le jaune tourne à l'olive. Pas plus : au soleil il deviendrait citron.
 
-## Les dix objets
-`jeu/art/objets/*.glb`, faits par `docs/artiste/modeles/objets.py`, avec les fonctions d'arbres de l'utilisateur. Un seul matériau, une image de 4 Ko. **6 314 triangles et 219 Ko en tout.**
+## Les neuf objets
+`jeu/art/objets/*.glb`, faits par `docs/artiste/modeles/objets.py`, avec les fonctions d'arbres de l'utilisateur. Un seul matériau, une image de 4 Ko. **5 958 triangles et 206 Ko en tout.**
 
 | Objet | Triangles | Ko | Large x haut (m) | Usage |
 |---|---|---|---|---|
@@ -47,7 +47,6 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 | `cloture` | 416 | 16 | 3,2 x 1,6 | **le chemin tourne ici** ; se répète tous les 3,2 m |
 | `cloture_cassee` | 452 | 18 | 3,7 x 1,7 | **un trou ici** ; bout cassé du côté x+ |
 | `fleurs` | 896 | 38 | 2,1 x 1,3 | **on va par là** ; blanches et violettes, visibles à 20 m |
-| `souche` | 356 | 13 | 2,4 x 1,1 | décor bas |
 | `touffe` | 210 | 7 | 1,3 x 1,0 | pas posée |
 | `pierres` | 240 | 11 | 2,2 x 0,5 | pas posées |
 
@@ -64,14 +63,13 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 ## Ce qu'on ne fait pas
 Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
-Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le décor du tutoriel : `decor_tutoriel.md`. L'île, son terrain et ses neuf modèles : `ile.md`.
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. L'île, son terrain et ses neuf modèles : `ile.md`.
 
 ## Regarder
 ```
 python espace/artiste/regarder.py /tmp/style                 # la vitrine : couleur, gris et voile, en quatre tailles
 python espace/artiste/mesurer.py /tmp/style/390x844.png      # les clartés du tableau
-blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les dix objets
-python espace/artiste/decor.py                              # le décor du tutoriel : rien sur le chemin, rien devant la bille, rien qui flotte
+blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les neuf objets
 python espace/artiste/ile.py                                # l'île : contacts, vue cachée, sol ; « refaire » si le tracé a bougé
 python espace/artiste/compter.py                            # l'île : triangles par image, 110 000 au plus
 ```

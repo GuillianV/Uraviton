@@ -1,4 +1,4 @@
-# Makes the ten things placed around the path: jeu/art/objets/*.glb, and couleurs.png, the one small picture they all share.
+# Makes the nine things placed around the path: jeu/art/objets/*.glb, and couleurs.png, the one small picture they all share.
 # Trees start from the scripts of the user (/ressources/kaykit/foret_ruines), read there, never copied here.
 # Blender: x to the right, -y towards the player, z up, the ground at z 0. A foot goes under the ground, so nothing floats.
 # Command line, from the root: blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py -- [picture.png]
@@ -126,27 +126,6 @@ def make_log(rnd: random.Random, start: tuple, end: tuple, radius: float, broken
 WOOD_LIGHT = {"wood_dark": 0.05, "wood": 0.62, "beige": 0.12, "wood_light": 0.3, "leaf": 0.3}
 
 
-def make_stump() -> bpy.types.Object:
-    """Roots in the same skin as the trunk, a slanted cut with two rings."""
-    rnd = random.Random(7)
-    sides = 20
-    shape = [(1.02, -0.45, 1.0), (0.86, -0.05, 1.0), (0.66, 0.22, 0.6), (0.57, 0.55, 0.2), (0.56, 0.95, 0.05), (0.5, 1.02, 0.0), (0.33, 1.02, 0.0), (0.27, 1.02, 0.0), (0.12, 1.02, 0.0)]
-    bark = [(1.07 if i % 2 else 0.95) * rnd.uniform(0.97, 1.03) for i in range(sides)]
-    rings = []
-    for radius, z, roots in shape:
-        ring = []
-        for i in range(sides):
-            angle = 2 * math.pi * i / sides
-            reach = radius * (1.0 + 0.32 * roots * math.cos(5 * angle + 0.4)) * (bark[i] if z < 1.0 else 1.0)
-            x, y = reach * math.cos(angle), reach * math.sin(angle)
-            ring.append((x, y, z + (0.16 * y if z > 0.9 else 0.0)))
-        rings.append(ring)
-    stump = make_loft("souche", rings, "wood")
-    kk.paint(stump, "beige", where=lambda centre, normal: normal.z > 0.8 and centre.z > 0.85)
-    kk.paint(stump, "wood_light", where=lambda centre, normal: normal.z > 0.8 and centre.z > 0.85 and 0.27 < math.hypot(centre.x, centre.y) < 0.33)
-    return finish([stump], "souche", WOOD_LIGHT)
-
-
 def make_fence() -> bpy.types.Object:
     """3.2 m from end to end along x: repeat it every 3.2 m."""
     rnd = random.Random(3)
@@ -255,7 +234,7 @@ objects = [
          ramp=[("leaf", 0.0), ("leaf", -0.08), ("leaf", -0.3), ("olive", 0.08)], trunk_h=1.6, trunk_r=0.36, dead_from=3, mush=[], lean=(0.14, 0.06)),
     oak("chene", 0, 0, seed=1166, scale=0.8, crown_z=2.3, trunk_h=2.4, crown_r=1.45, n_side=6, n_top=2, top_R=2.0, trunk_r=0.5, tone=0.04,
         colors=[("leaf", 0.0, 2), ("leaf", -0.06, 1), ("emerald", -0.04, 2), ("emerald", 0.06, 1)]),
-    make_bush(), make_rock(), make_stump(), make_fence(), make_broken_fence(), make_flowers(), make_tuft(), make_pebbles(),
+    make_bush(), make_rock(), make_fence(), make_broken_fence(), make_flowers(), make_tuft(), make_pebbles(),
 ]
 TARGET_DIR.mkdir(exist_ok=True)
 save_colours()

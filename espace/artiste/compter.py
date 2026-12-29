@@ -1,6 +1,6 @@
 """Triangles drawn along both paths of the island, on the floor and in the air, at the size of the phone (390x665). 5 Godot at the same time.
 
-python espace/artiste/compter.py [decor=v4]     BON if no place is over 110 000
+python espace/artiste/compter.py     BON if no place is over 110 000
 """
 
 import os
