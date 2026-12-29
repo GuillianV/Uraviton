@@ -7,13 +7,11 @@
 
 **Étape 1, maintenant, le MVP** : menu, un niveau, choix de l'Uravi, le tout solide. Ce qui est en file y suffit, **rien ne s'y ajoute** : v10 (île vivante, chargement, tremplin en terre, Uravi), v11 (grands écrans), v12 (caméra des virages, carte d'îlot). Seul lui dit que le MVP est bon.
 
-**Étape 2, seulement après**, dans cet ordre :
-1. la beauté du jeu ;
-2. un premier niveau « un peu fun, un peu intriguant » ;
-3. les performances : **120 images par seconde obligatoires sur son pliant** (relevé en v9 : 79 et 80 dans le niveau, 60 sur l'île) ;
-4. des outils et une méthode réutilisables pour les niveaux suivants : terrain, décor, herbe, cuisson, essais.
+**Étape 2 : le jeu le plus beau possible.** « L'objectif, c'est de rendre le jeu le plus beau possible, dans un premier temps. Et une fois qu'on a la beauté du jeu, on va optimiser toutes les performances au maximum. C'est pas pareil. » (22:52 UTC) Avec elle, un premier niveau « un peu fun, un peu intriguant ».
 
-D'ici là, aucun choix ne doit rendre les 120 impossibles : la fluidité passe avant le lissage des bords. La fréquence de l'écran est notée dès la v11 si le navigateur la donne, pour savoir ce qui plafonne.
+**Étape 3 : optimiser au maximum**, sans enlaidir, jusqu'aux **120 images par seconde obligatoires sur son pliant** (relevé en v9 : 79 et 80 dans le niveau, 60 sur l'île). Et des outils et une méthode réutilisables pour les niveaux suivants : terrain, décor, herbe, cuisson, essais.
+
+**Pendant les étapes 1 et 2, un choix se fait pour la beauté.** Le plafond de 110 000 triangles, une supposition, ne fait plus renoncer à rien ; on compte et on note les coûts, pour savoir quoi optimiser. Seule borne : jouable sur ses deux téléphones. Lissage des bords : le plus beau réglage ; il ne se coupe seul que si le jeu devient injouable. La fréquence de l'écran est notée dès la v11 si le navigateur la donne.
 
 ## Version 4 : une première partie jouable, publiée le 29/12 à 15:13 UTC, avis « Fun » à 15:17
 **Un seul niveau, le tutoriel.** Le lien s'ouvre sur la bille au départ, chrono à 0. Il part à la première poussée. On touche le mât du drapeau, on voit son temps, un appui et on recommence. Rien d'autre.
@@ -102,7 +100,7 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie la même hauteur que le jeu de base, et juste une image plus élargie sur les côtés, quitte à avoir plus de vision. […] Là, c'est injouable. » Vu dans le code : le jeu ne dépasse jamais un carré, d'où les bandes noires.
 - **Règle** : téléphone vertical, rien ne change ; écran plus large en proportion que 390 x 665, même hauteur vue et plus de largeur ; plus de bandes noires ; boutons à la taille du pouce, dans les coins ; plier ou tourner ne perd ni partie ni chrono ; même geste, même force.
 - **Avantage voulu** : « On doit être limite avantagé sur un écran plus grand. » La physique, elle, reste la même pour tous.
-- **Image plus nette** (22:45 UTC : « c'était pas très qualitatif parce que c'était zoomé ») : le zoom du carré disparaît, les bords en escalier sont lissés, le sol reste net au loin, pleine finesse gardée. Si les images par seconde restent basses, le lissage se coupe seul, une fois. *À vérifier sur ses deux téléphones* : le coût ne se mesure pas ici, et la marge du 360 x 614 (plafond 59-60) est inconnue.
+- **Image plus nette** (22:45 UTC : « c'était pas très qualitatif parce que c'était zoomé ») : le zoom du carré disparaît, les bords en escalier sont lissés, le sol reste net au loin, pleine finesse gardée. Le plus beau réglage ; il ne se coupe seul, une fois, que si le jeu devient injouable. *À vérifier sur ses deux téléphones* : le coût ne se mesure pas ici, et la marge du 360 x 614 (plafond 59-60) est inconnue.
 - M081 (développeur), puis l'artiste regarde les côtés de l'île ; publiée dès que c'est bon, sans attendre la v12.
 - **Hors de nos droits** : la barre « Là, bien / Là, pénible / Mon avis » mange de la hauteur à l'horizontale ; elle est dans la page du site (`serveur/`), à l'utilisateur seul.
 - **Ses deux appareils** : l'habituel, 360 x 614, et un pliant, vu déplié en 932 x 516. L'île au premier jour y était normale (réponse de l'utilisateur). Le pliant plié n'a pas été vu : la règle doit tenir pour toute proportion, même plus étroite.
