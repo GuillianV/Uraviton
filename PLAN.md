@@ -12,19 +12,17 @@ Vu dans sa partie de la v2 (session 3f7a985d64a6d92c, 412 s, dont environ 326 s 
 - **Cause probable, lue dans `camera.gd`, à confirmer en rejouant ses gestes** : la caméra ne tourne que si le doigt n'a pas tiré vers le joueur depuis 0,35 s. Avec une bille lourde, il faut tirer sans arrêt : elle ne tourne presque jamais.
 - 10 chutes, soit 1,8 par minute, 9 autour de la planche et de ses bouts (x 5 à 15). Aucune plainte à ce sujet. 58 à 60 images par seconde.
 - Deux réglages sont au bout de leur barre, ou presque : vitesse maximum (100) et accélération (1). Il aurait peut-être été plus loin : supposé, donc on élargit les barres.
-- Rien sur les sons : ni bien, ni mal.
+- Le son du choc : « pas ouf », il veut un « bonk ». L'éclat « colle bien », le rebond « est bien désormais ».
 
-## Version 3 : les 3 niveaux
-Avec sa bille, et la caméra qui se retourne quand il fonce en arrière. 3 niveaux de 20 à 60 s, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts, un appui et on joue). Le panneau de réglages reste : il pourra ajuster sa bille dans de vrais niveaux.
+## Version 3 : petite et vite
+L'utilisateur, pour les niveaux : « juste v2, après on verra ». Cette version ne contient donc que ceci :
+1. Ses réglages deviennent ceux du jeu, tels quels ; « Remettre » les rend.
+2. La caméra se remet face à la direction quand il fonce en arrière. Elle reste pour un petit recul et pour un simple rebond.
+3. Les barres « accélération » (vers le bas) et « vitesse maximum » (vers le haut) vont plus loin.
+4. Un vrai « bonk » pour les chocs : « Le son est pas ouf, l'effet visuel colle bien, je préférerais un bonk ! Le rebond est bien désormais je pense. » L'éclat et le rebond ne changent pas. Si le son n'est pas prêt, on publie sans lui.
 
-**Noms convenus entre artiste et développeur** (l'artiste fait la scène, le développeur la branche ; ceux de la version 2 restent) :
-| Scène | Fonctions | Signaux |
-|---|---|---|
-| `res://interface/menu.tscn`, choix du niveau | `show_levels(levels: Array)`, une entrée par niveau : `{number, name, best_s}`, `best_s` 0 = jamais fini | `level_chosen(number: int)` |
-| `res://interface/ecran_jeu.tscn` | `show_time(time_s: float)` | `restart_pressed`, `menu_pressed` |
-| `res://interface/resultat.tscn` | `show_result(time_s: float, best_s: float, is_record: bool, has_next: bool)` | `next_pressed`, `restart_pressed`, `menu_pressed` |
-| `res://art/arrivee.tscn`, posée au bout du chemin, sol en y 0, on arrive vers -z | `celebrate()` | |
-| `res://sons/sons.tscn` | `checkpoint()`, `finish()` | |
+## Les 3 niveaux : en attente de sa décision
+Aucune mission là-dessus (format, menu, arrivée, dessin) avant qu'il le demande. Prévu alors : 20 à 60 s chacun, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts). Les noms des scènes à faire sont dans l'historique de ce fichier (2edda3b).
 
 **Règle des niveaux : aucun piège.** Partout où la bille peut se poser, on peut revenir au chemin avec des gestes, ou bien c'est une chute. Donc aucun creux fermé : les coins sont pleins. Penser aussi à une bille qui arrive par les airs ou roule sur un mur.
 
@@ -38,7 +36,7 @@ Avec sa bille, et la caméra qui se retourne quand il fonce en arrière. 3 nivea
 | Une seule conduite dans la version 1, pas de choix A ou B | L'avis ne porte que sur la version entière : avec deux conduites on ne saurait pas laquelle est jugée |
 | Un petit terrain au lieu de 100 x 100 m | Chaque situation à quelques secondes du départ |
 | Deux pannes sont corrigées avant de publier : le deuxième doigt et les sauts aux jointures | Le joueur les prendrait pour la conduite (`docs/testeur/version1.md`). Refait par le chef sur 300 parties neuves : 221 sauts avant, 2 après, au coin de la planche quand la bille est déjà au-dessus du vide |
-| La version 2 refait la bille, les niveaux passent en version 3 | Ses mots sur l'accélération et le poids. Le chef avait d'abord conclu du « Fun » que la conduite convenait : c'était faux |
+| La version 2 refait la bille, les niveaux passent après | Ses mots sur l'accélération et le poids. Le chef avait d'abord conclu du « Fun » que la conduite convenait : c'était faux |
 | Le panneau arrive dès la version 2 | L'utilisateur trouve lui-même sa conduite, sans un aller-retour par essai. Ses valeurs envoyées deviennent celles de `conduite.tres` |
 | La caméra ne change que pour les départs en arrière | « Fluide et bien » en v1, sa seule gêne en v2 |
 | Le son et la réponse visible du choc arrivent avec le rebond | Un rebond seul ne suffit peut-être pas à faire sentir l'impact (supposé) |
@@ -48,7 +46,7 @@ Avec sa bille, et la caméra qui se retourne quand il fonce en arrière. 3 nivea
 ## Suppositions à vérifier sur le téléphone
 - Ses réglages, choisis sur le terrain d'essai, conviennent aussi dans un niveau.
 - Une bille qui s'arrête lentement ne rend pas les niveaux trop durs : chemins larges d'abord.
-- Les sons sont bons : mesurés, jamais écoutés.
+- Le roulement lui convient : il n'a parlé que du choc.
 - Son pouce reste au milieu et à droite : 90 % des glissés entre x 149 et 325, y 195 et 497, sur un écran de 390 x 665. Une seule partie, donc une indication pour placer les boutons, pas une règle.
 - Deux doigts qui glissent ensemble poussent deux fois plus : pas arrivé, il joue à un doigt.
 
