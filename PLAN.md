@@ -22,6 +22,34 @@
    - Terrain nu rendu (M048, `docs/artiste/ile/`), comparé à ses mots en 13 endroits : une île, chemin incrusté, collines, cinq entailles, lac. **Validé par l'utilisateur, 16:41 UTC** : « la topologie de l'île est pas mal, j'aime bien », avec « un chouïa d'aspérité » en plus, car « un tout petit peu trop linéaire ». Faible : de face, un ravin brun ressemble à une marche ; à corriger en habillant.
    - Ordre : habillage et aspérités (M051), en même temps le testeur cherche les fausses chutes (M050) ; branchement ; une partie entière sur les deux voies, robot rapide et ses vols ; publication sans autre accord, il jugera en jouant. Pas de juge : le tracé n'a pas changé, je regarde moi-même les trous. **On ne publie pas l'île refusée.**
 
+## Version 8 : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
+Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 passe avant ; la v8 ne se publie qu'après son avis sur la v7**, et l'habillage de l'île d'accueil attend cet avis. Rien du menu n'est branché dans `principal.tscn` avant la v7 publiée.
+- **Un seul niveau**, un seul îlot, l'île à deux étapes : premier jour ; après une première arrivée (atelier construit, arbre qui a pris).
+- « Jouer » : la boule roule 1 à 2 s jusqu'à l'îlot (un appui pour passer), la feuille monte (record, trois meilleurs temps), « Jouer ». Fin : écran 6 bis ; l'écran 6 est prêt pour un deuxième niveau.
+- **Tout reste sur le téléphone** : temps, boule choisie, succès, noms déjà touchés. Seul le look des boules change. La roue n'ouvre que le son, coupé ou non.
+- Lisible au pouce en 390x844, 390x665, 360x640. Temps avant de pouvoir jouer : mesuré avant et après, pas plus long.
+- **Nom du niveau** : « Le jardin » (*mon choix*, pris sur la planche où les noms sont des exemples).
+- **Succès cachés** (*mon choix*, à juger en jouant ; jamais annoncés dans le jeu) : on commence avec la rouge.
+
+| Identifiant | Texte dans l'arbre, une fois obtenu | Boule gagnée |
+|---|---|---|
+| `arrivee` | Finir un niveau | `jaune` |
+| `minute` | Finir Le jardin en moins d'une minute | `bleue` |
+| `sans_chute` | Finir Le jardin sans tomber | `pasteque` |
+| `mat_en_vol` | Toucher un mât en plein saut | `ballon` |
+| `mur` | Passer par-dessus un mur | `agate` |
+| `grand_vol` | Voler plus de 40 mètres | `galet` |
+
+| Fichier | Qui | Ce qu'il offre |
+|---|---|---|
+| `res://regles/memoire.gd` | développeur | ce qui est gardé : `best_times(level)`, `ball_id`, `feats`, `balls`, `stage` (0 ou 1) |
+| `res://accueil/accueil.tscn` | développeur | lieux touchés, caméra, boule qui roule ; d'abord en formes simples |
+| `res://art/accueil/ile_accueil.tscn` | artiste | l'île ; `set_stage(stage: int)` ; repères `Boule`, `Atelier`, `Arbre`, `Ilot1` |
+| `res://art/boules/ID.tres` | artiste | la matière de chaque boule, `rouge` comprise |
+| `res://interface/feuille_niveau.tscn`, `feuille_atelier.tscn`, `feuille_arbre.tscn`, `accueil_boutons.tscn` | artiste | les feuilles ; signaux `play_pressed`, `back_pressed`, `ball_chosen(id)` |
+
+Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; feuilles et boules (artiste, **après** M051 et les retouches de la v7) ; avis v7 ; habillage de l'île d'accueil ; branchement ; testeur ; mes contrôles ; publication avec une seule question.
+
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
 - **Aucun piège** : partout où la bille peut se poser, on revient au chemin avec des gestes, ou bien c'est une chute. Aucun creux fermé.
@@ -60,8 +88,8 @@ Mesuré à sa vitesse (robot « rapide », 17,9 m/s en moyenne, lui 16,9 à 19,2
 ## Décisions
 | Décision | Raison |
 |---|---|
-| Pas de menu : le lien ouvre sur la bille | Un seul niveau, rien à choisir |
-| Pas de meilleur temps gardé | Il a demandé : voir son temps et recommencer, rien de plus. À lui proposer ensuite |
+| Pas de menu jusqu'à la v7 ; un menu île en v8 | Sa décision, 16:53 UTC. Prime sur la règle 5 : « Jouer » deux fois, et recommencer reste en un appui |
+| Meilleurs temps gardés sur le téléphone à partir de la v8 | Sa planche. Ses temps d'avant ne sont pas repris : le jeu ne les gardait pas |
 | Le panneau de réglages disparaît du jeu publié (v4) ; la conduite vient seulement de `conduite.tres` | Sa décision, 14:10 UTC : « la physique doit être la même pour tout le monde » |
 | Le sol est fait dans le jeu, Blender ne fait que les objets | Il a refusé les sols, chemins et falaises faits dans Blender (`style-qualitatif.md`) |
 | Style KayKit, esprit Super Battle Golf : coloré, rond, joueur. Le rouge reste à la bille | Sa demande ; la bille doit se voir partout |
@@ -88,4 +116,4 @@ Mesuré à sa vitesse (robot « rapide », 17,9 m/s en moyenne, lui 16,9 à 19,2
 - Après un demi-tour de la caméra, une pause de plus de 0,35 s fait qu'un geste vers soi freine. Il ne s'en est pas plaint.
 
 ## Coupé
-Ligne d'arrivée, damier, porte, coupe, barrières rayées, chevrons, flèches, fanions. Deuxième niveau, choix du niveau, menu, meilleur temps, dessin des relais, sons nouveaux, tonneaux à pousser, grand cylindre penché, boîte à 16 m de haut. Boutique, compte, monnaie, publicité : jamais dans cette étape.
+Ligne d'arrivée, damier, porte, coupe, barrières rayées, chevrons, flèches, fanions. Deuxième niveau (pas demandé pour l'instant), scores sur l'accueil, ponton, bateau, réglages de conduite, dessin des relais, sons nouveaux, tonneaux à pousser, grand cylindre penché, boîte à 16 m de haut. Boutique, compte, monnaie, publicité : jamais dans cette étape.
