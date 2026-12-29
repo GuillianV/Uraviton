@@ -95,3 +95,4 @@ M085 : v10 (9bf4c8e) : rien n'empêche de publier. Page `docs/testeur/v10.md`. �
 - La page est gelée pendant que le niveau se construit : des appuis envoyés un par un n'arrivent pas. `STORM` (`menu.py`) les réserve d'avance.
 - `ile.gd traces` : entre deux parties, la ligne droite du mât au départ invente des chutes. Ne garder que celles entre `debut` et `reussite` ; et les vraies chutes, trop brèves, manquent souvent.
 - Une variable du même nom dans `robot.gd` empêche une scène fille de s'ouvrir, et le programme attend jusqu'à la fin du délai : essayer 30 images d'abord.
+- `tests/passage.tscn` échoue quand la machine est très chargée (limite de 4 s au temps réel) : regarder `uptime` et relancer avant de crier au défaut.
