@@ -1,4 +1,4 @@
-# The rules of a game: the clock starts at the first push and stops at the finish. A ball that falls comes back to the last relay. Tells the journal.
+# The rules of a game: the clock starts at the first push and stops when the ball touches the mast. A ball that falls comes back to the last relay. Tells the journal.
 # Joins the ball to its sounds, to the picture of its hits, and to the panel of settings.
 extends Node3D
 
@@ -123,8 +123,6 @@ func _open_level() -> void:
 	add_child(level)
 	_start = level.start.place
 	_finish = FINISH.instantiate()
-	_finish.passage_m = 2.0 * level.finish.half_m
-	_finish.court_m = level.finish.court_m
 	_finish.position = level.finish.place + Vector3.DOWN * Level.BALL_RADIUS_M
 	_finish.rotation.y = level.finish.heading
 	add_child(_finish)

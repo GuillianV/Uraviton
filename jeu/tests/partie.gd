@@ -1,15 +1,21 @@
-# A whole game on the example: the clock, a fall, a relay, the finish at any speed and from any side, and starting again.
+# A whole game on the example: the clock, a fall, a relay, the mast touched at any speed and from any side, missed then touched, and starting again.
 # godot --headless --path jeu --fixed-fps 60 res://tests/partie.tscn
 extends Node3D
 
 const EXAMPLE := "res://parcours/exemple.json"
 const PLACE_M := 0.05
 const STILL_MPS := 0.05
-const BEFORE_LINE_M := 0.5
-## Speed, way (degrees to the right of the road), side (part of the half width), height above the floor, at the line.
+const BEFORE_MAST_M := 3.0
+const NEAR_M := 3.0  # where the ball must stop
+## Speed, way (degrees to the right of the road), side of the mast (metres to the right), height above the floor at the beginning.
 const ARRIVALS := [
-	[2.0, 0.0, 0.0, 0.0], [8.0, 0.0, 0.0, 0.0], [16.0, 0.0, 0.0, 0.0], [16.0, 0.0, 0.9, 0.0], [16.0, 25.0, 0.8, 0.0], [16.0, -60.0, 0.0, 0.0], [16.0, 0.0, 0.0, 2.0],
+	[2.0, 0.0, 0.0, 0.0], [8.0, 0.0, 0.0, 0.0], [16.0, 0.0, 0.0, 0.0], [16.0, 0.0, 1.0, 0.0], [16.0, 30.0, 0.3, 0.0], [16.0, -80.0, -1.0, 0.0], [16.0, 180.0, 0.5, 0.0],
+	[16.0, 0.0, 0.0, 3.0], [8.0, 20.0, 0.9, 6.0], [16.0, 0.0, 1.2, 7.0],
 ]
+## Speed, side of the mast in metres.
+const MISSES := [[6.0, 1.4], [8.0, -2.0], [12.0, 2.0], [16.0, 2.0]]
+const THUMB_PX := 7.5  # each step: the slides of the user, 290 pixels every 0.32 s
+const RETURN_MPS := 5.0
 
 var _game: Node3D
 var _ball: RigidBody3D
@@ -47,6 +53,8 @@ func _ready() -> void:
 	await _check_restart_while_playing()
 	for arrival: Array in ARRIVALS:
 		await _check_arrival(arrival)
+	for miss: Array in MISSES:
+		await _check_miss(miss)
 	OS.remove_logger(_journal)
 	for failure in _failures:
 		printerr("ECHEC ", failure)
@@ -86,9 +94,9 @@ func _check_restart_while_playing() -> void:
 	_check("recommencer oublie le relais", _is_waiting_at(_level.start))
 
 
-## The finger goes on pushing after the line, and the ball stays on the floor all the same.
+## The finger goes on pushing after the mast, and the ball stays on the floor all the same.
 func _check_arrival(arrival: Array) -> void:
-	var title := "%.0f m/s, %.0f°, côté %.1f, à %.0f m de haut" % arrival
+	var title := "%.0f m/s, %.0f°, à %.1f m du milieu, à %.0f m de haut" % arrival
 	var done := _journal.count("reussite")
 	var falls := _journal.count("chute")
 	var begun := _journal.count("debut")
@@ -98,22 +106,24 @@ func _check_arrival(arrival: Array) -> void:
 	var way: Vector3 = finish.way.rotated(Vector3.UP, -deg_to_rad(arrival[1]))
 	_ball.push(Vector2(0, -10))
 	await _wait(0.5)
-	_ball.go_to(finish.place + right * finish.half_m * arrival[2] + Vector3.UP * arrival[3] - way * BEFORE_LINE_M)
+	_ball.go_to(finish.place + way.cross(Vector3.UP) * arrival[2] + Vector3.UP * arrival[3] - way * BEFORE_MAST_M)
 	_camera.place_behind(finish.heading)
 	_ball.linear_velocity = way * arrival[0]
 	var farthest := 0.0
-	var widest := 0.0
+	var touched_at := Vector3.INF
 	var clock := ""
 	for tick in 4 * Engine.physics_ticks_per_second:
 		_ball.push(Vector2(2, -8))
 		await get_tree().physics_frame
 		var gap: Vector3 = _ball.global_position - finish.place
-		farthest = maxf(farthest, gap.dot(finish.way))
-		widest = maxf(widest, absf(gap.dot(right)))
 		if not clock and _journal.count("reussite") > done:
 			clock = _read_clock()
-	print("MESURE %s : arrêt à %.2f m de la ligne sur %.0f, %.2f m du milieu au plus sur %.1f" % [title, farthest, finish.court_m, widest, finish.half_m])
-	_check("%s : la bille reste sur le sol, arrêtée" % title, absf(_ball.global_position.y - finish.place.y) < PLACE_M and _ball.linear_velocity.length() < STILL_MPS)
+			touched_at = gap
+		if clock:
+			farthest = maxf(farthest, Vector2(gap.x, gap.z).length())
+	var gap: Vector3 = _ball.global_position - finish.place
+	print("MESURE %s : touché à %.2f m du milieu du mât et %.1f m de haut, au plus loin %.2f m, arrêt à %.2f m" % [title, Vector2(touched_at.x, touched_at.z).length(), touched_at.y, farthest, Vector2(gap.x, gap.z).length()])
+	_check("%s : la bille reste sur le sol, arrêtée près du mât" % title, absf(gap.y) < PLACE_M and _ball.linear_velocity.length() < STILL_MPS and maxf(absf(gap.dot(finish.way)), absf(gap.dot(right))) < NEAR_M + PLACE_M)
 	_check("%s : une « reussite », pas de chute" % title, _journal.count("reussite") == done + 1 and _journal.count("chute") == falls)
 	_check("%s : le chrono est arrêté" % title, clock != "" and _read_clock() == clock)
 	_check("%s : la durée écrite est celle du chrono" % title, TimeDigits.write(_journal.get_last("reussite").duree + 0.005) == clock or TimeDigits.write(_journal.get_last("reussite").duree - 0.005) == clock)
@@ -124,6 +134,40 @@ func _check_arrival(arrival: Array) -> void:
 	_check("%s : recommencer ramène au départ, chrono à 0" % title, _is_waiting_at(_level.start) and _read_clock() == "0:00,0")
 	_check("%s : les boutons reviennent" % title, not _game.get_node("Resultat").visible and _game.get_node("EcranJeu").visible and _game.get_node("Panneau").visible)
 	_check("%s : un « debut », pas d'« abandon »" % title, _journal.count("debut") == begun + 1 and _journal.count("abandon") == given_up)
+
+
+## Beside the mast nothing happens, then the finger brings the ball back to it.
+func _check_miss(miss: Array) -> void:
+	var title := "à côté, %.0f m/s, à %.1f m du milieu" % miss
+	var done := _journal.count("reussite")
+	var falls := _journal.count("chute")
+	var finish := _level.finish
+	_ball.push(Vector2(0, -10))
+	await _wait(0.5)
+	_ball.go_to(finish.place + finish.way.cross(Vector3.UP) * miss[1] - finish.way * BEFORE_MAST_M)
+	_camera.place_behind(finish.heading)
+	_ball.linear_velocity = finish.way * miss[0]
+	var free_mps: float = miss[0]
+	for tick in 2 * Engine.physics_ticks_per_second:
+		if (_ball.global_position - finish.place).dot(finish.way) >= Level.TOUCH_M:
+			break
+		await get_tree().physics_frame
+		free_mps = free_mps * exp(-_ball.settings.drag_per_s / Engine.physics_ticks_per_second) - _ball.settings.rolling_brake_mps2 / Engine.physics_ticks_per_second
+	_check("%s : rien ne finit, rien ne freine (%.2f m/s, seule %.2f)" % [title, _ball.linear_velocity.length(), free_mps], _journal.count("reussite") == done and absf(_ball.linear_velocity.length() - free_mps) < 0.2)
+	var farthest := 0.0
+	var ticks := 0
+	while _journal.count("reussite") == done and _journal.count("chute") == falls and ticks < 10 * Engine.physics_ticks_per_second:
+		var gap: Vector3 = _ball.global_position - finish.place
+		farthest = maxf(farthest, gap.dot(finish.way))
+		var wanted := (-gap * Vector3(1, 0, 1)).normalized() * RETURN_MPS - _ball.linear_velocity * Vector3(1, 0, 1)
+		var travel := wanted.normalized().rotated(Vector3.UP, -_camera.get_push_heading()) * minf(THUMB_PX, wanted.length() * THUMB_PX)
+		_ball.push(Vector2(travel.x, travel.z))
+		await get_tree().physics_frame
+		ticks += 1
+	print("MESURE %s : le doigt la retient, %.1f m après le mât au plus loin ; touché %.1f s après être passée" % [title, farthest, float(ticks) / Engine.physics_ticks_per_second])
+	_check("%s : elle revient toucher le mât, sans chute" % title, _journal.count("reussite") == done + 1 and _journal.count("chute") == falls)
+	_game.get_node("Resultat").restart_pressed.emit()
+	await _wait(0.5)
 
 
 func _fall_from(spot: Dictionary) -> void:

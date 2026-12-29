@@ -19,8 +19,12 @@ const CELL_M := 8.0
 const RELAY_REACH_M := 1.0
 const RELAY_HEIGHT_M := 3.0
 const BALL_RADIUS_M := 0.5
-const SHORTEST_COURT_M := 8.0  # a ball at full speed stops there after the finish
+const MAST_RADIUS_M := 0.25
+const MAST_HEIGHT_M := 8.0
+const TOUCH_M := BALL_RADIUS_M + 0.5 + MAST_RADIUS_M  # from the middle of the ball to the middle of the mast: 0.5 m between them
+const HELD_M := 3.0  # a ball that touched the mast stops nearer than this to it
 const HELD_FROM_EDGE_M := 1.0
+const SHORTEST_COURT_M := 8.0  # after the mast, for a ball that missed it
 const LEVEL_KEYS := ["nom", "numero", "decor", "note", "chemins", "blocs"]
 const ROAD_KEYS := ["nom", "de", "vers", "note", "points"]
 const BLOCK := {"pres_de": "", "chemin": "", "avance": 0.0, "cote": 0.0, "monte": 0.0, "tourne": 0.0, "taille": [], "matiere": "plastique", "note": ""}
@@ -36,7 +40,7 @@ var roads: Array[LevelRoad] = []  # the first one is the main road
 var forks: Array[Dictionary] = []  # for each other road: {from_m, to_m} on the main road
 ## {name, place, heading, half_m, way, at_m}. place: where to put the ball.
 var start := {}
-var finish := {}  # also court_m: the floor that is left after the line
+var finish := {}  # the foot of the mast
 var relays: Array[Dictionary] = []
 var problems := PackedStringArray()
 
@@ -91,6 +95,7 @@ func _read(data: Dictionary) -> void:
 		return
 	_build_roads()
 	_build_blocks(data.get("blocs", []))
+	_build_mast()
 	_finish_bodies()
 	_sort_in_cells()
 	var decor: String = data.get("decor", "")
@@ -157,15 +162,17 @@ func _find_roles() -> void:
 		_check_court()
 
 
-## After the line, the ball is held on a plain rectangle.
+## Around the mast the ball is held on a plain rectangle. After it, a ball that missed it needs room to come back.
 func _check_court() -> void:
-	finish.court_m = roads[0].points[-1].at_m - finish.at_m
-	var is_plain: bool = finish.court_m >= SHORTEST_COURT_M
-	for point in roads[0].points:
-		if point.at_m >= finish.at_m:
-			is_plain = is_plain and not point.trou and not point.turn_rad and point.largeur >= 2.0 * finish.half_m and is_equal_approx(point.en[1], finish.place.y - BALL_RADIUS_M)
+	var reach_m := HELD_M + HELD_FROM_EDGE_M
+	var is_plain: bool = finish.at_m >= reach_m and roads[0].points[-1].at_m - finish.at_m >= SHORTEST_COURT_M
+	for slice in roads[0].slices.slice(0, -1):
+		if slice.at_m >= finish.at_m - reach_m:
+			is_plain = is_plain and slice.has_floor and slice.way.is_equal_approx(finish.way) and is_equal_approx(slice.place.y, finish.place.y - BALL_RADIUS_M) and slice.half_m >= minf(finish.half_m, reach_m) - SAME_PLACE_M
 	if not is_plain:
-		problems.append("après l'arrivée, il faut au moins %.0f m de sol plat, tout droit, sans trou et sans rétrécir" % SHORTEST_COURT_M)
+		problems.append("autour de l'arrivée, il faut du sol plat, tout droit, sans trou et sans rétrécir : %.0f m avant le mât et %.0f m après, au moins" % [reach_m, SHORTEST_COURT_M])
+	if finish.half_m < TOUCH_M + HELD_FROM_EDGE_M:
+		problems.append("à l'arrivée, le sol doit avoir au moins %.1f m de large" % (2.0 * (TOUCH_M + HELD_FROM_EDGE_M)))
 
 
 # --- For the rules and for the robot
@@ -185,19 +192,18 @@ func find_relay(place: Vector3) -> Dictionary:
 	return {}
 
 
-## On the floor after the line. A ball that jumps over the line arrives when it comes down.
+## The ball touches the mast, on the floor or in the air.
 func is_finished(place: Vector3) -> bool:
-	var gap: Vector3 = place - finish.place
-	var along := gap.dot(finish.way)
-	return along >= 0.0 and along <= finish.court_m and absf(gap.y) < RELAY_HEIGHT_M and absf(gap.dot(finish.way.cross(Vector3.UP))) < finish.half_m
+	var foot: Vector3 = finish.place + Vector3.DOWN * BALL_RADIUS_M
+	return Geometry3D.get_closest_point_to_segment(place, foot, foot + Vector3.UP * MAST_HEIGHT_M).distance_to(place) < TOUCH_M
 
 
-## The speed of a ball after the finish, slowed so that it stops before the edges, whichever way it goes.
+## The speed of a ball that touched the mast, slowed so that it stops near it and on the floor, whichever way it goes.
 func hold(place: Vector3, speed: Vector3, delta: float) -> Vector3:
 	var gap: Vector3 = place - finish.place
 	var right: Vector3 = finish.way.cross(Vector3.UP)
-	var side_m: float = finish.half_m - HELD_FROM_EDGE_M
-	var along := _slow(speed.dot(finish.way), gap.dot(finish.way), 0.0, finish.court_m - HELD_FROM_EDGE_M, delta)
+	var side_m := minf(HELD_M, finish.half_m - HELD_FROM_EDGE_M)
+	var along := _slow(speed.dot(finish.way), gap.dot(finish.way), -HELD_M, HELD_M, delta)
 	var aside := _slow(speed.dot(right), gap.dot(right), -side_m, side_m, delta)
 	return finish.way * along + right * aside + Vector3.UP * speed.y
 
@@ -571,6 +577,16 @@ func _build_blocks(rows: Array) -> void:
 
 
 # --- Bodies
+
+## Only what the ball touches: art/arrivee.tscn draws it.
+func _build_mast() -> void:
+	var shape := CollisionShape3D.new()
+	shape.shape = CylinderShape3D.new()
+	shape.shape.radius = MAST_RADIUS_M
+	shape.shape.height = MAST_HEIGHT_M
+	shape.position = finish.place + Vector3.UP * (MAST_HEIGHT_M / 2.0 - BALL_RADIUS_M)
+	_add_body("Mat").add_child(shape)
+
 
 func _add_body(body_name: String) -> StaticBody3D:
 	var body := StaticBody3D.new()

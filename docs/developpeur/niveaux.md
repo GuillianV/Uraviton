@@ -35,7 +35,7 @@ Mètres partout. `en` : [x, y, z], le milieu du sol. Sur la vue de dessus, `x` v
       {"nom": "depart", "en": [0, 0, 0], "role": "depart"},
       {"nom": "virage", "en": [0, 0, -30], "rayon": 9, "gauche": "mur"},
       {"nom": "arrivee", "en": [30, 0, -30], "role": "arrivee"},
-      {"en": [38, 0, -30]}
+      {"en": [42, 0, -30]}
     ]}
   ],
   "blocs": [{"pres_de": "virage", "avance": 12, "cote": 1.5, "taille": [2, 1.2, 2]}]
@@ -63,7 +63,8 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 | `trou` | `false` | `true` : pas de sol de ce point au suivant |
 
 - **Départ, relais, arrivée** : la direction est celle du chemin. Une chute ramène au dernier relais franchi, la caméra dans le sens du chemin. Le sol peut commencer avant le départ.
-- **Après l'arrivée** : au moins 8 m de sol plat, tout droit, sans trou et sans rétrécir, sinon le fichier est refusé ; 12 m conseillés. La bille y est freinée toute seule et s'arrête à 1 m du bord au plus tard. La ligne, les drapeaux et la coupe sont posés par le jeu : la coupe est juste après le dernier point.
+- **Arrivée** : le point est le pied du mât, au milieu du sol. Le mât est solide : rayon 0,25 m, 8 m de haut. La partie finit quand la bille est à moins de 0,5 m de lui, au sol ou en l'air (son centre à moins de 1,25 m du milieu du mât). Elle est alors freinée toute seule et reste à moins de 3 m du mât, en avant comme de côté. Passer à côté ne finit rien et ne freine rien.
+- **Le sol autour du mât** : plat, tout droit, sans trou et sans rétrécir, de 4 m avant à 8 m après au moins, et 4,5 m de large au moins, sinon le fichier est refusé. **12 m après sont conseillés, ou un mur au bout** : une bille passée à côté à 16 m/s va 7,0 m plus loin que le mât si le doigt la retient aussitôt (4,4 m à 12 m/s, 2,4 m à 8 m/s), et un joueur réagit plus tard. Le jeu pose le mât lui-même : n'y mettre aucun bloc.
 - **Bosse** : trois points, bas, haut, bas. Le sommet est un peu plus bas que le point, à cause de l'arrondi.
 - **Trou** : les points de ses deux bords ne tournent pas. Un tremplin est une pente juste avant. L'élan donné par la commande est prudent : dans l'exemple elle demande 9,4 et 8,9 m/s, et la bille lancée passe dès 8,6 et 7,8 m/s.
 

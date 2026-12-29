@@ -87,6 +87,8 @@ func get_floor_material() -> String:
 		if body.get_parent() is Level and body.name == "Chemin":
 			return body.get_parent().get_matter(global_position)
 		var shape: Node = body.shape_owner_get_owner(body.shape_find_owner(state.get_contact_collider_shape(contact)))
+		if not shape.has_node("Dessin"):
+			continue  # the top of the mast
 		return shape.get_node("Dessin").mesh.surface_get_material(0).resource_path.get_file().get_basename()
 	return ""
 
