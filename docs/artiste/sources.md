@@ -24,6 +24,7 @@ Comment on le sait : même nom et même numéro, et l'aperçu de chaque page, co
 | `jeu/art/matieres/{herbe,granit,quartz,bois,plastique}.jpg` | `espace/artiste/matieres.py`, dessinées par programme, sans photo |
 | `jeu/art/objets/*.glb` | `docs/artiste/modeles/objets.py`, avec Blender. Arbres : fonctions de l'utilisateur, lues dans `/ressources/kaykit/foret_ruines/`, pas copiées |
 | `jeu/art/objets/couleurs.png` | le même script : quelques cases de couleurs de `kaykit_atlas.png` (voir `arrivee.glb`) |
+| `jeu/art/accueil/*.glb` | `docs/artiste/modeles/accueil_objets.py`, avec Blender, mêmes outils et mêmes couleurs que les objets |
 | `jeu/sons/*.wav` | `espace/artiste/sons.py` |
 | `jeu/art/arrivee.glb` | `docs/artiste/modeles/arrivee.py`, avec Blender et les outils de `/ressources/kaykit`. Le fichier contient leur image de couleurs (`kaykit_atlas.png`), faite de cases des packs KayKit : CC0 d'après leur `SKILL.md`, page de licence non relue |
 | confettis, toile du drapeau, bille, ciel, soleil, choc, dessins des boutons | par programme, sans image |

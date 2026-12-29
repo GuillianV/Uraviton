@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/accueil/ile_accueil.gd" id="1"]
+[ext_resource type="PackedScene" path="res://accueil/reperes.tscn" id="2"]
+[ext_resource type="Material" path="res://art/accueil/mer.tres" id="3"]
+
+[sub_resource type="PlaneMesh" id="mer"]
+size = Vector2(6000, 6000)
+
+[node name="IleAccueil" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Reperes" parent="." instance=ExtResource("2")]
+
+[node name="Mer" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2900)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("mer")

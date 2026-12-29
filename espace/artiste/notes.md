@@ -51,3 +51,7 @@
 - 29/12/2026, M056 : feuilles et boules du menu. Tout est dans `docs/artiste/menu.md`. Vitrines `menu` et `boules` ; `menu` avec `doigt` dans une copie du jeu (`cp -r jeu` puis `vitrines`), `godot --headless`.
 - La vitrine `interface` bascule le son enregistré à chaque passage (`user://son.cfg`, commun à toutes les copies) : une icône de son différente entre deux photos vient de là.
 - Boules dans un SubViewport : laisser la caméra à 1 m et mettre les boules à l'échelle ; changer `Camera3D.size` en même temps que la vue donnait des boules énormes et coupées. Il faut presque deux fois le soleil du jeu pour retrouver le même rouge.
+- 29/12/2026, M059 : île d'accueil. Tout est dans `docs/artiste/accueil.md`. Vitrine `accueil`, avec la caméra et la feuille de `res://accueil/photo.tscn`.
+- `couleurs.png` se lit en linéaire : un UV posé entre deux cases donne le mélange des deux (constante `BETWEEN` de `accueil_objets.py`).
+- Une image lue comme un dessin, pas comme une couleur : pas de `source_color`, sinon les seuils tombent à côté. Taches trop mouchetées : lire une copie réduite (`textureLod`).
+- Un plan de mer trop petit laisse une bande sombre sous l'horizon : 6 000 m.
