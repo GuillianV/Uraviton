@@ -38,3 +38,4 @@
 - 29/12, 11:20 et 11:23 UTC, deux « accord » : NE PAS lancer les niveaux ni leur format, il n'a pas décidé. v3 = ses réglages, caméra en arrière, deux barres élargies, « bonk ». M013 et M014 annulées, M015 (bonk) donnée à l'artiste. Publier dès que M012 est rendue et vérifiée, avec le bonk s'il est prêt.
 - À la publication de la v3 : demander si la caméra et le bonk vont, et s'il veut les 3 niveaux maintenant.
 - M015 (bonk) rendue et reçue, jamais écouté : le dire à la publication. Reste M012.
+- 29/12, 11:32 UTC : deux vitesses (roles/chef.md point 5) : petite chose = mission « Retouche : ... », 60 mots, donnée dans la minute, publiée par le poste. v3 : publier dès que M012 est rendue, au plus court (bonk déjà dans la base).
