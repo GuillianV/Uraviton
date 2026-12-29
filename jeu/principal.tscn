@@ -1,40 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://regles/partie.gd" id="partie"]
 [ext_resource type="Script" path="res://bille/bille.gd" id="bille"]
 [ext_resource type="Script" path="res://bille/camera.gd" id="camera"]
-[ext_resource type="Texture2D" path="res://art/textures/grass_005_basecolor.jpg" id="herbe"]
-[ext_resource type="Texture2D" path="res://art/textures/granite_001_color.jpg" id="granit"]
-[ext_resource type="Texture2D" path="res://art/textures/wood_026_basecolor.jpg" id="bois"]
-[ext_resource type="Texture2D" path="res://art/textures/quartz_003_basecolor.jpg" id="quartz"]
-
-[sub_resource type="StandardMaterial3D" id="m_herbe"]
-albedo_texture = ExtResource("herbe")
-uv1_scale = Vector3(20, 20, 20)
-
-[sub_resource type="StandardMaterial3D" id="m_granit"]
-albedo_texture = ExtResource("granit")
-uv1_scale = Vector3(2, 2, 2)
-
-[sub_resource type="StandardMaterial3D" id="m_bois"]
-albedo_texture = ExtResource("bois")
-uv1_scale = Vector3(1, 1, 1)
-
-[sub_resource type="StandardMaterial3D" id="m_quartz"]
-albedo_texture = ExtResource("quartz")
-uv1_scale = Vector3(1, 1, 1)
-
-[sub_resource type="ProceduralSkyMaterial" id="ciel_m"]
-sky_top_color = Color(0.32, 0.55, 0.85, 1)
-sky_horizon_color = Color(0.75, 0.85, 0.93, 1)
-ground_horizon_color = Color(0.75, 0.85, 0.93, 1)
-
-[sub_resource type="Sky" id="ciel"]
-sky_material = SubResource("ciel_m")
-
-[sub_resource type="Environment" id="env"]
-background_mode = 2
-sky = SubResource("ciel")
-ambient_light_source = 3
+[ext_resource type="Resource" path="res://bille/conduite.tres" id="conduite"]
+[ext_resource type="PackedScene" path="res://terrain/terrain_essai.tscn" id="terrain"]
+[ext_resource type="Environment" path="res://art/ambiance.tres" id="ambiance"]
+[ext_resource type="PackedScene" path="res://art/soleil.tscn" id="soleil"]
+[ext_resource type="Material" path="res://art/matieres/bille.tres" id="m_bille"]
 
 [sub_resource type="PhysicsMaterial" id="rebond"]
 friction = 0.1
@@ -47,162 +20,38 @@ radius = 0.5
 radius = 0.5
 height = 1.0
 
-[sub_resource type="BoxShape3D" id="f_Sol"]
-size = Vector3(100, 1, 100)
-
-[sub_resource type="BoxMesh" id="d_Sol"]
-size = Vector3(100, 1, 100)
-material = SubResource("m_herbe")
-
-[sub_resource type="BoxShape3D" id="f_MurEst"]
-size = Vector3(1, 2.5, 100)
-
-[sub_resource type="BoxMesh" id="d_MurEst"]
-size = Vector3(1, 2.5, 100)
-material = SubResource("m_granit")
-
-[sub_resource type="BoxShape3D" id="f_MurOuest"]
-size = Vector3(1, 2.5, 100)
-
-[sub_resource type="BoxMesh" id="d_MurOuest"]
-size = Vector3(1, 2.5, 100)
-material = SubResource("m_granit")
-
-[sub_resource type="BoxShape3D" id="f_MurNord"]
-size = Vector3(100, 2.5, 1)
-
-[sub_resource type="BoxMesh" id="d_MurNord"]
-size = Vector3(100, 2.5, 1)
-material = SubResource("m_granit")
-
-[sub_resource type="BoxShape3D" id="f_MurSud"]
-size = Vector3(100, 2.5, 1)
-
-[sub_resource type="BoxMesh" id="d_MurSud"]
-size = Vector3(100, 2.5, 1)
-material = SubResource("m_granit")
-
-[sub_resource type="BoxShape3D" id="f_Rampe"]
-size = Vector3(4, 0.4, 9)
-
-[sub_resource type="BoxMesh" id="d_Rampe"]
-size = Vector3(4, 0.4, 9)
-material = SubResource("m_bois")
-
-[sub_resource type="BoxShape3D" id="f_Bloc1"]
-size = Vector3(3, 2, 3)
-
-[sub_resource type="BoxMesh" id="d_Bloc1"]
-size = Vector3(3, 2, 3)
-material = SubResource("m_quartz")
-
-[sub_resource type="BoxShape3D" id="f_Bloc2"]
-size = Vector3(3, 2, 3)
-
-[sub_resource type="BoxMesh" id="d_Bloc2"]
-size = Vector3(3, 2, 3)
-material = SubResource("m_quartz")
-
 [node name="Principal" type="Node3D"]
+script = ExtResource("partie")
 
 [node name="Monde" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
+environment = ExtResource("ambiance")
 
-[node name="Soleil" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.6428, 0.7660, 0, -0.7660, 0.6428, 0, 10, 0)
-shadow_enabled = true
+[node name="Soleil" parent="." instance=ExtResource("soleil")]
 
-[node name="Sol" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, -0.5, 0)
+[node name="Terrain" parent="." instance=ExtResource("terrain")]
 
-[node name="Forme" type="CollisionShape3D" parent="Sol"]
-shape = SubResource("f_Sol")
-
-[node name="Dessin" type="MeshInstance3D" parent="Sol"]
-mesh = SubResource("d_Sol")
-
-[node name="MurEst" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 50, 1.25, 0)
-
-[node name="Forme" type="CollisionShape3D" parent="MurEst"]
-shape = SubResource("f_MurEst")
-
-[node name="Dessin" type="MeshInstance3D" parent="MurEst"]
-mesh = SubResource("d_MurEst")
-
-[node name="MurOuest" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -50, 1.25, 0)
-
-[node name="Forme" type="CollisionShape3D" parent="MurOuest"]
-shape = SubResource("f_MurOuest")
-
-[node name="Dessin" type="MeshInstance3D" parent="MurOuest"]
-mesh = SubResource("d_MurOuest")
-
-[node name="MurNord" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 1.25, -50)
-
-[node name="Forme" type="CollisionShape3D" parent="MurNord"]
-shape = SubResource("f_MurNord")
-
-[node name="Dessin" type="MeshInstance3D" parent="MurNord"]
-mesh = SubResource("d_MurNord")
-
-[node name="MurSud" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 1.25, 50)
-
-[node name="Forme" type="CollisionShape3D" parent="MurSud"]
-shape = SubResource("f_MurSud")
-
-[node name="Dessin" type="MeshInstance3D" parent="MurSud"]
-mesh = SubResource("d_MurSud")
-
-[node name="Rampe" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9659, -0.2588, 0, 0.2588, 0.9659, 0, 0.7, -14)
-
-[node name="Forme" type="CollisionShape3D" parent="Rampe"]
-shape = SubResource("f_Rampe")
-
-[node name="Dessin" type="MeshInstance3D" parent="Rampe"]
-mesh = SubResource("d_Rampe")
-
-[node name="Bloc1" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -10, 1, -12)
-
-[node name="Forme" type="CollisionShape3D" parent="Bloc1"]
-shape = SubResource("f_Bloc1")
-
-[node name="Dessin" type="MeshInstance3D" parent="Bloc1"]
-mesh = SubResource("d_Bloc1")
-
-[node name="Bloc2" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 9, 1, -20)
-
-[node name="Forme" type="CollisionShape3D" parent="Bloc2"]
-shape = SubResource("f_Bloc2")
-
-[node name="Dessin" type="MeshInstance3D" parent="Bloc2"]
-mesh = SubResource("d_Bloc2")
-
-[node name="Bille" type="RigidBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-mass = 1.0
+[node name="Bille" type="RigidBody3D" parent="." node_paths=PackedStringArray("camera")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 15)
 physics_material_override = SubResource("rebond")
 can_sleep = false
+continuous_cd = true
 linear_damp_mode = 1
-linear_damp = 1.0
+linear_damp = 0.0
 angular_damp_mode = 1
-angular_damp = 1.0
+angular_damp = 0.0
 script = ExtResource("bille")
+settings = ExtResource("conduite")
+camera = NodePath("../Camera")
 
 [node name="Forme" type="CollisionShape3D" parent="Bille"]
 shape = SubResource("s_forme")
 
 [node name="Dessin" type="MeshInstance3D" parent="Bille"]
 mesh = SubResource("s_dessin")
-surface_material_override/0 = SubResource("m_granit")
+surface_material_override/0 = ExtResource("m_bille")
 
 [node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("ball")]
-transform = Transform3D(1, 0, 0, 0, 0.8944, 0.4472, 0, -0.4472, 0.8944, 0, 4.1, 7)
+transform = Transform3D(1, 0, 0, 0, 0.891, 0.454, 0, -0.454, 0.891, 0, 5.2, 22)
 script = ExtResource("camera")
 ball = NodePath("../Bille")
+settings = ExtResource("conduite")

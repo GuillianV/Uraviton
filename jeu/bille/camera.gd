@@ -1,18 +1,51 @@
-# The camera of the 2023 prototype: it goes behind the direction in which the ball rolls.
+# The camera stays behind the way the player sends the ball. A bounce does not turn it; a wanted U-turn turns it gently.
 extends Camera3D
 
-const SLOWEST_SPEED := 0.1
-
 @export var ball: RigidBody3D
-@export var distance := 7.0
-@export var height := 3.5
-@export var follow_speed := 3.5
+@export var settings: DrivingSettings
+
+## Where the camera looks, in radians around the vertical. The push of the finger follows it.
+var heading := 0.0
+
+var _way := 0.0
+var _turn_deg_per_s := 0.0
+var _followed := Vector3.ZERO
+
+
+func _ready() -> void:
+	fov = settings.camera_fov_deg
+	place_behind(0.0)
+
+
+func place_behind(new_heading: float) -> void:
+	heading = new_heading
+	_way = new_heading
+	_turn_deg_per_s = 0.0
+	_followed = ball.global_position
+	_place()
+	reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:
-	var velocity := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z)
-	if velocity.length() > SLOWEST_SPEED:
-		var destination := ball.global_position - velocity.normalized() * distance + Vector3.UP * height
-		global_position = global_position.lerp(destination, follow_speed * delta)
-	if global_position.distance_to(ball.global_position) > SLOWEST_SPEED:
-		look_at(ball.global_position)
+	_choose_way()
+	var limit := settings.camera_max_turn_deg_per_s
+	var wanted_deg_per_s := clampf(rad_to_deg(angle_difference(heading, _way)) * settings.camera_turn_per_s, -limit, limit)
+	_turn_deg_per_s = move_toward(_turn_deg_per_s, wanted_deg_per_s, settings.camera_turn_acceleration_deg_per_s2 * delta)
+	heading = wrapf(heading + deg_to_rad(_turn_deg_per_s) * delta, -PI, PI)
+	_followed = _followed.lerp(ball.global_position, 1.0 - exp(-delta / settings.camera_follow_s))
+	_place()
+
+
+## The camera aims at the last way the ball really went. It keeps it when the ball is slow, or thrown aside by a bounce.
+func _choose_way() -> void:
+	var rolling := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z)
+	var is_fast := rolling.length() > settings.camera_turn_from_mps
+	var is_wanted: bool = ball.aim != Vector3.ZERO and rad_to_deg(rolling.angle_to(ball.aim)) < settings.camera_ignored_bounce_deg
+	if is_fast and is_wanted and ball.since_pull_s > settings.camera_wait_after_pull_s:
+		_way = atan2(-rolling.x, -rolling.z)
+
+
+func _place() -> void:
+	var back := Vector3(0.0, settings.camera_height_m, settings.camera_distance_m).rotated(Vector3.UP, heading)
+	global_position = _followed + back
+	global_rotation = Vector3(deg_to_rad(-settings.camera_pitch_deg), heading, 0.0)

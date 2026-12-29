@@ -1,0 +1,87 @@
+# La conduite, version 1
+
+**À juger sur le téléphone** : rien ici ne dit si la conduite est agréable. Ces chiffres disent seulement ce que fait la bille.
+
+## Ce qui change pour le joueur
+- **Même principe** : le déplacement du doigt pousse, selon la caméra. Doigt immobile : aucune poussée.
+- **Poussée plus faible** : 0,07 m/s par pixel au lieu de 0,18. Avec 0,18, un geste de 100 pixels fait rouler la bille 14 m, soit un tiers du terrain de 40 m. La bonne force reste une supposition.
+- **La bille s'arrête vraiment** et ne dépasse pas 12 m/s quand on pousse.
+- **La caméra garde sa direction quand la bille rebondit.** Un demi-tour voulu la fait tourner doucement.
+- **La bille est plus bas que le milieu de l'écran** : on voit plus loin devant, et il reste de la place pour le pouce dessous.
+- **Une chute ramène au départ** en 0,65 s, comptées depuis le bord.
+
+## Mesures
+À 60 images par seconde. Un geste dure 0,2 s, les pixels sont ceux d'un écran large de 390.
+
+| Mesure | Prototype | Version 1 |
+|---|---|---|
+| Délai entre le geste et le mouvement (1 mm) | 33 ms | 17 ms |
+| Vitesse après un geste de 100 pixels | 16,3 m/s | 6,2 m/s |
+| Distance d'arrêt après ce geste | 14,2 m en 4,7 s | 4,4 m en 2,1 s |
+| Vitesse la plus haute (12 gestes de 300 pixels) | 163 m/s | 11,8 m/s |
+| Virage : 100 pixels en avant, puis 100 à droite | tourne de 55° en avançant de 2,8 m | tourne de 54° en avançant de 1,1 m |
+| Rebond de face : plus grand angle de la caméra | 180° | 0° |
+| Rebond sur un mur de biais de 15° | 135° | 0° |
+| Choc sur un mur de biais de 45° | 64° | 0° |
+| Demi-tour voulu : angle à la fin | 180° | 180° |
+| Demi-tour voulu : temps pour passer 160° | 0,2 s, en une seule image | 1,9 s, 150° par seconde au plus |
+| Trois gestes vers soi : effet du troisième | freine de 8,7 m/s | accélère de 2,4 m/s |
+
+La même chose selon les images par seconde (30 / 60 / 120) :
+
+| Mesure | Prototype | Version 1 |
+|---|---|---|
+| Vitesse après 100 pixels | 16,13 / 16,27 / 16,27 m/s | 6,09 / 6,15 / 6,17 m/s |
+| Distance d'arrêt | 14,10 / 14,23 / 14,23 m | 4,38 / 4,43 / 4,45 m |
+| Délai | 33 / 33 / 33 ms | 33 / 17 / 17 ms |
+
+Écart de vitesse entre les trois : 1,2 %. Le test échoue au-delà de 3 %. Les mêmes gestes faits deux fois donnent le même trajet, à moins de 0,01 mm.
+
+## Refaire les mesures
+```
+godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn     # aussi avec 30 et 120
+godot --headless --path jeu --fixed-fps 60 res://tests/chute.tscn        # temps de retour au départ
+godot --headless --path jeu --fixed-fps 60 res://tests/parcours.tscn     # passe par toutes les parties du terrain
+```
+Pour le prototype, avec le même banc (les lignes `ECHEC` sont normales, ce sont ses défauts) :
+```
+mkdir /tmp/proto && git archive 1a9af28 jeu | tar -x -C /tmp/proto
+cp jeu/tests/conduite.* /tmp/proto/jeu/tests/
+godot --headless --path /tmp/proto/jeu --import
+godot --headless --path /tmp/proto/jeu --fixed-fps 60 res://tests/conduite.tscn
+```
+
+## Essayer d'autres réglages
+Toutes les valeurs sont dans `jeu/bille/conduite.tres`. L'unité est dans le nom, l'explication dans `jeu/bille/reglages.gd`.
+
+Pour une seule mesure, sans changer le fichier :
+```
+godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn -- push_mps_per_pixel=0.1 max_speed_mps=15
+```
+
+| Si l'avis dit | Changer d'abord |
+|---|---|
+| trop mou, trop de gestes | `push_mps_per_pixel` plus haut |
+| trop nerveux | `push_mps_per_pixel` plus bas |
+| glisse trop, ne s'arrête pas | `drag_per_s` ou `rolling_brake_mps2` plus haut |
+| la caméra tourne trop vite ou donne le tournis | `camera_turn_per_s` et `camera_max_turn_deg_per_s` plus bas |
+| la caméra traîne dans les virages | `camera_turn_per_s` plus haut |
+| le pouce cache la bille | `camera_pitch_deg` plus haut : la bille monte dans l'écran, mais on voit moins loin |
+
+## Comment la caméra choisit
+Elle retient une direction et tourne vers elle. Cette direction devient celle de la bille seulement si :
+1. la bille va à plus de 1,5 m/s ;
+2. elle va à peu près où le doigt l'a envoyée (moins de 60° d'écart). Un rebond ne compte donc pas ;
+3. le doigt n'a pas tiré vers le joueur depuis 0,35 s. Sinon la caméra tournerait entre deux gestes et le suivant pousserait à l'envers.
+
+## Pour le robot du testeur
+`Principal/Bille.push(Vector2)` est la seule porte, celle du doigt : un déplacement en pixels d'un écran large de 390, x vers la droite, y vers le bas. `Principal/Camera.heading` donne la direction de la caméra en radians. `jeu/tests/parcours.gd` est un exemple. La physique fait 120 pas par seconde.
+
+## Pour l'artiste
+L'écran du jeu fait toujours 390 de large, et sa hauteur change avec le téléphone (`keep_width` dans `project.godot`, avant `expand`). Ainsi, le même geste compte toujours le même nombre de pixels.
+
+## Limites
+- Les délais mesurés sont ceux du jeu. Ceux de l'écran tactile et du navigateur s'y ajoutent, et ne se mesurent pas ici. Le lissage de l'image ajoute aussi jusqu'à un pas de physique (8 ms).
+- Les images par seconde ne se jugent que sur le téléphone.
+- Un mur qui dévie la bille de plus de 60° ne fait pas tourner la caméra tant que le joueur ne pousse pas dans la nouvelle direction.
+- Après un demi-tour, la bille roule vers le joueur pendant presque 2 s avant que la caméra soit derrière elle.

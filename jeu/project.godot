@@ -15,7 +15,7 @@ Journal="*res://journal/journal.gd"
 window/size/viewport_width=390
 window/size/viewport_height=844
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep_width"
 window/handheld/orientation=1
 
 [input_devices]
@@ -25,6 +25,8 @@ pointing/emulate_touch_from_mouse=true
 [physics]
 
 3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=120
+common/physics_interpolation=true
 
 [rendering]
 

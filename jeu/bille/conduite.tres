@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DrivingSettings" format=3]
+
+[ext_resource type="Script" path="res://bille/reglages.gd" id="reglages"]
+
+[resource]
+script = ExtResource("reglages")
+push_mps_per_pixel = 0.07
+max_speed_mps = 12.0
+drag_per_s = 1.0
+rolling_brake_mps2 = 0.8
+gravity_factor = 1.5
+camera_distance_m = 7.0
+camera_height_m = 4.7
+camera_pitch_deg = 27.0
+camera_fov_deg = 70.0
+camera_follow_s = 0.1
+camera_turn_per_s = 2.5
+camera_max_turn_deg_per_s = 150.0
+camera_turn_acceleration_deg_per_s2 = 500.0
+camera_turn_from_mps = 1.5
+camera_ignored_bounce_deg = 60.0
+camera_wait_after_pull_s = 0.35
+fall_depth_m = 3.0
+deaf_after_fall_s = 0.2
