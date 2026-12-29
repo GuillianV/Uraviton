@@ -34,7 +34,7 @@
 - **Premier passage rendu (M064), regardé** : `docs/artiste/vivant/vivant.mp4`. Bords pleins, herbe qui penche en vagues, brins dessinés au sol ; en roulant, 103 799 triangles au plus, comme la v7, avec 30 à 40 appels de dessin de plus au départ.
 - **Film vu par lui, 20:11 UTC : « Oui vas-y »**, pour toute l'île, avec en plus **de l'herbe au vent sur les bords du chemin, au pied des murs**. Image seulement : la bille passe à travers sans ralentir. Milieu dégagé, bille toujours visible, rien à un bord sans mur ni devant un trou. Remplace mon choix de n'en mettre aucune sur le chemin.
 - **Toute l'île rendue (M067, 21:41 UTC), regardée tous les 15 m sur les deux voies** : `docs/artiste/vivant/vivant.mp4`, `tour1.jpg` à `tour4.jpg`, `raccourci.jpg`. Remplie partout, touffes au pied des murs, milieu dégagé, aucune touffe à un bord sans mur ni devant un trou. 96 418 triangles au plus (v7 : 106 508), 117 appels de dessin (v7 : 103), 1,6 Mo. Pas mesuré : la fluidité sur un vrai téléphone ; `density` baisse l'herbe si besoin.
-- **Version 10 = cette île**, dans l'ordre : rangée dans le jeu sans la brancher (artiste, M071) ; branchée, et la bille qui s'enfonce dans les parois corrigée (développeur) ; testeur ; mes contrôles ; publiée. Une retouche de la v9 peut sortir entre-temps sans l'emporter. Rien d'autre dans la v10.
+- **Validée par lui, 21:57 UTC** ; rangée dans le jeu (M071) ; elle part dans la version 10.
 - Ordre de l'artiste : île d'accueil (M059, elle seule retient le menu), essai de cuisson (M060), île fournie.
 
 ## Version 8, publiée le 29/12 à 20:18 UTC : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
@@ -77,6 +77,19 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 - La vraie largeur du téléphone sera notée, pour ne plus supposer.
 - **Conduite contrôlée** (M070, `docs/testeur/v9.md`) : rien n'empêche de publier. 0 mur traversé sur 55 116 tirs, 384 parties du robot finies sur 384, ses grands vols passent. **À surveiller** : la planche, 12 chutes sur 60 passages pour le robot habitué contre 3 sur 51 en v8 ; lui y est tombé une fois en v8. Le tracé ne bouge pas : il ne s'en plaint pas.
 
+## Version 10 : l'île vivante et ses demandes sur la v9 (29/12, 21:57 UTC)
+Île vivante validée ; « Le reste me paraît plutôt bien ». Record 18,12 s. L'accélération n'est pas critiquée : on n'y touche plus.
+1. **Île vivante branchée et écran de chargement** (M074, développeur ; écran de l'artiste M075). « On clique sur Jouer mais il se passe rien. »
+2. **Sable jaune et terre brune refaits**, raccords irréguliers avec l'herbe (M072, artiste). « Tout simplement pas jolies ». Avant/après à lui montrer dès que possible. Le jaune annonce toujours le raccourci.
+3. **Caméra** (M076, développeur ; mesure par le testeur, M073) : deux fois plus prompte dans les virages, et un geste garde la direction demandée pendant qu'elle tourne. Rouverte par lui, pour cela seulement : force, vitesse, freinage, rebond ne bougent pas.
+4. **Carte d'îlot** (M077, développeur ; carte de l'artiste M075) : elle monte quand la bille s'arrête une demi-seconde, la bille reste poussable. Essayée à deux îlots, un seul dans le jeu.
+5. **Le mot « boule »** ne lui plaît pas : il en choisit un autre. D'ici là, écrit à un seul endroit.
+- **Ordre** : 1 et 2 sortent dès qu'ils sont prêts ; 3 et 4 avec s'ils le sont aussi, sinon en v11 (permis par lui).
+- **Vu dans sa partie** : 59 à 60 images par seconde ; 34, 32 et 35 sur les dix secondes où il revient sur l'île, jamais quand il recommence. **Déduit** : l'image se fige quelques secondes, sans doute le niveau reconstruit. Trois chutes à trois endroits, vers (4 ; -125), (5 ; -130) et (13 ; -234), aucune au bord du vide ; il ne s'en plaint pas.
+- **Repoussé** (*mon choix*, il ne s'en est jamais plaint) : la bille qui s'enfonce dans la paroi d'un trou.
+
+**Après la v10 : les hauts faits.** Proposition : un petit arbre par îlot pour les siens, le grand arbre pour les généraux. D'abord une planche de l'artiste, avec deux îlots et 30 hauts faits ou plus ; rien à coder avant son accord. **Plus tard, à sa demande** : optimisation et shaders.
+
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
 - **Aucun piège** : partout où la bille peut se poser, on revient au chemin avec des gestes, ou bien c'est une chute. Aucun creux fermé.
@@ -88,7 +101,9 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 | Fichier | Qui | Ce qu'il offre |
 |---|---|---|
 | `res://interface/ecran_jeu.tscn` | artiste | `show_time(time_s: float)`, en plus de l'existant |
-| `res://interface/resultat.tscn` | artiste | `show_result(time_s: float)`, `close()`, signal `restart_pressed` |
+| `res://interface/chargement.tscn` | artiste | `open(title: String)`, `close()` |
+| `res://interface/carte_niveau.tscn` | artiste | `show_level(name, times)`, `close()`, signal `play_pressed` |
+| `res://art/ile_vivante.tscn` | artiste | remplace `ile.tscn` en v10 ; `density`, `bake_ground(level)` |
 | `res://art/arrivee.tscn` | artiste | le mât : pied à l'origine, rayon 0,25 m, 8 m de haut ; `celebrate()` ; le contact est fait par le développeur |
 | `res://art/ile.tscn` | artiste | l'île et son décor, autour du chemin, mêmes coordonnées que le niveau ; chargé s'il existe ; aucun contact |
 | `jeu/niveaux/tutoriel.*` | niveaux | le parcours, au format de `docs/developpeur/niveaux.md` |
@@ -104,8 +119,9 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 | images du nouveau style, 13:34 UTC | « Le green me plait, le goudron bof et le parquet j'aime pas » ; pas de barrières de chantier, ni drapeaux d'arrivée, ni coupe ; un mât à toucher « comme dans Mario » ; des plateformes « incrustées dans une petite île décorée » | l'herbe reste ; sols naturels et mât en v4, île en v7 |
 | v7, pas encore d'avis écrit | une partie, 39,1 s, une chute, 58 à 59 images par seconde | l'île passe sur son téléphone ; la marge n'est pas connue |
 | v8 | « Il manque un peu d'acceleration […] depuis l'ile, je ne peux pas envoyer ma boule sur le niveau que je veux » ; 28,4 et 30,8 s, une chute, 58 à 60 images par seconde, deux creux à 54 et 47 | les deux demandes font la v9 |
+| v9 | « Le reste me paraît plutôt bien » ; sable et terre « pas jolies », caméra lente dans les virages, rien au clic sur « Jouer », feuille qui bloque la bille | 18,12 s, son record ; téléphone large de 360, noté ; tout part en v10 |
 
-**La conduite, la caméra et le rebond ne bougent plus sans sa demande** (rouverte par lui après la v8, pour l'accélération seulement).
+**La conduite, la caméra et le rebond ne bougent plus sans sa demande** (rouverte par lui après la v8, pour l'accélération ; après la v9, pour la caméra dans les virages).
 Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en quittant la rampe par la droite, vers l'herbe d'en face. **Supposé** : il cherche un raccourci en sautant. D'où le raccourci du tutoriel.
 
 Vu dans sa partie de la v4 (222 s, 58 à 60 images par seconde) : trois arrivées, 45,4 s, 40,2 s, 27,1 s, toujours par le raccourci jaune, sans y tomber ; une chute, au bord du vide. La troisième fois, 102 gestes, près de 4 par seconde, et plus de 14 m/s 59 % du temps. **Déduit** : le tutoriel se finit sans aide pour lui, et le robot « habitué » (44 à 50 s) est bien plus lent que lui. **Supposé** : le plafond qu'il demande vise ces gestes enchaînés, qui s'ajoutent ; s'il voulait dire la vitesse, il le dira en essayant. Il n'a jamais pris le détour : cette partie ne le juge pas.
