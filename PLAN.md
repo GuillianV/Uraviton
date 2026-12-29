@@ -35,8 +35,10 @@
 - **Film vu par lui, 20:11 UTC : « Oui vas-y »**, pour toute l'île, avec en plus **de l'herbe au vent sur les bords du chemin, au pied des murs**. Image seulement : la bille passe à travers sans ralentir. Milieu dégagé, bille toujours visible, rien à un bord sans mur ni devant un trou. Remplace mon choix de n'en mettre aucune sur le chemin.
 - Ordre de l'artiste : île d'accueil (M059, elle seule retient le menu), essai de cuisson (M060), île fournie.
 
-## Version 8 : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
-Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avant ; la v8 se publie dès qu'elle est prête, sans attendre son avis sur la v7** (17:01 UTC : « Même si je confirme pas la v7 envoie la v8 »). L'île d'accueil reprend le style de l'île de la v7. Un avis sur la v7 entre-temps : pris dans la v8 si c'est court, sinon dans la suivante. Rien du menu n'est branché dans `principal.tscn` avant la v7 publiée.
+## Version 8, publiée le 29/12 à 20:18 UTC : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
+Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avant ; la v8 se publie dès qu'elle est prête, sans attendre son avis sur la v7** (17:01 UTC : « Même si je confirme pas la v7 envoie la v8 »). L'île d'accueil reprend le style de l'île de la v7. Un avis sur la v7 entre-temps : pris dans la v8 si c'est court, sinon dans la suivante. 
+- **Mesuré avant de publier** (`docs/testeur/menu.md`) : tour complet sur le vrai niveau, jamais bloqué, conduite de la v7 avec ses propres gestes. Chargement pareil (14,7 puis 14,9 s ici) ; première poussée plus tardive, à cause des deux appuis du menu (2,7 s de plus ici avec une image réduite, davantage sans). Pas vérifié : vrai téléphone, Safari, fluidité de l'île d'accueil.
+- **Prochaine version** : la grande île vivante (M067), une fois branchée et essayée.
 - **Un seul niveau**, un seul îlot, l'île à deux étapes : premier jour ; après une première arrivée (atelier construit, arbre qui a pris).
 - « Jouer » : la boule roule 1 à 2 s jusqu'à l'îlot (un appui pour passer), la feuille monte (record, trois meilleurs temps), « Jouer ». Fin : écran 6 bis ; l'écran 6 est prêt pour un deuxième niveau.
 - **Tout reste sur le téléphone** : temps, boule choisie, succès, noms déjà touchés. Seul le look des boules change. La roue n'ouvre que le son, coupé ou non.
