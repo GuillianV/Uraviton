@@ -81,3 +81,4 @@
 - M033 rendue (14:56 UTC) : physique égale partout dès 15 images par seconde ; tranché dans PLAN.md (part de la largeur gardée). 0,73 contre 0,66 : l'essai navigateur d'ici, pas le jeu ; ne plus comparer de vitesses au navigateur. Pour le développeur après la v4 : chrono en temps réel quand le téléphone rame.
 - Clôtures du trou jaune reçues (40f6229), M035 et M034 pas encore rendues.
 - M034 rendue (14:59 UTC), regardée moi-même avec les clôtures : le vide du trou jaune se lit dès le choix. decor.py « DECOR BON », verifier passe sur fb984b5. M036 donnée au juge (second et dernier passage). S'il dit prêt : navigateur, puis publier aussitôt.
+- M035 rendue (15:02 UTC), 17060cb = état à publier. Reste M036.
