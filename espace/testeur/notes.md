@@ -33,5 +33,5 @@ M032 : tracé final 34bc55c mesuré, rien n'empêche de publier. Page et images 
 - `enfermee.gd` remplace la caméra par `Eye` : si `bille.gd` demande une nouvelle fonction à la caméra, l'ajouter à `Eye`. Sinon chaque poussée échoue et la recherche ne vaut rien (arrivé en version 3 avec `get_push_heading`). Vérifier avec un puits de quatre blocs.
 - Débutant au raccourci : 9,2 puis 12,2 chutes par partie, mêmes graines, même tracé, seul le jeu avait changé (mât). Avant d'accuser le robot ou le niveau, rejouer l'ancien robot dans le jeu d'aujourd'hui et comparer les chutes graine par graine.
 - Un robot qui tombe toujours au même endroit : regarder d'abord s'il prend l'élan ou freine comme un humain, avant d'accuser le niveau.
-- `saute_seule` sonne aussi quand la bille frotte un mur : `_walls` est vide sur un niveau (il lit `Terrain/Murs`), donc `_is_near_wall` ne l'écarte pas. Les 7 de M032 étaient toutes cela. Avant de la rendre comme un défaut, chercher la distance au mur.
+- `saute_seule` sonne aussi quand la bille frotte un mur : sur un niveau, `_walls` ne contient que les blocs, pas les murs (`Terrain/Murs` n'existe pas), donc `_is_near_wall` ne l'écarte pas. Les 7 de M032 étaient toutes cela. Avant de la rendre comme un défaut, chercher la distance au mur.
 - Au plus 8 pas de physique par image : pas moins de 15 images par seconde avec `--fixed-fps`.
