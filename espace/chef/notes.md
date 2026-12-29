@@ -10,3 +10,6 @@
 - M003 au testeur : pannes seulement. Ensuite corriger ce qui bloque, puis publier la v1. Pas d'autre ajout.
 - 29/12, mot de l'utilisateur (accord) : les parties sont enregistrées (doigt, bille, caméra), moments marqués et mots écrits. Après la v1 : `python -m outils.rejeu liste`, puis `voir`. Bille = RigidBody3D dans le groupe « bille ». Bandes noires en 390x760 à corriger avant de publier.
 - M004 au développeur : bandes noires, groupe « bille ». Publier quand M003 et M004 sont rendues, en regardant moi-même 390x700 et 390x760.
+- M004 rendue, cinq tailles regardées moi-même (`sh espace/developpeur/tailles.sh SORTIE.png`) : aucune bande, bille et chemin visibles partout. Reste M003, puis publier.
+- Pour la v2, à dire à l'artiste : écran toujours large de 390, hauteur variable ; `regarder.py` cherche « viewport_height=844 » qui n'existe plus, à corriger comme `tailles.sh`.
+- Limite connue : téléphone couché, des bandes restent (règle 5 : tenu debout, on ne corrige pas).
