@@ -68,12 +68,14 @@ func _show(scene: Node) -> void:
 
 func _open_from_home() -> Node:
 	var home := get_tree().current_scene
-	while not home._loader.is_ready or not home.is_still():
+	while not home.loader.is_ready or not home.is_still():
 		await get_tree().process_frame
 	_tap(home.get_node("AccueilBoutons/Jouer"))
 	await _wait(360)
 	_tap(home.get_node("FeuilleNiveau/Papier/Principal"))
 	await _wait(2)
+	while get_tree().root.has_node(LoadingPassage.NAME):
+		await get_tree().process_frame
 	return get_tree().current_scene
 
 

@@ -57,6 +57,8 @@ Avec un succès au plus par partie, et une mémoire neuve au début de chaque se
 | version 7, image 3D réduite à 0,2, 5 essais | 12,9 Mo | 13,2 s (12,4 à 15,7) | 15,1 s (13,9 à 18,2) |
 | avec le menu île, image réduite pareil, 5 essais | 13,2 Mo | 12,1 s (10,7 à 13,4) | 17,8 s (16,6 à 20,0) |
 
+Version 10 (île vivante, écran de chargement) contre version 9, image entière, 4 essais, serveur chargé (8 à 12) : jeu prêt 13,4 s (12,2), niveau en place 25,9 s (19,1), première poussée 38,0 s (23,6). Sans carte graphique, l'île vivante se dessine plus lentement et l'écran reste environ 2 s après la première image du niveau (0,05 s sans dessin 3D) : à juger sur son téléphone, avec `density` à baisser au besoin.
+
 - **Charger n'est pas plus long** : l'écart est plus petit que le hasard.
 - **Pousser vient plus tard**, même en touchant sans attendre : il y a les deux « Jouer », le trajet passé, et la fin de la construction du niveau. 2,7 s de plus à image réduite, 10,9 s à image entière.
 - **Ce ne sont pas les temps de son téléphone** : pas de carte graphique ici, et un serveur chargé. À image entière le jeu tourne à quelques images par seconde et le menu passe au ralenti. *Supposé* : son téléphone, à 59 images par seconde, est plus proche de l'image réduite.

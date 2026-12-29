@@ -22,13 +22,14 @@ static var _is_phone_noted := false  # once for each opening of the game, not at
 
 ## What is kept on the phone. Give it before adding this scene, or else it is read here.
 var memory: GameMemory
+## With the level of the game that has just been left, or else a new one is made here. Before adding this scene too.
+var loader: GameLoader
 ## The place whose sheet is open, or on its way. Empty on the island.
 var place := ""
 
 var _island: Node3D
 var _places: HomePlaces
 var _islet := ""  # the one of the chosen level
-var _loader: GameLoader
 var _sheet: Sheet  # null while the ball still rolls to it
 var _from_view := {}  # where the camera was when it began to move
 var _since_s := 0.0  # it began to move
@@ -81,8 +82,8 @@ func _process(delta: float) -> void:
 	_frames += 1
 	if not _is_phone_noted and _frames >= FRAMES_BEFORE_LOADING:  # the page has given its size to the window
 		_note_phone()
-	if not _loader.is_ready and _frames > FRAMES_BEFORE_LOADING and is_still():
-		_loader.do_step()
+	if not loader.is_ready and _frames > FRAMES_BEFORE_LOADING and is_still():
+		loader.do_step()
 
 
 ## The site only takes the names it knows: x is the scale (pixels of the screen in one of the game), y the density (pixels of the screen in one of the phone).
@@ -200,9 +201,9 @@ func _arrive(islet: String) -> void:
 
 
 func _choose_islet(islet: String) -> void:
-	if islet != _islet:
-		_islet = islet
-		_loader = GameLoader.new(LEVELS[islet].path)
+	_islet = islet
+	if not loader or loader.level_path != LEVELS[islet].path:
+		loader = GameLoader.new(LEVELS[islet].path)
 
 
 func _skip() -> void:
@@ -239,9 +240,13 @@ func _show_ball(id: String) -> void:
 	_island.show_balls(memory.balls, id)
 
 
-## The game takes the place of this scene.
+## The game takes the place of this scene. The loading screen only when there is something to wait for: the level, or its first picture.
 func _open_level() -> void:
-	SceneSwap.replace(self, _loader.take_game(memory))
+	var make := loader.take_game.bind(memory)
+	if loader.was_shown:
+		SceneSwap.replace(self, make.call())
+	else:
+		LoadingPassage.cross(self, LEVELS[_islet].name, loader, make)
 
 
 # --- The camera

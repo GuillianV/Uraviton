@@ -29,6 +29,8 @@ M068 (version 9) : poussée 0,0162, visée de la caméra 0,0758. Une fois par ou
 
 M069 (version 9) : pont de l'accueil ouvert au doigt, îlot touché = boule envoyée, niveaux par îlot (`LEVELS`). Tout est dans `docs/developpeur/accueil.md`. Tests : `envoi.tscn` (gestes sur la boule seule) et `accueil.tscn`. Au navigateur : `navigateur_accueil`, parties `envoi` et `lieux`.
 
+M074 (version 10) : île vivante branchée, `regles/passage.gd` (écran de chargement), `GameLoader` voyage entre l'île et la partie avec le niveau. Tout est dans `docs/developpeur/accueil.md`. Chrono au navigateur : `chrono_echanges` (y mettre une copie de `jeu/` d'avant le changement). `navigateur_partie` coupe le dessin 3D pendant les poussées, sinon trop peu d'images ici ; son niveau court doit avoir quatre matières, `bake_ground` y pose l'image du vrai chemin.
+
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.

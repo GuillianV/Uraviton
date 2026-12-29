@@ -45,7 +45,7 @@ func _process(_delta: float) -> void:
 		for tile in scene.get_node("FeuilleAtelier/Papier/Boules").get_children():
 			var at: Vector2 = tile.get_global_rect().get_center()
 			state.zones["boule_" + tile.id] = [at.x, at.y, tile.is_visible_in_tree()]
-		state.merge({"lieu": scene.place, "feuille": scene._sheet != null, "calme": scene.is_still(), "pret": scene._loader.is_ready, "etape": scene.memory.stage,
+		state.merge({"lieu": scene.place, "feuille": scene._sheet != null, "calme": scene.is_still(), "pret": scene.loader.is_ready, "etape": scene.memory.stage,
 			"boule": scene.memory.ball_id, "boules": scene.memory.balls, "succes": scene.memory.feats, "temps": scene.memory.best_times(1).map(func(kept: Dictionary) -> float: return kept.time_s)})
 	else:
 		var ball: RigidBody3D = scene.get_node("Bille")

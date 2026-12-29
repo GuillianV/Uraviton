@@ -59,6 +59,9 @@ var _steps: Array[Callable] = []  # what is left to build
 
 func _ready() -> void:
 	_find_lawn()
+	for part in get_children():
+		if part.has_method("bake_ground"):
+			part.bake_ground(self)
 
 
 ## Never null. A level with problems is not built.

@@ -1,4 +1,4 @@
-# Exports a copy of the game that the page can watch (sondes/page.gd), and serves it. For navigateur_accueil.py and navigateur_partie.py.
+# Exports a copy of the game that the page can watch (sondes/page.gd), and serves it. For navigateur_accueil.py, navigateur_partie.py and chrono_echanges.py.
 # Side effects: a temporary folder, a local server, both gone at the end.
 import contextlib
 import functools
@@ -16,12 +16,12 @@ PROBE = Path("espace/developpeur/sondes/page.gd")
 
 
 @contextlib.contextmanager
-def serve_copy(*, scale: float, level: dict | None = None) -> Iterator[str]:
-    """scale: without a graphics card, a coarser 3D picture. level: takes the place of the first level. Gives the address of the game."""
+def serve_copy(*, scale: float, level: dict | None = None, game_dir: Path = tool.GAME_DIR) -> Iterator[str]:
+    """scale: without a graphics card, a coarser 3D picture. level: takes the place of the first level. game_dir: another version of the game. Gives the address of the game."""
     with tempfile.TemporaryDirectory() as temporary:
         copy, web = Path(temporary) / "jeu", Path(temporary) / "web"
         web.mkdir()
-        shutil.copytree(tool.GAME_DIR, copy)
+        shutil.copytree(game_dir, copy)
         shutil.copy(PROBE, copy)
         if level:
             (copy / "niveaux" / "tutoriel.json").write_text(json.dumps(level))

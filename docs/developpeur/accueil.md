@@ -36,7 +36,31 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 - **Un doigt qui glisse** de 24 pixels ou plus pousse la boule, même s'il part d'un lieu. Elle reste sur l'herbe et sur le pont, jamais à l'eau, dans un lieu ni cachée derrière.
 - **Envoyée au doigt sur l'îlot** : au bout du pont, elle va seule au pied du mât et la feuille monte. Le niveau ne se lance pas seul. « Retour » la remet sur le rond, feuille fermée.
 - **« Jouer », ou un appui sur l'îlot** : la boule roule de 1,2 à 1,9 s jusqu'au mât, puis la feuille monte. Un appui pendant qu'elle roule : tout finit en 0,4 s.
-- **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait d'un coup, et l'image s'arrête pendant ce temps.
+- **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait derrière l'écran de chargement.
+
+## L'écran de chargement (M074)
+`jeu/regles/passage.gd` (`LoadingPassage`) le montre et le retire. L'image est `jeu/interface/chargement.tscn`, à l'artiste :
+- `open(title)` est appelée une fois, juste après l'ajout : l'écran doit être entier dès cette image, sans entrée progressive.
+- `close()` : la scène s'efface comme elle veut puis **se libère elle-même** (`queue_free`). Le doigt marche déjà dans le niveau pendant ce temps.
+- Pendant le chargement, une image peut durer longtemps : une animation y saute.
+
+Quand : au premier « Jouer » de chaque ouverture du jeu. Il vient à l'image qui suit l'appui, reste pendant la fin de la construction et la première image du niveau, et part après deux images de suite de moins de 50 ms, ou au bout de 1 s si le téléphone reste lent. Le jeu n'entend aucun doigt pendant ce temps.
+
+**Le niveau n'est construit qu'une fois.** `GameLoader` passe de l'île à la partie et revient avec le niveau et les scènes. Au retour et aux « Jouer » suivants, plus rien n'est à attendre : l'échange est direct, sans écran, pour ne pas faire d'éclair.
+
+Mesures du 29/12, 3 essais, au milieu, en ms après l'appui, sans dessin 3D (`python -m espace.developpeur.chrono_echanges essais=3 sans_3d=1 DOSSIER_AVANT jeu`) :
+
+| | Avant (version 9) | Après, île vivante |
+|---|---|---|
+| « Jouer », niveau prêt : première réponse | 245 | 39 |
+| même appui : niveau visible | 245 | 1 028 (l'herbe se sème, derrière l'écran) |
+| « Jouer » sans attendre : première réponse | 545 | 42 |
+| même appui : niveau visible | 545 | 1 344 |
+| Retour : île visible | 244 | 168 |
+| Retour : niveau prêt derrière elle | 1 788 | 168 |
+| « Jouer » encore : niveau visible | 308 | 22 |
+
+Ce ne sont pas les temps d'un téléphone : ils comparent deux versions sur ce serveur. Morceau par morceau, sans navigateur (`espace/developpeur/sondes/morceaux.gd`) : construire le niveau 600 ms, le mettre dans l'arbre la première fois 330 ms, la fois suivante 3 ms.
 
 ## Ce qui est branché (M061)
 1. Le jeu s'ouvre sur l'accueil (`run/main_scene`). Il crée la seule `GameMemory` et la donne à la partie, avec le niveau déjà construit ; la partie met la boule choisie.

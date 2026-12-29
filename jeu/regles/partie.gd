@@ -6,7 +6,6 @@ const TEST_GROUND := 0
 const FIRST_LEVEL := "res://niveaux/tutoriel.json"
 const FINISH := preload("res://art/arrivee.tscn")
 const PANEL := preload("res://interface/panneau.tscn")
-const HOME := "res://accueil/accueil.tscn"  # loaded when it is needed: it holds this script
 
 ## A level that takes the place of the test ground, see docs/developpeur/niveaux.md.
 ## Empty: the first level when the game is launched, the test ground when a test or the robot holds this scene.
@@ -19,6 +18,8 @@ var memory: GameMemory
 
 ## Give one that is already built before adding this scene, or let level_path open it.
 var level: Level
+## The one that built it: takes it back to the home island.
+var loader: GameLoader
 var player_settings: PlayerSettings  # only with the panel
 
 @onready var _ball: RigidBody3D = $Bille
@@ -131,9 +132,11 @@ func _end() -> void:
 
 ## The home island takes the place of this game.
 func _open_home() -> void:
-	var home: Node3D = load(HOME).instantiate()
-	home.memory = memory
-	SceneSwap.replace(self, home)
+	if not loader:
+		loader = GameLoader.new(level_path)
+	if level:
+		remove_child(level)
+	SceneSwap.replace(self, loader.take_home(memory, level))
 
 
 func _go_back() -> void:

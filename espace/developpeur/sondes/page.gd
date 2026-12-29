@@ -1,4 +1,5 @@
 # Added as an autoload to a copy of the game by navigateur_accueil.py and navigateur_partie.py: the page can read window.accueil, the scene that is shown and where to touch it.
+# window.images: one line for each picture. window.au_mat: the ball is put on the mast.
 # ?1 : the memory already has balls and times when the game opens. Otherwise the game is exactly as published.
 extends Node
 
@@ -12,6 +13,7 @@ const GAME_BUTTONS := {"son": "EcranJeu/Son", "recommencer": "EcranJeu/Recommenc
 
 
 func _enter_tree() -> void:
+	RenderingServer.frame_post_draw.connect(_note_picture)
 	if JavaScriptBridge.eval("location.search") != "?1":
 		return
 	var memory := GameMemory.new()
@@ -31,7 +33,7 @@ func _process(_delta: float) -> void:
 	if scene is Home:
 		var ball: Vector3 = scene.get_node("Boule").global_position
 		told.merge({
-			"place": scene.place, "is_still": scene.is_still(), "is_ready": scene._loader.is_ready, "has_sheet": scene._sheet != null, "ball": [ball.x, ball.z], "way_s": scene._way_s,
+			"place": scene.place, "is_still": scene.is_still(), "is_ready": scene.get("loader" if "loader" in scene else "_loader").is_ready, "has_sheet": scene._sheet != null, "ball": [ball.x, ball.z], "way_s": scene._way_s,
 			"ball_id": scene.memory.ball_id, "balls": scene.memory.balls, "times": scene.memory.best_times(1).map(func(kept: Dictionary) -> float: return kept.time_s),
 			"stage": scene.memory.stage, "look": _find_look(scene.get_node("Boule").material_override), "sound_off": scene.get_node("AccueilBoutons/Son").is_off,
 		})
@@ -47,7 +49,18 @@ func _process(_delta: float) -> void:
 	var buttons := HOME_BUTTONS if scene is Home else GAME_BUTTONS
 	for name: String in buttons:
 		_tell_zone(told.zones, name, scene.get_node(buttons[name]).get_global_rect().get_center())
+	told.is_loading = get_tree().root.has_node("Chargement")
+	if scene is not Home and JavaScriptBridge.eval("!!window.au_mat"):  # the return is timed without playing the whole level
+		scene.get_node("Bille").go_to(scene.level.finish.place)
 	JavaScriptBridge.eval("window.accueil = %s" % JSON.stringify(told), true)
+
+
+## Once it is drawn.
+func _note_picture() -> void:
+	var scene := get_tree().current_scene
+	if scene:
+		var is_ready: bool = scene is Home and scene.get("loader" if "loader" in scene else "_loader").is_ready
+		JavaScriptBridge.eval("(window.images ??= []).push([performance.now(), %s, %s, %s])" % [scene is Home, is_ready, get_tree().root.has_node("Chargement")], true)
 
 
 func _tell_zone(zones: Dictionary, name: String, at: Vector2) -> void:

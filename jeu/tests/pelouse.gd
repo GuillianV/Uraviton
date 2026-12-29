@@ -41,7 +41,7 @@ func _ready() -> void:
 	await _open(INF)
 	_check("sans île, aucune pelouse", _game.level._lawn == null)
 	await _check_over_wall(30.0, -FALL_M)
-	var island: Node = load("res://art/ile.tscn").instantiate()
+	var island: Node = load("res://art/ile_vivante.tscn").instantiate()
 	var level := Level.new()
 	level.add_child(island)
 	add_child(level)

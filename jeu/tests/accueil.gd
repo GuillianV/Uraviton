@@ -295,7 +295,7 @@ func _check_level(is_skipped: bool) -> void:
 	var sheet: Sheet = _home.get_node("FeuilleNiveau")
 	if not is_skipped:
 		await _wait(1.0)  # the level is built meanwhile
-		_check("le niveau est prêt derrière l'accueil", _home._loader.is_ready)
+		_check("le niveau est prêt derrière l'accueil", _home.loader.is_ready)
 	await _tap(_home.get_node("AccueilBoutons/Jouer").get_global_rect().get_center())
 	var way_s := _home._way_s
 	_check("%s : la boule roule 1 à 2 s (%.1f)" % [title, way_s], way_s >= 1.0 and way_s <= 2.0)
@@ -314,6 +314,8 @@ func _check_level(is_skipped: bool) -> void:
 		await _wait(_home._way_s + 0.1)
 	await _tap(sheet.get_node("Papier/Principal").get_global_rect().get_center())
 	await _wait(0.1)
+	while get_tree().root.has_node(LoadingPassage.NAME):
+		await get_tree().process_frame
 	_check("%s : l'accueil est parti" % title, not is_instance_valid(_home))
 	var game := get_child(get_child_count() - 1)
 	var ball: RigidBody3D = game.get_node("Bille")

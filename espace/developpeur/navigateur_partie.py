@@ -1,6 +1,6 @@
-# Plays a whole first visit in a phone browser with real touches, at three sizes: the island, the level, a fall, the mast, once more in one tap, back to the island,
+# Plays a whole first visit in a phone browser with real touches, at two sizes: the island, the level, a fall, the mast, once more in one tap, back to the island,
 # another ball, the level with it; then the page is closed and opened again, and everything must still be there.
-# On a copy of the game that the page can watch (copie_page.py), whose first level is short and straight, so that slides are enough; with "vrai", only opens the real first level from the island.
+# On a copy of the game that the page can watch (copie_page.py), whose first level is the first straight line of the real one, on its island, so that slides are enough; with "vrai", only opens the real first level from the island.
 # Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_partie DOSSIER [vrai]
 import sys
 import time
@@ -13,16 +13,19 @@ from playwright.sync_api import Page, sync_playwright
 from espace.developpeur.copie_page import serve_copy
 from outils import jeu as tool
 
-SIZES = [(390, 844), (390, 665), (360, 640)]
+SIZES = [(390, 844), (360, 614)]
 WAIT_MS = 30_000
 PLAY_S = 90
 KEEP_MS = 5000  # the browser writes its files a little after the game: navigateur_memoire.py looks at a page closed at once
-LEVEL = {"nom": "essai droit", "numero": 1, "chemins": [{"nom": "principal", "points": [
-    {"en": [0, 0, 6], "largeur": 5, "matiere": "herbe"},
-    {"nom": "depart", "en": [0, 0, 0], "role": "depart"},
-    {"nom": "relais", "en": [0, 0, -5], "role": "relais"},
-    {"nom": "arrivee", "en": [0, 0, -12], "role": "arrivee"},
-    {"en": [0, 0, -20]},
+LEVEL = {"nom": "essai droit", "numero": 1, "decor": "res://art/ile_vivante.tscn", "chemins": [{"nom": "principal", "points": [
+    {"en": [0, 0, 16], "largeur": 10, "matiere": "herbe"},
+    {"nom": "depart", "en": [0, 0, 10], "role": "depart"},
+    {"nom": "relais", "en": [0, 0, 4], "role": "relais"},
+    {"nom": "arrivee", "en": [0, 0, -6], "role": "arrivee"},
+    {"en": [0, 0, -14], "matiere": "bois"},  # the island draws a path of four matters
+    {"en": [0, 0, -17], "matiere": "quartz"},
+    {"en": [0, 0, -20], "matiere": "plastique"},
+    {"en": [0, 0, -23]},
 ]}]}
 
 
@@ -87,16 +90,23 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
             wait("accueil.has_sheet && accueil.is_still")
             page.wait_for_timeout(300)
             tap("ilot_jouer")
+            if begun == 1:
+                wait("accueil.is_loading")
             wait_count("debut", begun)
-            wait("!accueil.is_home")
+            wait("!accueil.is_home && !accueil.is_loading")
+
+        def draw_3d(is_drawn: bool) -> None:
+            page.evaluate(f"window.sans_3d = {'false' if is_drawn else 'true'}")
 
         def reach_mast(number: int) -> None:
+            draw_3d(False)  # without a graphics card, too few pictures to push
             limit_s = time.monotonic() + PLAY_S
             while count("reussite") < number and time.monotonic() < limit_s:
                 slide((width / 2, height * 0.75), (width / 2, height * 0.45))
                 page.wait_for_timeout(100)
             wait_count("reussite", number)
             wait("accueil.has_sheet")
+            draw_3d(True)
             page.wait_for_timeout(1500)  # the sheet hears nothing at first
 
         try:
@@ -117,9 +127,12 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
             tap("son")
             wait("!accueil.is_mute")
             check(not read("sound_off"), "l'icône du niveau suit")
-            while count("chute") < 1:
-                slide((width * 0.3, height * 0.6), (width * 0.8, height * 0.6))
-                page.wait_for_timeout(100)
+            draw_3d(False)
+            limit_s = time.monotonic() + PLAY_S
+            while count("chute") < 1 and time.monotonic() < limit_s:
+                slide((width * 0.1, height * 0.6), (width * 0.9, height * 0.6))
+                page.wait_for_timeout(50)
+            check(count("chute") >= 1, "une chute sur la pelouse")
             reach_mast(1)
             check(read("note") == ["Ton premier temps"], "fin : « Ton premier temps »")
             first_s = read("time_s")
