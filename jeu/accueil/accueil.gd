@@ -1,16 +1,18 @@
-# The home island: a tap on a place brings the camera and its sheet, a finger that slides rolls the ball, « Jouer » sends the ball to the islet and then opens the level.
+# The home island: a tap on a place brings the camera and its sheet, a finger that slides rolls the ball. The ball that reaches an islet opens the sheet of its level: pushed there, or sent by « Jouer » or by a tap on the islet.
 # The places come from the island (reperes.gd), the sheets and the buttons from interface/. How to use it: docs/developpeur/accueil.md.
 class_name Home
 extends Node3D
 
 const ISLAND := preload("res://art/accueil/ile_accueil.tscn")
-const LEVEL := 1
-const LEVEL_NAME := "Le jardin"
+## By islet (HomePlaces.ISLETS).
+const LEVELS := {"ilot": {"number": 1, "name": "Le jardin", "path": GameLoader.FIRST_LEVEL}}
 const PLACES: Array[String] = ["ilot", "atelier", "arbre"]
 const MOVE_S := 0.4  # the camera and the sheet, together
 const ROLL_MPS := 7.0
 const SHORTEST_ROLL_S := 1.2
 const LONGEST_ROLL_S := 1.9
+const SHORTEST_ARRIVAL_S := 0.5  # from the end of the bridge to the mast, for a ball that was pushed
+const LONGEST_ARRIVAL_S := 0.9
 const SMALLEST_TOUCH_PX := 64.0
 const NAME_PX := Rect2(-75.0, -46.0, 150.0, 46.0)  # what a name covers, from the point just above its place
 const MAST_TOP_M := 4.4
@@ -25,7 +27,8 @@ var place := ""
 
 var _island: Node3D
 var _places: HomePlaces
-var _loader := GameLoader.new()
+var _islet := ""  # the one of the chosen level
+var _loader: GameLoader
 var _sheet: Sheet  # null while the ball still rolls to it
 var _from_view := {}  # where the camera was when it began to move
 var _since_s := 0.0  # it began to move
@@ -51,9 +54,11 @@ func _ready() -> void:
 	_island.set_stage(memory.stage)
 	_island.show_feats(memory.feats.size())
 	_places = HomePlaces.find_in(_island)
+	_choose_islet(HomePlaces.ISLETS[0])
 	_ball.begin(_places)
+	_ball.arrived.connect(_arrive)
 	_show_ball(memory.ball_id)
-	_buttons.play_pressed.connect(_roll_to_level)
+	_buttons.play_pressed.connect(func() -> void: _roll_to(_islet))
 	_buttons.skip_pressed.connect(_skip)
 	for name: String in _sheets:
 		_sheets[name].back_pressed.connect(_go_back)
@@ -109,7 +114,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_finger = -1
 		var touched := find_place(event.position)
 		if touched and not _is_sliding and not event.canceled:
-			_go_to(touched)
+			if touched in LEVELS:
+				_roll_to(touched)
+			else:
+				_go_to(touched)
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_is_sliding = _is_sliding or event.position.distance_to(_pressed_at) >= TouchZone.TAP_SLIP
 		if _is_sliding:
@@ -161,7 +169,7 @@ func _write_names() -> void:
 # --- From one place to another
 
 func _show_home() -> void:
-	_buttons.show_home(LEVEL_NAME)
+	_buttons.show_home(LEVELS[_islet].name)
 	_write_names()
 
 
@@ -174,17 +182,33 @@ func _go_to(name: String, way_s := 0.0) -> void:
 	_start_move(way_s)
 
 
-func _roll_to_level() -> void:
-	var way_s := clampf(_ball.get_way_m() / ROLL_MPS, SHORTEST_ROLL_S, LONGEST_ROLL_S)
-	_go_to("ilot", way_s)
-	_ball.roll_to_islet(way_s)
+func _roll_to(islet: String) -> void:
+	var way_s := clampf(_ball.get_way_m(islet) / ROLL_MPS, SHORTEST_ROLL_S, LONGEST_ROLL_S)
+	_choose_islet(islet)
+	_go_to(islet, way_s)
+	_ball.roll_to_islet(islet, way_s)
 	_buttons.show_skip()
+
+
+## The finger pushed the ball over the bridge.
+func _arrive(islet: String) -> void:
+	var mps := _ball.speed.length()
+	var way_s := clampf(2.0 * _ball.get_way_m(islet) / maxf(mps, 0.1), SHORTEST_ARRIVAL_S, LONGEST_ARRIVAL_S)
+	_choose_islet(islet)
+	_go_to(islet, way_s)
+	_ball.roll_to_islet(islet, way_s, mps)
+
+
+func _choose_islet(islet: String) -> void:
+	if islet != _islet:
+		_islet = islet
+		_loader = GameLoader.new(LEVELS[islet].path)
 
 
 func _skip() -> void:
 	if not _sheet:
 		_start_move(MOVE_S)
-		_ball.roll_to_islet(MOVE_S)
+		_ball.roll_to_islet(_islet, MOVE_S)
 
 
 func _go_back() -> void:
@@ -201,8 +225,8 @@ func _open_sheet() -> void:
 	_buttons.close()
 	_sheet = _sheets[place]
 	match place:
-		"ilot":
-			_sheet.show_level(LEVEL_NAME, memory.best_times(LEVEL))
+		_islet:
+			_sheet.show_level(LEVELS[_islet].name, memory.best_times(LEVELS[_islet].number))
 		"atelier":
 			_sheet.show_balls(memory.balls, memory.ball_id)
 		"arbre":
@@ -231,7 +255,7 @@ func _start_move(way_s: float) -> void:
 func _move_camera() -> void:
 	var from := _from_view
 	if _way_s:
-		from = HomeCamera.mix(from, _camera.get_roll_view(_places, _get_height_px()), smoothstep(0.0, _way_s, _since_s))
+		from = HomeCamera.mix(from, _camera.get_roll_view(_places, _islet, _get_height_px()), smoothstep(0.0, _way_s, _since_s))
 	var end_s := maxf(_way_s, MOVE_S)
 	var share := smoothstep(end_s - MOVE_S, end_s, _since_s)
 	if share == 0.0:

@@ -7,8 +7,13 @@ const FIRST_LEVEL: String = preload("res://regles/partie.gd").FIRST_LEVEL
 
 var is_ready := false
 
+var _level_path := ""
 var _scene: PackedScene
 var _level: Level
+
+
+func _init(level_path: String) -> void:
+	_level_path = level_path
 
 
 ## Nothing more to do once is_ready.
@@ -16,7 +21,7 @@ func do_step() -> void:
 	if not _scene:
 		_scene = load(GAME)
 	elif not _level:
-		_level = Level.begin(FIRST_LEVEL)
+		_level = Level.begin(_level_path)
 	else:
 		is_ready = is_ready or not _level.build_step()
 

@@ -27,6 +27,8 @@ M066 : `Journal` passe dernier sous la racine (`SceneSwap.put_journal_last`, app
 
 M068 (version 9) : poussée 0,0162, visée de la caméra 0,0758. Une fois par ouverture, `accueil.gd` envoie un second `pret` avec le téléphone : `largeur` et `hauteur` en pixels du téléphone, `x` = échelle, `y` = densité (le site n'accepte pas d'autres noms). `largeur` = 390 x `x` / `y`.
 
+M069 (version 9) : pont de l'accueil ouvert au doigt, îlot touché = boule envoyée, niveaux par îlot (`LEVELS`). Tout est dans `docs/developpeur/accueil.md`. Tests : `envoi.tscn` (gestes sur la boule seule) et `accueil.tscn`. Au navigateur : `navigateur_accueil`, parties `envoi` et `lieux`.
+
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.
@@ -48,6 +50,8 @@ M068 (version 9) : poussée 0,0162, visée de la caméra 0,0758. Une fois par ou
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
+- `outils.jeu verifier` joue les tests l'un après l'autre : 3 min quand le serveur est chargé. Pendant le travail, lancer soi-même les scènes utiles côte à côte.
+- `--check-only` sur un script qui nomme `Journal` échoue toujours (pas d'autoload) : lire seulement les autres erreurs.
 - `niveau`, `partie` et `succes` affichent 76, 2 et 4 objets non libérés à la fin : déjà le cas en 9e7c5a9, pas une panne nouvelle.
 - `ouverture.py` avec `appuis` : une seule place, 195,785, touchée jusqu'à ce que le niveau soit là. Elle tombe sur les deux « Jouer » et passe le trajet. Des appuis comptés d'avance se perdent quand la page n'écoute pas encore.
 - Sans carte graphique et serveur chargé, le jeu au navigateur tourne à 4 images par seconde, donc au ralenti : attendre des messages du journal, pas des durées. `scaling_3d/scale` baissé dans la copie : sans lui, l'essai dépasse 2 min.

@@ -47,8 +47,8 @@ func get_place_view(places: HomePlaces, place: String, height_px: float, sheet_p
 	return _look(places.get_marker(place).global_position, look, look.focal_px * minf(shown_px / SHOWN_PX, 1.0), height_px, shown_px)
 
 
-func get_roll_view(places: HomePlaces, height_px: float) -> Dictionary:
-	return _look(places.get_marker("ilot").global_position, ROLL, ROLL.focal_px, height_px, height_px * ROLL_SHOWN_PART)
+func get_roll_view(places: HomePlaces, islet: String, height_px: float) -> Dictionary:
+	return _look(places.get_marker(islet).global_position, ROLL, ROLL.focal_px, height_px, height_px * ROLL_SHOWN_PART)
 
 
 static func mix(a: Dictionary, b: Dictionary, share: float) -> Dictionary:

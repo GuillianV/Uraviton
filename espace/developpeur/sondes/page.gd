@@ -23,6 +23,7 @@ func _enter_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	get_viewport().disable_3d = JavaScriptBridge.eval("!!window.sans_3d")  # without a graphics card, most of the time goes there
 	var scene := get_tree().current_scene
 	if not scene:
 		return
@@ -31,7 +32,7 @@ func _process(_delta: float) -> void:
 		var ball: Vector3 = scene.get_node("Boule").global_position
 		told.merge({
 			"place": scene.place, "is_still": scene.is_still(), "is_ready": scene._loader.is_ready, "has_sheet": scene._sheet != null, "ball": [ball.x, ball.z], "way_s": scene._way_s,
-			"ball_id": scene.memory.ball_id, "balls": scene.memory.balls, "times": scene.memory.best_times(Home.LEVEL).map(func(kept: Dictionary) -> float: return kept.time_s),
+			"ball_id": scene.memory.ball_id, "balls": scene.memory.balls, "times": scene.memory.best_times(1).map(func(kept: Dictionary) -> float: return kept.time_s),
 			"stage": scene.memory.stage, "look": _find_look(scene.get_node("Boule").material_override), "sound_off": scene.get_node("AccueilBoutons/Son").is_off,
 		})
 		for name in Home.PLACES:

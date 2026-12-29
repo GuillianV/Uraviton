@@ -33,6 +33,8 @@ func _ready() -> void:
 	get_window().size = SIZES[2]
 	await _check_places()
 	await _check_slide()
+	for stage in 2:
+		await _check_sent(stage)
 	await _check_level(false)
 	await _check_level(true)
 	print("la boule qui roule reste à %.0f px du bord de l'écran au moins" % _least_px)
@@ -106,6 +108,21 @@ func _is_clear(flat: Vector2, stage: int, with_behind: bool, gap_m: float) -> bo
 	return true
 
 
+## Or in the mouth of the bridge.
+func _is_on_road(flat: Vector2) -> bool:
+	var near := _get_places().road.get_closest_point(Vector3(flat.x, HomePlaces.GROUND_M, flat.y))
+	var before_bridge: float = flat.y - HomePlaces.STAGES[_get_places().stage].north_m
+	var mouth := HomePlaces.MOUTH_M if before_bridge > 0.0 and before_bridge < 2.0 * HomePlaces.MOUTH_M else 0.0
+	return flat.distance_to(Vector2(near.x, near.z)) < HomePlaces.ROAD_HALF_M + mouth + GAP_M
+
+
+func _go_back() -> void:
+	while not _home.is_still() or not _home._sheet:
+		await get_tree().process_frame
+	await _tap(_home._sheet.get_node("Papier/Retour").get_global_rect().get_center())
+	await _wait(Home.MOVE_S + 0.05)
+
+
 func _is_on_land(flat: Vector2, stage: int) -> bool:
 	var at := HomePlaces.STAGES[stage]
 	return ((flat - at.middle) / at.room).length() < 1.0 + GAP_M
@@ -135,13 +152,16 @@ func _check_ball(stage: int, size: Vector2i) -> void:
 		for frame in 40:
 			await get_tree().process_frame
 			var middle := _get_ball().global_position
+			if _home.place:  # it reached the islet: back on its ring
+				await _go_back()
+				break
 			var flat := Vector2(middle.x, middle.z)
-			is_kept = is_kept and _is_clear(flat, stage, true, GAP_M) and _is_on_land(flat, stage)
+			is_kept = is_kept and (_is_clear(flat, stage, true, GAP_M) and _is_on_land(flat, stage) or _is_on_road(flat))
 			var at := camera.unproject_position(middle)
 			var radius_px := camera.unproject_position(middle + Vector3.RIGHT * HomePlaces.BALL_RADIUS_M).distance_to(at)
 			lowest = maxf(lowest, at.y + radius_px)
 			is_shown = is_shown and at.x > radius_px and at.x < screen.x - radius_px
-	_check("%s : la boule reste sur l'herbe, jamais dans un lieu ni derrière" % title, is_kept)
+	_check("%s : la boule reste sur l'herbe ou le chemin, jamais dans un lieu ni derrière" % title, is_kept)
 	_check("%s : la boule reste dans l'écran" % title, is_shown)
 	_check("%s : la boule ne passe pas sous « Jouer » (%.0f sur %.0f)" % [title, lowest, screen.y], lowest < screen.y - BUTTON_TOP_PX)
 
@@ -188,7 +208,7 @@ func _check_ways(stage: int) -> void:
 			var from: Vector2 = at.middle + Vector2(x, z) / 10.0 * at.room
 			if places.keep_in(from).distance_to(from) > 0.001:
 				continue
-			var way := places.make_way(from)
+			var way := places.make_way(from, "ilot")
 			longest = maxf(longest, way.get_baked_length())
 			var is_clear := true
 			var jump := 0.0
@@ -212,6 +232,9 @@ func _check_places() -> void:
 	for name in Home.PLACES:
 		var sheet: Sheet = _home._sheets[name]
 		await _tap(_home.get_zone(name).get_center())
+		if name in Home.LEVELS:
+			_check("un appui sur %s y envoie la boule" % name, _home.place == name and _home._way_s >= Home.SHORTEST_ROLL_S and not sheet.visible)
+			await _tap(get_viewport().get_visible_rect().size / 2.0)
 		await _wait(Home.MOVE_S + 0.05)
 		_check("un appui ouvre %s" % name, _home.place == name and sheet.visible)
 		_check("%s : la caméra et la feuille sont arrivées" % name, _home._since_s < Home.MOVE_S + 0.1 and _home.is_still() and is_equal_approx(-sheet.get_node("Papier").offset_top, sheet.height))
@@ -242,6 +265,28 @@ func _check_slide() -> void:
 	_home.free()
 
 
+## Pushed over the bridge by the finger: the sheet opens, the level does not begin; « Retour » brings the ball on its ring and nothing opens again.
+func _check_sent(stage: int) -> void:
+	var title := "étape %d, envoyée au doigt" % stage
+	await _open(stage)
+	var from := Vector2(195.0, 420.0)
+	await _touch(from, true)
+	for i in 9:
+		await _drag(from + Vector2(2.0, -26.0) * (i + 1))
+	await _touch(from + Vector2(18.0, -234.0), false)
+	await _wait(2.5)
+	var foot := _get_places().road.get_point_position(_get_places().road.point_count - 1)
+	_check("%s : au pied du mât, la feuille est montée" % title, _home.place == "ilot" and _home._sheet == _home.get_node("FeuilleNiveau") and _home.is_still() and _get_ball().global_position.distance_to(foot + Vector3.UP * HomePlaces.BALL_RADIUS_ON_ISLET_M) < 0.05)
+	await _go_back()
+	await _wait(1.0)
+	var ring := _get_places().get_ring() + Vector3.UP * HomePlaces.BALL_RADIUS_M
+	_check("%s : retour sur le rond, la feuille reste fermée" % title, _home.place == "" and not _home._sheet and _get_ball().global_position.distance_to(ring) < 0.05)
+	_get_ball().push(Vector2(0.0, 60.0))
+	await _wait(0.5)
+	_check("%s : elle se pousse encore" % title, _get_ball().global_position.distance_to(ring) > 0.5)
+	_home.free()
+
+
 ## With the whole way, then with a tap that skips it.
 func _check_level(is_skipped: bool) -> void:
 	var title := "passé" if is_skipped else "roulé"
@@ -266,13 +311,13 @@ func _check_level(is_skipped: bool) -> void:
 		await _wait(Home.MOVE_S + 0.05)
 		_check("retour : la boule est revenue sur son rond", _get_ball().global_position.distance_to(_get_places().get_ring() + Vector3.UP * HomePlaces.BALL_RADIUS_M) < 0.05)
 		await _tap(_home.get_zone("ilot").get_center())
-		await _wait(Home.MOVE_S + 0.05)
+		await _wait(_home._way_s + 0.1)
 	await _tap(sheet.get_node("Papier/Principal").get_global_rect().get_center())
 	await _wait(0.1)
 	_check("%s : l'accueil est parti" % title, not is_instance_valid(_home))
 	var game := get_child(get_child_count() - 1)
 	var ball: RigidBody3D = game.get_node("Bille")
-	_check("%s : le niveau est ouvert, au départ" % title, game.level.number == Home.LEVEL and ball.global_position.distance_to(game.level.start.place) < 0.1)
+	_check("%s : le niveau est ouvert, au départ" % title, game.level.number == Home.LEVELS.ilot.number and ball.global_position.distance_to(game.level.start.place) < 0.1)
 	_check("%s : la caméra du jeu montre la partie" % title, get_viewport().get_camera_3d() == game.get_node("Camera"))
 	_check("%s : la boule choisie" % title, ball.get_node("Dessin").get_active_material(0) == Balls.get_look("jaune"))
 	await _check_back(title, game)
@@ -294,6 +339,6 @@ func _check_back(title: String, game: Node3D) -> void:
 			_check("%s : un appui recommence" % title, is_instance_valid(game) and not sheet.visible and game.get_node("EcranJeu").visible and not game._is_finished)
 	_check("%s : la partie est partie" % title, not is_instance_valid(game))
 	var home: Home = get_child(get_child_count() - 1)
-	_check("%s : l'île est revenue, avec la même mémoire" % title, home.memory == memory and home.place == "" and memory.best_times(Home.LEVEL).size() == 2)
+	_check("%s : l'île est revenue, avec la même mémoire" % title, home.memory == memory and home.place == "" and memory.best_times(Home.LEVELS.ilot.number).size() == 2)
 	_check("%s : la caméra de l'île montre l'écran" % title, get_viewport().get_camera_3d() == home.get_node("Camera"))
 	home.free()

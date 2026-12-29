@@ -1,4 +1,4 @@
-# L'île d'accueil (v8)
+# L'île d'accueil (v8, pont ouvert en v9)
 
 `jeu/accueil/accueil.tscn` : le jeu s'ouvre dessus. Il marche au doigt, avec les feuilles, les boutons et les boules de l'artiste (`docs/artiste/menu.md`). L'île est celle de l'artiste (`docs/artiste/accueil.md`).
 
@@ -32,24 +32,41 @@ Mètres, repère de Godot : x à droite, y en haut, **-z vers le nord**, la mer 
 Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `reperes.gd` et tout suit (caméra, chemin, appuis).
 
 ## Ce que fait l'accueil
-- **Un appui** sur un lieu, ou sur son nom : la caméra et la feuille arrivent ensemble en 0,4 s, « Retour » pareil. Toucher l'îlot ouvre sa feuille sans faire rouler la boule.
-- **Un doigt qui glisse** de 24 pixels ou plus pousse la boule, même s'il part d'un lieu. Elle reste sur l'herbe, jamais dans un lieu ni cachée derrière.
-- **« Jouer »** : la boule roule de 1,2 à 1,9 s jusqu'au mât, puis la feuille monte. Un appui pendant qu'elle roule : tout finit en 0,4 s.
+- **Un appui** sur un lieu, ou sur son nom : la caméra et la feuille arrivent ensemble en 0,4 s, « Retour » pareil. Toucher l'îlot y envoie la boule, comme « Jouer ».
+- **Un doigt qui glisse** de 24 pixels ou plus pousse la boule, même s'il part d'un lieu. Elle reste sur l'herbe et sur le pont, jamais à l'eau, dans un lieu ni cachée derrière.
+- **Envoyée au doigt sur l'îlot** : au bout du pont, elle va seule au pied du mât et la feuille monte. Le niveau ne se lance pas seul. « Retour » la remet sur le rond, feuille fermée.
+- **« Jouer », ou un appui sur l'îlot** : la boule roule de 1,2 à 1,9 s jusqu'au mât, puis la feuille monte. Un appui pendant qu'elle roule : tout finit en 0,4 s.
 - **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait d'un coup, et l'image s'arrête pendant ce temps.
 
 ## Ce qui est branché (M061)
 1. Le jeu s'ouvre sur l'accueil (`run/main_scene`). Il crée la seule `GameMemory` et la donne à la partie, avec le niveau déjà construit ; la partie met la boule choisie.
 2. À la fin : `feuille_fin.tscn`. « Recommencer » relance la partie sans repasser par l'île ; « Retour » rouvre l'accueil avec la même mémoire, donc l'île grandie après une première arrivée. L'une prend la place de l'autre par `SceneSwap` (`jeu/regles/remplacement.gd`).
 3. Le record donné à la feuille est celui d'avant la partie : c'est elle qui choisit « Ton premier temps » ou « Nouveau record ».
-4. « Le jardin » est écrit dans `LEVEL_NAME` (`accueil.gd`), pas lu dans `tutoriel.json`.
+4. « Le jardin » est écrit dans `LEVELS` (`accueil.gd`), pas lu dans `tutoriel.json`.
+
+## La boule poussée au doigt (M069)
+Réglages en haut de `boule.gd`. Cette boule est une image, sans lien avec `conduite.tres`.
+
+| | v8 | v9 |
+|---|---|---|
+| Vitesse par pixel (écran de 390) | 0,04 m/s | 0,09 m/s |
+| Vitesse la plus haute | 6 m/s | 20 m/s |
+| Frottement | 1,5 par s | 1,2 par s |
+
+- **Aide** : si elle va déjà vers le chemin à moins de 40°, elle tourne peu à peu vers un point du chemin 2,5 m plus loin, et glisse le long des bords sans ralentir. Dans une autre direction, rien ne l'aide.
+- **Entrée du pont** : un entonnoir de 1,2 m. Sur le pont, elle reste à 0,15 m du milieu au plus. Elle passe de 0,78 à 0,55 m de rayon entre 2 m avant le pont et son bout.
+- **Mesuré depuis le rond**, par `tests/envoi.tscn` : de 200 à 350 px, et jusqu'à 15° de chaque côté, elle arrive toujours, aux deux étapes, à 60 et à 5 images par seconde. À 60 px, jamais. Entre les deux, elle peut s'arrêter sur le pont, et un second geste la fait repartir. Ses propres gestes de la v8 font 147 à 356 px.
+
+## Ajouter un îlot
+Un nom, le même partout : `ISLETS`, `STAGES` (sa place), `BOXES` et `get_marker` dans `reperes.gd`, avec son repère dans `reperes.tscn` ; `LEVELS`, `PLACES` et `_sheets` dans `accueil.gd` ; `LOOKS` dans `camera.gd`. La boule choisit seule le chemin le plus proche, et l'îlot où elle arrive devient le niveau de « Jouer ». Pas essayé avec deux îlots. L'île ne dessine aujourd'hui que le premier chemin (`road`), et `get_mast` ne connaît que le premier mât.
 
 ## Regarder et essayer
 ```
-python -m espace.developpeur.navigateur_accueil DOSSIER [390x844:0 ...]   # vrais touchers, taille:étape, une planche d'images par cas
+python -m espace.developpeur.navigateur_accueil DOSSIER [390x844:0:envoi ...]   # vrais touchers, taille:étape:partie (envoi ou lieux), une planche d'images par cas
 python -m espace.developpeur.navigateur_partie DOSSIER          # la partie entière : île, niveau court, mât, fin, Recommencer, Retour, page rouverte
 python -m espace.developpeur.navigateur_partie DOSSIER vrai     # le vrai « Le jardin », ouvert depuis l'île
 ```
 ```
 python -m outils.jeu photo /tmp/a.png --scene res://accueil/photo.tscn --instants 0.3 -- etape=1 vue=atelier
 ```
-`etape` : 0 ou 1. `vue` : `ile`, `roule` (la caméra pendant que la boule roule), `ilot`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. `roule` est la vue que la caméra vise à la fin du trajet : avec la boule encore sur le rond, elle peut être hors de l'image. En jeu, la caméra y glisse pendant que la boule avance ; `tests/accueil.tscn` vérifie qu'elle reste à l'écran sur tout le trajet, passé ou non (61 px du bord au moins, trois tailles, deux étapes, quatre départs). Les caméras sont celles du jeu, la feuille est à sa hauteur.
+`etape` : 0 ou 1. `vue` : `ile`, `roule` (la caméra pendant que la boule roule), `ilot`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. `roule` est la vue que la caméra vise à la fin du trajet : avec la boule encore sur le rond, elle peut être hors de l'image. En jeu, la caméra y glisse pendant que la boule avance ; `tests/accueil.tscn` vérifie qu'elle reste à l'écran sur tout le trajet, passé ou non (63 px du bord au moins, trois tailles, deux étapes, quatre départs). Les caméras sont celles du jeu, la feuille est à sa hauteur.
