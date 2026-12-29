@@ -38,6 +38,8 @@ Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avan
 - **Nom du niveau** : « Le jardin » (*mon choix*, pris sur la planche où les noms sont des exemples).
 - **Succès cachés** (*mon choix*, à juger en jouant ; jamais annoncés dans le jeu) : on commence avec la rouge.
 
+- **Un succès au plus par partie finie**, donné au mât (*mon choix*) : sa partie en 20,02 s donnait les six boules d'un coup. La première arrivée donne `arrivee` ; ensuite le plus rare de la partie : `grand_vol`, `mat_en_vol`, `mur`, `sans_chute`, `minute`.
+
 | Identifiant | Texte dans l'arbre, une fois obtenu | Boule gagnée |
 |---|---|---|
 | `arrivee` | Finir un niveau | `jaune` |
