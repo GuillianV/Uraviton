@@ -14,6 +14,7 @@ M030 : plus de panneau ni de réglages gardés dans le jeu publié ; `has_panel`
 M038 : poussée +10 %, `turn_strength` +20 %, plafond `max_push_mps` (« La retouche après la version 4 » dans `conduite.md`).
 M040 : `max_speed_mps` 35. Sonde des murs : `sondes/murs.*` (à une fourche il n'y a pas de mur : `_is_on_other_floor`).
 M041 : le doigt compte en pixels du téléphone (`_get_phone_scale` dans `bille.gd`). `push()` reçoit déjà des pixels du téléphone. Sonde du plafond : `sondes/plafond.py`.
+M044 : toucher la pelouse de l'île est une chute (`is_in_lawn`, `_find_lawn` dans `niveau.gd`), lue dans les triangles dessinés avec `ile.tres`. Sondes, dans une copie dont le décor est `ile.tscn` : `sondes/pelouse.gd` (vols), `sondes/pelouse_partie.gd` (ses parties, bords, image).
 
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
@@ -55,3 +56,6 @@ M041 : le doigt compte en pixels du téléphone (`_get_phone_scale` dans `bille.
 - « Jolt Physics job system exceeded... » avec `--fixed-fps` : simple avertissement, déjà là avec le prototype.
 - Taille des images de « photo » : `window_*_override` dans project.godot, pas `--taille`. `tailles.sh` le fait pour cinq tailles.
 - `espace/artiste/regarder.py` cherche encore `viewport_height=844` : ses trois tailles sortent toutes en 390x844 depuis M004. À corriger par l'artiste.
+- `get_floor_material()` garde le contact d'avant pendant un pas après `go_to` : attendre 0,1 s avant de croire à un atterrissage.
+- Même suite de gestes, même trajet au bit près seulement avec `worker_pool/max_threads=1`. Sans lui, deux passages du même jeu diffèrent parfois (vu aussi en v6, 2 min au hasard) : pour comparer deux versions, toujours l'`override.cfg`.
+- `user://` est le même dossier pour tous les postes d'ici : deux `verifier` en même temps peuvent se gêner. Un échec isolé de `tests/reglages` (« reste après un rechargement », 1 fois sur 8 pendant M044) en vient sans doute : relancer. Un nouveau test met `OS.get_process_id()` dans ses noms de fichiers.

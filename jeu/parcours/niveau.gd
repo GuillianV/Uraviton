@@ -25,6 +25,9 @@ const TOUCH_M := BALL_RADIUS_M + 0.5 + MAST_RADIUS_M  # from the middle of the b
 const HELD_M := 3.0  # a ball that touched the mast stops nearer than this to it
 const HELD_FROM_EDGE_M := 1.0
 const SHORTEST_COURT_M := 8.0  # after the mast, for a ball that missed it
+const LAWN: Material = preload("res://art/matieres/ile.tres")  # what is drawn with it, and flat enough, is lawn
+const STEEPEST_LAWN_NORMAL := 0.6  # height of the normal of a face: under this it is the side of a ravine
+const HIGHEST_LAWN_M := 100.0  # over the ball
 const LEVEL_KEYS := ["nom", "numero", "decor", "note", "chemins", "blocs"]
 const ROAD_KEYS := ["nom", "de", "vers", "note", "points"]
 const BLOCK := {"pres_de": "", "chemin": "", "avance": 0.0, "cote": 0.0, "monte": 0.0, "tourne": 0.0, "taille": [], "matiere": "plastique", "note": ""}
@@ -48,6 +51,11 @@ var _drawn := {}  # matter -> Surface
 var _solid := PackedVector3Array()
 var _cells := {}  # square of the ground -> slices of the roads near it
 var _box: AABB
+var _lawn: TriangleMesh  # null without an island
+
+
+func _ready() -> void:
+	_find_lawn()
 
 
 ## Never null. A level with problems is not built.
@@ -177,10 +185,36 @@ func _check_court() -> void:
 
 # --- For the rules and for the robot
 
-## Under this, the ball is lost: each part of the road has its own depth.
+## The ball is lost when it is too low, each part of the road has its own depth, or when it touches the lawn of the island.
 func is_fallen(place: Vector3) -> bool:
 	var slice := _find_nearest(place)
-	return place.y - BALL_RADIUS_M < slice.place.y - slice.point.chute
+	return place.y - BALL_RADIUS_M < slice.place.y - slice.point.chute or is_in_lawn(place)
+
+
+## The lawn is higher than the bottom of the ball. It has no contact: this only looks at its picture.
+func is_in_lawn(place: Vector3) -> bool:
+	return _lawn != null and not _lawn.intersect_segment(place + Vector3.DOWN * BALL_RADIUS_M, place + Vector3.UP * HIGHEST_LAWN_M).is_empty()
+
+
+## Read from what is drawn, so that it follows the ground whenever the artist makes it again.
+func _find_lawn() -> void:
+	var faces := PackedVector3Array()
+	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count() if part.mesh else 0:
+			if part.get_active_material(surface) != LAWN:
+				continue
+			var arrays := part.mesh.surface_get_arrays(surface)
+			var corners: PackedVector3Array = part.global_transform * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+			var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] else PackedInt32Array(range(corners.size()))
+			for i in range(0, order.size(), 3):
+				var a := corners[order[i]]
+				var b := corners[order[i + 1]]
+				var c := corners[order[i + 2]]
+				if (c - a).cross(b - a).normalized().y > STEEPEST_LAWN_NORMAL:
+					faces.append_array([a, b, c])
+	if faces:
+		_lawn = TriangleMesh.new()
+		_lawn.create_from_faces(faces)
 
 
 ## The relay that the ball is crossing now, or else an empty one.

@@ -79,6 +79,7 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 
 ## À savoir
 - Le décor ne touche jamais la bille : ce qui la touche est dans ce fichier.
+- **La pelouse d'une île est une chute** : dans le décor, tout ce qui est dessiné avec la matière `res://art/matieres/ile.tres` et tourné vers le haut (53° de pente au plus) est de la pelouse. La bille est perdue dès que son bas passe dessous. La survoler et retomber sur le chemin reste permis. Le jeu la lit dans le décor à l'ouverture du niveau : un terrain refait est suivi tout seul, s'il garde cette matière. Les flancs des ravins et les petits rochers (`ilot.tres`) ne comptent pas. Sans cette matière dans le décor, seule la `chute` du fichier compte. Test : `tests/pelouse.tscn`.
 - Pas de boucle ni de sol penché sur le côté.
 - Plat, virage, pente, bosse et jonction : sur l'exemple, la bille lancée à 5, 8 et 12 m/s ne quitte pas le sol de plus de 5 mm (`timeout 60 godot --headless --path jeu --fixed-fps 60 res://tests/niveau.tscn`). Ce test charge aussi chaque fichier de `jeu/niveaux/`, et échoue s'il a un problème.
 - Le robot du testeur, sur un niveau : `saut_de_place` est écrit à chaque retour au relais, et `trop_bas` compte 3,5 m sous le départ, pas la `chute` du fichier. Ce ne sont pas des défauts du niveau.
