@@ -23,7 +23,13 @@ M070 : conduite de la v9 (0,0162 et 0,0758) : rien n'empêche de publier. Page `
 
 M073 : virages de la caméra mesurés en v9, avant M076. Page `docs/testeur/virages.md`. À refaire quand M076 est faite : `python jeu/essais/virages.py 29bbf20 jeu`, puis ajouter la colonne « après ».
 
+M080 : tremplin du raccourci à 8 m (e282c5b) : rien n'empêche de publier. Page `docs/testeur/tremplin.md`.
+
 ## Outils (`jeu/essais/`)
+- `murs.gd`, options de M080 : `chemin=raccourci de=0 a=30` (un seul chemin, entre ces mètres), `pointe=1` (là où deux murs se rejoignent). Seuil `INSIDE_WALL_M` 0,25 m : sans lui, une bille arrêtée contre le bout d'un mur comptait comme traversée (21 fausses alertes).
+- `triangles.tscn` puis `deux_traces.py triangles` : ce qui change dans le sol solide, et où. À faire EN PREMIER quand le tracé change : 5 s, et ça dit où chercher.
+- `deux_traces.py gestes` : quand et où deux trajets se séparent.
+- Un seul passage à juger : un morceau du niveau (`docs/testeur/tremplin/morceau_apres.json`) donne bien plus de sauts dans le même temps. Lots de 7 à 12 parties, 6 programmes : moins d'une minute.
 - `virages.py` (et `virages.gd`) : sa session v9 redonnée à une ou plusieurs caméras, 35 s par version du jeu. `detail=1` : chaque virage, série et rebond.
 - `grand_vol.py` : ses six vrais vols jaunes repris 0,7 s avant, avec d'autres réglages ; 25 variations chacun, 35 s. Compare des réglages, ne prédit pas sa distance.
 - `murs.gd` : la sonde du développeur, plus un doigt qui pousse vers le mur (`doigt=26`). Six programmes, 5 minutes, dans une copie à un seul fil de physique.
@@ -79,3 +85,5 @@ M073 : virages de la caméra mesurés en v9, avant M076. Page `docs/testeur/vira
 - `virages.py` lit la garde de direction dans `camera.get_push_heading()`. Si M076 la met ailleurs, les lignes « poussée reçue » sont fausses : les adapter d'abord.
 - Une rotation déjà commencée avant un rebond n'est pas la faute du rebond : ne compter que ce qui dépasse la direction d'avant (3 alertes sur 7, puis 1).
 - Un arrondi à 0,0001 du temps et du cap invente 280°/s² d'à-coup par pas.
+- Tracé changé, même loin : le trajet des mêmes gestes n'est plus identique, et la partie d'une graine non plus. Contrôle : l'ancien tracé avec `decale=0.000001` s'écarte aussi vite. Ne pas demander « identique au bit près » dans ce cas, comparer les triangles.
+- 24 parties : le débutant semblait rater plus (57 -> 64 %) ; sur 805 sauts, 62,1 -> 62,4 %. Ne pas conclure sur 24.
