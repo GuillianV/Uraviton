@@ -1,0 +1,62 @@
+# Added as an autoload to a copy of the game by navigateur_accueil.py and navigateur_partie.py: the page can read window.accueil, the scene that is shown and where to touch it.
+# ?1 : the memory already has balls and times when the game opens. Otherwise the game is exactly as published.
+extends Node
+
+const TIMES: Array[float] = [52.4, 53.1, 55.7]
+const HOME_BUTTONS := {
+	"jouer": "AccueilBoutons/Jouer", "roue": "AccueilBoutons/Roue", "son": "AccueilBoutons/Son",
+	"ilot_jouer": "FeuilleNiveau/Papier/Principal", "ilot_retour": "FeuilleNiveau/Papier/Retour",
+	"atelier_choisir": "FeuilleAtelier/Papier/Principal", "atelier_retour": "FeuilleAtelier/Papier/Retour", "arbre_retour": "FeuilleArbre/Papier/Retour",
+}
+const GAME_BUTTONS := {"son": "EcranJeu/Son", "recommencer": "EcranJeu/Recommencer", "fin_recommencer": "Resultat/Papier/Principal", "fin_retour": "Resultat/Papier/Retour"}
+
+
+func _enter_tree() -> void:
+	if JavaScriptBridge.eval("location.search") != "?1":
+		return
+	var memory := GameMemory.new()
+	for feat in ["arrivee", "minute", "mur"]:
+		memory.add_feat(feat)
+	for time_s in TIMES:
+		memory.add_time(1, time_s)
+	memory.choose_ball("jaune")
+
+
+func _process(_delta: float) -> void:
+	var scene := get_tree().current_scene
+	if not scene:
+		return
+	var told := {"is_home": scene is Home, "zones": {}, "is_mute": AudioServer.is_bus_mute(0)}
+	if scene is Home:
+		var ball: Vector3 = scene.get_node("Boule").global_position
+		told.merge({
+			"place": scene.place, "is_still": scene.is_still(), "is_ready": scene._loader.is_ready, "has_sheet": scene._sheet != null, "ball": [ball.x, ball.z], "way_s": scene._way_s,
+			"ball_id": scene.memory.ball_id, "balls": scene.memory.balls, "times": scene.memory.best_times(Home.LEVEL).map(func(kept: Dictionary) -> float: return kept.time_s),
+			"stage": scene.memory.stage, "look": _find_look(scene.get_node("Boule").material_override), "sound_off": scene.get_node("AccueilBoutons/Son").is_off,
+		})
+		for name in Home.PLACES:
+			_tell_zone(told.zones, name, scene.get_zone(name).get_center())
+		for tile in scene.get_node("FeuilleAtelier/Papier/Boules").get_children():
+			_tell_zone(told.zones, "boule_" + tile.id, tile.get_global_rect().get_center())
+	else:
+		told.merge({
+			"has_sheet": scene.get_node("Resultat").visible, "note": scene.get_node("Resultat")._note, "time_s": scene._time_s,
+			"look": _find_look(scene.get_node("Bille/Dessin").get_active_material(0)), "sound_off": scene.get_node("EcranJeu/Son").is_off,
+		})
+	var buttons := HOME_BUTTONS if scene is Home else GAME_BUTTONS
+	for name: String in buttons:
+		_tell_zone(told.zones, name, scene.get_node(buttons[name]).get_global_rect().get_center())
+	JavaScriptBridge.eval("window.accueil = %s" % JSON.stringify(told), true)
+
+
+func _tell_zone(zones: Dictionary, name: String, at: Vector2) -> void:
+	var share := at / get_viewport().get_visible_rect().size
+	zones[name] = [share.x, share.y]
+
+
+## The name of the ball that has this look.
+func _find_look(look: Material) -> String:
+	for id: String in Balls.NAMES:
+		if Balls.get_look(id) == look:
+			return id
+	return ""

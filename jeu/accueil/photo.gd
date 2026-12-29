@@ -8,7 +8,7 @@ func _ready() -> void:
 	var options := {"etape": "1", "vue": "ile", "boule": "0,0.8"}
 	for argument in OS.get_cmdline_user_args():
 		options[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
-	var home := HomePlaces.open_island()
+	var home: Node3D = Home.ISLAND.instantiate()
 	add_child(home)
 	home.set_stage(int(options.etape))
 	var places := HomePlaces.find_in(home)

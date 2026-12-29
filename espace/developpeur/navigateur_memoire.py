@@ -1,5 +1,5 @@
 # What the game keeps, in a phone browser: a game finished with real slides, the browser closed 0.3 s later and opened again, then a damaged file.
-# On a copy of the game with a short straight level and a memory, which the published game does not have yet.
+# On a copy of the game with a short straight level, opened at once without the home island.
 # Side effects: disk (temporary), processes. From the root: python -m espace.developpeur.navigateur_memoire
 import functools
 import http.server
@@ -48,7 +48,7 @@ def main() -> None:
         (copy / "memoire_page.tscn").write_text(SCENE)
         (copy / "niveaux" / "tutoriel.json").write_text(json.dumps(LEVEL))
         settings = copy / "project.godot"
-        settings.write_text(settings.read_text().replace("[rendering]\n", "[rendering]\nscaling_3d/scale=0.4\n").replace('"res://principal.tscn"', '"res://memoire_page.tscn"'))
+        settings.write_text(settings.read_text().replace("[rendering]\n", "[rendering]\nscaling_3d/scale=0.4\n").replace('"res://accueil/accueil.tscn"', '"res://memoire_page.tscn"'))
         code, output = tool.run_godot("--export-release", "Web", str(web / "index.html"), game_dir=copy)
         if code or tool.find_error_lines(output):
             raise SystemExit("l'export a échoué :\n" + output[-3000:])

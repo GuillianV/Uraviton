@@ -31,10 +31,6 @@ script = ExtResource("2")
 mesh = SubResource("boule")
 script = ExtResource("3")
 
-[node name="BouleAtelier" type="MeshInstance3D" parent="."]
-mesh = SubResource("boule")
-script = ExtResource("3")
-
 [node name="AccueilBoutons" parent="." instance=ExtResource("6")]
 
 [node name="FeuilleNiveau" parent="." instance=ExtResource("7")]

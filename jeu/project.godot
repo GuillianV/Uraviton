@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Uraviton"
-run/main_scene="res://principal.tscn"
+run/main_scene="res://accueil/accueil.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]

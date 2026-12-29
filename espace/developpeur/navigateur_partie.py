@@ -1,24 +1,22 @@
-# Plays a whole game in a phone browser with real touches, at two sizes: falls, reaches the finish, starts again from the result, then while playing.
-# On a copy of the game whose first level is short and straight, so that slides are enough; with "vrai", only opens the real first level.
-# Side effects: disk (DOSSIER), processes. From the root: python -m espace.developpeur.navigateur_partie DOSSIER [vrai]
-import functools
-import http.server
-import json
-import shutil
+# Plays a whole first visit in a phone browser with real touches, at three sizes: the island, the level, a fall, the mast, once more in one tap, back to the island,
+# another ball, the level with it; then the page is closed and opened again, and everything must still be there.
+# On a copy of the game that the page can watch (copie_page.py), whose first level is short and straight, so that slides are enough; with "vrai", only opens the real first level from the island.
+# Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_partie DOSSIER [vrai]
 import sys
-import tempfile
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from PIL import Image
+from playwright.sync_api import Page, sync_playwright
 
+from espace.developpeur.copie_page import serve_copy
 from outils import jeu as tool
 
-SIZES = [(390, 665), (390, 844)]
-WAIT_MS = 15_000
-PLAY_S = 40
+SIZES = [(390, 844), (390, 665), (360, 640)]
+WAIT_MS = 30_000
+PLAY_S = 90
+KEEP_MS = 5000  # the browser writes its files a little after the game: navigateur_memoire.py looks at a page closed at once
 LEVEL = {"nom": "essai droit", "numero": 1, "chemins": [{"nom": "principal", "points": [
     {"en": [0, 0, 6], "largeur": 5, "matiere": "herbe"},
     {"nom": "depart", "en": [0, 0, 0], "role": "depart"},
@@ -30,8 +28,7 @@ LEVEL = {"nom": "essai droit", "numero": 1, "chemins": [{"nom": "principal", "po
 
 def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> list[str]:
     width, height = size
-    title, problems = f"{width}x{height}", []
-    begun_s = time.monotonic()
+    title, problems, pictures = f"{width}x{height}", [], []
 
     def check(is_true: bool, rule: str) -> None:
         print(f"{title} | {'oui' if is_true else 'NON'} : {rule}", flush=True)
@@ -40,15 +37,22 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path="/usr/bin/chromium", args=tool.BROWSER_ARGUMENTS)
-        page = browser.new_context(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True).new_page()
-        page.on("pageerror", lambda error: problems.append(f"page : {error}"))
-        page.on("console", lambda line: problems.append(f"console : {line.text[:200]}") if line.type == "error" else None)
-        page.add_init_script("window.recus = []; addEventListener('message', e => e.data.uraviton && recus.push(e.data.uraviton))")
-        page.goto(url)
-        cdp = page.context.new_cdp_session(page)
+        context = browser.new_context(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True)
+        context.add_init_script("window.recus = []; addEventListener('message', e => e.data.uraviton && recus.push(e.data.uraviton))")
 
-        def touch(kind: str, x: float = 0, y: float = 0) -> None:
-            cdp.send("Input.dispatchTouchEvent", {"type": f"touch{kind}", "touchPoints": [] if kind == "End" else [{"x": x, "y": y}]})
+        def open_page() -> Page:
+            opened = context.new_page()
+            opened.on("pageerror", lambda error: problems.append(f"page : {error}"))
+            opened.on("console", lambda line: problems.append(f"console : {line.text[:200]}") if line.type == "error" else None)
+            opened.goto(url)
+            opened.wait_for_function("window.accueil && accueil.is_home && accueil.is_ready", timeout=tool.READY_TIMEOUT_MS)
+            return opened
+
+        def read(what: str):
+            return page.evaluate(f"accueil.{what}")
+
+        def touch(kind: str, *place: float) -> None:
+            cdp.send("Input.dispatchTouchEvent", {"type": f"touch{kind}", "touchPoints": [{"x": place[0], "y": place[1]}] if place else []})
 
         def slide(start: tuple[float, float], end: tuple[float, float]) -> None:
             touch("Start", *start)
@@ -57,87 +61,130 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
                 page.wait_for_timeout(30)
             touch("End")
 
-        def tap(x: float, y: float) -> None:
-            touch("Start", x, y)
-            page.wait_for_timeout(80)
+        def tap(name: str) -> None:
+            x, y = read(f"zones.{name}")
+            touch("Start", x * width, y * height)
+            page.wait_for_timeout(60)
             touch("End")
+
+        def wait(what: str) -> None:
+            page.wait_for_function(what, timeout=WAIT_MS)
 
         def count(kind: str) -> int:
             return page.evaluate(f"recus.filter(e => e.kind === '{kind}').length")
 
-        def wait(kind: str, number: int) -> None:
-            page.wait_for_function(f"recus.filter(e => e.kind === '{kind}').length >= {number}", timeout=WAIT_MS)
+        def wait_count(kind: str, number: int) -> None:
+            wait(f"recus.filter(e => e.kind === '{kind}').length >= {number}")
 
         def picture(name: str) -> None:
-            frames = page.evaluate("new Promise(done => { const from = performance.now(); let n = 0; const tick = () => performance.now() - from > 1000 ? done(n) : (n++, requestAnimationFrame(tick)); tick() })")
-            print(f"{title} | {time.monotonic() - begun_s:.0f} s : {name}, {frames} images par seconde", flush=True)
-            page.screenshot(path=folder / f"{title}_{name}.png")
+            page.wait_for_timeout(700)
+            path = folder / f"{title}_{len(pictures) + 1:02}_{name}.png"
+            page.screenshot(path=path)
+            pictures.append(path)
+
+        def start_level(begun: int) -> None:
+            tap("jouer")
+            wait("accueil.has_sheet && accueil.is_still")
+            page.wait_for_timeout(300)
+            tap("ilot_jouer")
+            wait_count("debut", begun)
+            wait("!accueil.is_home")
+
+        def reach_mast(number: int) -> None:
+            limit_s = time.monotonic() + PLAY_S
+            while count("reussite") < number and time.monotonic() < limit_s:
+                slide((width / 2, height * 0.75), (width / 2, height * 0.45))
+                page.wait_for_timeout(100)
+            wait_count("reussite", number)
+            wait("accueil.has_sheet")
+            page.wait_for_timeout(1500)  # the sheet hears nothing at first
 
         try:
-            page.wait_for_function("recus.some(e => e.kind === 'debut')", timeout=tool.READY_TIMEOUT_MS)
-            page.wait_for_timeout(1500)
-            picture("1_depart")
-            check(page.evaluate("recus.find(e => e.kind === 'debut').niveau") == 1, "le lien s'ouvre sur le niveau 1")
+            page = open_page()
+            cdp = context.new_cdp_session(page)
+            check(count("debut") == 0 and read("stage") == 0 and read("look") == "rouge", "le lien s'ouvre sur l'île du premier jour, boule rouge")
+            picture("ile")
+            tap("roue")
+            page.wait_for_timeout(500)
+            tap("son")
+            wait("accueil.is_mute")
+            picture("son_coupe")
+            start_level(1)
+            check(read("sound_off") and read("is_mute"), "le son coupé sur l'île l'est dans le niveau, icône comprise")
+            picture("niveau")
             if is_real:
                 return [f"{title} : {problem}" for problem in problems]
+            tap("son")
+            wait("!accueil.is_mute")
+            check(not read("sound_off"), "l'icône du niveau suit")
             while count("chute") < 1:
-                slide((120, height * 0.6), (300, height * 0.6))
+                slide((width * 0.3, height * 0.6), (width * 0.8, height * 0.6))
                 page.wait_for_timeout(100)
-            page.wait_for_timeout(700)
-            picture("2_apres_chute")
-            limit_s = time.monotonic() + PLAY_S
-            while count("reussite") < 1 and time.monotonic() < limit_s:
-                slide((195, height * 0.75), (195, height * 0.45))
-                page.wait_for_timeout(100)
-            wait("reussite", 1)
-            page.wait_for_timeout(500)
-            picture("3_arrivee")
-            page.wait_for_timeout(1500)
-            picture("4_resultat")
-            print(f"{title} | place : {page.evaluate('recus.filter(e => e.kind === `trace` && e.poses.length).at(-1)?.poses.slice(-11)')}", flush=True)
-            print(f"{title} | journal : {json.dumps(page.evaluate('recus.filter(e => [`debut`, `chute`, `reussite`, `abandon`].includes(e.kind))'))}", flush=True)
+            reach_mast(1)
+            check(read("note") == ["Ton premier temps"], "fin : « Ton premier temps »")
+            first_s = read("time_s")
+            picture("fin")
             falls = count("chute")
-            tap(195, height - 60)
-            wait("debut", 2)
-            page.wait_for_timeout(800)
-            picture("5_recommence")
-            check(count("abandon") == 0 and count("chute") == falls and count("reussite") == 1, "un appui sur le résultat recommence, sans « abandon », et rien n'est tombé")
-            slide((195, height * 0.75), (195, height * 0.45))
-            page.wait_for_timeout(800)
-            picture("6_en_jeu")
-            tap(352, 38)
-            wait("debut", 3)
+            tap("fin_recommencer")
+            wait_count("debut", 2)
+            check(not read("is_home") and not read("has_sheet") and count("abandon") == 0 and count("chute") == falls, "un appui recommence, sans repasser par l'île")
+            picture("recommence")
+            reach_mast(2)
+            second_s = read("time_s")
+            check(read("note")[0] == ("Nouveau record" if round(second_s, 2) < round(first_s, 2) else "Ton record"), f"fin : comparé au temps d'avant ({first_s:.2f} puis {second_s:.2f} s : {read('note')})")
+            picture("fin_2")
+            tap("fin_retour")
+            begun_s = time.monotonic()
+            wait("accueil.is_home")
+            wait("accueil.is_ready")
+            print(f"{title} | l'île est revenue et le niveau prêt derrière elle en {time.monotonic() - begun_s:.1f} s", flush=True)
+            check(read("place") == "" and read("stage") == 1 and not read("sound_off") and not read("is_mute"), "Retour : l'île a grandi, le son est remis")
+            picture("retour")
+            tap("atelier")
+            wait("accueil.has_sheet && accueil.is_still")
             page.wait_for_timeout(500)
-            picture("7_recommence_en_jeu")
-            check(count("abandon") == 1, "un appui en jeu recommence, avec un « abandon »")
+            tap("boule_jaune")
+            wait("accueil.look === 'jaune'")
+            picture("atelier")
+            tap("atelier_choisir")
+            wait("accueil.ball_id === 'jaune'")
+            tap("atelier_retour")
+            wait("accueil.place === '' && accueil.is_still")
+            picture("ile_jaune")
+            start_level(3)
+            check(read("look") == "jaune", "la boule choisie est celle du niveau")
+            picture("niveau_jaune")
+            tap("recommencer")
+            wait_count("debut", 4)
+            check(count("abandon") == 1, "recommencer en jouant : un « abandon »")
+            kept = sorted(round(time_s, 2) for time_s in (first_s, second_s))
+            page.wait_for_timeout(KEEP_MS)
+            page.close()
+            page = open_page()
+            cdp = context.new_cdp_session(page)
+            check(read("stage") == 1 and read("ball_id") == "jaune" and read("look") == "jaune" and "jaune" in read("balls"), f"page rouverte : l'île, les boules et la boule choisie sont gardées ({read('balls')})")
+            check([round(time_s, 2) for time_s in read("times")] == kept, f"page rouverte : les temps sont gardés ({read('times')}, attendus {kept})")
+            tap("jouer")
+            wait("accueil.has_sheet && accueil.is_still")
+            picture("rouverte")
         except Exception as error:  # the pictures tell the rest
             picture("echec")
-            problems.append(f"{type(error).__name__} : {error}")
+            problems.append(f"{type(error).__name__} : {error} ; {page.evaluate('JSON.stringify(window.accueil)')}")
         finally:
             browser.close()
+            images = [Image.open(path).convert("RGB") for path in pictures]
+            sheet = Image.new("RGB", (len(images) * (width + 8), height), "white")
+            for i, image in enumerate(images):
+                sheet.paste(image, (i * (width + 8), 0))
+            sheet.save(folder / f"{title}.png")
     return [f"{title} : {problem}" for problem in problems]
 
 
 def main() -> None:
     folder, is_real = Path(sys.argv[1]).resolve(), "vrai" in sys.argv[2:]
     folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        copy, web = Path(temporary) / "jeu", Path(temporary) / "web"
-        web.mkdir()
-        shutil.copytree(tool.GAME_DIR, copy)
-        if not is_real:
-            (copy / "niveaux" / "tutoriel.json").write_text(json.dumps(LEVEL))
-        # Without a graphics card the game runs in slow motion: a coarser 3D picture, the same screens.
-        settings = copy / "project.godot"
-        settings.write_text(settings.read_text().replace("[rendering]\n", "[rendering]\nscaling_3d/scale=0.4\n"))
-        code, output = tool.run_godot("--export-release", "Web", str(web / "index.html"), game_dir=copy)
-        if code or tool.find_error_lines(output):
-            raise SystemExit("l'export a échoué :\n" + output[-3000:])
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(tool.QuietHandler, directory=web))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{server.server_port}/index.html"
-        with ThreadPoolExecutor() as pool:
-            problems = [problem for found in pool.map(lambda size: play(url, folder, size, is_real=is_real), SIZES) for problem in found]
+    with serve_copy(scale=0.4, level=None if is_real else LEVEL) as url, ThreadPoolExecutor() as pool:
+        problems = [problem for found in pool.map(lambda size: play(url, folder, size, is_real=is_real), SIZES) for problem in found]
     if problems:
         raise SystemExit("\n".join(problems))
 

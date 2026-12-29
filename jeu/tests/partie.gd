@@ -127,7 +127,7 @@ func _check_arrival(arrival: Array) -> void:
 	_check("%s : une « reussite », pas de chute" % title, _journal.count("reussite") == done + 1 and _journal.count("chute") == falls)
 	_check("%s : le chrono est arrêté" % title, clock != "" and _read_clock() == clock)
 	_check("%s : la durée écrite est celle du chrono" % title, TimeDigits.write(_journal.get_last("reussite").duree + 0.005) == clock or TimeDigits.write(_journal.get_last("reussite").duree - 0.005) == clock)
-	_check("%s : le résultat montre ce temps" % title, _game.get_node("Resultat").visible and _game.get_node("Resultat/Feuille/Temps")._written == clock)
+	_check("%s : le résultat montre ce temps" % title, _game.get_node("Resultat").visible and _game.get_node("Resultat/Papier/Temps")._written == clock)
 	_check("%s : les boutons du jeu sont cachés" % title, not _game.get_node("EcranJeu").visible)
 	_game.get_node("Resultat").restart_pressed.emit()
 	await _wait(0.5)

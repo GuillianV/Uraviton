@@ -3,6 +3,7 @@
 class_name Home
 extends Node3D
 
+const ISLAND := preload("res://art/accueil/ile_accueil.tscn")
 const LEVEL := 1
 const LEVEL_NAME := "Le jardin"
 const PLACES: Array[String] = ["ilot", "atelier", "arbre"]
@@ -35,7 +36,6 @@ var _is_sliding := false
 
 @onready var _camera: HomeCamera = $Camera
 @onready var _ball: HomeBall = $Boule
-@onready var _stand_ball: HomeBall = $BouleAtelier
 @onready var _buttons: CanvasLayer = $AccueilBoutons
 @onready var _sheets := {"ilot": $FeuilleNiveau, "atelier": $FeuilleAtelier, "arbre": $FeuilleArbre}
 
@@ -43,14 +43,12 @@ var _is_sliding := false
 func _ready() -> void:
 	if not memory:
 		memory = GameMemory.new()
-	_island = HomePlaces.open_island()
+	_island = ISLAND.instantiate()
 	add_child(_island)
 	_island.set_stage(memory.stage)
 	_island.show_feats(memory.feats.size())
 	_places = HomePlaces.find_in(_island)
 	_ball.begin(_places)
-	_stand_ball.visible = memory.stage > 0
-	_stand_ball.global_transform = _places.get_stand().scaled_local(Vector3.ONE * HomePlaces.STAND_BALL_RADIUS_M)
 	_show_ball(memory.ball_id)
 	_buttons.play_pressed.connect(_roll_to_level)
 	_buttons.skip_pressed.connect(_skip)
@@ -196,22 +194,15 @@ func _open_sheet() -> void:
 			_sheet.show_feats(memory.feats)
 
 
+## On the grass and on the stand of the workshop; the others are on its shelf.
 func _show_ball(id: String) -> void:
 	_ball.look(id)
-	_stand_ball.look(id)
+	_island.show_balls(memory.balls, id)
 
 
 ## The game takes the place of this scene.
 func _open_level() -> void:
-	var game := _loader.take_game(memory)
-	var tree := get_tree()
-	var parent := get_parent()
-	var is_main := tree.current_scene == self
-	parent.remove_child(self)
-	parent.add_child(game)
-	if is_main:
-		tree.current_scene = game
-	queue_free()
+	SceneSwap.replace(self, _loader.take_game(memory))
 
 
 # --- The camera

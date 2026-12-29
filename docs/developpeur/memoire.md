@@ -1,6 +1,6 @@
 # Ce que le jeu retient, et les succès (M052)
 
-**Rien n'est branché** : le jeu publié ne garde rien et ne reconnaît rien tant que `principal.tscn` n'a pas reçu de mémoire. Aucun écran, aucun envoi.
+**Branché depuis M061** : l'accueil crée la mémoire et la donne à la partie. `principal.tscn` ouverte seule (tests, robot) ne garde rien. Aucun succès n'est annoncé, rien n'est envoyé.
 
 ## Pour l'accueil et les feuilles
 ```gdscript
@@ -48,14 +48,18 @@ Rejouées dans la même règle, d'après les places notées tous les 0,1 s : `go
 Avec un succès au plus par partie, et une mémoire neuve au début de chaque session, il aurait reçu : v4, `arrivee`, `mur`, puis `sans_chute` ; dernière session de la v6, `arrivee`, puis `grand_vol`.
 
 ## Temps avant de pouvoir jouer
-`python -m espace.developpeur.ouverture actuel /publie/v007` compare l'export du moment à une version publiée, à tour de rôle. Page neuve, 390x844, réseau simulé à 20 Mbit/s. Pour le menu : `appuis=x,y;x,y` donne les appuis à faire avant de pousser.
+`python -m espace.developpeur.ouverture essais=8 "appuis=195,785" /publie/v007 actuel` ouvre à tour de rôle la version publiée et l'export du moment. Page neuve, 390x844, réseau simulé à 20 Mbit/s. `appuis` : où toucher tant que le niveau n'est pas là ; cette place tombe sur les deux « Jouer » et passe le trajet de la boule.
 
-| 5 essais, avant le menu et avant l'île habillée | Taille | Première poussée, au milieu | Du plus court au plus long |
+| 29/12, au milieu (du plus court au plus long) | Taille | Jeu prêt | Première poussée, appuis compris |
 |---|---|---|---|
-| export du 29/12 | 12,8 Mo | 18,3 s | 12,9 à 31,0 s |
-| version 6 | 12,3 Mo | 21,5 s | 13,7 à 32,5 s |
+| version 7, 8 essais | 12,9 Mo | 14,7 s (12,0 à 22,2) | 21,9 s (16,3 à 34,6) |
+| avec le menu île, 8 essais | 13,2 Mo | 14,9 s (11,9 à 20,5) | 32,8 s (22,4 à 43,6) |
+| version 7, image 3D réduite à 0,2, 5 essais | 12,9 Mo | 13,2 s (12,4 à 15,7) | 15,1 s (13,9 à 18,2) |
+| avec le menu île, image réduite pareil, 5 essais | 13,2 Mo | 12,1 s (10,7 à 13,4) | 17,8 s (16,6 à 20,0) |
 
-**Ce ne sont pas les temps de son téléphone** : pas de carte graphique ici, et un serveur chargé. L'écart entre les deux lignes est plus petit que le hasard. Seule compte la comparaison faite dans la même commande.
+- **Charger n'est pas plus long** : l'écart est plus petit que le hasard.
+- **Pousser vient plus tard**, même en touchant sans attendre : il y a les deux « Jouer », le trajet passé, et la fin de la construction du niveau. 2,7 s de plus à image réduite, 10,9 s à image entière.
+- **Ce ne sont pas les temps de son téléphone** : pas de carte graphique ici, et un serveur chargé. À image entière le jeu tourne à quelques images par seconde et le menu passe au ralenti. *Supposé* : son téléphone, à 59 images par seconde, est plus proche de l'image réduite.
 
 ## Vérifié
 - `tests/succes.tscn` : chaque succès réussi, et pas réussi dans les cas du tableau (sauf les blocs, écartés dans le code mais sans essai) ; un seul donné au mât, dans l'ordre ; rien pendant la course ni après un abandon. `tests/memoire.tscn` : relecture, fichier absent, vide, coupé, ou avec des valeurs fausses.

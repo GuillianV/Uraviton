@@ -8,17 +8,20 @@ M009 (version 2) : bille lourde (poussée étalée), rebond des murs dans `bille
 M011 : sons, choc, boutons et panneau branchés dans `jeu/regles/partie.gd` (« Les sons et l'éclat du choc » dans `conduite.md`). Le 404 du navigateur était `favicon.ico` : la page exportée déclare maintenant une icône vide.
 M012 (version 3) : sa bille dans `conduite.tres`, demi-tour de la caméra quand il fonce en arrière (« Le demi-tour de la caméra » dans `conduite.md`), barres élargies.
 M017 : format des niveaux (`docs/developpeur/niveaux.md`), `jeu/parcours/` : `chemin.gd` (points -> tranches), `niveau.gd` (tranches -> sol, murs, blocs), `photo` et `points`. Test : `tests/niveau.tscn`.
-M018 : la partie entière dans `jeu/regles/partie.gd` (chrono, arrivée, résultat, recommencer). Test : `tests/partie.tscn`. Au navigateur, aux deux tailles : `python -m espace.developpeur.navigateur_partie DOSSIER` (petit niveau droit dans une copie), et `... DOSSIER vrai` pour ouvrir le vrai tutoriel.
+M018 : la partie entière dans `jeu/regles/partie.gd` (chrono, arrivée, résultat, recommencer). Test : `tests/partie.tscn`. Au navigateur : voir M061.
 M026 : la partie finit en touchant le mât (`Level.is_finished`, `hold`, `_build_mast`), plus à une ligne. Le dessin est à l'artiste, le contact au niveau.
 M030 : plus de panneau ni de réglages gardés dans le jeu publié ; `has_panel` (`partie.gd`) les remet pour un essai.
 M038 : poussée +10 %, `turn_strength` +20 %, plafond `max_push_mps` (« La retouche après la version 4 » dans `conduite.md`).
 M040 : `max_speed_mps` 35. Sonde des murs : `sondes/murs.*` (à une fourche il n'y a pas de mur : `_is_on_other_floor`).
 M041 : le doigt compte en pixels du téléphone (`_get_phone_scale` dans `bille.gd`). `push()` reçoit déjà des pixels du téléphone. Sonde du plafond : `sondes/plafond.py`.
 M044 : toucher la pelouse de l'île est une chute (`is_in_lawn`, `_find_lawn` dans `niveau.gd`), lue dans les triangles dessinés avec `ile.tres`. Sondes, dans une copie dont le décor est `ile.tscn` : `sondes/pelouse.gd` (vols), `sondes/pelouse_partie.gd` (ses parties, bords, image).
-M052 : `regles/memoire.gd` (`GameMemory`) et `regles/succes.gd` (`FeatWatcher`), pas branchés : `memory` de `partie.gd` est nul dans le jeu publié. Tout est dans `docs/developpeur/memoire.md`. Temps d'ouverture : `python -m espace.developpeur.ouverture`, à refaire contre `/publie/v007` après le menu.
+M052 : `regles/memoire.gd` (`GameMemory`) et `regles/succes.gd` (`FeatWatcher`), branchés en M061 ; `memory` de `partie.gd` reste nul dans les tests et avec le robot. Tout est dans `docs/developpeur/memoire.md`.
 
-M053 : l'île d'accueil, `jeu/accueil/`, pas branchée (mode d'emploi et ce qui reste à brancher : `docs/developpeur/accueil.md`). `Level.begin()` puis `build_step()` construit un niveau par étapes. Au navigateur : `python -m espace.developpeur.navigateur_accueil DOSSIER`. À l'étape 1 la route passe jusqu'à 0,41 m dans la zone cachée derrière l'atelier et 5 cm dans son cercle : accepté pour le trajet (`ROAD_GAP_M`), pas pour la boule libre.
-Ouverture, avec l'île en formes simples (à refaire avec celle de l'artiste), 6 essais chacun en alternance (`python -m espace.developpeur.ouverture essais=6 "appuis=195,785;195,700;247,775" /publie/v007 DOSSIER`, DOSSIER = export dont la scène principale est l'accueil), au milieu : premier message du jeu 13,1 s en v7, 9,5 s avec l'accueil ; première poussée 20,9 s (18,5 à 23,4) contre 26,9 s (19,0 à 29,5). Chronométré dans 5 autres ouvertures : construire le niveau prend 1,3 s en tout, dont 0 à 0,6 s d'un coup après le dernier « Jouer ». Le reste est le menu, à 5 images par seconde ici : le script rate souvent un appui et attend son tour suivant (5 à 7 s au lieu de 1 à 1,5).
+M053 : l'île d'accueil, `jeu/accueil/`, branchée en M061 (mode d'emploi : `docs/developpeur/accueil.md`). `Level.begin()` puis `build_step()` construit un niveau par étapes. Au navigateur : `python -m espace.developpeur.navigateur_accueil DOSSIER`. À l'étape 1 la route passe jusqu'à 0,41 m dans la zone cachée derrière l'atelier et 5 cm dans son cercle : accepté pour le trajet (`ROAD_GAP_M`), pas pour la boule libre.
+
+M061 (version 8) : le jeu s'ouvre sur l'accueil, `feuille_fin.tscn` à la fin, `SceneSwap` (`regles/remplacement.gd`) échange l'accueil et la partie. `ISLAND` est dans `accueil.gd`, pas dans `reperes.gd` : l'île contient `reperes.tscn`, un preload tournerait en rond ; `partie.gd` charge l'accueil avec `load()` pour la même raison.
+Essais au navigateur, tous sur `copie_page.py` (copie du jeu, image réduite, `sondes/page.gd` qui montre l'état dans `window.accueil`) : `navigateur_accueil DOSSIER` (les lieux), `navigateur_partie DOSSIER` (la partie entière sur un niveau court, trois tailles), `navigateur_partie DOSSIER vrai` (le vrai niveau s'ouvre). Le mât du vrai niveau n'y est jamais atteint. Il l'est par le robot, hors navigateur : `jeu/essais/film.gd`, qui appuie ensuite sur « Recommencer ».
+Ouverture contre la v7 : chiffres dans `docs/developpeur/memoire.md`, « Temps avant de pouvoir jouer ».
 
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
@@ -42,7 +45,7 @@ Ouverture, avec l'île en formes simples (à refaire avec celle de l'artiste), 6
 
 ## Pièges
 - `niveau`, `partie` et `succes` affichent 76, 2 et 4 objets non libérés à la fin : déjà le cas en 9e7c5a9, pas une panne nouvelle.
-- `ouverture.py` avec `appuis` : le premier appui peut tomber avant que la page écoute, et les suivants arrivent alors sur l'île. Pour « passer », toucher 195,700, vide partout ; 195,400 ouvrait l'arbre et l'essai n'en sortait plus (5 fois sur 12).
+- `ouverture.py` avec `appuis` : une seule place, 195,785, touchée jusqu'à ce que le niveau soit là. Elle tombe sur les deux « Jouer » et passe le trajet. Des appuis comptés d'avance se perdent quand la page n'écoute pas encore.
 - Sans carte graphique et serveur chargé, le jeu au navigateur tourne à 4 images par seconde, donc au ralenti : attendre des messages du journal, pas des durées. `scaling_3d/scale` baissé dans la copie : sans lui, l'essai dépasse 2 min.
 - `Skin` est une classe de Godot ; `bsearch_custom` refuse un nombre sur un tableau typé.
 - Un rayon peut passer pile entre deux triangles du sol : en lancer un second à 1 mm avant de croire à un trou.

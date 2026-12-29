@@ -1,13 +1,12 @@
 # L'île d'accueil (v8)
 
-`jeu/accueil/accueil.tscn`, à part, pas branché. Il marche au doigt, avec les feuilles, les boutons et les boules de l'artiste (`docs/artiste/menu.md`). L'île est celle de l'artiste (`docs/artiste/accueil.md`) ; sans elle, `ile_simple.gd` la remplace en formes simples.
+`jeu/accueil/accueil.tscn` : le jeu s'ouvre dessus. Il marche au doigt, avec les feuilles, les boutons et les boules de l'artiste (`docs/artiste/menu.md`). L'île est celle de l'artiste (`docs/artiste/accueil.md`).
 
 ## L'île : `res://art/accueil/ile_accueil.tscn` (artiste)
-1. La scène contient `res://accueil/reperes.tscn`, à l'origine, sans la tourner ni l'agrandir. C'est là que sont `Boule`, `Atelier`, `Arbre`, `Ilot1`, avec en plus `Ilot1/Mat`, `Chemin` et `Atelier/Socle`.
+1. La scène contient `res://accueil/reperes.tscn`, à l'origine, sans la tourner ni l'agrandir. C'est là que sont `Boule`, `Atelier`, `Arbre`, `Ilot1`, avec en plus `Ilot1/Mat` et `Chemin`.
 2. `set_stage(stage)` appelle d'abord `$Reperes.set_stage(stage)`, puis dessine l'étape : 0 premier jour, 1 après une première arrivée. Elle peut être appelée plusieurs fois.
 3. `show_feats(count)` est appelée après `set_stage` : une boule dans l'arbre par haut fait, 6 au plus.
-4. **`Atelier/Socle`** (nouveau) : le milieu de la boule montrée dans l'atelier à l'étape 1, à 1,4 m du sol. L'accueil y met lui-même la boule choisie, 0,66 m de rayon : le dessus de ton socle va donc à 0,74 m. L'île dessine le socle, pas la boule.
-5. Modèle à suivre : `jeu/accueil/ile_simple.gd`, court, qui dessine les deux étapes à partir des repères.
+4. `show_balls(shelf, shown)` est appelée à l'ouverture et chaque fois que l'atelier montre une autre boule : `shelf`, les boules gagnées ; `shown`, celle du rond en pierre. L'île dessine les deux, l'accueil ne pose que la boule qui roule.
 
 L'accueil pose lui-même la boule, la caméra, le soleil, le ciel, les noms des lieux et les boutons. L'île dessine tout le reste, mer et mât (`res://art/arrivee.tscn`, échelle 0,5) compris. Aucun contact physique.
 
@@ -27,6 +26,7 @@ Mètres, repère de Godot : x à droite, y en haut, **-z vers le nord**, la mer 
 - **Sol plat à y = 1,35** partout où la boule peut aller : ellipse de milieu (0 ; -0,5), demi-axes 3,9 x 4,4 à l'étape 0 ; (0 ; -1,7), 4,6 x 6,0 à l'étape 1. Îlot à 1,25. Bosses et rochers en dehors, herbes et fleurs basses permises (moins de 0,3 m).
 - **Le chemin** (`Chemin.curve`, ou `$Reperes.road`) : au sol, du rond au pied du mât, large de 1,75 m, 1,15 sur le pont. Le dessus du pont suit sa hauteur (arc de 0,2 m). Rien dessus, bords de 0,25 m de haut au plus.
 - **La boule n'est jamais cachée** : rien de plus haut que 0,5 m au sud de z = 1, ni de grand arbre ailleurs qu'aux places du tableau. Derrière l'atelier et l'arbre, la boule ne va pas (`SOLIDS`).
+- **Rochers et buissons du bord** : la boule les contourne s'ils sont dans `ROUNDS` (`reperes.gd`), x, z et rayon à chaque étape.
 - **Un appui touche un lieu entier** : ce qui compte est la boîte du lieu (`BOXES`, autour de son repère, tournée avec lui). Dessine dedans : atelier 4,2 x 3,5 m et 3,1 de haut, arbre 3,2 x 3,2 et 4,2 de haut.
 
 Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `reperes.gd` et tout suit (caméra, chemin, appuis).
@@ -37,17 +37,19 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 - **« Jouer »** : la boule roule de 1,2 à 1,9 s jusqu'au mât, puis la feuille monte. Un appui pendant qu'elle roule : tout finit en 0,4 s.
 - **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait d'un coup, et l'image s'arrête pendant ce temps.
 
-## Brancher (pas fait)
-1. `run/main_scene` de `project.godot` : `res://accueil/accueil.tscn`. L'accueil crée sa `GameMemory` et la donne à la partie, avec le niveau déjà construit ; la partie met la boule choisie.
-2. Dans `partie.gd`, reste à faire : `feuille_fin.tscn` à la place de `resultat.tscn`, et son `back_pressed` qui rouvre l'accueil avec la même `memory` (à donner avant `add_child`).
-3. `show_balls` de l'île n'est pas encore appelée : l'étagère de l'atelier reste vide. Lui donner `""` pour `shown`, car l'accueil pose déjà la boule du socle.
+## Ce qui est branché (M061)
+1. Le jeu s'ouvre sur l'accueil (`run/main_scene`). Il crée la seule `GameMemory` et la donne à la partie, avec le niveau déjà construit ; la partie met la boule choisie.
+2. À la fin : `feuille_fin.tscn`. « Recommencer » relance la partie sans repasser par l'île ; « Retour » rouvre l'accueil avec la même mémoire, donc l'île grandie après une première arrivée. L'une prend la place de l'autre par `SceneSwap` (`jeu/regles/remplacement.gd`).
+3. Le record donné à la feuille est celui d'avant la partie : c'est elle qui choisit « Ton premier temps » ou « Nouveau record ».
 4. « Le jardin » est écrit dans `LEVEL_NAME` (`accueil.gd`), pas lu dans `tutoriel.json`.
 
 ## Regarder et essayer
 ```
 python -m espace.developpeur.navigateur_accueil DOSSIER [390x844:0 ...]   # vrais touchers, taille:étape, une planche d'images par cas
+python -m espace.developpeur.navigateur_partie DOSSIER          # la partie entière : île, niveau court, mât, fin, Recommencer, Retour, page rouverte
+python -m espace.developpeur.navigateur_partie DOSSIER vrai     # le vrai « Le jardin », ouvert depuis l'île
 ```
 ```
 python -m outils.jeu photo /tmp/a.png --scene res://accueil/photo.tscn --instants 0.3 -- etape=1 vue=atelier
 ```
-`etape` : 0 ou 1. `vue` : `ile`, `roule` (la caméra pendant que la boule roule), `ilot`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. Les caméras sont celles du jeu, la feuille est à sa hauteur.
+`etape` : 0 ou 1. `vue` : `ile`, `roule` (la caméra pendant que la boule roule), `ilot`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. `roule` est la vue que la caméra vise à la fin du trajet : avec la boule encore sur le rond, elle peut être hors de l'image. En jeu, la caméra y glisse pendant que la boule avance ; `tests/accueil.tscn` vérifie qu'elle reste à l'écran sur tout le trajet, passé ou non (61 px du bord au moins, trois tailles, deux étapes, quatre départs). Les caméras sont celles du jeu, la feuille est à sa hauteur.

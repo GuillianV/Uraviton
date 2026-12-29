@@ -76,7 +76,7 @@ func _end() -> void:
 
 
 func _get_button() -> Vector2:
-	return _game.get_node("Resultat/Feuille/Recommencer").get_global_rect().get_center()
+	return _game.get_node("Resultat/Papier/Principal").get_global_rect().get_center()
 
 
 func _touch_screen(place: Vector2, is_down: bool) -> void:

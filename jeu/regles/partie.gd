@@ -6,6 +6,7 @@ const TEST_GROUND := 0
 const FIRST_LEVEL := "res://niveaux/tutoriel.json"
 const FINISH := preload("res://art/arrivee.tscn")
 const PANEL := preload("res://interface/panneau.tscn")
+const HOME := "res://accueil/accueil.tscn"  # loaded when it is needed: it holds this script
 
 ## A level that takes the place of the test ground, see docs/developpeur/niveaux.md.
 ## Empty: the first level when the game is launched, the test ground when a test or the robot holds this scene.
@@ -13,7 +14,7 @@ const PANEL := preload("res://interface/panneau.tscn")
 ## For our trials only: the panel of settings, and the values it kept. Never in the published game.
 @export var has_panel := false
 
-## Where the times and the feats of this game are kept. Null: nothing is kept, as in the game without a menu, in the tests and with the robot. Give it before adding this scene.
+## Where the times and the feats of this game are kept. Null: nothing is kept, as in the tests and with the robot. The home island gives it before adding this scene.
 var memory: GameMemory
 
 ## Give one that is already built before adding this scene, or let level_path open it.
@@ -48,6 +49,7 @@ func _ready() -> void:
 		Journal.note("abandon", {"niveau": _get_number()})
 		_begin())
 	$Resultat.restart_pressed.connect(_begin)
+	$Resultat.back_pressed.connect(func() -> void: _open_home.call_deferred())  # after the answer of the sheet to this tap
 	if has_panel:
 		_add_panel()
 	_begin()
@@ -84,7 +86,10 @@ func _begin() -> void:
 	_is_running = false
 	_is_finished = false
 	$EcranJeu.show_time(0.0)
-	_show_result(false)
+	$EcranJeu.show()
+	if has_panel:
+		$Panneau.show()
+	$Resultat.close()
 	if _finish:
 		_finish.raise_flag()
 	_back_place = _start
@@ -107,23 +112,27 @@ func _end() -> void:
 	_is_finished = true
 	_ball.ignore_finger()
 	Journal.note("reussite", {"niveau": _get_number(), "duree": snappedf(_time_s, 0.01)})
+	var record_s := 0.0  # before this game
 	if memory:
+		var times := memory.best_times(_get_number())
+		if times:
+			record_s = times[0].time_s
 		memory.add_time(_get_number(), _time_s)
 		var feat := _feats.finish(_time_s, memory.feats)
 		if feat:
 			memory.add_feat(feat)
 	_finish.celebrate()
-	_show_result(true)
-
-
-func _show_result(is_shown: bool) -> void:
-	$EcranJeu.visible = not is_shown
+	$EcranJeu.hide()
 	if has_panel:
-		$Panneau.visible = not is_shown
-	if is_shown:
-		$Resultat.show_result(_time_s)
-	else:
-		$Resultat.close()
+		$Panneau.hide()
+	$Resultat.show_result(_time_s, record_s)
+
+
+## The home island takes the place of this game.
+func _open_home() -> void:
+	var home: Node3D = load(HOME).instantiate()
+	home.memory = memory
+	SceneSwap.replace(self, home)
 
 
 func _go_back() -> void:

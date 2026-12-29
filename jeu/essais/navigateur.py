@@ -21,7 +21,7 @@ def export(folder: Path) -> Path:
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(GAME, copy, ignore=shutil.ignore_patterns("tests"))
     web.mkdir(parents=True, exist_ok=True)
-    for name, old, new in [("project.godot", "res://principal.tscn", "res://essais/navigateur.tscn"), ("export_presets.cfg", r'exclude_filter=".*"', 'exclude_filter=""')]:
+    for name, old, new in [("project.godot", r'run/main_scene=".*"', 'run/main_scene="res://essais/navigateur.tscn"'), ("export_presets.cfg", r'exclude_filter=".*"', 'exclude_filter=""')]:
         path = copy / name
         path.write_text(re.sub(old, new, path.read_text()))
     done = subprocess.run(["godot", "--headless", "--path", str(copy), "--export-release", "Web", str(web / "index.html")], capture_output=True, text=True, timeout=300)

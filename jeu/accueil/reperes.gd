@@ -4,16 +4,11 @@
 class_name HomePlaces
 extends Node3D
 
-## The island of the artist takes the place of the plain shapes as soon as it exists.
-const ISLAND := "res://art/accueil/ile_accueil.tscn"
-const PLAIN_ISLAND := "res://accueil/ile_simple.tscn"
-
 const GROUND_M := 1.35  # flat wherever the ball can go
 const ISLET_M := 1.25
 const BRIDGE_ARC_M := 0.2
 const BALL_RADIUS_M := 0.78
 const BALL_RADIUS_ON_ISLET_M := 0.55
-const STAND_BALL_RADIUS_M := 0.66  # on the stand of the workshop
 const ROAD_WIDTH_M := 1.75
 const BRIDGE_WIDTH_M := 1.15
 const MAST_SIZE := 0.5  # of art/arrivee.tscn
@@ -44,6 +39,11 @@ const SOLIDS := {
 	"atelier": [{"radius_m": 1.1, "behind_m": 0.0}, {"radius_m": 2.1, "behind_m": 3.5}],
 	"arbre": [{"radius_m": 0.95, "behind_m": 1.2}, {"radius_m": 1.0, "behind_m": 4.0}],
 }
+## The rocks and the bushes at the edge of the grass, at each stage: x, z, radius.
+const ROUNDS: Array[Array] = [
+	[Vector3(3.75, -0.5, 0.55), Vector3(-3.4, 0.6, 0.5), Vector3(-3.3, -3.4, 0.5)],
+	[Vector3(4.4, -0.6, 0.8), Vector3(4.35, -2.0, 0.65), Vector3(-4.35, 0.6, 0.7), Vector3(-3.9, 1.75, 0.3)],
+]
 
 var stage := 0
 ## From the ring of the ball to the foot of the mast, on the ground.
@@ -52,10 +52,6 @@ var road: Curve3D
 
 func _ready() -> void:
 	set_stage(stage)
-
-
-static func open_island() -> Node3D:
-	return load(ISLAND if ResourceLoader.exists(ISLAND) else PLAIN_ISLAND).instantiate()
 
 
 static func find_in(island: Node3D) -> HomePlaces:
@@ -82,11 +78,6 @@ func get_box(place: String) -> AABB:
 
 func get_ring() -> Vector3:
 	return $Boule.global_position
-
-
-## Where the chosen ball is shown, at stage 1.
-func get_stand() -> Transform3D:
-	return $Atelier/Socle.global_transform
 
 
 func get_mast() -> Transform3D:
@@ -138,13 +129,19 @@ func _keep_in_once(place: Vector2) -> Vector2:
 	for name: String in SOLIDS:
 		var solid: Dictionary = SOLIDS[name][stage]
 		var foot: Vector2 = at[name]
-		var nearest := Geometry2D.get_closest_point_to_segment(place, foot, foot + Vector2(0.0, -solid.behind_m))
-		var reach: float = solid.radius_m + BALL_RADIUS_M
-		if place.distance_to(nearest) < reach:
-			var out := (place - nearest).normalized() if place.distance_to(nearest) > 0.001 else Vector2.DOWN
-			place = nearest + out * reach
+		place = _push_out(place, Geometry2D.get_closest_point_to_segment(place, foot, foot + Vector2(0.0, -solid.behind_m)), solid.radius_m)
+	for solid: Vector3 in ROUNDS[stage]:
+		place = _push_out(place, Vector2(solid.x, solid.y), solid.z)
 	var share: Vector2 = (place - at.middle) / at.room
 	return at.middle + share.limit_length(1.0) * at.room
+
+
+func _push_out(place: Vector2, middle: Vector2, radius_m: float) -> Vector2:
+	var reach := radius_m + BALL_RADIUS_M
+	if place.distance_to(middle) >= reach:
+		return place
+	var out := (place - middle).normalized() if place.distance_to(middle) > 0.001 else Vector2.DOWN
+	return middle + out * reach
 
 
 func _draw_road(islet: Vector2, north_m: float) -> void:

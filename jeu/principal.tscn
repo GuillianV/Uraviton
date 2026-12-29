@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://sons/sons.tscn" id="sons"]
 [ext_resource type="PackedScene" path="res://art/choc.tscn" id="choc"]
 [ext_resource type="PackedScene" path="res://interface/ecran_jeu.tscn" id="ecran_jeu"]
-[ext_resource type="PackedScene" path="res://interface/resultat.tscn" id="resultat"]
+[ext_resource type="PackedScene" path="res://interface/feuille_fin.tscn" id="resultat"]
 
 [sub_resource type="PhysicsMaterial" id="rebond"]
 friction = 0.1

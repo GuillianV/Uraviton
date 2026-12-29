@@ -1,11 +1,6 @@
 # Plays the home island in a phone browser with real touches, at three sizes and both stages: each place and back, a slide, « Jouer » skipped then whole, the level.
-# On a copy of the game that opens on the island. Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_accueil DOSSIER [390x844:0 ...]
-import functools
-import http.server
-import shutil
+# On a copy of the game that the page can watch (copie_page.py). Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_accueil DOSSIER [390x844:0 ...]
 import sys
-import tempfile
-import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,11 +8,10 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from espace.developpeur.copie_page import serve_copy
 from outils import jeu as tool
 
 CASES = [f"{size}:{stage}" for size in ("390x844", "390x665", "360x640") for stage in (0, 1)]
-PROBE = Path("espace/developpeur/sondes/accueil_page.gd")
-SCENE = '[gd_scene format=3]\n[ext_resource type="Script" path="res://accueil_page.gd" id="t"]\n[node name="Essai" type="Node"]\nscript = ExtResource("t")\n'
 WAIT_MS = 30_000
 AT_ONCE = 3
 
@@ -127,21 +121,8 @@ def play(url: str, folder: Path, case: str) -> list[str]:
 def main() -> None:
     folder, cases = Path(sys.argv[1]).resolve(), sys.argv[2:] or CASES
     folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        copy, web = Path(temporary) / "jeu", Path(temporary) / "web"
-        web.mkdir()
-        shutil.copytree(tool.GAME_DIR, copy)
-        shutil.copy(PROBE, copy)
-        (copy / "accueil_page.tscn").write_text(SCENE)
-        settings = copy / "project.godot"  # without a graphics card, a coarser 3D picture
-        settings.write_text(settings.read_text().replace("[rendering]\n", "[rendering]\nscaling_3d/scale=0.6\n").replace('"res://principal.tscn"', '"res://accueil_page.tscn"'))
-        code, output = tool.run_godot("--export-release", "Web", str(web / "index.html"), game_dir=copy)
-        if code or tool.find_error_lines(output):
-            raise SystemExit("l'export a échoué :\n" + output[-3000:])
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(tool.QuietHandler, directory=web))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        with ThreadPoolExecutor(AT_ONCE) as pool:
-            problems = [problem for found in pool.map(lambda case: play(f"http://127.0.0.1:{server.server_port}/index.html", folder, case), cases) for problem in found]
+    with serve_copy(scale=0.6) as url, ThreadPoolExecutor(AT_ONCE) as pool:
+        problems = [problem for found in pool.map(lambda case: play(url, folder, case), cases) for problem in found]
     if problems:
         raise SystemExit("\n".join(problems))
 

@@ -1,8 +1,8 @@
 # Measures the time from opening the link to the first push that moves the ball, in a phone browser, on a slowed network.
-# Slides all the time from the opening, and reads in the journal when the ball of the level first moves.
-# From the root: python -m espace.developpeur.ouverture [essais=3] [mbits=20] [appuis=195,780;195,780] [DOSSIER ...]
+# Touches the screen from the opening, slides as soon as the level is there, and reads in the journal when its ball first moves.
+# From the root: python -m espace.developpeur.ouverture [essais=3] [mbits=20] [appuis=195,785] [DOSSIER ...]
 # DOSSIER: a game already exported, such as /publie/v006; « actuel » (alone if none is given) exports the game of this base. They are opened in turn, to be compared under the same load.
-# appuis: where to touch before each slide, for a game that opens on a menu. Side effects: processes, a temporary folder.
+# appuis: where to touch until the level is there, for a game that opens on a menu. 195,785 is on both « Jouer » and skips the way between them. Side effects: processes, a temporary folder.
 import functools
 import gzip
 import http.server
@@ -72,15 +72,18 @@ def open_once(page: Page, url: str, *, mbits: float, taps: list[tuple[float, flo
 
     page.goto(url, wait_until="commit")
     while (now_ms := page.evaluate("performance.now()")) < LIMIT_MS:
-        for tap in taps:
-            touch("Start", *tap)
-            page.wait_for_timeout(50)
+        if page.evaluate("recus.some(e => e.kind === 'debut')"):
+            touch("Start", 195, 560)
+            for step in range(1, 5):
+                touch("Move", 195, 560 - 60 * step)
+                page.wait_for_timeout(20)
             touch("End")
-        touch("Start", 195, 560)
-        for step in range(1, 5):
-            touch("Move", 195, 560 - 60 * step)
-            page.wait_for_timeout(20)
-        touch("End")
+        else:
+            for tap in taps:
+                touch("Start", *tap)
+                page.wait_for_timeout(50)
+                touch("End")
+            page.wait_for_timeout(50)
         lines = page.evaluate("recus")
         if move_ms := find_first_move_ms(lines):
             begun_ms = next(line["ms"] for line in lines if line["kind"] == "debut")
