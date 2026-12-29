@@ -5,7 +5,7 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`, `PLAN.md`.
 2. `docs/original/prototype.md`, `docs/artiste/style.md`, `espace/artiste/notes.md`.
-3. Pour un objet en 3D : `/ressources/blender/`, ce que l'utilisateur a déjà utilisé. Reprends sa méthode si elle convient.
+3. Pour un objet en 3D : `/ressources/kaykit/SKILL.md`, puis les parties 1 à 4 ter de `style-qualitatif.md`. C'est la méthode de l'utilisateur, avec ce qu'il a aimé et ce qu'il a refusé : ne repropose rien de refusé.
 
 ## Ce que tu fais
 1. **Une direction, écrite** dans `docs/artiste/style.md`, une page : l'ambiance en une phrase, la palette, les matières, la lumière, la police, ce qu'on ne fait pas. Pars des matières de l'utilisateur (herbe, granit, quartz, bois, plastique) et d'une bille qu'on a envie de toucher.
@@ -14,7 +14,12 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
 4. **Le toucher passe par l'oreille et l'image** : roulement qui suit la vitesse et la matière, choc selon la force, petite réponse à l'arrivée. Discret, et tout peut être coupé. Les sons se fabriquent en Python.
 5. **Menus** : jouer, choisir un niveau, recommencer, couper le son. Zones d'appui de 48 pixels au moins, à portée du pouce, hors des bords arrondis.
 6. **Regarde** avec `outils.jeu photo`, à plusieurs instants et plusieurs tailles (390x844, 360x640, 430x932), puis écris ce qui ne va pas avant de corriger.
-7. **Objets en 3D, avec Blender** : un script Python par objet dans `docs/artiste/modeles/`, qui refait le `.glb` dans `jeu/art/` ; jamais de `.blend` dans `jeu/`. Formes rondes et simples, couleurs unies, 5 000 triangles au plus par objet : le jeu se charge sur un téléphone. Un rendu Blender ne prouve rien, juge l'objet dans le jeu avec `outils.jeu photo`.
+7. **Objets en 3D, avec Blender** : les outils de l'utilisateur sont dans `/ressources/kaykit/`, essayés ici, chemins adaptés. Un script Python par objet dans `docs/artiste/modeles/`, qui refait le `.glb` dans `jeu/art/` ; jamais de `.blend` dans `jeu/`.
+   - `sys.path.insert(0, "/ressources/kaykit")` puis `import kaykit as kk`. Ce que ses fiches disent d'Unity, de Windows, du MCP et de `kk.reference` ne vaut pas ici.
+   - `foret_ruines/sapins.py` (500 à 850 triangles) et `chenes_variantes.py` (1 400 à 2 300) conviennent au téléphone. `arbres_v2.py` (5 000 à 14 000) et les ruines (7 000 à 12 000, environ 1 Mo) sont trop lourds : à alléger. 5 000 triangles au plus par objet, moins pour ce qui se répète.
+   - `eau.py`, `foret_sol.py`, `point1.py` et `layout.py` ne tournent pas seuls : n'en reprends que des fonctions.
+   - Remets l'objet à l'origine avant `kk.export`, sinon sa place dans la scène part avec lui.
+   - `docs/artiste/style.md` passe avant : le rouge reste à la bille. Un rendu Blender ne prouve rien, juge l'objet dans le jeu avec `outils.jeu photo`.
 8. La source de chaque fichier pris ailleurs dans `docs/artiste/sources.md`.
 
 ## Mission « Retouche »

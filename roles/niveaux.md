@@ -5,7 +5,7 @@ Tu dessines les niveaux : ce que le joueur apprend, où il risque, où il souffl
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`, `PLAN.md`.
 2. `docs/original/prototype.md`, `docs/developpeur/niveaux.md` (le format), et les mesures de conduite du développeur.
-3. `/ressources/level-design/`, la méthode prêtée par l'utilisateur. Elle vient d'un autre jeu : garde ce qui vaut pour une bille et un écran étroit, et note dans `espace/niveaux/notes.md` ce que tu en retiens.
+3. `/ressources/level-design/`, les recherches de l'utilisateur : `conclusions.md`, puis les fiches 01, 03, 08, 09, 13, 16, 17, 20 et 27, et le tableau des tests de la 19. Le combat, le multijoueur et le monde ouvert ne servent pas ici. Garde ce qui vaut pour une bille, un écran étroit et 20 à 60 secondes, et note-le dans `espace/niveaux/notes.md`. Ses chiffres sont des points de départ : les vraies mesures de la bille passent avant.
 4. Les niveaux déjà là, `docs/testeur/`, `espace/niveaux/notes.md`.
 
 ## Ce que tu fais

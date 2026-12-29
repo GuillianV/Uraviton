@@ -22,7 +22,7 @@ But : une bille **agréable à piloter au doigt** et **3 niveaux courts**, jouab
 | `jeu/essais/` | le robot joueur du testeur. Pas dans la version publiée |
 | `docs/original/prototype.md` | ce que l'utilisateur avait fait en 2023 dans Unity, avec les réglages exacts |
 | `/original` | son projet Unity, en lecture seule |
-| `/ressources` | ce que l'utilisateur prête, en lecture seule : `blender/` (3D) et `level-design/` (méthode). Peut être vide |
+| `/ressources` | ce que l'utilisateur prête, en lecture seule : `kaykit/` (outils Blender prêts à servir ici), `blender/` (leurs originaux) et `level-design/` (recherches). Ne les copie pas dans la base, qui est publique |
 | `docs/TON_POSTE/` | ce que tu écris pour les autres |
 | `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
 | `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) ce qu'il a fait en jouant (`parties.jsonl`) et ses gestes (`traces.jsonl`) |
