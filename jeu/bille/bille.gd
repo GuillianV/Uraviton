@@ -103,7 +103,8 @@ func _physics_process(delta: float) -> void:
 
 	var before := _bounce(Vector3(linear_velocity.x, 0.0, linear_velocity.z))
 	_tell_hit(before, delta)
-	var push_mps := travel * settings.push_mps_per_pixel
+	var wanted := _coming_push + travel * settings.push_mps_per_pixel
+	var push_mps := wanted.limit_length(settings.max_push_mps) - _coming_push
 	_coming_push += push_mps * (1.0 - settings.push_direct_part)
 	var taken := _coming_push * (1.0 - exp(-delta / maxf(settings.push_spread_s, 0.001)))
 	_coming_push -= taken

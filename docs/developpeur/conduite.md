@@ -7,6 +7,18 @@
 - **Quand il fonce en arrière, la caméra se remet derrière la bille**, même s'il tire sans arrêt vers lui.
 - **Un petit recul lent ou un rebond ne tourne pas la caméra.** Le reste de la caméra n'a pas changé.
 
+## La retouche après la version 4 (M038)
+Son avis : « il manque de maniabilité et surtout, très légèrement d'accélération », et un plafond à l'accélération. Mêmes gestes, avant puis maintenant :
+
+| Mesure | Avant | Maintenant |
+|---|---|---|
+| `push_mps_per_pixel` / `turn_strength` | 0,0126 / 1,552 | 0,01386 (+10 %) / 1,862 (+20 %) |
+| Temps pour 5 m/s, pour 10 m/s | 0,68 s, 1,45 s | 0,55 s, 1,35 s |
+| Virage à 8 m/s, un geste de côté | 36° | 44,5° |
+| Vitesse après 10 gestes (maximum réglé : 16, inchangé) | 14,3 m/s | 15,4 m/s |
+
+**Le plafond** : `max_push_mps` = 7. La bille ne garde pas plus de 7 m/s de poussée en attente ; ce qu'un geste donne au-dessus est perdu. Calculé sur ses 349 gestes de la session 0fd75a7708d9e458, avec la nouvelle poussée et sans compter les murs : 23 gestes coupés (7 %), de 12 % en moyenne. À 6,5 : 43 gestes ; à 7,5 : 13.
+
 ## Version 2 et version 3, avec ses gestes
 Son geste a changé avec cette bille. À la fin de sa partie (290 à 412 s) : 290 pixels en 0,12 s, un toutes les 0,32 s. En version 1, c'était 161 pixels en 0,2 s, un toutes les 0,5 s. Les deux colonnes sont mesurées avec le nouveau geste, à 60 images par seconde.
 
@@ -85,10 +97,10 @@ Ses gestes rejoués sur deux copies de `jeu/` : `python espace/developpeur/sonde
 
 | Nom dans le panneau | Dans `conduite.tres` | De | À | Notre valeur | Ce qui change d'un bout à l'autre |
 |---|---|---|---|---|---|
-| Accélération | `push_mps_per_pixel` | 0,006 | 0,07 | 0,0126 | après un geste : 0,4 à 7,2 m/s |
+| Accélération | `push_mps_per_pixel` | 0,006 | 0,07 | 0,01386 | après un geste : 0,4 à 7,2 m/s |
 | Vitesse maximum | `max_speed_mps` | 7 | 24 | 16 | quatre gestes de 400 pixels : 7,0 à 11,7 m/s |
 | Poids | `push_spread_s` | 0 | 0,5 | 0,305 | à la fin d'un geste : 1,8 à 0,7 m/s |
-| Maniabilité | `turn_strength` | 0,4 | 2 | 1,552 | un geste de côté à 8 m/s : 5° à 26° |
+| Maniabilité | `turn_strength` | 0,4 | 2 | 1,862 | un geste de côté à 8 m/s : 5° à 26° |
 | Freinage | `drag_per_s` | 0,2 | 1,5 | 0,694 | 1 s après 8 m/s, il reste 6,0 à 1,5 m/s |
 | Rebond | `wall_bounce` | 0,2 | 0,95 | 0,395 | mur tapé à 10 m/s : rend 1,5 à 7,5 m/s |
 

@@ -4,10 +4,11 @@
 
 [resource]
 script = ExtResource("reglages")
-push_mps_per_pixel = 0.0126
+push_mps_per_pixel = 0.01386
+max_push_mps = 7.0
 push_direct_part = 0.3
 push_spread_s = 0.305
-turn_strength = 1.552
+turn_strength = 1.862
 turn_full_from_mps = 4.0
 max_speed_mps = 16.0
 drag_per_s = 0.694

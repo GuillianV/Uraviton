@@ -5,6 +5,8 @@ extends Resource
 @export_group("Bille")
 ## Speed given by one pixel of finger travel, on a screen 390 pixels wide.
 @export var push_mps_per_pixel: float
+## The most push that can wait in the ball: what a stronger gesture gives above it is lost. The strongest acceleration is this over push_spread_s.
+@export var max_push_mps: float
 ## Part of a push that the ball receives at once, so that it moves as soon as the finger does.
 @export var push_direct_part: float
 ## Time the ball takes to receive most of the rest. More: it feels heavier. 0: at once.
