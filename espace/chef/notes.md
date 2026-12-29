@@ -107,3 +107,4 @@
 - M043 rendue (16:15 UTC, 0d9e986), regardée moi-même (12 lieux de la voie sûre, 4 du raccourci, dessus) : bonne. Retouche donnée à niveaux : brancher l'île. Restent M044 (développeur) et M045 (artiste). Ensuite : testeur (robot rapide avec l'île, ecrans.md) et juge en même temps, artiste retire l'ancien décor, mes contrôles, v7.
 - Doute à soumettre au juge et à l'utilisateur : le fond du ravin est bleu foncé, il peut se lire comme de la mer alors qu'il veut un ravin et peu d'eau. Fluidité : 107 000 triangles, 108 appels de dessin, à lire dans les lignes `images` de sa partie v7.
 - D003 réglée : les deux clôtures cassées du trou jaune restent dans le couloir du grand vol (1,9 m de haut, jamais devant la bille sur ses trois vols, mesuré par l'artiste).
+- 29/12, 16:18 UTC, accord : fond des ravins = roche, brume ou ombre, l'eau dans le lac seulement. Retouche donnée à l'artiste (après M045). Si elle est longue : publier la v7 sans, et la mettre dans la suivante.
