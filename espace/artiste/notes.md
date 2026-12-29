@@ -55,3 +55,7 @@
 - `couleurs.png` se lit en linéaire : un UV posé entre deux cases donne le mélange des deux (constante `BETWEEN` de `accueil_objets.py`).
 - Une image lue comme un dessin, pas comme une couleur : pas de `source_color`, sinon les seuils tombent à côté. Taches trop mouchetées : lire une copie réduite (`textureLod`).
 - Un plan de mer trop petit laisse une bande sombre sous l'horizon : 6 000 m.
+- 29/12/2026, M060 : essai de cuisson. Tout est dans `docs/artiste/cuisson/LISEZ-MOI.md`. Cuire le sol, pas les objets ; le gain de triangles vient des ombres du décor retirées, pas de la cuisson. Avant de vanter une technique, essayer la version sans elle.
+- Rendu Compatibility : `ALBEDO` y est lu comme une couleur d'écran, et un soleil avec ombre s'ajoute dans une seconde passe, à l'écran. Une lumière refaite à la main doit suivre ces deux règles (`objets_cuits.gdshader`), sinon elle est trop sombre.
+- Cuire un sapin point par point le noircit : les points sont à l'ombre de l'étage du dessus. Mesurer à l'intérieur des triangles.
+- Images lues avec `Image.load_from_file` : à l'export, `importer="keep"` dans leur `.import` et `*.webp` dans `include_filter`, sinon elles manquent dans le navigateur.

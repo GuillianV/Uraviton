@@ -83,7 +83,7 @@ var _moved := 0
 func _init() -> void:
 	_dice.seed = SEED
 	_level = Level.open(LEVEL)
-	_looks = load((get_script() as Script).resource_path.get_base_dir() + "/ile_regards.gd").new(_level)
+	_looks = preload("ile_regards.gd").new(_level)
 	var land: Node3D = load("res://art/ile/terrain.scn").instantiate()
 	for piece: MeshInstance3D in land.get_children():
 		if piece.name == "Lac":
@@ -91,6 +91,21 @@ func _init() -> void:
 		else:
 			_ground.append(piece.mesh.generate_triangle_mesh())
 	land.free()
+	_fill()
+	FileAccess.open(_get_target(), FileAccess.WRITE).store_string(JSON.stringify({"objets": _things}, "", false).replace("],[\"", "],\n[\"") + "\n")
+	print("DECOR %d objets posés, dont %d poussés vers le dehors ; %d laissés de côté" % [_things.size(), _moved, _left_out.size()])
+	for text in _left_out:
+		print("DECOR laissé : " + text)
+	_level.free()
+	quit(0)
+
+
+## These two are changed by espace/artiste/cuisson/fournir.gd, the trial of a fuller place.
+func _get_target() -> String:
+	return TARGET
+
+
+func _fill() -> void:
 	for row in HOLES:
 		_put_fences(row)
 	for row in SIGNS:
@@ -98,12 +113,6 @@ func _init() -> void:
 		_put(row[4], frame * Vector3(row[3], 0.0, -row[2]), -frame.basis.z, _get_degrees(frame) + row[5], row[6], "%s : signe" % row[1])
 	for row in CLUSTERS:
 		_put_cluster(row)
-	FileAccess.open(TARGET, FileAccess.WRITE).store_string(JSON.stringify({"objets": _things}, "", false).replace("],[\"", "],\n[\"") + "\n")
-	print("DECOR %d objets posés, dont %d poussés vers le dehors ; %d laissés de côté" % [_things.size(), _moved, _left_out.size()])
-	for text in _left_out:
-		print("DECOR laissé : " + text)
-	_level.free()
-	quit(0)
 
 
 ## Where a ball arrives at a corner: origin on the corner, -z ahead, x to the right.
