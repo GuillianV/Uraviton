@@ -17,3 +17,4 @@
 - M005 rendue et vérifiée : robot graines 5001 à 5300 (208 chutes, 2 sauts au coin de la planche, x 11,9 z -0,15, bille déjà au-dessus du vide), jointures 0 saut, navigateur : le doigt qui frôle ne dévie plus la bille.
 - Publication de la v1 juste après cette note. Ensuite : aucune mission, attendre l'avis. À l'avis : roles/chef.md point 6, `rejeu liste` puis `voir`. Regarder d'abord les demi-tours, la planche, les images par seconde.
 - Avant la v2, à demander au testeur : « reçu » de essais/navigateur.py est faux avec deux doigts. Les glissés de traces.jsonl aussi (jeu/journal est à l'utilisateur) : se fier aux places des doigts.
+- v001 PUBLIÉE le 29/12/2026 à 10:11 UTC, environ 12 Mo à télécharger. Équipe au repos : aucune mission avant l'avis.
