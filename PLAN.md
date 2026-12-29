@@ -2,29 +2,38 @@
 
 **Le jeu.** On pousse une bille au doigt, vue de derrière, sur un chemin de matières qu'on reconnaît (herbe, granit, quartz, bois, plastique). On va jusqu'à l'arrivée sans tomber, le plus vite possible. Trois niveaux de moins d'une minute, un pouce, un téléphone tenu debout.
 
-## Version 1 : avis « Fun » (29/12/2026)
-Ses mots : « La gestion de la camera est fluide et bien ». Une seule partie, 119 s, 59 images par seconde du début à la fin.
-- **Vu** : 73 s de conduite, 507 m, 7,2 m/s en moyenne, souvent près des 12 m/s. Aucune chute, au moins 3 passages sur la planche.
-- **Vu** : les deux moments « pénible » (79 et 115 s) ont la même cause. À 72 s la bille s'envole du plateau, passe le vide, roule sur le haut d'un mur et tombe dans le creux fermé derrière un coin coupé (x -9, z -19). Elle n'en sort plus : quelques gestes, puis plus rien jusqu'à la fin.
-- **Déduit** : la gêne vient du décor et de l'absence de bouton « recommencer », pas de la conduite. On ne touche ni à la conduite ni à la caméra.
-- **Supposé** : la planche de 2 m est trop facile pour lui ; le robot, qui y tombe beaucoup, joue moins bien que lui.
+## Version 1 : avis « Fun », puis ses mots (29/12/2026)
+- « La gestion de la camera est fluide et bien » : **on garde la caméra**. Le « Fun » porte sur elle.
+- « L'accélération est trop forte, la balle est trop maniable et on arrive trop vite à l'accélération maximum. »
+- « Manque de poids, mais la bouncyness de celle-ci est trop faible, on sent pas assez l'impact quand on tape un mur. »
 
-## Version 2 : 3 niveaux
-3 niveaux de 20 à 60 s, arrivée, chrono avec meilleur temps, recommencer en un appui, choix du niveau (les trois ouverts), sons (roulement, choc, arrivée) et bouton pour les couper. Le jeu s'ouvre sur le choix du niveau : un appui et on joue. Le terrain d'essai ne sert plus qu'aux tests.
+Vu dans sa partie (119 s, une seule, 59 images par seconde, aucune chute) :
+- Son geste habituel fait 161 pixels en 0,2 s, un toutes les 0,5 s. À 0,07 m/s par pixel, **un seul geste donne 11 m/s sur 12 possibles**. La bille passe souvent de moins de 4 à plus de 10 m/s en 0,2 s.
+- Après un choc, il lui reste de 18 à 50 % de sa vitesse (5 chocs repérés, à 0,1 s près).
+- Les deux moments « pénible » : la bille quitte le haut de la rampe à 12 m/s, retombe sur un mur, puis dans le creux fermé derrière un coin coupé (x -9, z -19). Enfermée jusqu'à la fin, sans bouton pour recommencer.
 
-**Règle des niveaux : aucun piège.** Partout où la bille peut se poser, on peut revenir au chemin avec des gestes, ou bien c'est une chute. Donc aucun creux fermé : les coins sont pleins. Penser aussi à une bille qui arrive par les airs ou roule sur un mur.
-
-**Chutes** : retour au dernier relais passé, le chrono continue. « Recommencer » ramène au départ, chrono à zéro. Le chrono part à la première poussée.
+## Version 2 : une bille lourde, des chocs qui se sentent
+Question posée : **la bille a-t-elle assez de poids, et sent-on les chocs ?** Toujours sur le terrain d'essai, publiée vite.
+- Plus lourde à lancer et à tourner. La vitesse la plus haute reste 12 m/s, mais se gagne en plusieurs gestes.
+- Rebond plus fort sur les murs, plus marqué quand on tape vite. Pas de rebond en plus sur le sol. La caméra ne tourne toujours pas au rebond.
+- Son du choc et du roulement, petite réponse visible au choc, bouton pour couper le son.
+- Bouton « recommencer » toujours visible, aucun creux fermé dans le terrain.
 
 **Noms convenus entre artiste et développeur** (l'artiste fait la scène, le développeur la branche) :
 | Scène | Fonctions | Signaux |
 |---|---|---|
-| `res://interface/menu.tscn` | `show_times(best_times_s: Array)`, 0 = jamais fini | `level_chosen(number: int)`, de 1 à 3 |
-| `res://interface/ecran_jeu.tscn` | `show_time(seconds: float)`, `show_finish(seconds: float, best_s: float, has_next: bool)`, `hide_finish()` | `restart_pressed`, `menu_pressed`, `next_pressed` |
-| `res://sons/sons.tscn` | `roll(speed_mps: float, material: String)`, 0 = silence, `hit(speed_mps: float)`, `finish()` | |
-| `res://art/arrivee.tscn` | dessin seul, posé au sol, large de 4 m, on passe dedans selon z | |
+| `res://sons/sons.tscn` | `roll(speed_mps: float, material: String)`, 0 = silence, `hit(speed_mps: float)` | |
+| `res://art/choc.tscn` | `play(place: Vector3, normal: Vector3, speed_mps: float)` | |
+| `res://interface/ecran_jeu.tscn` | aucune pour l'instant | `restart_pressed` |
 
-Le bouton du son agit seul, sans branchement. Un doigt posé sur un bouton ne pousse pas la bille ; un geste de conduite qui passe sur un bouton ne l'appuie pas.
+`speed_mps` d'un choc : la vitesse perdue contre le mur. Le bouton du son agit seul, sans branchement. Un doigt posé sur un bouton ne pousse pas la bille ; un geste de conduite qui passe sur un bouton ne l'appuie pas.
+
+## Version 3 : les 3 niveaux
+Après l'avis sur le poids, car les niveaux se dessinent d'après la conduite. 3 niveaux de 20 à 60 s, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts, un appui et on joue).
+
+**Règle des niveaux : aucun piège.** Partout où la bille peut se poser, on peut revenir au chemin avec des gestes, ou bien c'est une chute. Donc aucun creux fermé : les coins sont pleins. Penser aussi à une bille qui arrive par les airs ou roule sur un mur.
+
+**Chutes** : retour au dernier relais passé, le chrono continue. « Recommencer » ramène au départ, chrono à zéro. Le chrono part à la première poussée.
 
 ## Décisions
 | Décision | Raison |
@@ -34,12 +43,14 @@ Le bouton du son agit seul, sans branchement. Un doigt posé sur un bouton ne po
 | Une seule conduite dans la version 1, pas de choix A ou B | L'avis ne porte que sur la version entière : avec deux conduites on ne saurait pas laquelle est jugée |
 | Un petit terrain au lieu de 100 x 100 m | Chaque situation à quelques secondes du départ |
 | Deux pannes sont corrigées avant de publier : le deuxième doigt et les sauts aux jointures | Le joueur les prendrait pour la conduite (`docs/testeur/version1.md`). Refait par le chef sur 300 parties neuves : 221 sauts avant, 2 après, au coin de la planche quand la bille est déjà au-dessus du vide |
-| Conduite et caméra ne changent pas en version 2 | Avis « Fun », caméra citée comme raison, aucune plainte sur la poussée |
+| La version 2 refait la bille, les niveaux passent en version 3 | Ses mots sur l'accélération et le poids. Le chef avait d'abord conclu du « Fun » que la conduite convenait : c'était faux |
+| Les réglages de la caméra ne changent pas | « Fluide et bien » |
+| Le son et la réponse visible du choc arrivent avec le rebond | Un rebond seul ne suffit peut-être pas à faire sentir l'impact (supposé) |
 | Trois niveaux ouverts dès le début | Avec trois niveaux, bloquer le suivant n'apporte que de l'attente |
 | Les images de 2023 sont gardées, recolorées | Leur site les donne en CC0 (`docs/artiste/sources.md`). Le ciel de montagne et les rampes, d'origine inconnue, ne sont pas repris |
 
 ## Suppositions à vérifier sur le téléphone
-- 0,07 m/s par pixel et 12 m/s au plus conviennent : rien ne dit le contraire, il n'en a pas parlé.
+- 12 m/s au plus conviennent : il trouve qu'on y arrive trop vite, pas que c'est trop.
 - Les demi-tours lents de la caméra ne gênent pas : il en a fait et trouve la caméra « fluide ».
 - Son pouce reste au milieu et à droite : 90 % des glissés entre x 149 et 325, y 195 et 497, sur un écran de 390 x 665. Une seule partie, donc une indication pour placer les boutons, pas une règle.
 - Deux doigts qui glissent ensemble poussent deux fois plus : pas arrivé, il joue à un doigt.
