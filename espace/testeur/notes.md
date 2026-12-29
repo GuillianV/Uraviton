@@ -2,7 +2,7 @@
 
 ## État
 M003, M008 : finies. M023 : `mesurer.py` mesure un niveau et un chemin en une commande, page `docs/testeur/robot.md`.
-Ensuite, dès que `jeu/niveaux/tutoriel.json` existe : `mesurer.py` sur chaque chemin, REGARDER `carte.png`, rendre les passages les plus ratés avec une graine et une image.
+Premiers chiffres du tutoriel : `docs/testeur/tutoriel.md`. À chaque changement du tracé : `mesurer.py` sur chaque chemin, REGARDER `carte.png`, rendre les passages les plus ratés avec une graine et une image.
 Dès que l'utilisateur a joué le tutoriel : comparer ses chutes par endroit à celles de l'habitué. Écart connu : l'habitué fonce moins (6 % du temps au-dessus de 10 m/s, lui 22 %).
 
 ## Outils (`jeu/essais/`)

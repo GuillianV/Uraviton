@@ -100,7 +100,7 @@ def draw(folder: Path, shape: dict, plays: dict, pits: list) -> None:
     left, right = min(c[0] for c in corners) - 8, max(c[0] for c in corners) + 16
     top, bottom = min(c[1] for c in corners) - 5, max(c[1] for c in corners) + 5
     scale = min(1500 / (bottom - top), 900 / (right - left), 16)
-    wide, high = int((right - left) * scale), int((bottom - top) * scale)
+    wide, high = max(int((right - left) * scale) + 60, 520), int((bottom - top) * scale)
     image = Image.new("RGB", (wide * len(PLAYERS), high + 60), (25, 30, 45))
     pen = ImageDraw.Draw(image, "RGBA")
     font, big = get_font(13), get_font(20)
@@ -109,7 +109,7 @@ def draw(folder: Path, shape: dict, plays: dict, pits: list) -> None:
         passages = count_passages(kinds)
 
         def at(x: float, z: float) -> tuple[float, float]:
-            return index * wide + (x - left) * scale, 30 + (z - top) * scale
+            return index * wide + (wide - 60 - (right - left) * scale) / 2 + (x - left) * scale, 30 + (z - top) * scale
 
         def spot(x: float, z: float, radius: float, color: tuple) -> None:
             u, v = at(x, z)

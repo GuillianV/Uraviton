@@ -3,6 +3,7 @@
 # On a level: niveau=res://niveaux/x.json   (all its roads count; mesurer.py runs it with the rest)
 # On another scene: scene=res://x.tscn chemin=/tmp/chemin.json   ([[x, y, z], ...], from the start to the finish)
 # 1. A ball is laid every 0.5 m on everything solid, tops of walls too, and pushed about at random for 15 s.
+#    Not all at once: the engine holds 10240 bodies, and a wide level needs more. No ball where another one already came back from.
 #    When a ball comes back, every place where it lay or rolled slowly is known as good: the others stop when they roll there.
 #    Not the places it flew over: a ball that jumps across a pit does not prove that one can leave it.
 # 2. From where the ones that did not come back lie, 100 new balls try for 20 s. None comes back: the pit is closed.
@@ -19,6 +20,7 @@ const TRIES_PER_PIT := 100
 const LONGEST_SWIPE_PX := 540.0  # 9 swipes out of 10 of the user are shorter
 const SHORTEST_SWIPE_PX := 60.0
 const MOST_TRIES := 1200  # in all, so that a level full of pits still ends in about a minute
+const MOST_BALLS := 1500  # at the same time
 const CELL_M := 0.5
 const SLOW_MPS := 1.0
 const PIXELS_PER_M := 12.0
@@ -44,6 +46,8 @@ var _ball: RigidBody3D
 var _eye := Eye.new()
 var _bounds := AABB()
 var _probes: Array[Dictionary] = []
+var _waiting: Array[Vector3] = []  # where a ball is still to be laid
+var _stuck: Array[Vector3] = []  # where the ones that did not come back ended
 var _pits: Array[Dictionary] = []
 var _good := {}  # cells from where a ball came back
 var _tries := TRIES_PER_PIT
@@ -96,9 +100,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	if _tick % 6 == 0:
 		_look()
+		if _round == 1:
+			_lay_more()
 	_push_all()
-	var limit := FIRST_S if _round == 1 else SECOND_S
-	if _tick < limit * TICKS_PER_S and not _probes.is_empty():
+	if not _waiting.is_empty() or not _probes.is_empty() and (_round == 1 or _tick < SECOND_S * TICKS_PER_S):
 		return
 	if _round == 1:
 		_gather_pits()
@@ -173,9 +178,25 @@ func _lay_everywhere() -> void:
 				if hit.normal.y > 0.5 and get_world_3d().direct_space_state.intersect_shape(room, 1).is_empty():
 					_laid += 1
 					if not _is_back(place):
-						_add_probe(place, -1)
+						_waiting.append(place)
 			z += STEP_M
 		x += STEP_M
+	for index in range(_waiting.size() - 1, 0, -1):  # in any order, so that the first ones tell about everywhere
+		var other := _dice.randi_range(0, index)
+		var place := _waiting[index]
+		_waiting[index] = _waiting[other]
+		_waiting[other] = place
+
+
+func _lay_more() -> void:
+	while not _waiting.is_empty() and _probes.size() < MOST_BALLS:
+		var place: Vector3 = _waiting.pop_back()
+		if not _good.has(_get_cell(place)):
+			_add_probe(place, -1)
+
+
+func _get_cell(place: Vector3) -> Vector3i:
+	return Vector3i((place / CELL_M).floor())
 
 
 func _add_probe(place: Vector3, pit: int) -> void:
@@ -186,19 +207,23 @@ func _add_probe(place: Vector3, pit: int) -> void:
 	ball.freeze = false
 	ball.position = place
 	add_child(ball)
-	_probes.append({"ball": ball, "from": place, "pit": pit, "trail": {}, "next": _tick + _dice.randi_range(30, 90)})
+	_probes.append({"ball": ball, "from": place, "pit": pit, "trail": {}, "born": _tick, "next": _tick + _dice.randi_range(30, 90)})
 
 
 func _look() -> void:
 	var left: Array[Dictionary] = []
 	for probe in _probes:
 		var place: Vector3 = probe.ball.global_position
-		var cell := Vector3i((place / CELL_M).floor())
+		var cell := _get_cell(place)
 		var on_ground := not _cast(place, place + Vector3.DOWN * (RADIUS_M + 0.1)).is_empty()
 		if not _is_back(place) and not (on_ground and _good.has(cell)):
 			if on_ground and probe.ball.linear_velocity.length() < SLOW_MPS:
 				probe.trail[cell] = true
-			left.append(probe)
+			if _round == 1 and _tick - probe.born > FIRST_S * TICKS_PER_S:
+				_stuck.append(place)
+				probe.ball.queue_free()
+			else:
+				left.append(probe)
 			continue
 		_good.merge(probe.trail)
 		if probe.pit >= 0:
@@ -221,8 +246,7 @@ func _push_all() -> void:
 
 
 func _gather_pits() -> void:
-	for probe in _probes:
-		var place: Vector3 = probe.ball.global_position
+	for place in _stuck:
 		var found := false
 		for pit in _pits:
 			if place.distance_to(pit.places[0]) < 2.5:
@@ -231,8 +255,6 @@ func _gather_pits() -> void:
 				break
 		if not found:
 			_pits.append({"places": [place], "back": 0})
-		probe.ball.queue_free()
-	_probes.clear()
 	_tries = mini(TRIES_PER_PIT, MOST_TRIES / maxi(_pits.size(), 1))
 	for index in _pits.size():
 		var places: Array = _pits[index].places

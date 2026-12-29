@@ -6,7 +6,7 @@ python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json raccourci    # l'autre ch
 ```
 24 parties par joueur (débutant, habitué, bon) et la recherche des creux fermés. Sortie dans `/tmp/mesure_NIVEAU_CHEMIN/` : `mesure.md` (arrivées, temps, chutes par passage, blocages) et `carte.png` (vue de dessus). `--parties 48` pour plus de parties, `--sortie DOSSIER` pour choisir l'endroit.
 
-**Durée du calcul** : 38 à 119 s sur l'exemple (182 m) selon la charge du serveur ; 57 s sur l'exemple mis trois fois bout à bout (533 m, 67 s de jeu pour l'habitué). Aucun lot ne démarre après 190 s et tout s'arrête à 270 s : ce qui n'a pas été joué est alors écrit en bas de `mesure.md`.
+**Durée du calcul** : 166 s pour le tutoriel par le chemin principal, 116 s par le raccourci, avec un serveur déjà chargé (premiers chiffres : `tutoriel.md`). Aucun lot ne démarre après 190 s et tout s'arrête à 270 s : ce qui n'a pas été joué est alors écrit en bas de `mesure.md`.
 
 ## Lire le résultat
 - **« 23 / 82 »** : 23 chutes pour 82 venues de la bille à ce passage, une seule comptée entre deux retours. La chute compte pour le dernier sol touché ; un saut raté compte pour le trou.
@@ -57,7 +57,7 @@ Face à ses vraies parties, sur le terrain d'essai (robot : 48 parties de 72 s p
 
 ## Alertes vérifiées
 - `saut_de_place` compare avec le relais, `trop_bas` avec la `chute` du niveau : 0 sur l'exemple. Pannes ajoutées exprès dans des copies : retour décalé de 1 m, vu ; chute vue 1 m trop bas, vue 18 fois.
-- **La recherche de creux ne marchait plus depuis la version 3** : ses poussées échouaient. Réparée : elle trouve un puits ajouté exprès, 0 sur l'exemple, et 0 sur le terrain d'essai (graines 1, 2 et 3).
+- **La recherche de creux ne marchait plus depuis la version 3** : ses poussées échouaient. Réparée : elle trouve un puits ajouté exprès, 0 sur l'exemple et sur le terrain d'essai. Sur le tutoriel, trop large, elle dépassait la limite du moteur (10 240 billes) : elle les pose maintenant par 1500 au plus.
 
 ## Refaire la comparaison avec l'utilisateur
 ```
