@@ -7,6 +7,7 @@ extends "res://art/ile.gd"
 @export_range(0.0, 1.0) var density := 1.0
 
 const HERE := "res://art/ile_vivante/"
+const GRASS_M := 5.0  # side of herbe.webp
 const NEAR_M := 12.0  # from the camera to the middle of a cell of grass: farther, each blade is one triangle instead of two
 const SEEN_M := 44.0
 const CELL_M := 8.0
@@ -64,6 +65,26 @@ const MEADOW_CODE := """
 		colour = mix(colour, petal, dot_ * step(0.45, bed) * far * (1.0 - smoothstep(75.0, 120.0, away)));
 		colour = mix(colour, colour * vec3(1.55, 1.32, 1.1), get_gust(place.xz, TIME) * 0.55);
 """
+## Added to earth and sand: the grass before and after runs over them, with an uneven end. chemin.res says how far it is.
+const FRINGE_CODE := """
+	float from_grass = min(UV.x, UV.y);
+	vec3 fringe_ = texture(fringe, vec2((UV2.x + (UV.x < UV.y ? 0.0 : 1.7)) / 4.0, min(from_grass, 1.0) * 0.5)).rgb;
+	vec3 lawn = texture(grass, at / grass_m).rgb;
+	float mown = smoothstep(-0.05, 0.05, sin(at.y * PI / grass_stripe_m)) - 0.5;
+	lawn *= (1.0 + grass_stripe_strength * mown) * mix(1.0, 0.5 + fringe_.g, smoothstep(0.0, 0.15, from_grass));
+	float broad = sin(at.x * 0.83 + 1.3 * sin(at.y * 0.61)) * sin(at.y * 0.97 + 0.9 * sin(at.x * 0.47));
+	colour *= 1.0 + 0.045 * broad;  // wider than the picture: it is not seen to repeat
+	if (is_top && facing.y > 0.0 && from_grass < 1.0) {
+		colour = mix(colour * (1.0 - 0.38 * fringe_.b), lawn, fringe_.r);
+	}
+	ALBEDO = colour;"""
+const FRINGE_VALUES := """
+uniform sampler2D grass : repeat_enable, filter_linear_mipmap;
+uniform sampler2D fringe : repeat_enable, filter_linear_mipmap;
+uniform float grass_m = 5.0;
+uniform float grass_stripe_m = 2.0;
+uniform float grass_stripe_strength = 0.17;
+"""
 const GROUND_END := """
 	vec3 baked = %s;
 	baked_sun = baked.r;
@@ -75,6 +96,7 @@ var _light: Dictionary
 var _ground: Texture2D
 var _feet: Texture2D
 var _grass: Texture2D
+var _fringe: Texture2D
 var _colours: Texture2D
 var _materials := {}  # material of the ground -> the same, baked
 var _seen_materials := {}
@@ -85,6 +107,7 @@ func _ready() -> void:
 	_ground = _open("lumiere_sol.webp")
 	_feet = _open("lumiere_pieds.webp")
 	_grass = _open("herbe.webp", true)
+	_fringe = _open("bord.webp", true)
 	_colours = _open("couleurs.png")
 	var groups := {}  # [file, piece x, piece z] -> where
 	for thing: Array in _read("decor.json").objets:
@@ -301,6 +324,9 @@ func _get_baked(old: ShaderMaterial) -> ShaderMaterial:
 	elif matter in ["quartz", "granit"]:  # a wall is seen from far: always in the sun, never as dark as the hole or the corner it stands in
 		reading = "(facing.y > 0.5 ? vec3(1.0, 1.0, 0.0) : mix(vec3(1.0, 1.0, 0.0), read_baked(place, normalize(facing)), vec3(0.0, 0.35, 1.0)))"
 	var code := old.shader.code.strip_edges().replace("void fragment() {", GROUND_CODE).left(-1) + GROUND_END % reading
+	var is_loose := matter in ["bois", "plastique"]
+	if is_loose:
+		code = code.replace("\tALBEDO = colour;", FRINGE_CODE.trim_prefix("\n")).replace("varying vec3 place;", FRINGE_VALUES + "varying vec3 place;")
 	if is_lawn:
 		code = code.replace("render_mode specular_disabled;", "render_mode specular_disabled;\n#include \"%svent.gdshaderinc\"" % HERE)
 		code = code.replace("* tint;\n\t} else if (UV.y < 1.5)", "* tint;\n" + MEADOW_CODE + "\t} else if (UV.y < 1.5)")
@@ -309,7 +335,10 @@ func _get_baked(old: ShaderMaterial) -> ShaderMaterial:
 	material.shader.code = code
 	var values := {"baked_ground": _ground, "baked_zone": _get_zone(), "baked_back": _get_back("sol")}
 	if is_lawn or matter == "herbe":
-		values.merge({"picture": _grass, "picture_m": 5.0})
+		values.merge({"picture": _grass, "picture_m": GRASS_M})
+	if is_loose:
+		var mown: ShaderMaterial = load("res://art/matieres/herbe.tres")
+		values.merge({"grass": _grass, "fringe": _fringe, "grass_m": GRASS_M, "grass_stripe_m": mown.get_shader_parameter("stripe_m"), "grass_stripe_strength": mown.get_shader_parameter("stripe_strength")})
 	for value: String in values:
 		material.set_shader_parameter(value, values[value])
 	_materials[old] = material

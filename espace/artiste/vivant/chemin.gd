@@ -1,9 +1,12 @@
 # The picture of the path is cut every half metre, even where it is straight and flat: 31 174 triangles, drawn whole from anywhere.
 # This one joins the panels that go on in the same plane: the same picture, a few thousand triangles. The contacts are elsewhere and do not change.
+# M072: on earth and sand, UV = metres from the grass before and from the grass after (FAR_M: no grass there), UV2.x = metres across. The ground draws the uneven end of the grass with them.
 # Argument after "--": the file to write (.res).
 extends SceneTree
 
 const SAME_M := 0.002
+const LOOSE := ["bois", "plastique"]  # what the grass runs over, where they meet
+const FAR_M := 1000.0
 
 
 func _init() -> void:
@@ -12,15 +15,23 @@ func _init() -> void:
 	var mesh := ArrayMesh.new()
 	for surface in old.get_surface_count():
 		var arrays := old.surface_get_arrays(surface)
+		var matter: String = old.surface_get_material(surface).resource_path.get_file().get_basename()
+		var pieces := _find_pieces(level, matter) if matter in LOOSE else []
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for panel: Array in _join(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL]):
+			var piece: Array = _get_nearest(pieces, panel[0]) if pieces else []
 			for i in panel[0].size():
+				if piece:
+					var from: Vector3 = panel[0][i] - piece[0]
+					var along := from.dot(piece[1])
+					tool.set_uv(Vector2(along if piece[3] else FAR_M, piece[2] - along if piece[4] else FAR_M))
+					tool.set_uv2(Vector2(from.dot(piece[1].cross(Vector3.UP)), 0.0))
 				tool.set_normal(panel[1][i])
 				tool.add_vertex(panel[0][i])
 		tool.index()
 		tool.commit(mesh)
-		mesh.surface_set_name(surface, old.surface_get_material(surface).resource_path.get_file().get_basename())
+		mesh.surface_set_name(surface, matter)
 	var counts := [0, 0]
 	for surface in mesh.get_surface_count():
 		counts[0] += old.surface_get_array_len(surface) / 3
@@ -29,6 +40,44 @@ func _init() -> void:
 	print("CHEMIN %d triangles, %d avant%s" % [counts[1], counts[0], "" if error == OK else ", PAS ÉCRIT"])
 	level.free()
 	quit(error)
+
+
+## Where the path is of this matter: [first place, way, metres, grass before, grass after]. Such pieces are all straight.
+func _find_pieces(level: Level, matter: String) -> Array:
+	var pieces: Array = []
+	for road in level.roads:
+		var first := -1
+		for i in road.slices.size():
+			var is_in := road.slices[i].has_floor and road.slices[i].matter == matter
+			if is_in and first < 0:
+				first = i
+			elif not is_in and first >= 0:
+				var from := road.slices[first]
+				var to := road.slices[i]
+				if from.way.distance_to(road.slices[i - 1].way) > 0.01:
+					push_error("un sol de %s tourne : le bord de l'herbe y serait faux" % matter)
+				pieces.append([from.place, from.way, (to.place - from.place).dot(from.way), first > 0 and _is_grass(road.slices[first - 1]), _is_grass(to)])
+				first = -1
+	return pieces
+
+
+func _is_grass(slice: LevelRoad.Slice) -> bool:
+	return slice.has_floor and slice.matter == "herbe"
+
+
+func _get_nearest(pieces: Array, points: PackedVector3Array) -> Array:
+	var middle := (points[0] + points[1] + points[2]) / 3.0
+	var best: Array = pieces[0]
+	for piece: Array in pieces:
+		if _get_gap(piece, middle) < _get_gap(best, middle):
+			best = piece
+	return best
+
+
+func _get_gap(piece: Array, at: Vector3) -> float:
+	var from: Vector3 = piece[0]
+	var end: Vector3 = from + piece[1] * piece[2]
+	return Geometry3D.get_closest_point_to_segment(Vector3(at.x, from.y, at.z), from, end).distance_to(Vector3(at.x, from.y, at.z))
 
 
 ## Two triangles that share a side, as Level writes them: [c0, c1, c2] and [c0, c2, c3], each perhaps turned over. c0 to c1 goes along the path.

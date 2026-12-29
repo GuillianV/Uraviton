@@ -2,7 +2,7 @@
 # From the root: python espace/artiste/vivant.py refaire   all that follows, in order, when the path has moved
 #                python espace/artiste/vivant.py objets    places the things, and joins the flat parts of the path
 #                python espace/artiste/vivant.py lumiere   bakes the ground (when the path or the things have moved)
-#                python espace/artiste/vivant.py sol       paints the picture of the grass, and the colours with brown trunks
+#                python espace/artiste/vivant.py sol       paints the picture of the grass, its uneven end over earth and sand, and the colours with brown trunks
 #                python espace/artiste/vivant.py herbe     sows the grass
 #                python espace/artiste/vivant.py images    pictures and count, in docs/artiste/vivant/
 #                python espace/artiste/vivant.py film      the video, the ball really rolling, in docs/artiste/vivant/
@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path("espace/artiste")
 OUT = Path("jeu/art/ile_vivante")
@@ -36,6 +36,7 @@ FPS = 30
 FILM_S = 9  # from each of these places
 FILM_FROM_M = [5, 130, 280]
 GROUND_M = 5.0  # side of the picture of the grass
+FRINGE_M = 4.0  # width of the picture of its end: also in GROUND_CODE of ile_vivante.gd
 
 
 def run(command, limit_s, keep, **how):
@@ -137,6 +138,56 @@ def paint():
     cell = np.linspace(top, bottom, 64)[:, None].repeat(8, axis=1).round().astype(np.uint8)
     colours.paste(Image.fromarray(cell, "RGB"), (7 * 8, 0))
     colours.save(OUT / "couleurs.png")
+    paint_fringe()
+
+
+def paint_fringe():
+    """M072: how grass ends over earth or sand, seen from above. FRINGE_M wide, 1 m from the grass (top) to the bare ground (middle), then the same upside down: it repeats both ways.
+    Red: where there is grass. Green: its tone, 0.5 = that of the lawn. Blue: its soft shade on the ground."""
+    chance = random.Random(72)
+    side = SIDE * 2
+    m = side / FRINGE_M
+    cover, tone = Image.new("L", (side, int(m))), Image.new("L", (side, int(m)), 128)
+    pens = ImageDraw.Draw(cover), ImageDraw.Draw(tone)
+    waves = [(k, size, chance.uniform(0, math.tau)) for k, size in ((1, 0.07), (2, 0.06), (5, 0.045), (9, 0.03))]
+
+    def get_edge(x):
+        return max(0.06, 0.20 + sum(size * math.sin(math.tau * k * x / side + shift) for k, size, shift in waves)) * m
+
+    def add(points, light):
+        for dx in (-side, 0, side):
+            moved = [(x + dx, y) for x, y in points]
+            pens[0].polygon(moved, fill=255)
+            pens[1].polygon(moved, fill=light)
+
+    add([(0, -9), *((x, get_edge(x)) for x in range(0, side + 1, 8)), (side, -9)], 128)
+    for row in range(5):  # from the tips back to the lawn, as tufts lie on one another
+        for i in range(110):
+            x = (i + chance.random()) / 110 * side
+            y = get_edge(x) - row * 0.045 * m
+            turn = math.pi / 2 + chance.gauss(0, 0.55)
+            long = chance.uniform(0.10, 0.24) * m * (1.25 if chance.random() < 0.12 else 1)
+            bend, wide = chance.uniform(-0.6, 0.6), 0.046 * m
+            left, right = [], []
+            for k in range(7):
+                t = k / 6
+                at = turn + bend * t
+                cx, cy = x + math.cos(at) * long * t, y + math.sin(at) * long * t
+                half = wide * 0.5 * (1 - t) ** 0.6 * (0.7 + 0.6 * t)
+                left.append((cx - math.sin(at) * half, cy + math.cos(at) * half))
+                right.append((cx + math.sin(at) * half, cy - math.cos(at) * half))
+            add(left + right[::-1], chance.randint(108, 158))
+    wide_cover = Image.new("L", (side * 3, int(m) * 2))  # blurred with its neighbours, so that the shade repeats too
+    for k in range(3):
+        wide_cover.paste(cover, (k * side, int(0.02 * m)))
+    wide_cover.paste(255, (0, 0, side * 3, int(0.03 * m)))
+    shade = wide_cover.filter(ImageFilter.GaussianBlur(0.035 * m)).crop((side, 0, side * 2, int(m)))
+    half = Image.merge("RGB", (cover, tone, shade)).resize((SIDE, int(SIDE / FRINGE_M)), Image.LANCZOS)
+    whole = Image.new("RGB", (SIDE, half.height * 2))
+    whole.paste(half, (0, 0))
+    whole.paste(half.transpose(Image.FLIP_TOP_BOTTOM), (0, half.height))
+    whole.save(OUT / "bord.webp", "WEBP", quality=90, method=6)
+    print("bord.webp", (OUT / "bord.webp").stat().st_size // 1000, "Ko")
 
 
 # --- The grass

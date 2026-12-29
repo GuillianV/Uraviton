@@ -13,9 +13,9 @@ Le nom est celui du fichier et du niveau, gardé du prototype ; le dessin est na
 |---|---|---|---|---|
 | quartz | **pierre claire**, joints beiges | 100 | 100 | **les bords**, toujours |
 | herbe | deux verts, bandes de 2 m | 78 | 85 | le sol ordinaire |
-| bois | **terre battue**, taches et petits cailloux | 64 | 77 | rampes, passerelles, sauts |
+| bois | **terre battue**, grain fin, ombres douces | 64 | 77 | rampes, passerelles, sauts |
 | granit | **dalles de pierre dans l'herbe** | 74 | 83 | sol dur, murs du fond, gros blocs |
-| plastique | **sable jaune**, vagues | 88 | 92 | le tremplin du raccourci, et lui seul : il attire l'oeil |
+| plastique | **sable jaune**, grain fin, creux à peine visibles | 88 | 92 | le tremplin du raccourci, et lui seul : il attire l'oeil |
 | pelouse de l'île | vert sombre, sans bandes | 60 | 73 | autour du chemin : **on ne roule pas dessus** |
 | terre | brune, en couches | 49 | 67 | la falaise de la côte, et elle seule |
 | entaille | haut net et clair, puis brun de plus en plus sombre, **sans couches** | pas mesurée | | les trous : la profondeur se lit par le noir du fond |
@@ -28,8 +28,9 @@ Le nom est celui du fichier et du niveau, gardé du prototype ; le dessin est na
 En gris, herbe, terre battue et dalles se ressemblent : un danger se montre par un bord blanc, un signe ou une hauteur, jamais par un changement de sol.
 
 ## Sol, bords, vide
-- Tout se fait dans Godot (`jeu/art/matieres/sol.gdshader`). Aplats et grandes taches, aucun grain de photo.
-- Le dessin est en mètres dans le monde, donc seulement pour ce qui ne bouge pas. Bandes, cailloux et dalles font sentir la vitesse.
+- Tout se fait dans Godot (`jeu/art/matieres/sol.gdshader`). Dessin fin et peint, dégradés doux ; aucune photo.
+- Le dessin est en mètres dans le monde, donc seulement pour ce qui ne bouge pas. Les bandes, les brins et les dalles font sentir la vitesse.
+- **Terre et sable** (M072) : ni tache à bord net, ni rayure, ni caillou dessiné ; l'utilisateur les a trouvés laids. Leur bord avec l'herbe est irrégulier et des brins en débordent (`bord.webp`, dans l'île vivante seulement). Contre la pierre, le bord reste droit : c'est lui qui annonce le trou.
 - Le ciel (`ciel.gdshader`) : deux rangs de nuages ronds et plats sur l'horizon, le vide dessous.
 
 ## Lumière
@@ -64,7 +65,7 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 - Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
-Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits objets semés partout (l'herbe, elle, est voulue). **Refusé par l'utilisateur** : le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
+Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits objets semés partout (l'herbe, elle, est voulue). **Refusé par l'utilisateur** : la terre à taches et cailloux, le sable à rayures orange, le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
 Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`. L'île vivante : `vivant/LISEZ-MOI.md`.
 

@@ -1,4 +1,4 @@
-# Makes jeu/art/matieres/*.jpg: painted like a toy, flat colours and a few large shapes, no photo. The file names say the matter in the levels, not what is drawn: see docs/artiste/style.md. Each picture repeats without a seam.
+# Makes jeu/art/matieres/*.jpg: painted like a toy, flat colours and simple shapes, or fine grain and soft patches (bois, plastique), no photo. The file names say the matter in the levels, not what is drawn: see docs/artiste/style.md. Each picture repeats without a seam.
 # Side effects: disk. Command line, from the root: python espace/artiste/matieres.py [herbe granit ...]
 import math
 import random
@@ -101,31 +101,66 @@ def paint_grass() -> None:  # 6 m
     sheet.save("herbe")
 
 
-def paint_earth() -> None:  # bois, 4 m: beaten earth, for slopes and the plank
-    chance = random.Random(8)
-    sheet = Sheet("#a87d52")
-    for i in range(14):
-        sheet.add_blob(chance, chance.random(), chance.random(), chance.uniform(0.06, 0.15), "#b38859" if i % 2 else "#9c7249", flat=0.55)
-    for _ in range(20):
-        sheet.add_pebble(chance, chance.random(), chance.random(), chance.uniform(0.010, 0.021), chance.choice(("#d3bd98", "#c7ae88", "#bfa27a")), "#855d39")
-    for _ in range(34):
-        sheet.add_pebble(chance, chance.random(), chance.random(), chance.uniform(0.004, 0.007), "#c7ae88", "#855d39")
-    sheet.save("bois")
+def make_noise(seed: int, across: float, along: float | None = None) -> np.ndarray:
+    """Soft hills from -1 to 1 that repeat without a seam. across, along: about how many of them fit in the picture, from left to right and from top to bottom."""
+    along = along or across
+    waves = np.fft.rfft2(np.random.default_rng(seed).standard_normal((SIZE, SIZE)))
+    down, right = np.fft.fftfreq(SIZE) * SIZE, np.fft.rfftfreq(SIZE) * SIZE
+    hills = np.fft.irfft2(waves * np.exp(-((right[None] / across) ** 2 + (down[:, None] / along) ** 2)), s=(SIZE, SIZE))
+    return np.clip(hills / (2.2 * hills.std()), -1, 1)
 
 
-def paint_sand() -> None:  # plastique, 4 m: golden sand with the waves of the wind, for the shortcut
-    chance = random.Random(5)
-    sheet = Sheet("#e3b03c")
-    waves = 8
-    steps = 128
-    for i in range(waves):
-        shift, size = chance.uniform(0, math.tau), chance.uniform(0.008, 0.013)
-        ridge = [(k / steps, (i + 0.5) / waves + size * math.sin(math.tau * k / steps * 2 + shift) + 0.006 * math.sin(math.tau * k / steps * 5 + shift * 2)) for k in range(steps + 1)]
-        for height, colour in ((0.034, "#cd9629"), (-0.03, "#f2cb63")):
-            # Thick then thin along the wave: it dies and comes back.
-            edge = [(x, y + height * (0.6 + 0.4 * math.sin(math.tau * x * 2 + shift * 3))) for x, y in ridge]
-            sheet.add_shape(ridge + edge[::-1], colour)
-    sheet.save("plastique")
+def scatter(seed: int, count: int, sizes: tuple[float, float], where: np.ndarray) -> np.ndarray:
+    """How much each pixel is covered by grains, 0 to 1. sizes: radii, from 0 to 1 as the picture; where: more grains where it is high."""
+    chance = random.Random(seed)
+    side = SIZE * FINE
+    layer = Image.new("L", (side, side))
+    pen = ImageDraw.Draw(layer)
+    for _ in range(count):
+        x, y = chance.random(), chance.random()
+        if where[int(y * SIZE), int(x * SIZE)] < chance.uniform(-1.2, 1.0):
+            continue
+        reach = sizes[0] + (sizes[1] - sizes[0]) * chance.random() ** 2  # most are small
+        turn, flat, tone = chance.uniform(0, math.tau), chance.uniform(0.5, 0.9), chance.randint(110, 255)
+        ring = []
+        for k in range(8):
+            dx, dy = reach * math.cos(k * math.tau / 8), reach * flat * math.sin(k * math.tau / 8)
+            ring.append((x + dx * math.cos(turn) - dy * math.sin(turn), y + dx * math.sin(turn) + dy * math.cos(turn)))
+        for over_x in (-1, 0, 1):
+            for over_y in (-1, 0, 1):
+                pen.polygon([((dx + over_x) * side, (dy + over_y) * side) for dx, dy in ring], fill=tone)
+    return np.asarray(layer.resize((SIZE, SIZE), Image.LANCZOS), dtype=float) / 255
+
+
+def blend(low: str, high: str, amount: np.ndarray) -> np.ndarray:
+    ends = [np.array([int(colour[k:k + 2], 16) for k in (1, 3, 5)], dtype=float) for colour in (low, high)]
+    return ends[0] + (ends[1] - ends[0]) * np.clip(amount, 0, 1)[..., None]
+
+
+def lay(paint: np.ndarray, colour: str, cover: np.ndarray) -> np.ndarray:
+    return paint + (blend(colour, colour, cover) - paint) * cover[..., None]
+
+
+def save_paint(paint: np.ndarray, name: str) -> None:
+    Image.fromarray(np.clip(paint + 0.5, 0, 255).astype(np.uint8)).save(TARGET_DIR / f"{name}.jpg", quality=90)
+
+
+def paint_earth() -> None:  # bois, 4 m: fine beaten earth, for slopes and the plank. No spot has an edge, no stone is drawn (M072)
+    soft, fine = make_noise(8, 3), make_noise(9, 16)
+    paint = blend("#9d7148", "#b78a5c", 0.54 + 0.17 * soft + 0.15 * fine)
+    paint = lay(paint, "#835a36", 0.50 * scatter(10, 11000, (0.0016, 0.0050), -soft))
+    paint = lay(paint, "#cfa678", 0.62 * scatter(11, 11000, (0.0014, 0.0048), soft))
+    save_paint(paint, "bois")
+
+
+def paint_sand() -> None:  # plastique, 4 m: fine golden sand, for the shortcut. The wind left soft hollows, without a line (M072)
+    soft, bend = make_noise(5, 3), make_noise(6, 2.5)
+    down = np.arange(SIZE)[:, None] / SIZE
+    ripple = np.sin(math.tau * (9 * down + 0.55 * bend + 0.12 * make_noise(7, 7))) * (0.55 + 0.45 * make_noise(12, 4))
+    paint = blend("#d9a232", "#f0c052", 0.5 + 0.28 * soft + 0.20 * ripple)
+    paint = lay(paint, "#bf8726", 0.36 * scatter(13, 9000, (0.0011, 0.0030), -ripple))
+    paint = lay(paint, "#fbe08f", 0.55 * scatter(14, 11000, (0.0011, 0.0030), ripple))
+    save_paint(paint, "plastique")
 
 
 def paint_flagstones() -> None:  # granit, 4 m: flat stones laid in the grass
