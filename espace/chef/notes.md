@@ -57,3 +57,5 @@
 - Ensuite : testeur mesure (dire aussi : enfermee.gd, et arrivée = mât), juge, mes contrôles, v4. Puis M « île » à l'artiste (v5) : terrain dans Godot, objets dans Blender, eau ou ravin où l'on tombe ; à trancher : la hauteur de l'eau par rapport à la règle « chute = 3 m sous le sol le plus proche », et le chemin monte à 5 m.
 - Le bruit de roulement du bois restera celui du bois sur la terre : aucun travail sur le son, le dire à la publication.
 - D002 (artiste) réglée : raise_flag() à appeler dans _begin(), retouche donnée au développeur après M026. À vérifier : au deuxième départ, le drapeau est en haut.
+- M026 rendue (13:48 UTC) : la bille touche le mât (0,5 m), au sol ou en l'air ; mesures dans son résumé. Ne pas publier avant M024 (mât invisible) et M028 (drapeau). À regarder moi-même : le freinage au mât depuis 16 m/s, peut-être brusque.
+- Donnée au testeur, après M023 : le robot arrive au mât, enfermee.gd. Quand M022 et M027 sont rendues : mesure du tutoriel figé, puis juge.
