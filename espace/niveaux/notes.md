@@ -1,6 +1,9 @@
 # Notes du poste niveaux
 
 ## Où j'en suis
+M078 (v10) : tremplin du raccourci en terre, 8 m de large au lieu de 6, bande blanche de 0,5 m. Même ligne centrale à 1 mm près, `grand_vol` pareil avant et après. Robot pas relancé : les chiffres de chutes du plan sont ceux de 6 m.
+- **Déplacer un point change la courbe de son voisin** : l'`arrondi` est limité par la distance au point d'à côté. Écrire la vraie valeur (ici 0,619) avant de déplacer.
+- Un essai qui tourne sans fin ou des « Could not find type » : le cache de Godot est en retard, lancer `godot --headless --path jeu --import`.
 M034 : trou jaune visible dès le choix (tremplin 30°, lèvre 0,9, réception 0,4, murs finis 2,5 m avant la lèvre). Robot, photos et plan à jour. Pilote (`mesurer_tout.sh`) pas relancé pour le raccourci.
 M027 : place du mât fermée, planche de 4 m avec murs à l'entrée et entonnoir à la sortie.
 Si la forme change : `mesurer_tout.sh`, `photos_telephone.sh`, robot, vue de dessus, puis le plan, et prévenir l'artiste, qui pose son décor sur ces cotes.
