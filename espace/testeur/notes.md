@@ -17,7 +17,11 @@ M042 : joueur « rapide » réglé sur les 3 parties v6 (sessions 8ec68dcbe5ebbe
 
 M050 : l'île habillée et branchée (a1933b1) ne fait pas tomber à tort une bille qui roule ; seule exception, un rebond sur l'arête du bord (graine 1, tir 2972). Page `docs/testeur/ile.md`. À refaire (`ile.gd`, `mesurer.py`) si le terrain, le tracé ou `is_fallen` changent.
 
+M063 : menu de la v8 (75a7261) essayé, page `docs/testeur/menu.md`. Un seul blocage, les appuis sur les boutons absents du Journal (D006, corrigé par M066, à vérifier avec `menu.py relire` puis `relire_menu.py`).
+
 ## Outils (`jeu/essais/`)
+- `menu.py` (et `menu_sonde.gd`) : le menu au navigateur, vrais touchers, un cas par nom ; `garde` reprend le dernier export. `relire_menu.py` : relit une de ces sessions comme `outils.rejeu` et compare les moments.
+- `memes_gestes.gd` : ses vrais gestes redonnés en vrais touchers, place de la bille à chaque pas ; comparer deux versions octet par octet. Donner un `XDG_DATA_HOME` à part.
 - `ile.gd` : l'île et la chute. `marges` (chaque place du chemin), `tirs` (billes lancées partout), `traces` (vraies parties). Un cas se rejoue avec `tirs=2972 suivi=1`, mêmes `graine` et `pas`.
 - `vols.gd` : décollage, longueur, hauteur, murs survolés, relais manqués ; sert au robot et à `relire.tscn`, qui relit les vraies parties (`/avis/traces.jsonl`).
 - `film.gd` : `tous=0.2` donne une image toutes les 0,2 s. Pour une chute : `tous=T duree=T+1`, sans `part`, ne dessine que 0 et T secondes.
@@ -53,3 +57,9 @@ M050 : l'île habillée et branchée (a1933b1) ne fait pas tomber à tort une bi
 - Un essai qui s'arrête au premier signe ne dit pas la suite : `contre_le_bord` semblait sans danger, il fallait laisser rouler la bille pour voir qui serait revenu.
 - Comparer deux terrains : graine par graine, regarder si la PREMIÈRE chute part du même endroit. Ensuite les parties ne se ressemblent plus, et leur total ne dit rien.
 - Une erreur de script se perd derrière les lignes `JOURNAL` : `--check-only --script` avant de lancer un lot.
+- Touchers par CDP : `touchEnd` avec un point lève CE doigt-là ; une liste vide les lève tous.
+- Après `base recevoir`, `--import` avant tout lot : sinon des erreurs de script à la place des résultats.
+- `TouchZone` arrête l'appui (`set_input_as_handled`) : le Journal, premier dans l'arbre, passe en dernier et ne le voit pas. Un nouvel écran à boutons : vérifier qu'une session s'y relit.
+- `--write-movie` prend la hauteur de `window_height_override` (844), pas celle de `--resolution`.
+- Mémoire occupée : comparer les tours 4 et 7, pas 1 et 5 (les premiers remplissent les caches).
+- Après « Retour », mêmes gestes mais trajet un peu différent : comparer à un geste décalé de 8 ms avant de crier au défaut.
