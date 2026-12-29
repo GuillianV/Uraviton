@@ -7,7 +7,7 @@ Question posée à l'utilisateur : **la conduite te plaît-elle ?**
 - Un terrain d'essai d'environ 40 x 40 m : herbe plate, rampe douce, virages entre des bords, passage étroit, blocs à contourner, un bord sur le vide.
 - Le jeu s'ouvre directement sur la bille, sans menu. Une chute ramène au départ en moins d'une seconde.
 - Une caméra qui ne se retourne pas quand la bille rebondit.
-- Matières et lumière lisibles.
+- Matières et lumière lisibles : `jeu/art/soleil.tscn` avec `jeu/art/ambiance.tres`, un bord de quartz partout où l'on peut tomber, aucun rouge ailleurs que sur la bille (voir `docs/artiste/style.md`).
 
 ## Version 2 : après l'avis sur la version 1
 3 niveaux, arrivée, chrono, recommencer en un appui, choix du niveau, sons (roulement, choc, arrivée) et bouton pour les couper.
@@ -20,7 +20,7 @@ Question posée à l'utilisateur : **la conduite te plaît-elle ?**
 | Une seule conduite dans la version 1, pas de choix A ou B | L'avis ne porte que sur la version entière : avec deux conduites on ne saurait pas laquelle est jugée |
 | Un petit terrain au lieu de 100 x 100 m | Chaque situation à quelques secondes du départ |
 | Le format des niveaux attend la version 2 | Il dépend d'une conduite pas encore jugée |
-| Les images de 2023 ne sont gardées que si leur licence est trouvée | Règle 6. Sinon l'artiste les refait par programme |
+| Les images de 2023 sont gardées, recolorées | Leur site les donne en CC0 (`docs/artiste/sources.md`). Le ciel de montagne et les rampes, d'origine inconnue, ne sont pas repris |
 
 ## Suppositions à vérifier sur le téléphone
 - 0,18 m/s par pixel (écran large de 390) est une bonne force.
