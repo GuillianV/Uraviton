@@ -52,3 +52,7 @@
 - Quand M022 est rendue : signes qui guident (artiste), mesure (testeur), puis juge, mes contrôles, publier la v4.
 - M018 rendue (13:16 UTC), vérifiée moi-même : verifier et navigateur passent, le lien ouvre sur le tutoriel ; navigateur_partie en 390x665 et 390x844 : chute, arrivée, temps, recommencer (résultat et en jeu) marchent, sur un petit niveau droit. Pas encore vu : le vrai tutoriel joué du départ à l'arrivée dans un navigateur, le chargement de decor_tutoriel.tscn.
 - Pour niveaux : le mur du fond de l'arrivée ne sert plus et cache le socle de la coupe ; garder au moins 8 m plats et droits après la ligne.
+- 29/12, 13:34 UTC, accord, avis sur les images (détail dans PLAN.md) : herbe oui ; gris et planches non ; pas d'objets de chantier ; un mât à toucher ; une île autour du chemin. Données : M024 artiste (sols, mât), M025 artiste (objets naturels qui guident, dans decor_tutoriel.tscn), M026 développeur (finir en touchant le mât), M027 niveaux (place du mât fermée, après M022).
+- Le mur du fond de l'arrivée sert donc de nouveau : une bille qui rate le mât doit rester sur la place.
+- Ensuite : testeur mesure (dire aussi : enfermee.gd, et arrivée = mât), juge, mes contrôles, v4. Puis M « île » à l'artiste (v5) : terrain dans Godot, objets dans Blender, eau ou ravin où l'on tombe ; à trancher : la hauteur de l'eau par rapport à la règle « chute = 3 m sous le sol le plus proche », et le chemin monte à 5 m.
+- Le bruit de roulement du bois restera celui du bois sur la terre : aucun travail sur le son, le dire à la publication.
