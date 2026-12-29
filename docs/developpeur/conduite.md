@@ -84,10 +84,12 @@ Elle retient une direction et tourne vers elle. Cette direction devient celle de
 
 | Écart le plus grand entre la bille et le sol, de 4 à 12 m/s | Avant | Maintenant |
 |---|---|---|
-| Six passages entre deux sols plats | 331 mm | 3 mm |
-| Pied de la rampe, en montant (vrai choc contre la pente) | 166 mm | 12 mm |
-| Haut de la rampe, en montant (vrai vol) | 407 mm | 80 mm |
-| Haut de la rampe, en descendant (vrai vol) | 700 mm | 101 mm |
+| Six passages entre deux sols plats | 334 mm | 3 mm |
+| Pied de la rampe, en montant (vrai choc contre la pente) | 152 mm | 12 mm |
+| Haut de la rampe, en montant (vrai vol) | 406 mm | 80 mm |
+| Haut de la rampe, en descendant (vrai vol) | 584 mm | 101 mm |
+
+Ces chiffres sont ceux de `tests/jointures.tscn`, trois départs par vitesse. Avec d'autres départs, l'ancienne version montait jusqu'à 802 mm : la hauteur dépend de l'endroit où la bille touche l'arête. Pour refaire la colonne « Avant » (`ECHEC` normal) : `git archive 38cc10f jeu` dans un dossier vide, y copier `jeu/tests/jointures.*`, puis `--import` et la scène, comme pour le prototype plus haut.
 
 À 7 m/s et plus, la bille décolle un peu en haut de la rampe : c'est l'élan, pas une panne. À 4 m/s elle reste au sol, à 1 mm près.
 
