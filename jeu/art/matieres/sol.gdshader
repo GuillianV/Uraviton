@@ -10,9 +10,6 @@ uniform float gloss : hint_range(0.0, 1.0) = 0.0;
 /// Light and dark stripes, as on a mown lawn: they show speed. 0 = none.
 uniform float stripe_m = 0.0;
 uniform float stripe_strength : hint_range(0.0, 1.0) = 0.1;
-/// Thin dark lines of a grid, as between tiles. 0 = none.
-uniform float joint_m = 0.0;
-uniform float joint_strength : hint_range(0.0, 1.0) = 0.3;
 /// The steep sides, and what looks down, are earth in wavy layers of two colours, instead of the picture.
 uniform bool has_earth = false;
 uniform vec3 earth_light : source_color = vec3(0.70, 0.47, 0.30);
@@ -37,12 +34,6 @@ void fragment() {
 		float wave = sin(at.y * PI / stripe_m);
 		float soft = step_m.y * PI / stripe_m + 0.05;
 		colour *= 1.0 + stripe_strength * smoothstep(-soft, soft, wave) - stripe_strength * 0.5;
-	}
-	if (joint_m > 0.0) {
-		vec2 gap = abs(fract(at / joint_m + 0.5) - 0.5) * joint_m;
-		vec2 line = 1.0 - smoothstep(vec2(0.02), vec2(0.02) + step_m, gap);
-		// Fades far away, where a line is thinner than a pixel.
-		colour *= 1.0 - joint_strength * max(line.x, line.y) * clamp(0.06 / max(step_m.x, step_m.y), 0.0, 1.0);
 	}
 	if (has_earth && facing.y < 0.6 * max(side.x, side.z)) {
 		float along = place.x + place.z;

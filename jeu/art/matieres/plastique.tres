@@ -1,10 +1,9 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://art/matieres/sol.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/matieres/plastique.jpg" id="2"]
 
 [resource]
 shader = ExtResource("1")
-shader_parameter/tint = Color(0.93, 0.68, 0.1, 1)
-shader_parameter/gloss = 0.6
-shader_parameter/joint_m = 1.0
-shader_parameter/joint_strength = 0.2
+shader_parameter/picture = ExtResource("2")
+shader_parameter/picture_m = 4.0

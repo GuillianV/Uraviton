@@ -1,6 +1,7 @@
 # Takes the pictures a style check needs: colour, grey, and pale as under the sun, at the phone sizes, all at once.
 # "photo --taille" always gives the size written in project.godot, so each size gets its own copy of the game.
 # The scenes of espace/artiste/vitrines are added to the copy, as res://vitrines/: the parts of the artist in the real game.
+# TAILLES=390x665,390x844 before the command takes only these sizes: faster.
 # Side effects: processes, disk (DOSSIER and temporary copies). Command line, from the root: python espace/artiste/regarder.py DOSSIER [res://scene.tscn] [instants] [arguments of the scene]
 import os
 import re
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image
 
-SIZES = ("390x844", "390x665", "360x640", "430x932")  # the second is what the browser leaves on the phone of the user
+SIZES = os.environ.get("TAILLES", "390x844,390x665,360x640,430x932").split(",")  # the second is what the browser leaves on the phone of the user
 VEIL = 0.35  # share of white light added by the sun on the glass: a guess, not a measure
 
 target_dir = Path(sys.argv[1])

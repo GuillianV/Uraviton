@@ -1,4 +1,6 @@
 # Le décor du tutoriel : ce que l'essai a montré
+**Dépassé** : barrières et fanions sont refusés par l'utilisateur, flèches et chevrons sont coupés. Restent utiles : les places et ce qui s'y voit.
+
 Essai du 29/12/2026 en 390x844, sur le brouillon du parcours (`docs/niveaux/tutoriel.md`), bille arrêtée. Rien n'est posé dans le niveau. Coordonnées (x, z) du plan, à revoir quand le sol ne bouge plus.
 
 | Passage | Signes essayés | Vu |

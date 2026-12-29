@@ -20,3 +20,6 @@
 - Bonks : travail en attente dans `git stash` (« quatre bonks »), pour la toute fin.
 - Émission de `objets.tres` : (0,48 0,36 0,26) = flèche brune à l'ombre ; (0,72 0,56 0,36) = jaune citron au soleil ; gardé (0,6 0,44 0,28).
 - Essai des signes sur le tutoriel : `docs/artiste/decor_tutoriel.md`, sur une copie du banc de `espace/niveaux/banc`.
+- 29/12/2026, M024 : sols naturels et mât. `python espace/artiste/matieres.py bois granit` ne refait que ces images. `TAILLES=390x665,390x844` devant `regarder.py` pour aller plus vite.
+- Défauts trouvés en regardant : le chrono au milieu cachait le drapeau en 390x665 (mis à gauche) ; la bille qui traverse le mât met la caméra dedans ; le drapeau avait une ombre olive (chaleur ajoutée et ombre reçue ôtée dans `toile.gdshader`).
+- La vitrine `decor` montre encore les panneaux et barrières refusés : à remplacer en M025.

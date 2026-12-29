@@ -12,16 +12,17 @@ Vegur gras (CC0), une seule graisse, 16 et 17 pixels sur un écran large de 390.
 - Tout ce qui se touche hérite de `TouchZone` (`res://interface/zone.gd`) : le doigt posé dessus ne pousse pas la bille, un geste de conduite qui passe dessus ne l'appuie pas. Pas de `Button` de Godot.
 
 ## Chrono et résultat
-- Le chrono : chiffres crème bordés de nuit, 38 pixels, sans plaque pour moins cacher la vue. Chaque chiffre a une place fixe. Les dixièmes sont coupés, pas arrondis : `1:59,9`.
-- Le résultat : une feuille crème de 200 pixels en bas, sous la bille. La bille, la coupe et les confettis restent visibles au-dessus. Le bouton arrive 0,6 s après le temps, pour que le pouce qui conduisait n'appuie pas dessus.
+- Le chrono est en haut à gauche, contre le bouton des réglages : le milieu reste libre, car le mât de l'arrivée y est quand on va droit dessus (au milieu, il cachait le drapeau sur 390x665). Chiffres crème bordés de nuit, 38 pixels, sans plaque pour moins cacher la vue. Chaque chiffre a une place fixe. Les dixièmes sont coupés, pas arrondis : `1:59,9`.
+- Le résultat : une feuille crème de 200 pixels en bas, sous la bille. La bille, le drapeau et les confettis restent visibles au-dessus. Le bouton arrive 0,6 s après le temps, pour que le pouce qui conduisait n'appuie pas dessus.
 - Un doigt qui glisse de 24 pixels ou plus n'appuie sur aucun bouton : il conduisait.
 
 ## Arrivée
-- Damier au sol, un drapeau à damier de chaque côté, une grande coupe jaune au bout. Pas d'arche : en tenant le téléphone debout, elle sort de l'image ou passe dans la caméra.
-- `passage_m` : largeur du chemin (4 à 16, 10 par défaut). `court_m` : de la ligne au bout du chemin (12 par défaut), la coupe est juste après, au-dessus du vide.
-- La ligne commence à z 0 et fait 3 m vers -z. Rien n'arrête la bille : c'est au niveau ou aux règles de le faire.
-- **Sur un sol plat, à 40 m, le chrono cache le haut de la coupe** sur 390x665 et 360x640. Avec une arrivée 3 m plus bas que le chemin qui y mène, tout se voit (regardé). À préférer dans un niveau.
-- `celebrate()` : 1,4 s. La coupe saute et fait un tour, 90 confettis s'envolent de ses deux côtés, aux couleurs de la palette, sans rouge.
+- Un seul mât crème, pied à l'origine, rayon 0,25 m, 8,5 m de haut avec sa boule jaune. Un fanion jaune à étoile bleue de 3 m, qui ondule. 584 triangles, 60 Ko.
+- Aucun contact ici : le toucher est fait par les règles du jeu. La bille doit s'arrêter devant : si elle traverse le mât, il passe entre elle et la caméra et cache tout.
+- `celebrate()` : 1,6 s. Le drapeau glisse en 0,7 s jusqu'au-dessus de la bille, rebondit une fois et y reste ; 90 confettis partent du pied, sans rouge.
+- `raise_flag()` : le drapeau revient en haut. **À appeler à chaque nouvelle partie.**
+- `passage_m` et `court_m` n'ont plus d'effet ; à ôter quand les règles du jeu ne s'en servent plus.
+- **Sur un sol plat, en 390x665, le haut du drapeau sort de l'image** dès 45 m. Avec une arrivée plus basse que le chemin qui y mène, comme dans le tutoriel, on le voit en entier.
 
 ## Choc et sons
 - Le choc est un éclat crème bordé de bleu, derrière la bille, de 0,18 à 0,34 s. Rien sous 1 m/s perdu, le plus grand à 15 m/s (`res://sons/force.gd`, commun au son et à l'image).
@@ -42,8 +43,7 @@ Vegur gras (CC0), une seule graisse, 16 et 17 pixels sur un écran large de 390.
 ```
 python espace/artiste/regarder.py /tmp/ui res://vitrines/interface.tscn 0.8,1.5,2.4,3.5     # panneau et boutons, avec un doigt
 python espace/artiste/regarder.py /tmp/choc res://vitrines/choc.tscn 0.1,1.1,2.14,3.37,4.55  # chocs sur de vrais murs
-python espace/artiste/regarder.py /tmp/arrivee res://vitrines/arrivee.tscn 0.1,3,4.4,5 vue=route temps=119.9   # vue : route, loin, large, etroit, haut
-python espace/artiste/regarder.py /tmp/partie res://vitrines/partie.tscn 0.4,3,4.3,4.9,5.4,6.5                # la même chose avec la vraie bille et la vraie caméra
+python espace/artiste/regarder.py /tmp/partie res://vitrines/partie.tscn 0.4,3,4.3,4.9,5.4,6.5                # l'arrivée, avec la vraie bille et la vraie caméra
 python espace/artiste/sons.py /tmp/ondes.png               # refait les sons, montre et mesure les ondes
 python espace/artiste/comparer_chocs.py /tmp/chocs.png      # où est l'énergie du choc, avec et sans le petit haut-parleur
 PYTHONPATH=. python espace/artiste/ecouter.py               # mesure les sons dans un navigateur : 1 min

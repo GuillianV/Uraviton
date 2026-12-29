@@ -1,20 +1,23 @@
-// The cloth of the banners: held at the top, the bottom moves in the wind. The rest is the picture made in Blender.
+// The cloth of the flag: held along the pole (x 0), its tip moves the most in the wind. The rest is the picture made in Blender.
 shader_type spatial;
+render_mode shadows_disabled;  // its own shadow cut the cloth in two
 
 uniform sampler2D picture : source_color, filter_linear;
-uniform float top_m = 5.5;
-uniform float height_m = 3.6;
-uniform float swing_m = 0.22;
+uniform vec3 warmth = vec3(0.42, 0.31, 0.2);  // in the shade, yellow turns olive without it
+uniform float held_m = 0.35;
+uniform float long_m = 3.0;
+uniform float swing_m = 0.32;
 
 void vertex() {
-	float loose = clamp((top_m - VERTEX.y) / height_m, 0.0, 1.0);
-	float phase = TIME * 2.6 + VERTEX.y * 1.5 + VERTEX.x * 0.9 + MODEL_MATRIX[3].x;
+	float loose = clamp((VERTEX.x - held_m) / (long_m - held_m), 0.0, 1.0);
+	float phase = VERTEX.x * 2.4 - TIME * 5.0;
 	VERTEX.z += sin(phase) * swing_m * loose;
-	NORMAL = normalize(NORMAL + vec3(0.0, -cos(phase) * swing_m * 1.5 * loose * sign(NORMAL.z), 0.0));
+	NORMAL = normalize(NORMAL + vec3(-cos(phase) * swing_m * 2.4 * loose * sign(NORMAL.z), 0.0, 0.0));
 }
 
 void fragment() {
 	ALBEDO = texture(picture, UV).rgb;
+	EMISSION = ALBEDO * warmth;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.1;
 }

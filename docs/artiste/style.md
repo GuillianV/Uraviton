@@ -1,29 +1,31 @@
 # Style du jeu
 
-**L'ambiance.** Un parcours de jouets en plein ciel, un matin d'été : formes rondes, couleurs franches, rien de réaliste. Style KayKit, esprit Super Battle Golf (connu ici par des critiques écrites, pas par ses images).
+**L'ambiance.** Un jardin de jouet en plein ciel, un matin d'été : herbe, terre, sable et pierre, formes rondes, couleurs franches, rien de réaliste. Style KayKit, esprit Super Battle Golf (connu ici par des critiques écrites, pas par ses images).
 
 **Trois règles avant les autres.** Le sol est clair et bordé de blanc. Le vide est bleu de nuit. Le rouge n'est qu'à la bille.
 
 ## Palette, mesurée à l'écran
 Clarté de 0 (noir) à 100 (blanc), au soleil. « Voile » : la même image mêlée à 35 % de blanc, pour imiter le soleil sur la vitre (35 % est supposé).
 
-| Quoi | Aspect | Clarté | Voile | À quoi ça sert |
+Le nom est celui du fichier et du niveau, gardé du prototype ; le dessin est naturel depuis M024.
+
+| Nom | Dessin | Clarté | Voile | À quoi ça sert |
 |---|---|---|---|---|
-| quartz | blanc, dalles de 1 m | 99 | 99 | **les bords**, toujours |
+| quartz | **pierre claire**, joints beiges | 100 | 100 | **les bords**, toujours |
 | herbe | deux verts, bandes de 2 m | 78 | 85 | le sol ordinaire |
-| bois | planches orangées de 50 cm | 70 | 80 | rampes, passerelles |
-| granit | gris, éclats clairs | 68 | 80 | sol dur, gros blocs |
-| plastique | jaune, dalles de 1 m | pas mesuré | | blocs à contourner |
+| bois | **terre battue**, taches et petits cailloux | 64 | 77 | rampes, passerelles, sauts |
+| granit | **dalles de pierre dans l'herbe** | 74 | 83 | sol dur, murs du fond, gros blocs |
+| plastique | **sable jaune**, vagues | 88 | 92 | le tremplin du raccourci, et lui seul : il attire l'oeil |
 | îlot | vert sombre, sans bandes | 60 | 73 | sous le décor : **on ne roule pas dessus** |
 | terre | brune, en couches | 49 | 67 | les flancs sous l'herbe |
 | vide | bleu de nuit | 12 près, 39 loin | 45, 61 | rien d'autre n'est aussi sombre en grand |
 | bille | deux rouges, un ruban crème | de 15 à 100 | | son ruban et son ombre la détachent |
 
-En gris, herbe, bois et granit se ressemblent : un danger se montre par un bord blanc, un signe ou une hauteur, jamais par un changement de sol.
+En gris, herbe, terre battue et dalles se ressemblent : un danger se montre par un bord blanc, un signe ou une hauteur, jamais par un changement de sol.
 
 ## Sol, bords, vide
 - Tout se fait dans Godot (`jeu/art/matieres/sol.gdshader`). Aplats et grandes taches, aucun grain de photo.
-- Le dessin est en mètres dans le monde, donc seulement pour ce qui ne bouge pas. Bandes, planches et dalles font sentir la vitesse.
+- Le dessin est en mètres dans le monde, donc seulement pour ce qui ne bouge pas. Bandes, cailloux et dalles font sentir la vitesse.
 - Le ciel (`ciel.gdshader`) : deux rangs de nuages ronds et plats sur l'horizon, le vide dessous.
 
 ## Lumière
@@ -38,20 +40,20 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 | `chene` | 1 916 | 64 | 4,8 x 4,7 | décor ; le plus lourd, peu à la fois |
 | `buisson` | 540 | 13 | 3,1 x 1,9 | décor bas |
 | `rocher` | 640 | 21 | 3,1 x 2,3 | décor bas |
-| `fanion` | 324 | 13 | 2,3 x 4,5 | par deux : une porte à viser |
-| `fleche` | 496 | 21 | 3,4 x 3,9 | un choix ou un raccourci |
-| `virage` | 560 | 25 | 3,6 x 3,0 | par trois, dehors du virage ; se lit par-dessus un mur de 0,8 m |
-| `barriere` | 468 | 20 | 3,6 x 1,9 | le vide est juste derrière |
+| `fanion` | 324 | 13 | 2,3 x 4,5 | **refusé, ne plus poser** |
+| `fleche` | 496 | 21 | 3,4 x 3,9 | **coupé, ne plus poser** |
+| `virage` | 560 | 25 | 3,6 x 3,0 | **coupé, ne plus poser** |
+| `barriere` | 468 | 20 | 3,6 x 1,9 | **refusé, ne plus poser** |
 
 ## Placer le décor
-- **Jaune sur bleu : par ici. Rayures jaunes et noires : le vide.** Jamais l'un pour l'autre.
-- `fleche` et `virage` montrent la droite. Tournés d'un demi-tour, ils montrent la gauche : les deux faces sont pareilles.
-- Aucun objet n'arrête la bille : une barrière se pose au-delà du bord ou derrière un mur, jamais sur le chemin.
+- On guide avec des rochers, des souches, des clôtures de rondins et des fleurs (mission M025), pas avec des panneaux.
+- **Le drapeau jaune à étoile bleue n'est qu'à l'arrivée** : c'est le but, on le voit de loin.
+- Aucun objet n'arrête la bille : il se pose au-delà du bord ou derrière un mur, jamais sur le chemin.
 - Rien ne flotte : tout est posé sur un îlot (`ilot.tres`, un cône de terre), un peu plus bas que le chemin.
-- Trois signes de suite au plus, tournés vers la bille qui arrive. Arbres et rochers derrière les signes, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
+- Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
-Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : statues, saule pleureur, et sols, chemins, bordures ou falaises faits dans Blender.
+Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe.
 
 Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Signes essayés sur le tutoriel : `decor_tutoriel.md`.
 

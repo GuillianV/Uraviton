@@ -7,6 +7,3 @@
 shader = ExtResource("1")
 shader_parameter/picture = ExtResource("2")
 shader_parameter/picture_m = 4.0
-shader_parameter/gloss = 0.3
-shader_parameter/joint_m = 1.0
-shader_parameter/joint_strength = 0.14

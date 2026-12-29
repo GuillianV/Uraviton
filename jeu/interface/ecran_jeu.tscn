@@ -8,11 +8,9 @@
 script = ExtResource("ecran")
 
 [node name="Temps" type="Control" parent="."]
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -67.0
+offset_left = 66.0
 offset_top = 12.0
-offset_right = 67.0
+offset_right = 176.0
 offset_bottom = 64.0
 mouse_filter = 2
 script = ExtResource("temps")

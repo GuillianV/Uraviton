@@ -3,25 +3,17 @@
 [ext_resource type="Script" path="res://art/arrivee.gd" id="script"]
 [ext_resource type="PackedScene" path="res://art/arrivee.glb" id="modele"]
 [ext_resource type="Shader" path="res://art/confettis.gdshader" id="confettis"]
-[ext_resource type="Shader" path="res://art/ligne.gdshader" id="ligne"]
 
 [sub_resource type="ShaderMaterial" id="m_confettis"]
 resource_local_to_scene = true
 shader = ExtResource("confettis")
 shader_parameter/progress = 1.0
 
-[sub_resource type="ShaderMaterial" id="m_ligne"]
-shader = ExtResource("ligne")
-
 [node name="Arrivee" type="Node3D"]
 physics_interpolation_mode = 2
 script = ExtResource("script")
 
 [node name="Modele" parent="." instance=ExtResource("modele")]
-
-[node name="Ligne" type="MeshInstance3D" parent="."]
-material_override = SubResource("m_ligne")
-cast_shadow = 0
 
 [node name="Confettis" type="MultiMeshInstance3D" parent="."]
 material_override = SubResource("m_confettis")
