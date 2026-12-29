@@ -34,6 +34,6 @@ Mesuré dans un Chromium de téléphone en 390x665, sur 75a7261, puis refait sur
 ```
 xvfb-run -a -s "-screen 0 1600x1600x24" python jeu/essais/menu.py /tmp/menu              # tout ; ou un nom : parcours, allers, doigts, singe1...
 python jeu/essais/menu.py /tmp/menu relire                                             # sous xvfb-run aussi : la session courte
-python jeu/essais/relire_menu.py /tmp/menu/relire.jsonl /tmp/relu                      # « joué » et « relu » doivent donner les mêmes moments
+python jeu/essais/relire_menu.py /tmp/menu/relire.jsonl /tmp/relu                      # les « debut » joués et relus doivent être aux mêmes moments (arrivées en trop : défaut 2)
 godot --headless --path jeu --fixed-fps 60 res://essais/memes_gestes.tscn -- session=2b0cbd8e7975c99f par=ile sortie=/tmp/a.bin
 ```
