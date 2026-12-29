@@ -83,7 +83,7 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 2. **Sable jaune et terre brune refaits**, raccords irréguliers avec l'herbe (M072, artiste). « Tout simplement pas jolies ». Avant/après à lui montrer dès que possible. Le jaune annonce toujours le raccourci.
 3. **Caméra** (M076, développeur ; mesure par le testeur, M073) : deux fois plus prompte dans les virages, et un geste garde la direction demandée pendant qu'elle tourne. Rouverte par lui, pour cela seulement : force, vitesse, freinage, rebond ne bougent pas.
 4. **Carte d'îlot** (M077, développeur ; carte de l'artiste M075) : elle monte quand la bille s'arrête une demi-seconde, la bille reste poussable. Essayée à deux îlots, un seul dans le jeu.
-5. **Le mot « boule »** ne lui plaît pas : il en choisit un autre. D'ici là, écrit à un seul endroit.
+5. **« Boule » devient « Uravi »** dans tout ce que le joueur lit (M075, artiste). Choisi par lui, 22:01 UTC : « va pour Uravi » ; Uraviton = « ton Uravi » à l'envers. Un Uravi, des Uravis, avec majuscule. « Choisir cet Uravi », « C'est ton Uravi ! ». Les fichiers et le code gardent leurs noms.
 - **Ordre** : 1 et 2 sortent dès qu'ils sont prêts ; 3 et 4 avec s'ils le sont aussi, sinon en v11 (permis par lui).
 - **Vu dans sa partie** : 59 à 60 images par seconde ; 34, 32 et 35 sur les dix secondes où il revient sur l'île, jamais quand il recommence. **Déduit** : l'image se fige quelques secondes, sans doute le niveau reconstruit. Trois chutes à trois endroits, vers (4 ; -125), (5 ; -130) et (13 ; -234), aucune au bord du vide ; il ne s'en plaint pas.
 - **Repoussé** (*mon choix*, il ne s'en est jamais plaint) : la bille qui s'enfonce dans la paroi d'un trou.
