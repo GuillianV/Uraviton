@@ -81,14 +81,23 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 Île vivante validée ; « Le reste me paraît plutôt bien ». Record 18,12 s. L'accélération n'est pas critiquée : on n'y touche plus.
 1. **Île vivante branchée et écran de chargement** (M074, développeur ; écran de l'artiste M075). « On clique sur Jouer mais il se passe rien. »
 2. **Terre refaite (M072) : elle lui va. Sable jaune : refusé**, 22:16 UTC : « le tremplin jaune, pourquoi tu m'as foutu du sable ici ? […] Continue juste la terre, garde la même forme que le petit tremplin, tu le mets juste en un peu plus gros ». Le tremplin du raccourci passe en terre, fine bande blanche en haut, 6 à environ 8 m de large (niveaux, M078), puis sol recuit et entaille refaite (artiste), puis ses grands vols rejoués (testeur). Pente, lèvre et réception ne bougent pas. Le raccourci s'annonce par la bande blanche, les clôtures cassées et la falaise d'en face, sans autre couleur. **La v10 ne sort pas avec du sable jaune.**
-3. **Caméra** (M076, développeur ; mesure par le testeur, M073) : deux fois plus prompte dans les virages, et un geste garde la direction demandée pendant qu'elle tourne. Rouverte par lui, pour cela seulement : force, vitesse, freinage, rebond ne bougent pas.
-4. **Carte d'îlot** (M077, développeur ; carte de l'artiste M075) : elle monte quand la bille s'arrête une demi-seconde, la bille reste poussable. Essayée à deux îlots, un seul dans le jeu.
-5. **« Boule » devient « Uravi »** dans tout ce que le joueur lit (M075, artiste). Choisi par lui, 22:01 UTC : « va pour Uravi » ; Uraviton = « ton Uravi » à l'envers. Un Uravi, des Uravis, avec majuscule. « Choisir cet Uravi », « C'est ton Uravi ! ». Les fichiers et le code gardent leurs noms.
-- **Ordre** : 1 et 2 sortent dès qu'ils sont prêts ; 3 et 4 avec s'ils le sont aussi, sinon en v11 (permis par lui).
+3. **« Boule » devient « Uravi »** dans tout ce que le joueur lit (M075, artiste). Choisi par lui, 22:01 UTC : « va pour Uravi » ; Uraviton = « ton Uravi » à l'envers. Un Uravi, des Uravis, avec majuscule. Un seul endroit : `interface/mot.gd`. Les fichiers et le code gardent leurs noms.
 - **Vu dans sa partie** : 59 à 60 images par seconde ; 34, 32 et 35 sur les dix secondes où il revient sur l'île, jamais quand il recommence. **Déduit** : l'image se fige quelques secondes, sans doute le niveau reconstruit. Trois chutes à trois endroits, vers (4 ; -125), (5 ; -130) et (13 ; -234), aucune au bord du vide ; il ne s'en plaint pas.
 - **Repoussé** (*mon choix*, il ne s'en est jamais plaint) : la bille qui s'enfonce dans la paroi d'un trou.
 
-**Après la v10 : les hauts faits.** Proposition : un petit arbre par îlot pour les siens, le grand arbre pour les généraux. D'abord une planche de l'artiste, avec deux îlots et 30 hauts faits ou plus ; rien à coder avant son accord. **Plus tard, à sa demande** : optimisation et shaders.
+## Version 11 : les grands écrans (22:42 UTC), avant tout le reste chez le développeur
+Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie la même hauteur que le jeu de base, et juste une image plus élargie sur les côtés, quitte à avoir plus de vision. […] Là, c'est injouable. » Vu dans le code : le jeu ne dépasse jamais un carré, d'où les bandes noires.
+- **Règle** : téléphone vertical, rien ne change ; écran plus large en proportion que 390 x 665, même hauteur vue et plus de largeur ; plus de bandes noires ; boutons à la taille du pouce, dans les coins ; plier ou tourner ne perd ni partie ni chrono ; même geste, même force.
+- **Avantage voulu** : « On doit être limite avantagé sur un écran plus grand. » La physique, elle, reste la même pour tous.
+- M081 (développeur), puis l'artiste regarde les côtés de l'île ; publiée dès que c'est bon, sans attendre la v12.
+- **Hors de nos droits** : la barre « Là, bien / Là, pénible / Mon avis » mange de la hauteur à l'horizontale ; elle est dans la page du site (`serveur/`), à l'utilisateur seul.
+- **À éclaircir** : son île y était revenue au premier jour. Peut-être un autre navigateur ; regardé dans M081.
+
+## Version 12 : la caméra dans les virages, la carte d'îlot
+1. **Caméra** (M082) : deux fois plus prompte dans les virages, et un geste garde la direction demandée pendant qu'elle tourne. Rouverte par lui, pour cela seulement : force, vitesse, freinage, rebond ne bougent pas. Avant, mesuré sur ses gestes (`docs/testeur/virages.md`) : 1,32 s pour se remettre derrière la bille, 59° d'écart pour un geste vers soi.
+2. **Carte d'îlot** (M083 ; carte de l'artiste faite) : elle monte quand la bille s'arrête une demi-seconde, la bille reste poussable. Essayée à deux îlots, un seul dans le jeu.
+
+**Ensuite : les hauts faits.** Proposition : un petit arbre par îlot pour les siens, le grand arbre pour les généraux. D'abord une planche de l'artiste, avec deux îlots et 30 hauts faits ou plus ; rien à coder avant son accord. **Plus tard, à sa demande** : optimisation et shaders.
 
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.

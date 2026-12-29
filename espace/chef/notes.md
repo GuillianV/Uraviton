@@ -168,3 +168,4 @@
 - M073 rendue (22:18 UTC) : avant = 1,32 s pour se remettre derrière, écart de 59° pour un geste vers soi. Complété dans M076. Le testeur attend le tremplin (M078 puis artiste).
 - M078 rendue (22:28 UTC) : 8 m de large, bande blanche de 0,5 m, vols d'expert pareils. M079 (artiste, île autour, planche tremplin.jpg à lui montrer) et M080 (testeur, robot à 8 m) données.
 - M075 rendue (22:38 UTC, 8eafaf7), attente_360x614.jpg regardée. Chargement : à la racine + await loading.shown (écrit dans docs/artiste/menu.md) ; à vérifier dans M074.
+- 29/12, 22:42 UTC, accord : grands écrans injouables (session abaacd7b0b49d9b3, 932x516). M076 et M077 annulées et redonnées derrière : M081 (grands écrans), M082 (caméra), M083 (carte). v10 = M074 + M079 + M080, sans attendre ; v11 = M081 seule ; v12 = caméra + carte. Après M081 : artiste, côtés de l'île à 932x516 (bord nu, fin du monde), triangles ; et ranger ses feuilles si besoin. Barre de la page : serveur/, pas à nous.
