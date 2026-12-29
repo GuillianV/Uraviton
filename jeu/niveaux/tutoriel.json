@@ -1,0 +1,74 @@
+{
+  "nom": "tutoriel",
+  "numero": 1,
+  "decor": "res://art/decor_tutoriel.tscn",
+  "note": "Le plan : docs/niveaux/tutoriel.md. x a droite, -z devant.",
+  "chemins": [
+    {
+      "nom": "principal",
+      "points": [
+        {"en": [0, 0, 16], "largeur": 10, "matiere": "herbe", "gauche": "mur", "droite": "mur"},
+        {"nom": "depart", "en": [0, 0, 10], "role": "depart"},
+        {"nom": "virage droite", "en": [0, 0, -25], "rayon": 7},
+        {"nom": "virage gauche", "en": [24, 0, -25], "rayon": 7},
+        {"nom": "relais elan", "en": [24, 0, -40], "role": "relais"},
+        {"nom": "montee", "en": [24, 0, -57], "matiere": "bois"},
+        {"nom": "belvedere", "en": [24, 2, -68.34], "matiere": "herbe"},
+        {"nom": "descente", "en": [24, 2, -78.34], "matiere": "bois"},
+        {"nom": "poche", "en": [24, 0, -89.68], "matiere": "herbe"},
+        {"nom": "rebond", "en": [24, 0, -99], "rayon": 7, "largeur": 13},
+        {"nom": "vers soi", "en": [9.5, 0, -99], "rayon": 7},
+        {"nom": "retour", "en": [9.5, 0, -88], "largeur": 9},
+        {"nom": "tremplin sur", "en": [9.5, 0, -75.68], "matiere": "bois"},
+        {"nom": "levre sure", "en": [9.5, 1, -70.01], "trou": true, "note": "un trou de 0,5 m : la bille ne peut pas y tomber"},
+        {"nom": "reception sure", "en": [9.5, 0, -69.51], "matiere": "herbe"},
+        {"nom": "relais porte", "en": [9.5, 0, -62], "role": "relais"},
+        {"nom": "sortie porte", "en": [9.5, 0, -58.1], "gauche": "bordure", "droite": "bordure"},
+        {"nom": "bord du vide", "en": [9.5, 0, -51], "rayon": 7, "largeur": 12},
+        {"nom": "bord du vide 2", "en": [-5, 0, -51], "rayon": 7},
+        {"nom": "relais quai", "en": [-5, 0, -62], "largeur": 8, "role": "relais"},
+        {"nom": "quai", "en": [-5, 0, -66]},
+        {"nom": "planche", "en": [-5, 0, -72], "largeur": 3, "matiere": "bois"},
+        {"nom": "planche fin", "en": [-5, 0, -84], "matiere": "herbe"},
+        {"nom": "apres", "en": [-5, 0, -88], "largeur": 8},
+        {"nom": "petit tremplin", "en": [-5, 0, -97], "matiere": "bois"},
+        {"nom": "petit trou", "en": [-5, 1, -102.67], "trou": true},
+        {"nom": "petite reception", "en": [-5, 0, -105.17], "largeur": 10, "matiere": "herbe"},
+        {"nom": "relais choix", "en": [-5, 0, -110], "role": "relais"},
+        {"nom": "choix", "en": [-5, 0, -112], "gauche": "mur", "droite": "mur"},
+        {"nom": "detour 1", "en": [-5, 0, -121.5], "rayon": 7, "largeur": 9},
+        {"nom": "detour 2", "en": [-29.5, 0, -121.5], "rayon": 7},
+        {"nom": "detour 3", "en": [-29.5, 0, -146.6], "rayon": 7},
+        {"nom": "detour 4", "en": [-5, 0, -146.6], "rayon": 7},
+        {"nom": "retrouvailles", "en": [-5, 0, -156]},
+        {"nom": "relais montee", "en": [-5, 0, -158], "role": "relais", "largeur": 8},
+        {"nom": "grande montee", "en": [-5, 0, -162], "matiere": "bois"},
+        {"nom": "sommet", "en": [-5, 5, -185.52], "matiere": "herbe", "gauche": "bordure", "droite": "bordure"},
+        {"nom": "relais sommet", "en": [-5, 5, -189.5], "largeur": 10, "role": "relais"},
+        {"nom": "plongeon", "en": [-5, 5, -194.52], "largeur": 8, "matiere": "bois", "gauche": "mur", "droite": "mur"},
+        {"nom": "elan final", "en": [-5, 2, -208.63], "matiere": "herbe"},
+        {"nom": "grand tremplin", "en": [-5, 2, -214.63], "matiere": "bois"},
+        {"nom": "grand trou", "en": [-5, 3, -220.3], "trou": true, "chute": 7},
+        {"nom": "ile", "en": [-5, 0, -224.8], "largeur": 16, "matiere": "herbe", "chute": 3},
+        {"nom": "arrivee", "en": [-5, 0, -240.8], "role": "arrivee"},
+        {"en": [-5, 0, -256.8]}
+      ]
+    },
+    {
+      "nom": "raccourci",
+      "de": "choix",
+      "vers": "retrouvailles",
+      "points": [
+        {"nom": "tremplin jaune", "en": [-5, 0, -128.5], "largeur": 5, "matiere": "plastique", "gauche": "bordure", "droite": "bordure"},
+        {"nom": "trou jaune", "en": [-5, 1.5, -132.62], "trou": true},
+        {"nom": "reception jaune", "en": [-5, 0, -138.62], "largeur": 9, "matiere": "herbe"}
+      ]
+    }
+  ],
+  "blocs": [
+    {"note": "mur derriere le depart", "pres_de": "depart", "avance": -6.3, "taille": [11.2, 0.8, 0.6], "matiere": "granit"},
+    {"note": "la porte", "pres_de": "relais porte", "avance": 0.4, "cote": -3.12, "taille": [2.75, 0.8, 7], "matiere": "quartz"},
+    {"pres_de": "relais porte", "avance": 0.4, "cote": 3.12, "taille": [2.75, 0.8, 7], "matiere": "quartz"},
+    {"note": "mur du fond", "pres_de": "arrivee", "avance": 16.3, "taille": [17.2, 1.6, 0.6], "matiere": "granit"}
+  ]
+}

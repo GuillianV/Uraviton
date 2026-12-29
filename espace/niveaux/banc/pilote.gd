@@ -8,6 +8,9 @@ const LONGEST_PX := 290.0
 
 
 func _ready() -> void:
+	var scene := "res://banc/monde.tscn"  # scene=res://niveaux/tutoriel.tscn: the real level
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("scene="): scene = argument.trim_prefix("scene=")
 	var way: Array = []
 	var part := 1.0
 	var aside := 0.0
@@ -21,7 +24,7 @@ func _ready() -> void:
 			for jump in argument.trim_prefix("sauts=").split(","):
 				lips[jump.get_slice(":", 0)] = [float(jump.get_slice(":", 1)), float(jump.get_slice(":", 5))]
 	var jumped: Array[String] = []
-	var game: Node3D = load("res://banc/monde.tscn").instantiate()
+	var game: Node3D = load(scene).instantiate()
 	add_child(game)
 	var ball: RigidBody3D = game.get_node("Bille")
 	ball.global_position.x += aside

@@ -3,7 +3,10 @@
 extends Node3D
 
 func _ready() -> void:
-	var game: Node3D = load("res://banc/monde.tscn").instantiate()
+	var scene := "res://banc/monde.tscn"  # scene=res://niveaux/tutoriel.tscn: the real level
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("scene="): scene = argument.trim_prefix("scene=")
+	var game: Node3D = load(scene).instantiate()
 	add_child(game)
 	game.set_physics_process(false)
 	var ball: RigidBody3D = game.get_node("Bille")

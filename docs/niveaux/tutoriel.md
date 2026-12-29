@@ -21,7 +21,7 @@ La bille fait 1 m de large : une largeur en mètres est aussi une largeur en bil
 | 9 Grande montée | 23,5 x 8, murs, puis sommet 9 x 10 | 12°, h 0 à 5 | 11,5 en haut | l'élan, en grand ; souffler au sommet | 0,3 |
 | 10 Plongeon et grand saut | plongeon 14, plat 6, tremplin 6 x 8, murs, **trou 4,5**, île 32 x 16 | 12° h 5 à 2, puis 10° h 2 à 3, île h 0 | 14, puis 11 au saut | tout ensemble : élan, droit, saut, arrêt | 0,95 |
 
-**Relais** (le cap est celui de la caméra) : R1 (24, -40) nord ; R2 (9,5, -61) **sud** ; R3 (-5, -62) nord ; R4 (-5, -112) nord ; R5 (-5, -147) nord ; R6 (-5, -178,6) nord, h 5. Départ (0, 10) nord. Arrivée (-5, -230), au milieu de l'île.
+**Relais du brouillon** (le cap est celui de la caméra ; les places à jour sont dans `tutoriel.json`) : R1 (24, -40) nord ; R2 (9,5, -61) **sud** ; R3 (-5, -62) nord ; R4 (-5, -112) nord ; R5 (-5, -147) nord ; R6 (-5, -178,6) nord, h 5. Départ (0, 10) nord. Arrivée (-5, -230), au milieu de l'île.
 
 ## Ce que disent les mesures
 - **Durée, sans chute** : 56 s par la voie sûre, 48 s par le raccourci ; 64 et 56 s en poussant 20 % moins fort. 10 essais sur 10 arrivent.
@@ -38,6 +38,14 @@ La bille fait 1 m de large : une largeur en mètres est aussi une largeur en bil
 
 **Mon plus gros doute** : au choix, le tremplin jaune est droit devant et la voie sûre part par le bord gauche de l'écran. Un débutant peut croire que le jaune est le seul chemin.
 
+## Premier essai au vrai format
+`jeu/niveaux/tutoriel.json` se charge et se finit. C'est un essai : la construction est la mission suivante. Les chiffres plus haut sont ceux du brouillon ; ici, 419 m par la voie sûre et 382 m par le raccourci.
+- **Pilote** : 10 essais sur 10 arrivent, sans chute. 55 s (sûr) et 46 s (raccourci) ; 63 et 54 s en poussant 20 % moins fort.
+- **Aucun creux fermé** : 2 recherches, 17 326 billes chacune. Le robot du testeur n'y a pas encore joué.
+- **Marge faible aux deux trous obligatoires** en poussant 20 % moins fort : 7,5 m/s au bord du petit pour 7,3 nécessaires, 8,9 au grand pour 8,5 (sans doigt en l'air).
+- **Ce qui change** : virages arrondis (rayon 7) ; la poche (4) devient un demi-tour large de 13, on y rebondit sur le mur du virage ; bordure tout le long des passages sans mur ; tremplin jaune 2,5 m plus loin ; murs de 0,8 partout.
+- **Vu en image au choix (8)** : le jaune prend le milieu de l'écran, et la voie sûre ne se voit presque pas. Le doute ci-dessus est confirmé.
+
 ## Pour l'artiste
 **Guider**
 - **Le choix (8), le plus important** : montrer la gauche, plus fort que le jaune.
@@ -52,12 +60,13 @@ La bille fait 1 m de large : une largeur en mètres est aussi une largeur en bil
 **Matières** : herbe au sol, bois pour les pentes et la planche, granit pour les murs, jaune pour le raccourci seul.
 
 ## Pour le développeur
-Chaque relais garde un cap (R2 regarde le sud). Aucun sol n'est sous la hauteur du départ : la règle de chute actuelle, 3 m sous le départ, suffit. Toutes les jointures sont en travers du chemin. Les cotes exactes sont dans `espace/niveaux/banc/parcours.py`.
+Chaque relais garde un cap (R2 regarde le sud). Aucun sol n'est sous la hauteur du départ : la règle de chute actuelle, 3 m sous le départ, suffit. Toutes les jointures sont en travers du chemin. Les cotes exactes sont dans `jeu/niveaux/tutoriel.json`.
 
 ## Refaire les mesures
 ```
 sh espace/niveaux/banc/preparer.sh /tmp/banc     # copie du jeu, avec ce parcours
 sh espace/niveaux/banc/mesurer.sh /tmp/banc      # temps, sauts, creux fermés : 1 min
 python3 espace/niveaux/banc/vue_dessus.py /tmp/banc docs/niveaux/tutoriel.png
+sh espace/niveaux/banc/preparer_niveau.sh /tmp/vrai && sh espace/niveaux/banc/mesurer_niveau.sh /tmp/vrai    # le vrai fichier : 1 à 2 min
 ```
 Robot : `scene=` et `chemin=` de `docs/testeur/robot.md`, joueur habitué, `flick_mps=17.5`, graines 21 à 32.

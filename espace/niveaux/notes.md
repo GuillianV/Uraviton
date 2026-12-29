@@ -1,7 +1,14 @@
 # Notes du poste niveaux
 
 ## Où j'en suis
-M019 : plan du tutoriel dans `docs/niveaux/tutoriel.md`. Cotes exactes et brouillon jouable : `banc/parcours.py`. Suite : le construire au format de `docs/developpeur/niveaux.md` (pas encore là au 29/12), dans `jeu/niveaux/tutoriel.*`.
+M019 : plan du tutoriel dans `docs/niveaux/tutoriel.md`. Cotes du brouillon : `banc/parcours.py`. Premier essai au vrai format : `jeu/niveaux/tutoriel.json`, il se finit (pilote 10 sur 10).
+Suite : le construire pour de bon. À régler d'abord : au choix, la voie sûre ne se voit presque pas (elle part à gauche, le jaune est au milieu) ; marge faible aux deux trous obligatoires ; faire jouer le robot du testeur.
+
+## Le format, appris en l'essayant
+- Un ruban : pas de grande poche rectangulaire. Demi-tour = deux virages de rayon 7, au moins 14 m entre les deux allées.
+- Fourche : le chemin qui part doit rester plat jusqu'à ce qu'il quitte l'autre (13,5 m ici), arrondi de la pente compris (2 m avant le pied). L'erreur donne la longueur voulue.
+- Tremplin sans vrai trou : lèvre avec `trou`, point suivant 0,5 m plus loin, au sol.
+- Porte : deux blocs de quartz.
 
 ## Gardé des recherches, pour une bille, un écran étroit et 20 à 60 s
 - Une chose à la fois : sans danger, puis avec un risque, puis variée, puis mêlée (03). Une petite situation sûre juste avant chaque vrai défi. Aucun texte.
@@ -29,3 +36,4 @@ M019 : plan du tutoriel dans `docs/niveaux/tutoriel.md`. Cotes exactes et brouil
 
 ## Le banc
 `sh banc/preparer.sh DOSSIER` puis `sh banc/mesurer.sh DOSSIER` (1 min), `vue_dessus.py` pour le dessin, `photos.gd` pour les images depuis la caméra du jeu. Toujours sur une copie du jeu.
+Le vrai niveau : `preparer_niveau.sh DOSSIER` (neuf) puis `mesurer_niveau.sh DOSSIER [GRAINE]` (1 min, 2 si le serveur est chargé) ; les voies du pilote sont dans `voies_niveau.py`, à suivre si la forme change.

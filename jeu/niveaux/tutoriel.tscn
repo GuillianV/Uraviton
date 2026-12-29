@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://principal.tscn" id="principal"]
+
+[node name="Principal" instance=ExtResource("principal")]
+level_path = "res://niveaux/tutoriel.json"
