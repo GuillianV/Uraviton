@@ -22,7 +22,8 @@
 - Essai des signes sur le tutoriel : `docs/artiste/decor_tutoriel.md`, sur une copie du banc de `espace/niveaux/banc`.
 - 29/12/2026, M024 : sols naturels et mât. `python espace/artiste/matieres.py bois granit` ne refait que ces images. `TAILLES=390x665,390x844` devant `regarder.py` pour aller plus vite.
 - Défauts trouvés en regardant : le chrono au milieu cachait le drapeau en 390x665 (mis à gauche) ; la bille qui traverse le mât met la caméra dedans ; le drapeau avait une ombre olive (chaleur ajoutée et ombre reçue ôtée dans `toile.gdshader`).
-- 29/12/2026, M025 : objets naturels et `decor_tutoriel`. `espace/artiste/decor.py` mesure (80 s) et montre de dessus.
+- 29/12/2026, M025 : objets naturels et `decor_tutoriel`. `espace/artiste/decor.py` mesure (10 s, en quatre parts) et montre de dessus.
 - Défauts trouvés en regardant : clôture vue par la tranche = piquets, la mettre en travers ; clôture au fond du triangle du choix = tombée dans un trou, remonter l'îlot à 0,2 m sous le chemin ; bois corail, puis orange.
 - Refaire les objets change les octets de `chene.glb` sans changer sa forme : `git checkout` dessus.
 - Vitrine `decor` : signes remplacés par les clôtures. Les cadres de `mesurer.py` n'ont pas été recalés.
+- 29/12/2026, M035 : clôtures cassées au trou jaune. Leur îlot est 0,45 m sous la lèvre du tremplin, comme aux deux autres trous : si la lèvre change de hauteur, changer les deux îlots et les deux clôtures. Photos du raccourci : `chemin=raccourci a=0,8,14,18` ; le choix sur la voie sûre est à 263 m.

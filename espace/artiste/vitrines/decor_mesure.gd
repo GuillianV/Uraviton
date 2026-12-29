@@ -1,5 +1,5 @@
 # Does what stands around the tutorial touch the path or hide it? Prints the numbers, then shows it from above.
-# Copied into the game by espace/artiste/decor.py. Arguments: vue=x,z,metres to look from above, else the scene ends by itself. temoin: adds a bush on the path, which must be found.
+# Copied into the game by espace/artiste/decor.py. Arguments: vue=x,z,metres to look from above, else the scene ends by itself. part=1/4: measure one object in four, from the second. temoin: adds a bush on the path, which must be found.
 extends Node3D
 
 const NEAR_M := 0.6  # half the length of path checked around each slice
@@ -28,7 +28,16 @@ func _ready() -> void:
 		triangles += look.mesh.get_faces().size() / 3
 	print("DECOR %d objets, %d triangles, %d contacts" % [looks.size(), triangles, bodies])
 	var is_wrong := bodies > 0
-	for look in looks:
+	var part := 0
+	var parts := 1
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("part="):
+			part = int(argument.trim_prefix("part=").get_slice("/", 0))
+			parts = int(argument.get_slice("/", 1))
+		if argument.begins_with("vue="):
+			looks.clear()  # the picture needs no numbers
+	for i in range(part, looks.size(), parts):
+		var look := looks[i]
 		var gap := _get_gap(look)
 		var hidden := _count_hidden(look)
 		if gap < 0.3 or hidden:
