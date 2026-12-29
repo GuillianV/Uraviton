@@ -35,7 +35,7 @@ Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avan
 - **Un seul niveau**, un seul îlot, l'île à deux étapes : premier jour ; après une première arrivée (atelier construit, arbre qui a pris).
 - « Jouer » : la boule roule 1 à 2 s jusqu'à l'îlot (un appui pour passer), la feuille monte (record, trois meilleurs temps), « Jouer ». Fin : écran 6 bis ; l'écran 6 est prêt pour un deuxième niveau.
 - **Tout reste sur le téléphone** : temps, boule choisie, succès, noms déjà touchés. Seul le look des boules change. La roue n'ouvre que le son, coupé ou non.
-- Lisible au pouce en 390x844, 390x665, 360x640. Temps avant de pouvoir jouer : mesuré avant et après, pas plus long.
+- Lisible au pouce en 390x844, 390x665, 360x640. Temps avant de pouvoir jouer : mesuré avant et après, pas plus long. *Précisé* : le chargement ne s'allonge pas, le niveau se construit pendant qu'on regarde l'île ; les deux appuis du menu, eux, s'ajoutent.
 - **Nom du niveau** : « Le jardin » (*mon choix*, pris sur la planche où les noms sont des exemples).
 - **Succès cachés** (*mon choix*, à juger en jouant ; jamais annoncés dans le jeu) : on commence avec la rouge.
 
