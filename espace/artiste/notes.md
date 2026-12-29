@@ -27,3 +27,8 @@
 - Refaire les objets change les octets de `chene.glb` sans changer sa forme : `git checkout` dessus.
 - Vitrine `decor` : signes remplacés par les clôtures. Les cadres de `mesurer.py` n'ont pas été recalés.
 - 29/12/2026, M035 : clôtures cassées au trou jaune. Leur îlot est 0,45 m sous la lèvre du tremplin, comme aux deux autres trous : si la lèvre change de hauteur, changer les deux îlots et les deux clôtures. Photos du raccourci : `chemin=raccourci a=0,8,14,18` ; le choix sur la voie sûre est à 263 m.
+- 29/12/2026, M037 : l'île, à part du jeu. Tout est dans `docs/artiste/ile.md`. `vitrines/ile.tscn` ouvre le vrai jeu avec un autre décor.
+- Sans écran, Godot oublie les places d'un MultiMesh (toutes à zéro) : mesurer depuis la liste, pas depuis l'objet.
+- Une erreur de script dans une scène de mesure ne la ferme pas : toujours `timeout` devant.
+- Pas plus de 6 Godot à la fois : une photo par taille et une mesure en 4 parts, cela fait vite 9.
+- Défauts trouvés en regardant : ruines blanches (réservé aux bords), racines en pattes d'araignée, bout orange du sapin ; clôtures cassées oubliées, et le petit trou ne se voyait plus venir.

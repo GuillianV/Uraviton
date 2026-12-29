@@ -59,7 +59,7 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 ## Ce qu'on ne fait pas
 Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
-Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le décor du tutoriel : `decor_tutoriel.md`.
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le décor du tutoriel : `decor_tutoriel.md`. L'île et ses neuf modèles : `ile.md`.
 
 ## Regarder
 ```
