@@ -30,7 +30,9 @@ La bille fait 1 m de large : une largeur en mètres est aussi une largeur en bil
 ## La place du mât
 - Le mât est au milieu d'une place de 32 x 16 m : 16 m après la réception du grand trou, 16 m avant le mur du fond, 8 m de chaque côté.
 - Elle est fermée : murs de 0,8 m sur les côtés, bloc de 1,6 m au fond. Seul le trou qu'on vient de sauter reste ouvert.
-- **20 lancers depuis la lèvre du grand trou**, de 8 à 16 m/s, décalés jusqu'à 3,4 m et de biais jusqu'à 8°, le doigt poussant encore 0,5 s après avoir manqué le mât : 0 chute, 20 reviennent le toucher, 6,1 à 7,3 s après le saut. La bille le dépasse à 13,2 m/s au plus et va jusqu'à 15,2 m derrière : **le mur du fond sert vraiment**.
+- **20 lancers depuis la lèvre du grand trou**, de 8 à 16 m/s, décalés jusqu'à 3,4 m et de biais jusqu'à 8°, le doigt poussant encore 0,5 s après avoir manqué le mât : 0 chute, 20 reviennent le toucher, 6,1 à 7,3 s après le saut. La bille le dépasse à 13,2 m/s au plus et va jusqu'à 15,2 m derrière : **le mur du fond sert vraiment**. Refait avec le vrai mât, solide : mêmes chiffres.
+- Robot débutant : 8 passages à côté du mât, il le touche 1 à 4 s plus tard, sans chute.
+- **Le mât se voit** depuis le sommet et depuis le grand tremplin, au milieu de l'écran (photos regardées).
 - 175 lancers avec toutes les places et jusqu'à 20° de biais : 0 chute, aucune bille ne passe par-dessus un mur.
 - Pas essayé : une bille qui dépasse le mât à 16 m/s. Aucun lancer n'y arrive, le saut et l'atterrissage la ralentissent.
 
@@ -48,18 +50,19 @@ La bille fait 1 m de large : une largeur en mètres est aussi une largeur en bil
 - **Trou jaune de 6 m** : 10,3 m/s nécessaires sans pousser en l'air (calculé par l'outil du développeur). En continuant de pousser, il passe avec moins.
 - **Photos en 390x665** : 42 endroits regardés sur le tracé d'avant, puis de nouveau la planche, le choix et l'arrivée après les derniers changements. La suite du chemin se voit, et aucun mur ne la cache.
 
-**Robot du testeur**, voie sûre, 24 parties par joueur (`mesurer.py`). Il classe les passages, il ne prédit pas les chutes d'une vraie personne.
+**Robot du testeur**, voie sûre, 24 parties par joueur (`mesurer.py`, avec le vrai mât). Il classe les passages, il ne prédit pas les chutes d'une vraie personne.
 
 | | Débutant | Habitué | Bon |
 |---|---|---|---|
 | arrivent | 24 sur 24 | 24 sur 24 | 24 sur 24 |
 | sans chute | 9 | 24 | 24 |
-| temps du milieu, chutes comprises | 87 s | 47 s | 43 s |
+| temps du milieu, chutes comprises | 88 s | 47 s | 43 s |
 | chutes / venues : bord du vide (6) | 3 / 27 | 0 / 24 | 0 / 24 |
 | **planche (7)** | **13 / 40 (32 %)** | 0 / 24 | 0 / 24 |
 | après la planche, jusqu'au petit trou compris (7) | 3 chutes | 0 | 0 |
 | grand trou (10) | 2 / 26 | 0 / 24 | 0 / 24 |
-| place du mât | 0 | 0 | 0 |
+| mât touché du premier coup (10) | 17 sur 24 | 24 sur 24 | 24 sur 24 |
+| chutes sur la place du mât | 0 | 0 | 0 |
 
 Ailleurs, aucune chute. Trois petits sauts sans raison connue (`saute_seule`), tous chez le débutant.
 
