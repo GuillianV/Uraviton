@@ -23,7 +23,9 @@ Question posée à l'utilisateur : **la conduite te plaît-elle ?**
 | Les images de 2023 sont gardées, recolorées | Leur site les donne en CC0 (`docs/artiste/sources.md`). Le ciel de montagne et les rampes, d'origine inconnue, ne sont pas repris |
 
 ## Suppositions à vérifier sur le téléphone
-- 0,18 m/s par pixel (écran large de 390) est une bonne force.
+- 0,07 m/s par pixel (écran large de 390) est une bonne force. Le prototype avait 0,18 : un geste de 100 pixels faisait rouler la bille 14 m, contre 4,4 m maintenant (mesuré).
+- Une vitesse limitée à 12 m/s suffit pour s'amuser.
+- Lors d'un demi-tour, la bille roule vers le joueur presque 2 s avant que la caméra soit derrière elle : gênant ou non ?
 - 60 images par seconde : rien ne permet de le mesurer ici.
 
 ## Coupé

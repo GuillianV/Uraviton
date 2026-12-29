@@ -6,3 +6,6 @@
 - M002 rendue, vitrine regardée : bille rouge à ruban crème, bien détachée ; vide bleu de nuit ; quartz blanc aux bords. Rien à refaire.
 - D001 (soleil, bords de quartz, pas d'échelle) : écrit dans PLAN.md. M001 était déjà prise, donc à vérifier quand elle est rendue ; sinon petite mission de branchement.
 - Outil : `jeu photo --taille` ne change pas la taille (constaté par l'artiste). `outils/` est à l'utilisateur : le lui signaler avec la version 1. En attendant : `espace/artiste/regarder.py`.
+- M001 rendue (force 0,07, vitesse 12 m/s au plus, caméra stable au rebond, terrain). Vérifié moi-même : images du parcours et du navigateur bonnes, soleil et bords de quartz branchés. D001 réglée.
+- M003 au testeur : pannes seulement. Ensuite corriger ce qui bloque, puis publier la v1. Pas d'autre ajout.
+- L'écran fait toujours 390 de large (keep_width) : à dire à l'artiste pour les menus de la v2.
