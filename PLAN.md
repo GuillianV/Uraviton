@@ -19,7 +19,8 @@
    - **Ravins = des entailles**, seulement aux trois trous, à la planche et au bord du vide ; parois et fond de roche ou de terre, jamais de bleu. **Eau** : le lac, et la mer tout autour, au loin.
    - Chaque trou se lit à temps à 30 m/s ; un bord sans mur contre l'herbe se voit clairement ; rien devant la caméra, couloir du grand vol libre.
    - On garde les modèles, le style, le tracé, la conduite, le budget de 110 000 triangles, la pelouse touchée = chute.
-   - Ordre : terrain nu et quatre images montrées à l'utilisateur (M048) ; habillage ; branchement ; robot et juge ; mes contrôles ; publication. **On ne publie pas l'île refusée.**
+   - Terrain nu rendu (M048, `docs/artiste/ile/`), comparé à ses mots en 13 endroits : une île, chemin incrusté, collines, cinq entailles, lac. **Son avis n'est pas encore connu.** Faible : de face, un ravin brun ressemble à une marche ; à corriger en habillant.
+   - Ordre : habillage (M049), et en même temps le testeur cherche les fausses chutes (M050) ; branchement ; robot et juge ; mes contrôles ; publication. **On ne publie pas l'île refusée.**
 
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
