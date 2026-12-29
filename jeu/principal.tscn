@@ -30,7 +30,7 @@ environment = ExtResource("ambiance")
 
 [node name="Terrain" parent="." instance=ExtResource("terrain")]
 
-[node name="Bille" type="RigidBody3D" parent="." node_paths=PackedStringArray("camera")]
+[node name="Bille" type="RigidBody3D" parent="." node_paths=PackedStringArray("camera") groups=["bille"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 15)
 physics_material_override = SubResource("rebond")
 can_sleep = false

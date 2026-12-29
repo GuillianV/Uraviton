@@ -19,6 +19,7 @@ extends Resource
 @export var camera_height_m: float
 ## How far the camera looks down. More: the ball goes up on the screen.
 @export var camera_pitch_deg: float
+## From the top to the bottom of a 390 x 844 screen. The width seen is the same on all phones.
 @export var camera_fov_deg: float
 ## Time the camera takes to catch up with the ball.
 @export var camera_follow_s: float

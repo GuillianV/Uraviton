@@ -1,6 +1,8 @@
 # The camera stays behind the way the player sends the ball. A bounce does not turn it; a wanted U-turn turns it gently.
 extends Camera3D
 
+const REFERENCE_SCREEN := Vector2(390.0, 844.0)  # the screen on which camera_fov_deg is measured
+
 @export var ball: RigidBody3D
 @export var settings: DrivingSettings
 
@@ -13,7 +15,9 @@ var _followed := Vector3.ZERO
 
 
 func _ready() -> void:
-	fov = settings.camera_fov_deg
+	# The width of the view is fixed: on a page less high, the ball and the path keep their size.
+	keep_aspect = KEEP_WIDTH
+	fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(settings.camera_fov_deg) / 2.0) * REFERENCE_SCREEN.aspect()))
 	place_behind(0.0)
 
 

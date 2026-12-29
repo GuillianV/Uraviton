@@ -2,6 +2,7 @@
 
 ## État
 M001 (version 1) : conduite, caméra, terrain, chute, Journal niveau 0. Mesures et explications : `docs/developpeur/conduite.md`.
+M004 : plus de bandes noires, base carrée et caméra à largeur fixe (« Les tailles d'écran » dans `conduite.md`).
 Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono attendent la version 2 (PLAN.md).
 
 ## À savoir avant de changer
@@ -15,3 +16,5 @@ Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono a
 - Toujours `timeout 60 godot ...` : une erreur de lecture d'un script laisse la scène tourner sans fin.
 - Geste simulé sans écran : passer par `event.xformed_by(get_window().get_final_transform())`, sinon les pixels sont multipliés.
 - « Jolt Physics job system exceeded... » avec `--fixed-fps` : simple avertissement, déjà là avec le prototype.
+- Taille des images de « photo » : `window_*_override` dans project.godot, pas `--taille`. `tailles.sh` le fait pour cinq tailles.
+- `espace/artiste/regarder.py` cherche encore `viewport_height=844` : ses trois tailles sortent toutes en 390x844 depuis M004. À corriger par l'artiste.

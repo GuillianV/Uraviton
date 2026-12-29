@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/tailles.gd" id="test"]
+[ext_resource type="PackedScene" path="res://principal.tscn" id="principal"]
+
+[node name="Test" type="Node3D"]
+script = ExtResource("test")
+
+[node name="Principal" parent="." instance=ExtResource("principal")]
