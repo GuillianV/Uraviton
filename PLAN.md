@@ -13,11 +13,12 @@ Vu dans sa partie (119 s, une seule, 59 images par seconde, aucune chute) :
 - Les deux moments « pénible » : la bille quitte le haut de la rampe à 12 m/s, retombe sur un mur, puis dans le creux fermé derrière un coin coupé (x -9, z -19). Enfermée jusqu'à la fin, sans bouton pour recommencer.
 
 ## Version 2 : une bille lourde, des chocs qui se sentent
-Question posée : **la bille a-t-elle assez de poids, et sent-on les chocs ?** Toujours sur le terrain d'essai, publiée vite.
+Demande à l'utilisateur : **règle la bille comme tu l'aimes et envoie tes réglages.** Toujours sur le terrain d'essai, publiée vite.
 - Plus lourde à lancer et à tourner. La vitesse la plus haute reste 12 m/s, mais se gagne en plusieurs gestes.
 - Rebond plus fort sur les murs, plus marqué quand on tape vite. Pas de rebond en plus sur le sol. La caméra ne tourne toujours pas au rebond.
 - Son du choc et du roulement, petite réponse visible au choc, bouton pour couper le son.
 - Bouton « recommencer » toujours visible, aucun creux fermé dans le terrain.
+- **Un panneau de réglages dans le jeu**, à sa demande (« un système pour tweaker les valeurs depuis le jeu, je les ajuste et j'envoie ce qui me convient le plus ») : 6 réglages au plus, effet immédiat, valeurs gardées après une chute et un rechargement, « Remettre », « Envoyer mes réglages ». On publie sans attendre la perfection : c'est lui qui règle.
 
 **Noms convenus entre artiste et développeur** (l'artiste fait la scène, le développeur la branche) :
 | Scène | Fonctions | Signaux |
@@ -25,11 +26,12 @@ Question posée : **la bille a-t-elle assez de poids, et sent-on les chocs ?** T
 | `res://sons/sons.tscn` | `roll(speed_mps: float, material: String)`, 0 = silence, `hit(speed_mps: float)` | |
 | `res://art/choc.tscn` | `play(place: Vector3, normal: Vector3, speed_mps: float)` | |
 | `res://interface/ecran_jeu.tscn` | aucune pour l'instant | `restart_pressed` |
+| `res://interface/panneau.tscn` | `show_settings(settings: Array)`, une ligne par réglage : `{name, label, min, max, step, value}` ; rappelée après « Remettre » | `setting_changed(name: String, value: float)`, `reset_pressed`, `send_pressed` |
 
 `speed_mps` d'un choc : la vitesse perdue contre le mur. Le bouton du son agit seul, sans branchement. Un doigt posé sur un bouton ne pousse pas la bille ; un geste de conduite qui passe sur un bouton ne l'appuie pas.
 
 ## Version 3 : les 3 niveaux
-Après l'avis sur le poids, car les niveaux se dessinent d'après la conduite. 3 niveaux de 20 à 60 s, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts, un appui et on joue).
+Quand l'utilisateur a choisi ses réglages, car les niveaux se dessinent d'après la conduite. 3 niveaux de 20 à 60 s, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts, un appui et on joue).
 
 **Règle des niveaux : aucun piège.** Partout où la bille peut se poser, on peut revenir au chemin avec des gestes, ou bien c'est une chute. Donc aucun creux fermé : les coins sont pleins. Penser aussi à une bille qui arrive par les airs ou roule sur un mur.
 
@@ -44,6 +46,7 @@ Après l'avis sur le poids, car les niveaux se dessinent d'après la conduite. 3
 | Un petit terrain au lieu de 100 x 100 m | Chaque situation à quelques secondes du départ |
 | Deux pannes sont corrigées avant de publier : le deuxième doigt et les sauts aux jointures | Le joueur les prendrait pour la conduite (`docs/testeur/version1.md`). Refait par le chef sur 300 parties neuves : 221 sauts avant, 2 après, au coin de la planche quand la bille est déjà au-dessus du vide |
 | La version 2 refait la bille, les niveaux passent en version 3 | Ses mots sur l'accélération et le poids. Le chef avait d'abord conclu du « Fun » que la conduite convenait : c'était faux |
+| Le panneau arrive dès la version 2 | L'utilisateur trouve lui-même sa conduite, sans un aller-retour par essai. Ses valeurs envoyées deviennent celles de `conduite.tres` |
 | Les réglages de la caméra ne changent pas | « Fluide et bien » |
 | Le son et la réponse visible du choc arrivent avec le rebond | Un rebond seul ne suffit peut-être pas à faire sentir l'impact (supposé) |
 | Trois niveaux ouverts dès le début | Avec trois niveaux, bloquer le suivant n'apporte que de l'attente |
