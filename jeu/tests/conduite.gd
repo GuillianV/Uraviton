@@ -8,6 +8,10 @@ const WALL_THICKNESS_M := 1.0
 const SWIPE_S := 0.2
 const STOPPED_MPS := 0.1
 const BALL_START := Vector3(0.0, 0.5, 0.0)
+## The usual gesture of the user, session d679cb8968b9aaa1: 161 pixels in 0.2 s, one every 0.5 s.
+const USER_SWIPE_PX := 161.0
+const USER_REST_S := 0.3
+const WALL_Z_M := -12.0
 
 var _world: Node3D
 var _ball: RigidBody3D
@@ -25,6 +29,10 @@ func _ready() -> void:
 	await _measure_bounce("rebond de face", 0.0)
 	await _measure_bounce("rebond avec 15 degrés de biais", 15.0)
 	await _measure_bounce("rebond avec 45 degrés de biais", 45.0)
+	await _measure_user_launch()
+	await _measure_user_turn()
+	await _measure_user_stop()
+	await _measure_walls()
 	await _measure_u_turn()
 	await _measure_repeated_pulls()
 	await _check_same_path()
@@ -80,20 +88,82 @@ func _measure_side_swipe() -> void:
 
 func _measure_bounce(title: String, slant_deg: float) -> void:
 	await _start()
-	_add_box(Vector3(60, 3, WALL_THICKNESS_M), Vector3(0, 1.5, -5), slant_deg)
+	_add_box(Vector3(60, 3, WALL_THICKNESS_M), Vector3(0, 1.5, WALL_Z_M), slant_deg)
 	_angles_deg.clear()
-	await _swipe(Vector2(0, -200))
+	while _ball.global_position.z > WALL_Z_M / 2.0:
+		await _swipe(Vector2(0, -USER_SWIPE_PX))
+		await _wait(USER_REST_S)
 	var speed_back := 0.0
 	var time_s := 0.0
-	while time_s < 3.0:
+	while time_s < 5.0:
 		time_s += await _frame()
 		speed_back = maxf(speed_back, _ball.linear_velocity.z)
 	var angles := _angles_deg
 	_say("%s : vitesse vers l'arrière" % title, speed_back, "m/s")
 	_say("%s : plus grand angle de la caméra" % title, angles.max(), "degrés")
-	_say("%s : angle de la caméra 3 s après" % title, angles[-1], "degrés")
+	_say("%s : angle de la caméra 5 s après" % title, angles[-1], "degrés")
 	_check(speed_back > 1.0 or slant_deg != 0.0, "%s : la bille rebondit" % title)
-	_check(angles.max() < 45.0, "%s : la caméra ne se retourne pas" % title)
+	_check(angles.max() < 1.0, "%s : la caméra ne tourne pas" % title)
+
+
+func _measure_user_launch() -> void:
+	await _start()
+	var from := _ball.global_position
+	var time_s := 0.0
+	var reached := {0.001: INF, 5.0: INF, 10.0: INF}
+	var after_swipes := PackedStringArray()
+	for swipe in 8:
+		for image in 30:
+			if image < 12:
+				_drag(Vector2(0, -USER_SWIPE_PX / 12.0))
+			time_s += await _frame()
+			if from.z - _ball.global_position.z > 0.001:
+				reached[0.001] = minf(reached[0.001], time_s)
+			for speed: float in [5.0, 10.0]:
+				if _get_speed() >= speed:
+					reached[speed] = minf(reached[speed], time_s)
+		after_swipes.append("%.1f" % _get_speed())
+	_say("ses gestes : délai du premier mouvement", reached[0.001] * 1000.0, "ms")
+	_say("ses gestes : temps pour 5 m/s", reached[5.0], "s")
+	_say("ses gestes : temps pour 10 m/s", reached[10.0], "s")
+	print("MESURE ses gestes : vitesse 0,5 s après le début de chacun : %s m/s" % " / ".join(after_swipes))
+
+
+func _measure_user_turn() -> void:
+	await _start()
+	_ball.linear_velocity = Vector3(0, 0, -8)
+	await _swipe(Vector2(USER_SWIPE_PX, 0))
+	await _wait(USER_REST_S)
+	_say("ses gestes : virage à 8 m/s, après un geste de côté", rad_to_deg(Vector3.FORWARD.angle_to(_get_velocity())), "degrés")
+
+
+func _measure_user_stop() -> void:
+	await _start()
+	_ball.linear_velocity = Vector3(0, 0, -8)
+	await _wait(0.02)
+	var from := _ball.global_position
+	var time_s := 0.0
+	while _get_speed() > STOPPED_MPS and time_s < 30.0:
+		time_s += await _frame()
+	_say("arrêt depuis 8 m/s sans doigt : distance", from.distance_to(_ball.global_position), "m")
+	_say("arrêt depuis 8 m/s sans doigt : temps", time_s, "s")
+
+
+## The ball is thrown from so near that it loses almost nothing on the way.
+func _measure_walls() -> void:
+	var parts: Array[float] = []
+	for speed: float in [4.0, 8.0, 12.0]:
+		await _start()
+		_add_box(Vector3(60, 3, WALL_THICKNESS_M), Vector3(0, 1.5, -1.3), 0.0)
+		await _wait(0.1)
+		_ball.linear_velocity = Vector3(0, 0, -speed)
+		var back := 0.0
+		for image in 30:
+			await _frame()
+			back = maxf(back, _ball.linear_velocity.z)
+		parts.append(back / speed)
+		_say("mur à %.0f m/s : vitesse rendue" % speed, back, "m/s")
+	_check(parts[2] > parts[0] and parts[2] < 1.0, "un mur rend plus à une bille rapide, jamais plus que sa vitesse")
 
 
 func _measure_u_turn() -> void:
@@ -153,6 +223,7 @@ func _check_same_speed() -> void:
 			if step % steps_per_image == 0:
 				_ball.push(Vector2(0, -100.0 * steps_per_image / step_count))
 			await get_tree().physics_frame
+		await _wait(USER_REST_S)  # a heavy ball still receives the push
 		speeds.append(_get_speed())
 	_say("plus grand écart de vitesse entre 30, 60 et 120 images par seconde", (speeds.max() / speeds.min() - 1.0) * 100.0, "%")
 	_check(speeds.max() / speeds.min() < 1.03, "le même geste donne la même vitesse à 30, 60 et 120 images par seconde")

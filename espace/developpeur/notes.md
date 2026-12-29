@@ -4,7 +4,8 @@
 M001 (version 1) : conduite, caméra, terrain, chute, Journal niveau 0. Mesures et explications : `docs/developpeur/conduite.md`.
 M004 : plus de bandes noires, base carrée et caméra à largeur fixe (« Les tailles d'écran » dans `conduite.md`).
 M005 : deuxième doigt et sauts aux jointures corrigés (« Les doigts » et « Les morceaux de sol qui se touchent » dans `conduite.md`).
-Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono attendent la version 2 (PLAN.md).
+M009 (version 2) : bille lourde (poussée étalée), rebond des murs dans `bille.gd`, coins pleins, réglages du joueur (`jeu/regles/reglages_joueur.gd`). Branchement du panneau, des sons et du choc : mission suivante, code prêt dans « Les réglages du joueur » de `conduite.md`.
+Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono attendent la version 3 (PLAN.md).
 
 ## À savoir avant de changer
 - Le doigt s'ajoute dans `push()` et sert au pas de physique suivant. Ne pas le lire dans `_process` : la vitesse dépendrait des images par seconde.
@@ -16,7 +17,13 @@ Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono a
 - `speculative_contact_distance` et `penetration_slop` (project.godot) à 0,1 mm ensemble. À 0 et 0, il reste 11 mm ; seuil de rebond à 3 m/s : 33 mm, et il change les rebonds sur les murs ; `use_enhanced_internal_edge_removal` est déjà actif par défaut et ne suffit pas.
 - `continuous_cd` n'agit pas à nos vitesses (seuil de Jolt : 0,75 du rayon par pas, soit 45 m/s).
 
+- `_sent` (bille.gd) = vitesse d'avant le pas : au contact, le moteur a déjà freiné la bille.
+- Le remplissage des coins est fait de boîtes, pas de prismes : `essais/robot.gd` lit `shape.size`.
+- `camera_aim_mps_per_pixel` reste à 0,07 quand la poussée change, sinon la caméra répond autrement.
+
 ## Pièges
+- Une vitesse lue juste après un geste est trop basse : attendre 0,3 s (poussée étalée).
+- Sonde : `espace/developpeur/sondes/`. Copier dans une copie de `jeu/tests/`, avec une scène comme `chute.tscn`. `recharge.*` : scène principale d'une copie exportée, puis `recharge.py DOSSIER`.
 - Avant de comparer des réglages en parallèle : `godot --check-only -s script.gd`, sinon une erreur de lecture fait attendre chaque `timeout`.
 - Beaucoup d'essais : copie de `jeu/` avec `override.cfg` et `[threading] worker_pool/max_threads=1`, deux fois plus rapide (`jointures` avec 6 départs : 5 s au lieu de 13).
 - Les totaux « reçu » de `essais/navigateur.py` et les glissés de `traces.jsonl` viennent de `event.relative` : faux avec deux doigts. Se fier aux vitesses et aux places.

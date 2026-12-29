@@ -3,15 +3,18 @@ extends RigidBody3D
 
 const RADIUS_M := 0.5
 const SMALLEST_AIM_MPS := 0.01
+const STEEPEST_WALL_NORMAL := 0.3  # height of the normal of a contact: under this it is a wall, over this a floor or an edge
 
 @export var settings: DrivingSettings
 @export var camera: Camera3D
 
-## The speed that the finger asked for, on the ground plane. A bounce turns the ball, never the aim.
+## The way that the finger asked for, on the ground plane. A bounce turns the ball, never the aim. Only the camera reads it.
 var aim := Vector3.ZERO
 var since_pull_s := INF
 
 var _waiting_travel := Vector2.ZERO
+var _coming_push := Vector3.ZERO  # what the finger gave and the ball has not taken yet: a heavy ball takes it slowly
+var _sent := Vector3.ZERO  # the speed on the ground plane before the last step: a wall already changed the present one
 var _deaf_s := 0.0
 var _finger_places := {}  # the last place of each finger on the screen, by its number
 
@@ -45,6 +48,8 @@ func go_to(place: Vector3) -> void:
 	aim = Vector3.ZERO
 	since_pull_s = INF
 	_waiting_travel = Vector2.ZERO
+	_coming_push = Vector3.ZERO
+	_sent = Vector3.ZERO
 	_deaf_s = settings.deaf_after_fall_s
 	reset_physics_interpolation()
 
@@ -52,14 +57,45 @@ func go_to(place: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	_deaf_s -= delta
 	since_pull_s = 0.0 if _waiting_travel.y > absf(_waiting_travel.x) else since_pull_s + delta
-	var travel := Vector3(_waiting_travel.x, 0.0, _waiting_travel.y)
-	var gain := travel.rotated(Vector3.UP, camera.heading) * settings.push_mps_per_pixel
+	var travel := Vector3(_waiting_travel.x, 0.0, _waiting_travel.y).rotated(Vector3.UP, camera.heading)
 	_waiting_travel = Vector2.ZERO
 
-	var before := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+	var before := _bounce(Vector3(linear_velocity.x, 0.0, linear_velocity.z))
+	var push_mps := travel * settings.push_mps_per_pixel
+	_coming_push += push_mps * (1.0 - settings.push_direct_part)
+	var taken := _coming_push * (1.0 - exp(-delta / maxf(settings.push_spread_s, 0.001)))
+	_coming_push -= taken
+	taken += push_mps * settings.push_direct_part
 	var limit := maxf(settings.max_speed_mps, before.length())
-	var pushed := (before + gain).limit_length(limit)
+	var pushed := (before + _turn(taken, before)).limit_length(limit)
 	var rolling := (pushed * exp(-settings.drag_per_s * delta)).move_toward(Vector3.ZERO, settings.rolling_brake_mps2 * delta)
 	linear_velocity = Vector3(rolling.x, linear_velocity.y, rolling.z)
 	angular_velocity = Vector3.UP.cross(rolling) / RADIUS_M
-	aim = (aim + gain).limit_length(maxf(rolling.length(), SMALLEST_AIM_MPS))
+	aim = (aim + travel * settings.camera_aim_mps_per_pixel).limit_length(maxf(rolling.length(), SMALLEST_AIM_MPS))
+	_sent = rolling
+
+
+## The part of a push that goes sideways to the ball is made stronger or weaker. A slow ball goes where it is pushed.
+func _turn(push_mps: Vector3, speed: Vector3) -> Vector3:
+	if speed.is_zero_approx():
+		return push_mps
+	var along := push_mps.project(speed)
+	var strength := lerpf(1.0, settings.turn_strength, minf(speed.length() / settings.turn_full_from_mps, 1.0))
+	return along + (push_mps - along) * strength
+
+
+## A wall gives back more than the physics engine does, and more to a fast ball. Floors and edges keep the bounce of the engine.
+func _bounce(speed: Vector3) -> Vector3:
+	var state := PhysicsServer3D.body_get_direct_state(get_rid())
+	for contact in state.get_contact_count():
+		var normal := state.get_contact_local_normal(contact)
+		if absf(normal.y) > STEEPEST_WALL_NORMAL:
+			continue
+		normal = Vector3(normal.x, 0.0, normal.z).normalized()
+		var hit_mps := -_sent.dot(normal)
+		if hit_mps <= 0.0:
+			continue
+		var strength := settings.wall_bounce * lerpf(settings.wall_bounce_slow_part, 1.0, minf(hit_mps / settings.wall_bounce_full_from_mps, 1.0))
+		speed += normal * (hit_mps * strength - speed.dot(normal))
+		_coming_push -= normal * minf(_coming_push.dot(normal), 0.0)  # what was left of the push would stop the bounce
+	return speed

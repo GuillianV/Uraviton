@@ -5,6 +5,14 @@ extends Resource
 @export_group("Bille")
 ## Speed given by one pixel of finger travel, on a screen 390 pixels wide.
 @export var push_mps_per_pixel: float
+## Part of a push that the ball receives at once, so that it moves as soon as the finger does.
+@export var push_direct_part: float
+## Time the ball takes to receive most of the rest. More: it feels heavier. 0: at once.
+@export var push_spread_s: float
+## Part of a sideways push that turns a fast ball. 1: all of it. Less: it turns wide.
+@export var turn_strength: float
+## Under this speed, turn_strength counts less and less, and not at all for a still ball.
+@export var turn_full_from_mps: float
 ## The finger cannot push the ball faster than this.
 @export var max_speed_mps: float
 ## Part of the speed lost each second: it sets how far the ball rolls.
@@ -13,6 +21,12 @@ extends Resource
 @export var rolling_brake_mps2: float
 ## 1 is the gravity of the Earth.
 @export var gravity_factor: float
+## Part of the speed that a wall gives back to a fast ball. The floors do not follow it.
+@export var wall_bounce: float
+## From this speed against the wall, the ball gets all of wall_bounce.
+@export var wall_bounce_full_from_mps: float
+## Part of wall_bounce that a very slow ball gets.
+@export var wall_bounce_slow_part: float
 
 @export_group("Caméra")
 @export var camera_distance_m: float
@@ -31,6 +45,8 @@ extends Resource
 @export var camera_turn_from_mps: float
 ## A bounce that throws the ball further than this from the way the finger sent it does not turn the camera.
 @export var camera_ignored_bounce_deg: float
+## How much one pixel of finger travel counts in the way the player wants. Apart from the push, so that a heavier ball keeps the same camera.
+@export var camera_aim_mps_per_pixel: float
 ## The camera waits this long after the finger pulled towards the player.
 @export var camera_wait_after_pull_s: float
 

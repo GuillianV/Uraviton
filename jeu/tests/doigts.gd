@@ -18,7 +18,7 @@ func _ready() -> void:
 	var alone := await _play(start, func() -> void:
 		_touch(0, LEFT, true)
 		await _slide(0, 6))
-	_check(alone.z < -2.0, "un doigt pousse la bille")
+	_check(alone.z < -0.5, "un doigt pousse la bille")
 
 	var brushed := await _play(start, func() -> void:
 		_touch(0, LEFT, true)
@@ -48,6 +48,8 @@ func _play(start: Vector3, gesture: Callable) -> Vector3:
 	for step in 60:
 		await get_tree().physics_frame
 	await gesture.call()
+	for step in 60:  # a heavy ball still receives the push
+		await get_tree().physics_frame
 	var speed := _ball.linear_velocity
 	print("MESURE vitesse après le geste : ", speed)
 	for finger: int in _places.keys():

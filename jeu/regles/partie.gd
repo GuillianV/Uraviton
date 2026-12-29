@@ -5,6 +5,7 @@ const LEVEL := 0  # the test ground
 
 @onready var _ball: RigidBody3D = $Bille
 @onready var _camera: Camera3D = $Camera
+@onready var player_settings := PlayerSettings.new(_ball.settings)
 @onready var _start: Vector3 = _ball.global_position
 
 

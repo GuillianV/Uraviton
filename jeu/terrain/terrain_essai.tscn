@@ -100,6 +100,34 @@ size = Vector3(5, 0.8, 0.6)
 material = ExtResource("quartz")
 size = Vector3(5, 0.8, 0.6)
 
+[sub_resource type="BoxShape3D" id="f_CoinOuest2"]
+size = Vector3(3.1, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="d_CoinOuest2"]
+material = ExtResource("quartz")
+size = Vector3(3.1, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="f_CoinOuest3"]
+size = Vector3(1.5, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="d_CoinOuest3"]
+material = ExtResource("quartz")
+size = Vector3(1.5, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="f_CoinEst2"]
+size = Vector3(3.1, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="d_CoinEst2"]
+material = ExtResource("quartz")
+size = Vector3(3.1, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="f_CoinEst3"]
+size = Vector3(1.5, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="d_CoinEst3"]
+material = ExtResource("quartz")
+size = Vector3(1.5, 0.8, 0.8)
+
 [sub_resource type="BoxShape3D" id="f_Bloc1"]
 size = Vector3(2, 1.2, 2)
 
@@ -294,6 +322,34 @@ shape = SubResource("f_CoinEst")
 
 [node name="Dessin" type="MeshInstance3D" parent="Murs/CoinEst"]
 mesh = SubResource("d_CoinEst")
+
+[node name="CoinOuest2" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, -0, -0.70711, 0, 0.70711, -18.8950, 0.4, -18.8950)
+shape = SubResource("f_CoinOuest2")
+
+[node name="Dessin" type="MeshInstance3D" parent="Murs/CoinOuest2"]
+mesh = SubResource("d_CoinOuest2")
+
+[node name="CoinOuest3" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, -0, -0.70711, 0, 0.70711, -19.4607, 0.4, -19.4607)
+shape = SubResource("f_CoinOuest3")
+
+[node name="Dessin" type="MeshInstance3D" parent="Murs/CoinOuest3"]
+mesh = SubResource("d_CoinOuest3")
+
+[node name="CoinEst2" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(0.70711, -0, -0.70711, 0, 1, -0, 0.70711, 0, 0.70711, -9.1050, 0.4, -18.8950)
+shape = SubResource("f_CoinEst2")
+
+[node name="Dessin" type="MeshInstance3D" parent="Murs/CoinEst2"]
+mesh = SubResource("d_CoinEst2")
+
+[node name="CoinEst3" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(0.70711, -0, -0.70711, 0, 1, -0, 0.70711, 0, 0.70711, -8.5393, 0.4, -19.4607)
+shape = SubResource("f_CoinEst3")
+
+[node name="Dessin" type="MeshInstance3D" parent="Murs/CoinEst3"]
+mesh = SubResource("d_CoinEst3")
 
 [node name="Blocs" type="StaticBody3D" parent="."]
 physics_material_override = SubResource("sol")

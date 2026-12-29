@@ -53,4 +53,5 @@ func _swipe(travel_px: float) -> void:
 		event.relative = Vector2(0.0, travel_px / GESTURE_STEPS)
 		Input.parse_input_event(event)
 		await get_tree().process_frame
-	await get_tree().physics_frame
+	for step in 60:  # a heavy ball still receives the push
+		await get_tree().physics_frame

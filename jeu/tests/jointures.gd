@@ -55,7 +55,7 @@ func _cross(crossing: Array, speed: float, shift: float, is_dropped: bool) -> fl
 	for tick in 90 if is_dropped else 30:
 		_ball.linear_velocity = Vector3(0.0, _ball.linear_velocity.y, 0.0)  # it must not slide down the ramp
 		await get_tree().physics_frame
-	_ball.push(Vector2(0, -speed / _ball.settings.push_mps_per_pixel))
+	_ball.linear_velocity = Vector3(0.0, _ball.linear_velocity.y, way * speed)
 	var highest := 0.0
 	for tick in int(TICKS_PER_S * (1.0 + shift + crossing[5]) / speed):
 		await get_tree().physics_frame
