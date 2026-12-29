@@ -17,7 +17,7 @@ Sa demande : « passe la à 35 m/s ». Seul `max_speed_mps` change (16 avant). L
 | 1800 | 32,8 m/s |
 | 2200 et plus | 34,8 m/s, 34 en 2,7 s |
 
-**Murs** : la bille lancée sur tous les murs du tutoriel, tous les 3 m, à 25, 30 et 35 m/s, à 90, 60, 45, 30 et 15° : 0 traversée sur   tirs, 24 passages par-dessus. Blocs et mât : 0 sur 1 440. Sonde : copier `espace/developpeur/sondes/murs.*` dans `tests/` d'une copie de `jeu/`, puis `godot --headless --path COPIE --fixed-fps 60 res://tests/murs.tscn -- pas=3 phases=4`.
+**Murs** : la bille lancée sur tous les murs du tutoriel, tous les 3 m, à 25, 30 et 35 m/s, à 90, 60, 45, 30 et 15° : 0 traversée sur 26 118 tirs, 24 passages par-dessus. Blocs et mât : 0 sur 1 440. Sonde : copier `espace/developpeur/sondes/murs.*` dans `tests/` d'une copie de `jeu/`, puis `godot --headless --path COPIE --fixed-fps 60 res://tests/murs.tscn -- pas=3 phases=4`.
 
 ## La retouche après la version 4 (M038)
 Son avis : « il manque de maniabilité et surtout, très légèrement d'accélération », et un plafond à l'accélération. Mêmes gestes, avant puis maintenant :
