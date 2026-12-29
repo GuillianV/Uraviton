@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Uraviton</title>
+<style>
+  :root { color-scheme: dark; font: 17px/1.4 system-ui, sans-serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #14181d; color: #eef1f4; }
+  body { display: flex; flex-direction: column; height: 100dvh; user-select: none; -webkit-user-select: none; }
+  iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+  #vide { flex: 1; display: grid; place-items: center; padding: 24px; text-align: center; color: #aeb8c2; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; min-height: 48px; }
+  #barre { display: flex; align-items: center; gap: 12px; padding: 4px 12px calc(4px + env(safe-area-inset-bottom)); background: #1d232a; }
+  #version { flex: 1; font-size: 14px; color: #aeb8c2; }
+  #donner { background: #e8eef4; color: #14181d; font-weight: 600; border-radius: 10px; padding: 0 20px; min-height: 44px; }
+  dialog { width: 100%; max-width: 520px; margin: auto auto 0; border: 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); background: #1d232a; color: inherit; border-radius: 18px 18px 0 0; }
+  dialog::backdrop { background: rgb(0 0 0 / .55); }
+  h1 { font-size: 20px; margin: 0 0 14px; }
+  p { margin: 18px 0 8px; color: #aeb8c2; font-size: 15px; }
+  .choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .choix button { border-radius: 12px; min-height: 60px; font-weight: 600; background: #2c343d; }
+  .raisons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .raisons button { border-radius: 24px; padding: 0 16px; min-height: 44px; background: #2c343d; font-size: 15px; }
+  [aria-pressed=true] { background: #e8eef4 !important; color: #14181d; }
+  .fin { display: flex; gap: 8px; margin-top: 20px; }
+  .fin button { flex: 1; border-radius: 12px; background: #2c343d; }
+  .fin #envoyer { background: #4fb477; color: #08160d; font-weight: 700; }
+  .fin #envoyer:disabled { opacity: .4; }
+</style>
+</head>
+<body>
+<div id="vide">Chargement…</div>
+<div id="barre"><span id="version"></span><button id="donner" hidden>Donner mon avis</button></div>
+<dialog id="avis">
+  <h1>Alors, c'était comment ?</h1>
+  <div class="choix" id="opinions"></div>
+  <p>À cause de quoi ? (si tu veux)</p>
+  <div class="raisons" id="raisons"></div>
+  <div class="fin"><button id="retour">Continuer à jouer</button><button id="envoyer" disabled>Envoyer</button></div>
+</dialog>
+<script>
+const OPINIONS = { fun: "Fun", frustrant: "Frustrant", nul: "Nul" };
+const REASONS = ["la bille", "la caméra", "trop dur", "trop facile", "les niveaux", "le style", "les sons", "ça rame"];
+const get = id => document.getElementById(id);
+const session = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
+let version = 0, lines = [], opinion = null, lastLevel = null;
+const reasons = new Set();
+
+function sendEvents() {
+  if (!version || !lines.length) return;
+  const body = JSON.stringify({ session, version, lines: lines.splice(0, 200) });
+  navigator.sendBeacon("evenements", body);
+}
+addEventListener("message", event => {
+  if (event.origin !== location.origin || !event.data?.uraviton) return;
+  lines.push(event.data.uraviton);
+  if ("niveau" in event.data.uraviton) lastLevel = event.data.uraviton.niveau;
+});
+setInterval(sendEvents, 5000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden") return;
+  lines.push({ kind: "quitte", t: performance.now() / 1000, ...(lastLevel === null ? {} : { niveau: lastLevel }) });
+  sendEvents();
+});
+
+function addButton(parent, text, press) {
+  const button = Object.assign(document.createElement("button"), { textContent: text, type: "button" });
+  button.setAttribute("aria-pressed", "false");
+  button.onclick = () => press(button);
+  parent.append(button);
+}
+for (const [value, text] of Object.entries(OPINIONS)) addButton(get("opinions"), text, pressed => {
+  opinion = value;
+  for (const button of get("opinions").children) button.setAttribute("aria-pressed", button === pressed);
+  get("envoyer").disabled = false;
+});
+for (const reason of REASONS) addButton(get("raisons"), reason, button => {
+  reasons.has(reason) ? reasons.delete(reason) : reasons.add(reason);
+  button.setAttribute("aria-pressed", reasons.has(reason));
+});
+get("donner").onclick = () => get("avis").showModal();
+get("retour").onclick = () => get("avis").close();
+get("envoyer").onclick = async () => {
+  get("envoyer").disabled = true;
+  sendEvents();
+  const answer = await fetch("avis", { method: "POST", body: JSON.stringify({ session, version, opinion, reasons: [...reasons] }) }).catch(() => null);
+  if (!answer?.ok) { get("envoyer").disabled = false; get("envoyer").textContent = "Pas parti, réessayer"; return; }
+  get("avis").close();
+  get("donner").textContent = "Avis envoyé, merci";
+  get("donner").disabled = true;
+};
+
+fetch("derniere.json").then(answer => answer.json()).then(latest => {
+  version = latest.version;
+  if (!version) { get("vide").textContent = "Pas encore de version à jouer. L'équipe y travaille."; return; }
+  const name = "v" + String(version).padStart(3, "0");
+  const frame = Object.assign(document.createElement("iframe"), { src: name + "/index.html", title: "Le jeu", allow: "autoplay; fullscreen; gyroscope; accelerometer" });
+  get("vide").replaceWith(frame);
+  get("version").textContent = "Version " + version;
+  get("donner").hidden = false;
+}).catch(() => { get("vide").textContent = "Le jeu ne se charge pas. Réessaie dans un moment."; });
+</script>
+</body>
+</html>

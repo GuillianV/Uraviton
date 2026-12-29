@@ -1,0 +1,64 @@
+# The team, and the small web site where the user plays. The site never sees the accounts, the team never writes the opinions.
+services:
+  uraviton-ia:
+    image: uraviton-ia
+    container_name: uraviton-ia
+    init: true
+    working_dir: /outillage
+    command: ["python", "-m", "outils.poste", "chef", "niveaux", "artiste", "developpeur", "testeur"]
+    # The watchman gives its account to each conversation: EQUIPE_COMPTE and CLAUDE_CONFIG_DIR.
+    environment: { TZ: Europe/Paris }
+    volumes:
+      - ./outillage:/outillage:ro
+      - ./depot.git:/depot.git
+      - ./hooks:/depot.git/hooks:ro
+      - ./partage:/partage
+      - ./postes:/base
+      - ./publie:/publie
+      - ./avis:/avis:ro
+      - ./original:/original:ro
+      - ../comptes-claude/compte-1:/comptes/compte-1
+      - ../comptes-claude/compte-2:/comptes/compte-2
+      - ../comptes-claude/compte-3:/comptes/compte-3
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 1g
+    mem_limit: 12g
+    cpus: 8
+    oom_score_adj: 500  # if the server lacks memory, the team stops first
+    cpu_shares: 256  # default 1024: every other container goes first when the server is busy
+    pids_limit: 2048
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "2" } }
+
+  uraviton-site:
+    image: uraviton-ia
+    container_name: uraviton-site
+    init: true
+    command: ["python", "/site/site.py"]
+    environment: { CLE_DU_LIEN: "${CLE_DU_LIEN}" }
+    volumes:
+      - ./site:/site:ro
+      - ./publie:/publie:ro
+      - ./avis:/avis
+    networks: [traefik-net]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 128
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "2" } }
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik-net
+      traefik.http.routers.uraviton.rule: Host(`uraviton.guillian.net`)
+      traefik.http.routers.uraviton.entrypoints: http
+      traefik.http.routers.uraviton-secure.rule: Host(`uraviton.guillian.net`)
+      traefik.http.routers.uraviton-secure.entrypoints: https
+      traefik.http.routers.uraviton-secure.tls: "true"
+      traefik.http.services.uraviton.loadbalancer.server.port: "8080"
+
+networks:
+  traefik-net: { external: true }

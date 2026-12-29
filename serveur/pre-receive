@@ -1,0 +1,2 @@
+#!/bin/sh
+cd "$PWD" && PYTHONPATH=/outillage exec python -m outils.pre_receive

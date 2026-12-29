@@ -1,0 +1,19 @@
+{
+  "model": "opus",
+  "statusLine": { "type": "command", "command": "cd /outillage && python -m outils.status_line", "refreshInterval": 60 },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "cd /outillage && python -m outils.session_start", "timeout": 20 }] }
+    ],
+    "PermissionRequest": [
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "printf '%s' '{\"hookSpecificOutput\": {\"hookEventName\": \"PermissionRequest\", \"decision\": {\"behavior\": \"deny\", \"message\": \"Personne ne peut répondre à une demande d’autorisation ici : elle est refusée. Fais autrement ; si tu restes bloqué, python -m outils.missions demander.\"}}}'", "timeout": 10 }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "cd /outillage && python -m outils.guard", "timeout": 10, "onFailure": "block" }] }
+    ]
+  },
+  "permissions": {
+    "additionalDirectories": ["/original", "/avis"],
+    "deny": ["Read(//comptes/**)", "Edit(//comptes/**)", "Edit(//partage/**)", "Edit(//publie/**)"]
+  }
+}

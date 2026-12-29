@@ -1,0 +1,44 @@
+# Uraviton, le jeu de la bille
+
+But : une bille **agréable à piloter au doigt** et **3 niveaux courts**, jouables sur téléphone par un simple lien. Rien d'autre pour cette étape. Cinq IA travaillent ici, chacune à un poste. **Seul l'utilisateur dit si c'est amusant** : il joue sur son téléphone et appuie sur « Fun », « Frustrant » ou « Nul ».
+
+| Poste | Fiche | En un mot |
+|---|---|---|
+| chef | `roles/chef.md` | choisit la suite, coupe le superflu, publie |
+| niveaux | `roles/niveaux.md` | dessine les niveaux |
+| artiste | `roles/artiste.md` | style, menus, sons |
+| developpeur | `roles/developpeur.md` | bille, caméra, règles, chrono |
+| testeur | `roles/testeur.md` | robot joueur et mesures |
+
+`REGLES.md` vaut pour tous. Au début d'une mission et après chaque compactage, relis ta fiche et ce qu'elle met dans « À lire » : ta conversation peut être remplacée par un résumé, la mémoire est dans les fichiers.
+
+## Où sont les choses
+| Dossier | Contenu |
+|---|---|
+| `PLAN.md` | tenu par le chef : le jeu voulu, les décisions, ce qui est coupé |
+| `jeu/` | le projet Godot 4.8 (GDScript). `principal.tscn` : le prototype porté tel quel, à remplacer |
+| `jeu/journal/` | dit au site ce qui se passe en jeu. S'utilise, ne se change pas |
+| `jeu/tests/` | scènes de test. Chacune se termine seule avec `get_tree().quit(0)`, ou `quit(1)` en cas d'échec |
+| `jeu/essais/` | le robot joueur du testeur. Pas dans la version publiée |
+| `docs/original/prototype.md` | ce que l'utilisateur avait fait en 2023 dans Unity, avec les réglages exacts |
+| `/original` | son projet Unity, en lecture seule |
+| `docs/TON_POSTE/` | ce que tu écris pour les autres |
+| `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
+| `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) et ce qu'il a fait en jouant (`parties.jsonl`) |
+
+## Outils
+```
+python -m outils.missions voir                  # missions, demandes, versions, avis, quotas
+python -m outils.missions demander "..."        # question, ou changement chez un autre poste : le chef répond
+python -m outils.missions attendre              # en arrière-plan : te réveille à la réponse, sans quota
+python -m outils.missions rendre "résumé" --verdict fait|impossible
+python -m outils.base recevoir                  # prend le travail des autres
+python -m outils.base envoyer "ce qui change"   # vérifie tes droits, essaie le jeu, partage
+python -m outils.jeu verifier                   # import, scène principale, tests : 10 s
+python -m outils.jeu photo /tmp/a.png --scene res://x.tscn --instants 1,3,6 -- arguments_du_jeu
+python -m outils.jeu navigateur /tmp/b.png      # export et essai dans un navigateur de téléphone : 30 s
+```
+- **Regarde tes images** avec Read. Un écran qu'on n'a pas regardé n'est pas fini.
+- Godot seul : `godot --headless --path jeu ...`, et `--fixed-fps 60` pour jouer plus vite que le temps réel. Lance `--import` après avoir ajouté une image ou un son, et envoie les fichiers `.import` et `.uid` avec.
+- Pas de carte graphique ici : les images par seconde se jugent sur le téléphone, avec les lignes `images` de `/avis/parties.jsonl`.
+- Le serveur sert aussi à autre chose : pas plus de 6 programmes lourds à la fois.
