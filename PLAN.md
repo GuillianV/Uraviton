@@ -65,7 +65,7 @@ Vu en v6 : **le grand vol**. Du tremplin jaune, à pleine vitesse, il monte à 7
 | Le tracé peut encore bouger | À 35 m/s, le niveau sera peut-être trop petit. On attend son avis avant d'y toucher ; le terrain de l'île doit donc suivre le tracé, pas être posé à la main |
 | Toucher la pelouse de l'île = une chute ; la survoler et retomber sur le chemin reste permis | Même résultat qu'aujourd'hui, mais sans voir la bille s'enfoncer. Rouler sur l'île serait une nouvelle règle : à lui de la demander |
 | L'île se remplit sur le tracé actuel | Il n'a rien reproché au niveau à 35 m/s ; le terrain se refait par script si le tracé bouge |
-| Le geste compte en pixels du téléphone, plus en part de la largeur (M041) | « La physique doit être la même pour tout le monde » : le même geste donnait +12 % sur un écran de 360 et -14 % sur 430. Rien ne change sur 390, le sien |
+| Le geste compte en pixels du téléphone, plus en part de la largeur (M041) | « La physique doit être la même pour tout le monde » : le même geste donnait +12 % sur un écran de 360 et -14 % sur 430. Rien ne change sur 390, le sien. Fait : 0,4 % d'écart au plus, mesuré ici, pas sur de vrais téléphones ; part avec la v7 |
 | Le chrono en temps réel attend l'après v4 | Sous 15 images par seconde, le jeu ralentit et le temps affiché est trop bon ; jamais vu chez l'utilisateur (52 à 60) |
 | Le trou du raccourci doit se voir avant le choix ; le petit trou et le détour, plat, attendent son avis | Le juge, premier passage : seul le premier empêche de publier |
 | Le bonk reste comme il est | Aucun son avant la toute fin, sa demande |
