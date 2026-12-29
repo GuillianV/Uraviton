@@ -53,6 +53,7 @@ Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en q
 | Sols naturels à la place du gris et des planches, sous les mêmes noms dans les fichiers | Sa demande ; seule l'image change, ni la conduite ni le tracé |
 | On guide avec rochers, souches, clôtures de rondins, fleurs | Il refuse barrières et panneaux de chantier |
 | L'île attend la v5 | Elle ne doit pas retarder la première partie jouable |
+| Le trou du raccourci doit se voir avant le choix ; le petit trou et le détour, plat, attendent son avis | Le juge, premier passage : seul le premier empêche de publier |
 | Le bonk reste comme il est | Aucun son avant la toute fin, sa demande |
 | La poussée du prototype reste : le doigt qui glisse pousse, doigt immobile = rien | C'est son idée |
 
