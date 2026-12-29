@@ -56,14 +56,15 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 - **Le drapeau jaune à étoile bleue n'est qu'à l'arrivée** : c'est le but, on le voit de loin.
 - Aucun objet n'arrête la bille : il se pose au-delà du bord ou derrière un mur, jamais sur le chemin.
 - Rien ne flotte : tout est posé sur l'île. **Aucun îlot** : l'utilisateur les a refusés.
-- Sur l'île, des grappes (un grand objet, 2 à 4 petits) avec de la pelouse vide entre elles.
+- Sur l'île, des grappes (un grand objet, 2 à 4 petits), et **de l'herbe partout entre elles** : l'utilisateur veut que ce soit rempli et vivant. Haute près des murs, basse au bord des trous.
+- **Le vent** passe en vagues sur l'herbe, les fleurs et les feuillages. Jamais sur le chemin, la pierre ni le bois.
 - Autour d'un trou, rien ne cache les deux côtés de l'entaille : c'est par eux qu'on le voit venir.
 - Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
-Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
+Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits objets semés partout (l'herbe, elle, est voulue). **Refusé par l'utilisateur** : le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
-Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`.
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`. Le premier passage vivant : `vivant/LISEZ-MOI.md`.
 
 ## Regarder
 ```

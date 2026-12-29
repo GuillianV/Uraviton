@@ -59,3 +59,8 @@
 - Rendu Compatibility : `ALBEDO` y est lu comme une couleur d'écran, et un soleil avec ombre s'ajoute dans une seconde passe, à l'écran. Une lumière refaite à la main doit suivre ces deux règles (`objets_cuits.gdshader`), sinon elle est trop sombre.
 - Cuire un sapin point par point le noircit : les points sont à l'ombre de l'étage du dessus. Mesurer à l'intérieur des triangles.
 - Images lues avec `Image.load_from_file` : à l'export, `importer="keep"` dans leur `.import` et `*.webp` dans `include_filter`, sinon elles manquent dans le navigateur.
+- 29/12/2026, M064 : premier passage vivant. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`.
+- Compatibility : une couleur donnée en `uniform` n'est pas convertie, même `source_color` : passer par `to_light()` (`vent.gdshaderinc`), sinon l'herbe est pâle.
+- Compter aussi au départ (2 et 8 m) et en roulant : six arrêts seuls avaient caché 158 642 triangles. L'herbe proche coûte le plus ; découper les objets en carrés plus petits n'ôte rien et ajoute 40 appels.
+- `compte=` fait défiler les places plus vite : photos et comptes dans deux passages séparés.
+- Le vent se prouve caméra immobile (`a=64`, plusieurs instants) : la différence entre images montre ce qui bouge, et que le chemin ne bouge pas.
