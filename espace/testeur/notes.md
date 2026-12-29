@@ -17,7 +17,7 @@ M042 : joueur « rapide » réglé sur les 3 parties v6 (sessions 8ec68dcbe5ebbe
 
 M050 : l'île habillée et branchée (a1933b1) ne fait pas tomber à tort une bille qui roule ; seule exception, un rebond sur l'arête du bord (graine 1, tir 2972). Page `docs/testeur/ile.md`. À refaire (`ile.gd`, `mesurer.py`) si le terrain, le tracé ou `is_fallen` changent.
 
-M063 : menu de la v8 (75a7261) essayé, page `docs/testeur/menu.md`. Un seul blocage, les appuis sur les boutons absents du Journal (D006, corrigé par M066, à vérifier avec `menu.py relire` puis `relire_menu.py`).
+M063 : menu de la v8 (75a7261) essayé, page `docs/testeur/menu.md`. Un seul blocage, les appuis sur les boutons absents du Journal (D006), corrigé en 60e0a0f et revérifié. Reste à la relecture : fausse arrivée dès la 2e partie d'une session, film toujours en 390x844.
 
 ## Outils (`jeu/essais/`)
 - `menu.py` (et `menu_sonde.gd`) : le menu au navigateur, vrais touchers, un cas par nom ; `garde` reprend le dernier export. `relire_menu.py` : relit une de ces sessions comme `outils.rejeu` et compare les moments.
@@ -59,7 +59,7 @@ M063 : menu de la v8 (75a7261) essayé, page `docs/testeur/menu.md`. Un seul blo
 - Une erreur de script se perd derrière les lignes `JOURNAL` : `--check-only --script` avant de lancer un lot.
 - Touchers par CDP : `touchEnd` avec un point lève CE doigt-là ; une liste vide les lève tous.
 - Après `base recevoir`, `--import` avant tout lot : sinon des erreurs de script à la place des résultats.
-- `TouchZone` arrête l'appui (`set_input_as_handled`) : le Journal, premier dans l'arbre, passe en dernier et ne le voit pas. Un nouvel écran à boutons : vérifier qu'une session s'y relit.
+- `TouchZone` arrête l'appui (`set_input_as_handled`) : le Journal, premier dans l'arbre, passait en dernier et ne le voyait pas ; chaque scène appelle maintenant `SceneSwap.put_journal_last`. Un nouvel écran à boutons : vérifier qu'une session s'y relit.
 - `--write-movie` prend la hauteur de `window_height_override` (844), pas celle de `--resolution`.
 - Mémoire occupée : comparer les tours 4 et 7, pas 1 et 5 (les premiers remplissent les caches).
 - Après « Retour », mêmes gestes mais trajet un peu différent : comparer à un geste décalé de 8 ms avant de crier au défaut.
