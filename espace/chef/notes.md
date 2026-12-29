@@ -121,3 +121,5 @@
 - Ne pas raconter la liste des succès à l'utilisateur : il joue aussi, ils sont cachés.
 
 - 29/12, 17:01 UTC, accord : la v8 se publie dès qu'elle est prête, SANS attendre son avis sur la v7 ; l'habillage de l'île d'accueil n'attend plus non plus (style de l'île v7). Remplace la note de 16:53. La v7 sort quand même avant. M053 complétée. Artiste : feuilles et boules, puis île d'accueil, dès M051 rendue et les retouches de la v7 faites.
+- M051 rendue (17:04 UTC, d4c388a), regardée moi-même (vue entière, bord du vide, trou jaune, six places de la voie sûre) et comparée à ses mots : une seule île, aspérités sur la côte, terre du bord du vide visible en haut, fond sombre. Conforme. Faible : fond des trous presque noir vu de dessus ; eau claire coupée droit. Données : branchement (niveaux), retouche mer + ancien décor puis feuilles et boules (artiste). Ensuite : M050 rendue -> testeur, partie entière deux voies ; mes contrôles ; v7.
+- regarder.py chemin=raccourci : les distances a= partent du début du raccourci, pas du départ.
