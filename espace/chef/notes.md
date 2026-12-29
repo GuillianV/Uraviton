@@ -94,3 +94,4 @@
 - À DIRE À L'ARTISTE dès que M037 est rendue (on ne peut pas compléter une mission commencée) : le tracé peut encore bouger, le terrain doit se refaire depuis le fichier du niveau. Ne pas donner le remplissage de l'île avant son avis sur les 35 m/s.
 - Tout ce que testeur et juge ont mesuré vaut pour 16 m/s au plus : à refaire si le tracé change.
 - 29/12, 15:25 UTC, accord : principe « waouh » des experts, inscrit dans PLAN.md (Règles du niveau). À rappeler dans la PROCHAINE mission de niveaux et du juge (ne pas boucher ni compter comme défaut un raccourci de joueur expérimenté). Rien à changer dans la v6.
+- M040 rendue, v006 PUBLIÉE vers 15:35 UTC par le développeur : 35 m/s. À l'avis : regarder caméra, sauts, mât et endroits où il s'envole ; décider ensuite si le tracé s'agrandit (niveaux, avec le principe « waouh »), AVANT de remplir l'île. En cours : M037 (artiste), M041 (développeur).

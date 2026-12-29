@@ -13,7 +13,7 @@
 3. Robot (testeur), puis juge, deux passages au plus.
 4. Sols naturels, mât d'arrivée, objets naturels qui guident (artiste, développeur), pendant que le parcours se finit.
 5. Publiée : le juge la dit prête, second passage. La forme du sol ne bouge plus sans avis de l'utilisateur.
-6. Version 5, publiée : un peu plus d'accélération, plus de maniabilité, un plafond à la poussée totale. **Version 6 : la même à 35 m/s** (M040).
+6. Version 5, publiée : un peu plus d'accélération, plus de maniabilité, un plafond à la poussée totale. **Version 6 : la même à 35 m/s**, publiée à 15:35 UTC, avis attendu.
 7. **Version 7 : l'île.** Le chemin est posé dans une petite île décorée, avec un ravin là où l'on tombe, le plus souvent. De l'eau plus rarement, seulement là où il y a vraiment de l'eau : une rivière, un petit lac (choix de l'utilisateur, 13:51 UTC). Décor un cran plus détaillé, d'après son style (`/ressources/kaykit`, `style-qualitatif.md`) : sapins et chênes tirés d'`arbres_v2`, sous 5 000 triangles chacun, rochers avec mousse, souches et bois mort, herbes hautes, fougères, quelques ruines allégées ; peu de modèles, répétés et variés. Le terrain et les modèles se font pendant que l'utilisateur joue, dans une scène à part (M037) ; son téléphone tient 58 à 60 images par seconde en version 4 : **on peut la remplir**, après avoir regardé M037.
 
 ## Règles du niveau
@@ -67,6 +67,7 @@ Vu dans sa partie de la v4 (222 s, 58 à 60 images par seconde) : trois arrivée
 | La poussée du prototype reste : le doigt qui glisse pousse, doigt immobile = rien | C'est son idée |
 
 ## Suppositions à vérifier sur son téléphone
+- À 35 m/s, la caméra suit, les sauts et le mât restent jouables, le niveau n'est pas trop court. Mesuré seulement : 0 mur traversé sur 26 118 tirs à 25, 30 et 35 m/s ; 29,2 m/s avec ses gestes de la v4 tout droit, 34,8 avec un doigt plus rapide.
 - Ses réglages, choisis sur un terrain d'essai, conviennent aussi dans un niveau.
 - Une bille longue à arrêter (8,4 m depuis 8 m/s) ne rend pas le niveau trop dur : chemins larges d'abord.
 - Le tutoriel se comprend sans texte, et un nouveau joueur devine qu'il faut glisser le doigt.
