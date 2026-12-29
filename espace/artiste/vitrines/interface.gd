@@ -3,12 +3,12 @@
 extends Node3D
 
 const SETTINGS := [
-	{"name": "a", "label": "Poussée", "min": 0.01, "max": 0.12, "step": 0.005, "value": 0.035},
-	{"name": "b", "label": "Vitesse max", "min": 6.0, "max": 20.0, "step": 0.5, "value": 12.0},
-	{"name": "c", "label": "Élan", "min": 0.2, "max": 2.0, "step": 0.1, "value": 1.0},
-	{"name": "d", "label": "Gravité", "min": 1.0, "max": 3.0, "step": 0.1, "value": 1.5},
-	{"name": "e", "label": "Rebond", "min": 0.0, "max": 1.0, "step": 0.05, "value": 0.6},
-	{"name": "f", "label": "Virage", "min": 0.0, "max": 100.0, "step": 1.0, "value": 40.0},
+	{"name": "a", "label": "Accélération", "min": 0.01, "max": 0.12, "step": 0.005, "value": 0.035},
+	{"name": "b", "label": "Vitesse maximum", "min": 6.0, "max": 20.0, "step": 0.5, "value": 12.0},
+	{"name": "c", "label": "Poids", "min": 0.2, "max": 2.0, "step": 0.1, "value": 1.0},
+	{"name": "d", "label": "Maniabilité", "min": 1.0, "max": 3.0, "step": 0.1, "value": 1.5},
+	{"name": "e", "label": "Freinage", "min": 0.0, "max": 100.0, "step": 1.0, "value": 31.0},
+	{"name": "f", "label": "Rebond", "min": 0.0, "max": 100.0, "step": 1.0, "value": 26.0},
 ]
 
 @onready var _ball: RigidBody3D = $Principal/Bille

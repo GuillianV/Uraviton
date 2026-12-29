@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b1atlted5qouj"
-path="res://.godot/imported/choc_fort.wav-1584c9bc25233c302127bb6af597e239.sample"
+uid="uid://jre8xkrvpbeg"
+path="res://.godot/imported/bonk_1.wav-bb810f8a34c0ebe18750834567f8ec15.sample"
 
 [deps]
 
-source_file="res://sons/choc_fort.wav"
-dest_files=["res://.godot/imported/choc_fort.wav-1584c9bc25233c302127bb6af597e239.sample"]
+source_file="res://sons/bonk_1.wav"
+dest_files=["res://.godot/imported/bonk_1.wav-bb810f8a34c0ebe18750834567f8ec15.sample"]
 
 [params]
 

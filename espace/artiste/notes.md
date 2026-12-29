@@ -1,6 +1,8 @@
 # Notes de l'artiste
 - 29/12/2026, M002 : matières, ciel, soleil, vitrine (`res://art/vitrine.tscn`). Style dans `docs/artiste/style.md`.
 - 29/12/2026, M010 : panneau, boutons, choc, sons. Scènes d'essai dans `espace/artiste/vitrines/`, copiées par `regarder.py` et `ecouter.py`, jamais publiées.
+- 29/12/2026, M015 : bonk à la place du choc. Personne ne l'a écouté ici : seulement mesuré. `random.random(27843)` dans `sons.py` garde les roulements identiques.
+- Un volume linéaire négatif, même de peu, donne NaN dans Godot : le son reste au volume d'avant.
 - Sons : `compress/mode=0` dans les `.import`. La boucle est écrite dans le `.wav`. Écouter dans le navigateur : les volumes n'y sont pas ceux de Godot.
 - Choc essayé et retiré : anneau et traits par-dessus la bille (faisait un viseur).
 - `mesurer.py` a ses cadres pour l'ancienne photo de 390x844 : à recaler sur 390x665 avant de s'en servir.

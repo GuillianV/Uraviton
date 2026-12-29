@@ -9,17 +9,18 @@ const ROLLS := {
 	"bois": preload("res://sons/roule_bois.wav"),
 	"plastique": preload("res://sons/roule_plastique.wav"),
 }
-const HITS: Array[AudioStream] = [preload("res://sons/choc_leger.wav"), preload("res://sons/choc_moyen.wav"), preload("res://sons/choc_fort.wav")]
+const BONKS: Array[AudioStream] = [preload("res://sons/bonk_1.wav"), preload("res://sons/bonk_2.wav"), preload("res://sons/bonk_3.wav")]
 # A browser plays a file 1.4 times louder than it is written (measured): a full hit over a full roll must stay under 1.
 const ROLL_FULL_MPS := 12.0
 const ROLL_VOLUME := 0.3  # at full speed: under the hits
 const ROLL_FADE_S := 0.06  # from one matter to the next, without a cut
 const ROLL_SILENCE := 0.002
 const HIT_SOFTEST := 0.15
-const HIT_LOUDEST := 0.6
+const HIT_LOUDEST := 0.6  # and all the hits together: see hit()
 
 var _roll_players := {}
 var _hit_players: Array[AudioStreamPlayer] = []  # two: a new hit does not cut the end of the last one
+var _last_bonk := 0
 var _roll_share := 0.0
 var _roll_material := ""
 
@@ -37,17 +38,19 @@ func roll(speed_mps: float, material: String) -> void:
 	_roll_material = material
 
 
-## Faster: louder, lower, and a heavier sound.
+## Faster: louder and lower. Never the same bonk twice in a row. The last hit makes room for the new one, so two hits never go over the top.
 func hit(speed_mps: float) -> void:
 	var force := ImpactForce.measure(speed_mps)
 	if force == 0.0:
 		return
 	var player: AudioStreamPlayer = _hit_players.pop_front()
 	_hit_players.append(player)
-	player.stream = HITS[mini(int(force * HITS.size()), HITS.size() - 1)]
+	_last_bonk = (_last_bonk + randi_range(1, BONKS.size() - 1)) % BONKS.size()
+	player.stream = BONKS[_last_bonk]
 	player.volume_linear = lerpf(HIT_SOFTEST, HIT_LOUDEST, force)
 	player.pitch_scale = lerpf(1.15, 0.9, force)
 	player.play()
+	_hit_players[0].volume_linear = clampf(HIT_LOUDEST - player.volume_linear, 0.0, _hit_players[0].volume_linear)
 
 
 func _process(delta: float) -> void:
