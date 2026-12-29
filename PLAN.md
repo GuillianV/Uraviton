@@ -91,7 +91,7 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 - **Avantage voulu** : « On doit être limite avantagé sur un écran plus grand. » La physique, elle, reste la même pour tous.
 - M081 (développeur), puis l'artiste regarde les côtés de l'île ; publiée dès que c'est bon, sans attendre la v12.
 - **Hors de nos droits** : la barre « Là, bien / Là, pénible / Mon avis » mange de la hauteur à l'horizontale ; elle est dans la page du site (`serveur/`), à l'utilisateur seul.
-- **À éclaircir** : son île y était revenue au premier jour. Peut-être un autre navigateur ; regardé dans M081.
+- **Ses deux appareils** : l'habituel, 360 x 614, et un pliant, vu déplié en 932 x 516. L'île au premier jour y était normale (réponse de l'utilisateur). Le pliant plié n'a pas été vu : la règle doit tenir pour toute proportion, même plus étroite.
 
 ## Version 12 : la caméra dans les virages, la carte d'îlot
 1. **Caméra** (M082) : deux fois plus prompte dans les virages, et un geste garde la direction demandée pendant qu'elle tourne. Rouverte par lui, pour cela seulement : force, vitesse, freinage, rebond ne bougent pas. Avant, mesuré sur ses gestes (`docs/testeur/virages.md`) : 1,32 s pour se remettre derrière la bille, 59° d'écart pour un geste vers soi.
