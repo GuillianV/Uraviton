@@ -1,0 +1,50 @@
+{
+  "nom": "exemple",
+  "numero": 0,
+  "note": "Un exemple pour essayer le format, pas un vrai niveau.",
+  "chemins": [
+    {
+      "nom": "principal",
+      "points": [
+        {"en": [0, 0, 6], "largeur": 6, "matiere": "herbe", "gauche": "bordure", "droite": "bordure", "chute": 3},
+        {"nom": "depart", "en": [0, 0, 0], "role": "depart"},
+        {"nom": "fourche", "en": [0, 0, -16]},
+        {"nom": "virage", "en": [0, 0, -40], "rayon": 9, "gauche": "mur"},
+        {"nom": "pied", "en": [18, 0, -40], "matiere": "bois", "gauche": "bordure"},
+        {"nom": "haut", "en": [30, 2, -40], "matiere": "granit"},
+        {"nom": "relais 1", "en": [36, 2, -40], "role": "relais"},
+        {"nom": "virage 2", "en": [48, 2, -40], "rayon": 6, "gauche": "mur"},
+        {"nom": "bosse, pied", "en": [48, 2, -26], "gauche": "bordure"},
+        {"nom": "bosse, haut", "en": [48, 2.6, -21], "arrondi": 5},
+        {"nom": "bosse, fin", "en": [48, 2, -16], "largeur": 6},
+        {"nom": "etroit", "en": [48, 2, -8], "largeur": 2.5, "matiere": "bois"},
+        {"nom": "etroit, fin", "en": [48, 2, 0], "largeur": 2.5},
+        {"nom": "retour", "en": [48, 2, 8], "largeur": 6, "matiere": "herbe"},
+        {"nom": "relais 2", "en": [48, 2, 22], "role": "relais"},
+        {"nom": "elan", "en": [48, 2, 30], "matiere": "bois"},
+        {"nom": "saut", "en": [48, 2.8, 36], "trou": true, "chute": 5},
+        {"nom": "reception", "en": [48, 1.5, 40], "largeur": 8, "matiere": "herbe", "chute": 3},
+        {"nom": "arrivee", "en": [48, 1.5, 54], "role": "arrivee"},
+        {"en": [48, 1.5, 62]}
+      ]
+    },
+    {
+      "nom": "raccourci",
+      "de": "fourche",
+      "vers": "retour",
+      "points": [
+        {"en": [12, 0, -16], "largeur": 3, "matiere": "bois", "chute": 4},
+        {"nom": "raccourci, pied", "en": [18, 0, -10], "rayon": 6},
+        {"nom": "raccourci, haut", "en": [18, 2.4, 2]},
+        {"nom": "raccourci, virage", "en": [18, 2.4, 8], "rayon": 4},
+        {"nom": "raccourci, elan", "en": [26, 2.4, 8]},
+        {"nom": "raccourci, saut", "en": [30, 2.8, 8], "trou": true},
+        {"nom": "raccourci, reception", "en": [33, 2, 8]}
+      ]
+    }
+  ],
+  "blocs": [
+    {"pres_de": "retour", "avance": 7, "cote": -1.5, "taille": [1.5, 1.2, 1.5]},
+    {"pres_de": "reception", "avance": 8, "cote": 2, "taille": [2, 1.2, 1], "tourne": 30, "matiere": "granit"}
+  ]
+}
