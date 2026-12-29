@@ -11,6 +11,12 @@ Tout le tracé, les deux voies, au niveau du passage de M064 que l'utilisateur a
 - **Départ allégé** : les morceaux plats du chemin sont joints, 13 884 triangles au lieu de 31 174, même forme.
 - **Papillons** : 43, 40 % plus grands et un peu plus clairs. **Chênes** écartés de l'entaille ; plus aucun objet ne flotte.
 
+## Terre, sable et bord de l'herbe (M072)
+- Terre (`bois.jpg`) et sable (`plastique.jpg`) sont peints par `espace/artiste/matieres.py bois plastique`. Avant et après : `docs/artiste/textures/`.
+- **Le bord de l'herbe est dessiné sur la terre et le sable**, sans triangle en plus : l'image `bord.webp` donne la forme des brins, et `chemin.res` dit à chaque point sa distance à l'herbe. Le vrai changement de sol n'a pas bougé : les brins mordent sur la terre, en image seulement.
+- Contre la pierre d'un tremplin, aucun bord dessiné : le trou se lit comme avant.
+- Si le tracé bouge, `vivant.py refaire` refait le tout.
+
 ## Ce que ça coûte
 Caméra du jeu, 390x665, bille posée. Limite : 110 000 triangles.
 

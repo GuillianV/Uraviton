@@ -74,3 +74,6 @@
 - Colline où l'on ne peut rien poser (couloir du grand vol) : la dessiner dans le shader du sol, elle ne coûte aucun triangle.
 - Vitrine : `mur=1` ou `mur=-1` met la bille contre un mur.
 - 29/12/2026, M071 : île vivante rangée dans `jeu/art/`, pas branchée. Mode d'emploi : `docs/artiste/ile.md`, « L'île vivante dans le jeu ». Essayer un export ou un branchement : copie de `jeu`, puis `find_game_problems`, `export_web` et `try_in_browser` de `outils/jeu.py` depuis le dossier de la copie. Temps d'arrivée : `vitrines/temps.tscn`.
+- 29/12/2026, M072 : terre et sable refaits, bord d'herbe irrégulier. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`. Avant/après avec `regarder.py`, mêmes arguments des deux côtés.
+- `*_gris.png` de `regarder.py` : la couleur en haut, le gris en dessous.
+- Essayé et retiré : ombres douces fortes sur la terre (l'air sale près de la bille). À plat l'image plaisait ; la juger sous la bille.
