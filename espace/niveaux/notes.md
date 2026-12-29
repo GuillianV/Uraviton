@@ -1,7 +1,7 @@
 # Notes du poste niveaux
 
 ## Où j'en suis
-M022 : le tutoriel est construit, `jeu/niveaux/tutoriel.json`, tracé figé. Le plan `docs/niveaux/tutoriel.md` décrit ce qui est construit et garde les mesures. Rien d'autre ne reste à faire ici tant que le juge ou l'utilisateur n'a rien dit.
+M027 : place du mât fermée (murs des côtés, bloc au fond), planche de 4 m avec 4 m de murs à l'entrée et un entonnoir à la sortie. Tracé figé, `docs/niveaux/tutoriel.md` à jour. Rien d'autre à faire tant que le juge ou l'utilisateur n'a rien dit.
 Si la forme change : `mesurer_tout.sh`, `photos_telephone.sh`, robot, vue de dessus, puis le plan, et prévenir l'artiste, qui pose son décor sur ces cotes.
 
 ## Appris en construisant (M022)
@@ -11,6 +11,9 @@ Si la forme change : `mesurer_tout.sh`, `photos_telephone.sh`, robot, vue de des
 - Les murs durent jusqu'au prochain point qui dit autre chose : relire tout l'aval après en avoir ajouté un.
 - Marge d'un trou : vitesse du pilote à 80 % de poussée, moins la vitesse nécessaire sans pousser en l'air. Au moins 1 m/s.
 - De loin, un trou se voit peu depuis sa rampe : la bande de quartz blanc sur la lèvre l'annonce.
+
+- **Planche (M027)** : élargir ne suffit pas. Au-delà de 3,6 m, le robot ne la croit plus étroite et fonce (4,5 m : 37 % de chutes, 5 m : 36 %). Des murs à l'entrée font plus, mais il faut aussi un entonnoir à la sortie, sinon les chutes passent juste après.
+- **Un mât manqué** se mesure avec une main qui pousse encore après, sinon la bille s'arrête avant le mur et rien n'est essayé.
 
 ## Le format, appris en l'essayant
 - Un ruban : pas de grande poche rectangulaire. Demi-tour = deux virages de rayon 7, au moins 14 m entre les deux allées.
@@ -49,3 +52,5 @@ Si la forme change : `mesurer_tout.sh`, `photos_telephone.sh`, robot, vue de des
 ## Le banc
 `sh banc/preparer.sh DOSSIER` puis `sh banc/mesurer.sh DOSSIER` (1 min), `vue_dessus.py` pour le dessin, `photos.gd` pour les images depuis la caméra du jeu. Toujours sur une copie du jeu.
 Le vrai niveau : `mesurer_tout.sh DOSSIER` (2 min), `photos_telephone.sh DOSSIER` (50 s), `chutes_robot.py CHEMIN.json DOSSIER` après `lancer.sh` (2 min 30 par voie). Les voies du pilote sont dans `voies_niveau.py`, à suivre si la forme change.
+`preparer_niveau.sh DOSSIER` puis la scène `banc/lancers.tscn` : le mât manqué (`lancers=20` ou `tout`). `vue_dessus.py` et `parcours.py` décrivent un vieux brouillon, pas le vrai niveau.
+Robot : `mesurer.py` du testeur remplace `lancer.sh` + `chutes_robot.py`.

@@ -30,9 +30,10 @@
         {"nom": "fin du vide", "en": [-5, 0, -58.5], "largeur": 9.5, "gauche": "mur", "droite": "mur"},
         {"nom": "relais quai", "en": [-5, 0, -62], "largeur": 8, "role": "relais"},
         {"nom": "quai", "en": [-5, 0, -66]},
-        {"nom": "planche", "en": [-5, 0, -72], "largeur": 3, "matiere": "bois", "gauche": "bordure", "droite": "bordure"},
-        {"nom": "planche fin", "en": [-5, 0, -84], "matiere": "herbe"},
-        {"nom": "apres", "en": [-5, 0, -88], "largeur": 8},
+        {"nom": "planche", "en": [-5, 0, -72], "matiere": "bois", "largeur": 4, "gauche": "mur", "droite": "mur"},
+        {"nom": "planche ouverte", "en": [-5, 0, -76], "gauche": "bordure", "droite": "bordure"},
+        {"nom": "planche fin", "en": [-5, 0, -84], "matiere": "herbe", "gauche": "mur", "droite": "mur"},
+        {"nom": "apres", "en": [-5, 0, -88], "largeur": 8, "gauche": "bordure", "droite": "bordure"},
         {"nom": "petit tremplin", "en": [-5, 0, -101], "matiere": "bois"},
         {"en": [-5.0, 0.826, -105.685], "matiere": "quartz"},
         {"nom": "petit trou", "en": [-5, 1, -106.67], "trou": true},
@@ -52,7 +53,7 @@
         {"nom": "grand tremplin", "en": [14.5, 2, -228.63], "matiere": "bois"},
         {"en": [14.5, 2.826, -233.315], "matiere": "quartz"},
         {"nom": "grand trou", "en": [14.5, 3, -234.3], "trou": true, "chute": 7},
-        {"nom": "ile", "en": [14.5, 0, -237.8], "largeur": 16, "matiere": "herbe", "chute": 3},
+        {"nom": "ile", "en": [14.5, 0, -237.8], "largeur": 16, "matiere": "herbe", "chute": 3, "gauche": "mur", "droite": "mur"},
         {"nom": "arrivee", "en": [14.5, 0, -253.8], "role": "arrivee"},
         {"en": [14.5, 0, -269.8]}
       ]
