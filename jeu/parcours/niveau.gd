@@ -19,6 +19,8 @@ const CELL_M := 8.0
 const RELAY_REACH_M := 1.0
 const RELAY_HEIGHT_M := 3.0
 const BALL_RADIUS_M := 0.5
+const SHORTEST_COURT_M := 8.0  # a ball at full speed stops there after the finish
+const HELD_FROM_EDGE_M := 1.0
 const LEVEL_KEYS := ["nom", "numero", "decor", "note", "chemins", "blocs"]
 const ROAD_KEYS := ["nom", "de", "vers", "note", "points"]
 const BLOCK := {"pres_de": "", "chemin": "", "avance": 0.0, "cote": 0.0, "monte": 0.0, "tourne": 0.0, "taille": [], "matiere": "plastique", "note": ""}
@@ -32,9 +34,9 @@ var level_name := ""
 var number := 0
 var roads: Array[LevelRoad] = []  # the first one is the main road
 var forks: Array[Dictionary] = []  # for each other road: {from_m, to_m} on the main road
-## {name, place, heading, half_m, way}. place: where to put the ball.
+## {name, place, heading, half_m, way, at_m}. place: where to put the ball.
 var start := {}
-var finish := {}
+var finish := {}  # also court_m: the floor that is left after the line
 var relays: Array[Dictionary] = []
 var problems := PackedStringArray()
 
@@ -151,6 +153,19 @@ func _find_roles() -> void:
 		problems.append("il faut un point « depart » et un point « arrivee »")
 	elif start.at_m >= finish.at_m:
 		problems.append("l'arrivée est avant le départ")
+	else:
+		_check_court()
+
+
+## After the line, the ball is held on a plain rectangle.
+func _check_court() -> void:
+	finish.court_m = roads[0].points[-1].at_m - finish.at_m
+	var is_plain: bool = finish.court_m >= SHORTEST_COURT_M
+	for point in roads[0].points:
+		if point.at_m >= finish.at_m:
+			is_plain = is_plain and not point.trou and not point.turn_rad and point.largeur >= 2.0 * finish.half_m and is_equal_approx(point.en[1], finish.place.y - BALL_RADIUS_M)
+	if not is_plain:
+		problems.append("après l'arrivée, il faut au moins %.0f m de sol plat, tout droit, sans trou et sans rétrécir" % SHORTEST_COURT_M)
 
 
 # --- For the rules and for the robot
@@ -168,6 +183,30 @@ func find_relay(place: Vector3) -> Dictionary:
 		if absf(gap.dot(relay.way)) < RELAY_REACH_M and absf(gap.y) < RELAY_HEIGHT_M and absf(gap.dot(relay.way.cross(Vector3.UP))) < relay.half_m:
 			return relay
 	return {}
+
+
+## On the floor after the line. A ball that jumps over the line arrives when it comes down.
+func is_finished(place: Vector3) -> bool:
+	var gap: Vector3 = place - finish.place
+	var along := gap.dot(finish.way)
+	return along >= 0.0 and along <= finish.court_m and absf(gap.y) < RELAY_HEIGHT_M and absf(gap.dot(finish.way.cross(Vector3.UP))) < finish.half_m
+
+
+## The speed of a ball after the finish, slowed so that it stops before the edges, whichever way it goes.
+func hold(place: Vector3, speed: Vector3, delta: float) -> Vector3:
+	var gap: Vector3 = place - finish.place
+	var right: Vector3 = finish.way.cross(Vector3.UP)
+	var side_m: float = finish.half_m - HELD_FROM_EDGE_M
+	var along := _slow(speed.dot(finish.way), gap.dot(finish.way), 0.0, finish.court_m - HELD_FROM_EDGE_M, delta)
+	var aside := _slow(speed.dot(right), gap.dot(right), -side_m, side_m, delta)
+	return finish.way * along + right * aside + Vector3.UP * speed.y
+
+
+## Always the same braking, just enough to stop at the end of the room that is left.
+func _slow(speed: float, at_m: float, from_m: float, to_m: float, delta: float) -> float:
+	var room := maxf(to_m - at_m if speed > 0.0 else at_m - from_m, 0.0)
+	var slowed := absf(speed) - speed * speed / (2.0 * maxf(room, 0.001)) * delta
+	return signf(speed) * clampf(slowed, 0.0, room / delta)
 
 
 ## The matter of the floor of a road at this place.

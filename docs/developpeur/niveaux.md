@@ -4,7 +4,7 @@ Un niveau est un fichier de données, sans programme : `jeu/niveaux/tutoriel.jso
 
 ## Commencer
 1. Copier `jeu/parcours/exemple.json` en `jeu/niveaux/tutoriel.json` et `jeu/parcours/exemple.tscn` en `jeu/niveaux/tutoriel.tscn`.
-2. Dans `tutoriel.tscn`, mettre `level_path = "res://niveaux/tutoriel.json"`. Cette scène est le vrai jeu (bille, caméra, relais, chutes) sur ce niveau.
+2. Dans `tutoriel.tscn`, mettre `level_path = "res://niveaux/tutoriel.json"`. Cette scène est le vrai jeu (bille, caméra, chrono, relais, chutes, arrivée) sur ce niveau. Dès que `tutoriel.json` existe, le jeu s'ouvre dessus.
 3. Changer le fichier, puis lancer les commandes ci-dessous.
 
 ## Voir et vérifier
@@ -62,7 +62,8 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 | `arrondi` | 4 | mètres sur lesquels la pente change. Petit : la bille décolle plus tôt |
 | `trou` | `false` | `true` : pas de sol de ce point au suivant |
 
-- **Départ, relais, arrivée** : la direction est celle du chemin. Une chute ramène au dernier relais franchi, la caméra dans le sens du chemin. Le sol peut commencer avant le départ et continuer après l'arrivée.
+- **Départ, relais, arrivée** : la direction est celle du chemin. Une chute ramène au dernier relais franchi, la caméra dans le sens du chemin. Le sol peut commencer avant le départ.
+- **Après l'arrivée** : au moins 8 m de sol plat, tout droit, sans trou et sans rétrécir, sinon le fichier est refusé ; 12 m conseillés. La bille y est freinée toute seule et s'arrête à 1 m du bord au plus tard. La ligne, les drapeaux et la coupe sont posés par le jeu : la coupe est juste après le dernier point.
 - **Bosse** : trois points, bas, haut, bas. Le sommet est un peu plus bas que le point, à cause de l'arrondi.
 - **Trou** : les points de ses deux bords ne tournent pas. Un tremplin est une pente juste avant. L'élan donné par la commande est prudent : dans l'exemple elle demande 9,4 et 8,9 m/s, et la bille lancée passe dès 8,6 et 7,8 m/s.
 

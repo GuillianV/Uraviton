@@ -32,6 +32,7 @@ func _ready() -> void:
 	_game = load("res://principal.tscn").instantiate()
 	_game.level_path = path
 	add_child(_game)
+	_game.set_physics_process(false)  # the ball is shown at the finish without ending the game
 	_level = _game.level
 	if not _level:
 		get_tree().quit(1)

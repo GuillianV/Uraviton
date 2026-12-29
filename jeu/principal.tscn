@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://art/choc.tscn" id="choc"]
 [ext_resource type="PackedScene" path="res://interface/ecran_jeu.tscn" id="ecran_jeu"]
 [ext_resource type="PackedScene" path="res://interface/panneau.tscn" id="panneau"]
+[ext_resource type="PackedScene" path="res://interface/resultat.tscn" id="resultat"]
 
 [sub_resource type="PhysicsMaterial" id="rebond"]
 friction = 0.1
@@ -69,3 +70,5 @@ settings = ExtResource("conduite")
 [node name="EcranJeu" parent="." instance=ExtResource("ecran_jeu")]
 
 [node name="Panneau" parent="." instance=ExtResource("panneau")]
+
+[node name="Resultat" parent="." instance=ExtResource("resultat")]

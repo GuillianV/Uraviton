@@ -7,9 +7,12 @@ M005 : deuxième doigt et sauts aux jointures corrigés (« Les doigts » et « 
 M009 (version 2) : bille lourde (poussée étalée), rebond des murs dans `bille.gd`, coins pleins, réglages du joueur (`jeu/regles/reglages_joueur.gd`).
 M011 : sons, choc, boutons et panneau branchés dans `jeu/regles/partie.gd` (« Les sons et l'éclat du choc » dans `conduite.md`). Le 404 du navigateur était `favicon.ico` : la page exportée déclare maintenant une icône vide.
 M012 (version 3) : sa bille dans `conduite.tres`, demi-tour de la caméra quand il fonce en arrière (« Le demi-tour de la caméra » dans `conduite.md`), barres élargies.
-M017 : format des niveaux (`docs/developpeur/niveaux.md`), `jeu/parcours/` : `chemin.gd` (points -> tranches), `niveau.gd` (tranches -> sol, murs, blocs), `photo` et `points`. Test : `tests/niveau.tscn`. Le chrono et l'arrivée : M018.
+M017 : format des niveaux (`docs/developpeur/niveaux.md`), `jeu/parcours/` : `chemin.gd` (points -> tranches), `niveau.gd` (tranches -> sol, murs, blocs), `photo` et `points`. Test : `tests/niveau.tscn`.
+M018 : la partie entière dans `jeu/regles/partie.gd` (chrono, arrivée, résultat, recommencer). Test : `tests/partie.tscn`. Au navigateur, aux deux tailles : `python -m espace.developpeur.navigateur_partie DOSSIER` (petit niveau droit dans une copie), et `... DOSSIER vrai` pour ouvrir le vrai tutoriel.
 
 ## À savoir avant de changer
+- `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.
+- Après la ligne, `level.hold` freine la bille avant que `bille.gd` lise la vitesse : le parent passe avant l'enfant dans un pas. Un test qui déplace la bille après l'arrivée doit d'abord faire `_game.set_physics_process(false)`.
 - Le doigt s'ajoute dans `push()` et sert au pas de physique suivant. Ne pas le lire dans `_process` : la vitesse dépendrait des images par seconde.
 - `aim` (bille.gd) = vitesse demandée par le doigt, jamais tournée par un rebond. C'est ce qui permet à la caméra d'ignorer les rebonds.
 - `camera_wait_after_pull_s` : à 0,25 s, tirer plusieurs fois vers soi accélère beaucoup moins (0,65 m/s au lieu de 2,4 au troisième geste).
@@ -27,6 +30,8 @@ M017 : format des niveaux (`docs/developpeur/niveaux.md`), `jeu/parcours/` : `ch
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
+- `navigateur_panneau.py` attend le terrain d'essai au lancement : à revoir dès que le tutoriel existe.
+- Sans carte graphique et serveur chargé, le jeu au navigateur tourne à 4 images par seconde, donc au ralenti : attendre des messages du journal, pas des durées. `scaling_3d/scale` baissé dans la copie : sans lui, l'essai dépasse 2 min.
 - `Skin` est une classe de Godot ; `bsearch_custom` refuse un nombre sur un tableau typé.
 - Un rayon peut passer pile entre deux triangles du sol : en lancer un second à 1 mm avant de croire à un trou.
 - Quand la poussée baisse, des gestes de test trop courts font échouer `branchement`, `doigts` et `tailles` : allonger les gestes à la taille des siens, pas baisser les seuils.

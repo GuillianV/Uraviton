@@ -1,10 +1,13 @@
-# The rules of a game: a ball that falls comes back to the start, and so does the player who starts again. Tells the journal.
+# The rules of a game: the clock starts at the first push and stops at the finish. A ball that falls comes back to the last relay. Tells the journal.
 # Joins the ball to its sounds, to the picture of its hits, and to the panel of settings.
 extends Node3D
 
 const TEST_GROUND := 0
+const FIRST_LEVEL := "res://niveaux/tutoriel.json"
+const FINISH := preload("res://art/arrivee.tscn")
 
-## Empty: the test ground. Otherwise a level takes its place, see docs/developpeur/niveaux.md.
+## A level that takes the place of the test ground, see docs/developpeur/niveaux.md.
+## Empty: the first level when the game is launched, the test ground when a test or the robot holds this scene.
 @export_file("*.json") var level_path := ""
 
 var level: Level
@@ -15,24 +18,40 @@ var level: Level
 @onready var _start: Vector3 = _ball.global_position
 @onready var _back_place := _start  # where a fall brings the ball back
 var _back_heading := 0.0
+var _finish: Node3D
+var _time_s := 0.0
+var _is_running := false
+var _is_finished := false
 
 
 func _ready() -> void:
+	if not level_path and get_tree().current_scene == self and FileAccess.file_exists(FIRST_LEVEL):
+		level_path = FIRST_LEVEL
 	if level_path:
 		_open_level()
 	_ball.wall_hit.connect(func(place: Vector3, normal: Vector3, lost_mps: float) -> void:
 		$Sons.hit(lost_mps)
 		$Choc.play(place, normal, lost_mps))
-	$EcranJeu.restart_pressed.connect(_restart)
+	$EcranJeu.restart_pressed.connect(func() -> void:
+		Journal.note("abandon", {"niveau": _get_number()})
+		_begin())
+	$Resultat.restart_pressed.connect(_begin)
 	_join_panel()
-	Journal.note("debut", {"niveau": _get_number()})
+	_begin()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var matter: String = _ball.get_floor_material()
 	$Sons.roll(_ball.linear_velocity.length() if matter else 0.0, matter)
 	var place := _ball.global_position
+	if _is_finished:
+		_ball.linear_velocity = level.hold(place, _ball.linear_velocity, delta)
+		return
+	_run_clock(delta)
 	if level:
+		if level.is_finished(place):
+			_end()
+			return
 		var relay := level.find_relay(place)
 		if relay:
 			_back_place = relay.place
@@ -42,15 +61,42 @@ func _physics_process(_delta: float) -> void:
 		_go_back()
 
 
-func _restart() -> void:
-	Journal.note("abandon", {"niveau": _get_number()})
-	_go_to_start()
-
-
-func _go_to_start() -> void:
+## A new game, from the start.
+func _begin() -> void:
+	_time_s = 0.0
+	_is_running = false
+	_is_finished = false
+	$EcranJeu.show_time(0.0)
+	_show_result(false)
 	_back_place = _start
 	_back_heading = level.start.heading if level else 0.0
 	_go_back()
+	Journal.note("debut", {"niveau": _get_number()})
+
+
+func _run_clock(delta: float) -> void:
+	if _is_running:
+		_time_s += delta
+		$EcranJeu.show_time(_time_s)
+	elif _ball.since_finger_s == 0.0:
+		_is_running = true
+
+
+func _end() -> void:
+	_is_finished = true
+	_ball.ignore_finger()
+	Journal.note("reussite", {"niveau": _get_number(), "duree": snappedf(_time_s, 0.01)})
+	_finish.celebrate()
+	_show_result(true)
+
+
+func _show_result(is_shown: bool) -> void:
+	$EcranJeu.visible = not is_shown
+	$Panneau.visible = not is_shown
+	if is_shown:
+		$Resultat.show_result(_time_s)
+	else:
+		$Resultat.close()
 
 
 func _go_back() -> void:
@@ -76,7 +122,12 @@ func _open_level() -> void:
 	level.name = "Terrain"
 	add_child(level)
 	_start = level.start.place
-	_go_to_start()
+	_finish = FINISH.instantiate()
+	_finish.passage_m = 2.0 * level.finish.half_m
+	_finish.court_m = level.finish.court_m
+	_finish.position = level.finish.place + Vector3.DOWN * Level.BALL_RADIUS_M
+	_finish.rotation.y = level.finish.heading
+	add_child(_finish)
 
 
 func _join_panel() -> void:

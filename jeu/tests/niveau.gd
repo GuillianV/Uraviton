@@ -27,12 +27,14 @@ func _ready() -> void:
 	add_child(_game)
 	_ball = _game.get_node("Bille")
 	_game.level.get_node("Blocs").free()  # only the floor is measured
+	_game.set_physics_process(false)  # the finish would hold the ball
 	for road: LevelRoad in _game.level.roads:
 		for speed in SPEEDS_MPS:
 			for side in SIDES:
 				await _follow(road, speed, side)
 	for speed in SPEEDS_MPS:
 		await _graze(speed)
+	_game.set_physics_process(true)
 	await _fall()
 	for failure in _failures:
 		printerr("ECHEC ", failure)

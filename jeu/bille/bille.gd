@@ -53,6 +53,13 @@ func push(travel: Vector2) -> void:
 		_waiting_travel += travel
 
 
+## The game is over: the finger does nothing more, until go_to.
+func ignore_finger() -> void:
+	_deaf_s = INF
+	_waiting_travel = Vector2.ZERO
+	_coming_push = Vector3.ZERO
+
+
 func go_to(place: Vector3) -> void:
 	global_transform = Transform3D(Basis.IDENTITY, place)
 	linear_velocity = Vector3.ZERO
