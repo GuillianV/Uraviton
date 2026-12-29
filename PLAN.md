@@ -22,6 +22,13 @@
    - Terrain nu rendu (M048, `docs/artiste/ile/`), comparé à ses mots en 13 endroits : une île, chemin incrusté, collines, cinq entailles, lac. **Validé par l'utilisateur, 16:41 UTC** : « la topologie de l'île est pas mal, j'aime bien », avec « un chouïa d'aspérité » en plus, car « un tout petit peu trop linéaire ». Faible : de face, un ravin brun ressemble à une marche ; à corriger en habillant.
    - Ordre : habillage et aspérités (M051), en même temps le testeur cherche les fausses chutes (M050) ; branchement ; une partie entière sur les deux voies, robot rapide et ses vols ; publication sans autre accord, il jugera en jouant. Pas de juge : le tracé n'a pas changé, je regarde moi-même les trous. **On ne publie pas l'île refusée.**
 
+## Une île plus fournie (avis de l'utilisateur sur l'île habillée, 29/12, 17:07 UTC)
+« Ouai ca fait grave vide, on pourrait pas bake le niveau sur blender directement une fois fini ? » La forme lui plaît, le décor manque. **La v7 sort quand même telle quelle** ; ceci part avec la v8 si c'est prêt, sinon juste après, sans retarder le menu.
+- **Ce qu'on voit du chemin, à hauteur de caméra**, pas d'en haut : petites forêts, buissons, hautes herbes, fleurs, rochers, ruines. Toujours vrais : trous et virages lisibles, bille jamais cachée, couloir du grand vol libre.
+- **Essai de cuisson, un seul passage** : lumière et ombres des objets fixes calculées dans Blender (Cycles), la bille seule garde son ombre en direct. Avant et après : image, triangles, appels de dessin, Mo. Pas de gain, ou plus laid : on ne le fait pas. Se refait par une commande si le tracé bouge.
+- **Budget** : 110 000 triangles était supposé. La v7 dira si son téléphone tient ; mais à 59 images par seconde, l'écran est au maximum : cela prouve que ça passe, pas combien il reste. *Proposé* : monter par paliers, une version à la fois, en lisant les lignes `images`.
+- Ordre de l'artiste : retouche v7, feuilles et boules, essai de cuisson, île d'accueil, île fournie.
+
 ## Version 8 : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
 Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avant ; la v8 se publie dès qu'elle est prête, sans attendre son avis sur la v7** (17:01 UTC : « Même si je confirme pas la v7 envoie la v8 »). L'île d'accueil reprend le style de l'île de la v7. Un avis sur la v7 entre-temps : pris dans la v8 si c'est court, sinon dans la suivante. Rien du menu n'est branché dans `principal.tscn` avant la v7 publiée.
 - **Un seul niveau**, un seul îlot, l'île à deux étapes : premier jour ; après une première arrivée (atelier construit, arbre qui a pris).
