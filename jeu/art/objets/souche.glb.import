@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dhpmpnmalsijp"
-path="res://.godot/imported/virage.glb-157016809ba2f8e9804967e1d1606ae6.scn"
+uid="uid://dd5ictio8n6fp"
+path="res://.godot/imported/souche.glb-7205bc7743a29f6005bb2e3d53b20e0f.scn"
 
 [deps]
 
-source_file="res://art/objets/virage.glb"
-dest_files=["res://.godot/imported/virage.glb-157016809ba2f8e9804967e1d1606ae6.scn"]
+source_file="res://art/objets/souche.glb"
+dest_files=["res://.godot/imported/souche.glb-7205bc7743a29f6005bb2e3d53b20e0f.scn"]
 
 [params]
 

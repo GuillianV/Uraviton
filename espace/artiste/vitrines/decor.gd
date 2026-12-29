@@ -1,4 +1,4 @@
-# The ground, the sky and the eight things together, on the level of the example, seen by the real camera behind the real ball.
+# The ground, the sky and the things together, on the level of the example, seen by the real camera behind the real ball.
 # One second for each place: start, fork, bend, second bend, jump, end. To look at, not to play.
 extends Node3D
 
@@ -27,11 +27,11 @@ func _ready() -> void:
 	_put("rocher", Vector3(8.9, -0.7, -25.7), 200, 0.8)
 	# The fork: the shortcut goes to the right
 	_add_islet(Vector3(5.6, -0.4, -19.6), 1.6)
-	_put("fleche", Vector3(5.6, -0.4, -19.6), 0)
+	_put("souche", Vector3(5.6, -0.4, -19.6), 0, 0.8)
 	# The first bend, to the right
 	_add_islet(Vector3(-3.4, -0.5, -45.0), 8.0)
 	for degrees: float in [38.0, 56.0, 74.0]:
-		_put_facing("virage", Vector3(9, 0, -31), 13.6, degrees, -0.5)
+		_put_facing("cloture", Vector3(9, 0, -31), 13.6, degrees, -0.5)
 	_put("sapin", Vector3(-7.8, -0.5, -45.5), 60)
 	_put("chene", Vector3(-3.6, -0.5, -48.6), 10)
 	_put("sapin", Vector3(1.4, -0.5, -50.4), 200, 0.85)
@@ -39,16 +39,16 @@ func _ready() -> void:
 	# The second bend
 	_add_islet(Vector3(52.0, 1.9, -44.0), 6.4)
 	for degrees: float in [106.0, 131.0, 156.0]:
-		_put_facing("barriere", Vector3(42, 0, -34), 10.0, degrees, 2.0)
+		_put_facing("cloture", Vector3(42, 0, -34), 10.0, degrees, 2.0)
 	_put("rocher", Vector3(55.4, 1.9, -46.0), 30, 1.2)
 	_put("buisson", Vector3(51.4, 1.9, -48.0), 0)
 	# The jump, then the end
 	for side: float in [-1.0, 1.0]:
-		_add_islet(Vector3(48 + side * 4.7, 2.3, 35.4), 1.2)
-		_put("fanion", Vector3(48 + side * 4.7, 2.3, 35.4), 180.0 if side < 0.0 else 0.0)
+		_add_islet(Vector3(48 + side * 6.0, 2.3, 35.4), 2.4)
+		_put("cloture_cassee", Vector3(48 + side * 6.0, 2.3, 35.4), 0.0 if side > 0.0 else 180.0)
 	_add_islet(Vector3(48, 1.0, 67.6), 5.4)
 	for x: float in [44.8, 48.6, 52.4]:
-		_put("barriere", Vector3(x - 0.6, 1.0, 64.6 if x == 48.6 else 65.4), 180.0)
+		_put("cloture", Vector3(x - 0.6, 1.0, 64.6 if x == 48.6 else 65.4), 180.0)
 	_put("chene", Vector3(51.0, 1.0, 69.4), 90, 0.9)
 	_put("sapin", Vector3(45.4, 1.0, 69.0), 0, 0.9)
 

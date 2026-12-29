@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cngx8bkuw3e0y"
-path="res://.godot/imported/fleche.glb-97b19a0fdeaaec5cf6f36932344dc243.scn"
+uid="uid://dphvy444e4j5c"
+path="res://.godot/imported/touffe.glb-2b8dcdb22952174429cae2fbc507fd18.scn"
 
 [deps]
 
-source_file="res://art/objets/fleche.glb"
-dest_files=["res://.godot/imported/fleche.glb-97b19a0fdeaaec5cf6f36932344dc243.scn"]
+source_file="res://art/objets/touffe.glb"
+dest_files=["res://.godot/imported/touffe.glb-2b8dcdb22952174429cae2fbc507fd18.scn"]
 
 [params]
 

@@ -31,35 +31,40 @@ En gris, herbe, terre battue et dalles se ressemblent : un danger se montre par 
 ## Lumière
 Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensemble. Quand on roule vers le soleil, les objets sont vus du côté de l'ombre : `objets.tres` y ajoute un peu de couleur chaude, sinon le jaune tourne à l'olive. Pas plus : au soleil il deviendrait citron.
 
-## Les huit objets
-`jeu/art/objets/*.glb`, faits par `docs/artiste/modeles/objets.py`, avec les fonctions d'arbres de l'utilisateur. Un seul matériau, une image de 4 Ko. **5 592 triangles et 201 Ko en tout.**
+## Les dix objets
+`jeu/art/objets/*.glb`, faits par `docs/artiste/modeles/objets.py`, avec les fonctions d'arbres de l'utilisateur. Un seul matériau, une image de 4 Ko. **6 314 triangles et 219 Ko en tout.**
 
 | Objet | Triangles | Ko | Large x haut (m) | Usage |
 |---|---|---|---|---|
-| `sapin` | 648 | 20 | 4,0 x 5,1 | décor ; seul à finir en doré |
-| `chene` | 1 916 | 64 | 4,8 x 4,7 | décor ; le plus lourd, peu à la fois |
-| `buisson` | 540 | 13 | 3,1 x 1,9 | décor bas |
-| `rocher` | 640 | 21 | 3,1 x 2,3 | décor bas |
-| `fanion` | 324 | 13 | 2,3 x 4,5 | **refusé, ne plus poser** |
-| `fleche` | 496 | 21 | 3,4 x 3,9 | **coupé, ne plus poser** |
-| `virage` | 560 | 25 | 3,6 x 3,0 | **coupé, ne plus poser** |
-| `barriere` | 468 | 20 | 3,6 x 1,9 | **refusé, ne plus poser** |
+| `sapin` | 648 | 19 | 4,0 x 5,1 | décor ; seul à finir en doré |
+| `chene` | 1 916 | 62 | 4,8 x 4,4 | décor ; le plus lourd, peu à la fois |
+| `buisson` | 540 | 13 | 3,1 x 1,3 | décor bas |
+| `rocher` | 640 | 21 | 3,1 x 1,7 | décor bas |
+| `cloture` | 416 | 16 | 3,2 x 1,6 | **le chemin tourne ici** ; se répète tous les 3,2 m |
+| `cloture_cassee` | 452 | 18 | 3,7 x 1,7 | **un trou ici** ; bout cassé du côté x+ |
+| `fleurs` | 896 | 38 | 2,1 x 1,3 | **on va par là** ; blanches et violettes, visibles à 20 m |
+| `souche` | 356 | 13 | 2,4 x 1,1 | décor bas |
+| `touffe` | 210 | 7 | 1,3 x 1,0 | pas posée : prête pour l'île |
+| `pierres` | 240 | 11 | 2,2 x 0,5 | pas posées : prêtes pour l'île |
 
 ## Placer le décor
-- On guide avec des rochers, des souches, des clôtures de rondins et des fleurs (mission M025), pas avec des panneaux.
+- **Trois signes, toujours les mêmes** : une clôture entière là où le chemin tourne, une clôture en travers et cassée au bord d'un trou, des fleurs du côté où il faut aller. Pas de panneau.
+- Bois des clôtures : `wood_dark`, patiné. Le bois des troncs devient corail au soleil, trop près de la bille ; le miel devient orange de chantier.
 - **Le drapeau jaune à étoile bleue n'est qu'à l'arrivée** : c'est le but, on le voit de loin.
 - Aucun objet n'arrête la bille : il se pose au-delà du bord ou derrière un mur, jamais sur le chemin.
 - Rien ne flotte : tout est posé sur un îlot (`ilot.tres`, un cône de terre), un peu plus bas que le chemin.
+- Après un trou, aucun îlot : le vide sombre doit se voir de chaque côté.
 - Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
-Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe.
+Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
-Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Signes essayés sur le tutoriel : `decor_tutoriel.md`.
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le décor du tutoriel : `decor_tutoriel.md`.
 
 ## Regarder
 ```
 python espace/artiste/regarder.py /tmp/style                 # la vitrine : couleur, gris et voile, en quatre tailles
 python espace/artiste/mesurer.py /tmp/style/390x844.png      # les clartés du tableau
-blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les huit objets
+blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les dix objets
+python espace/artiste/decor.py                              # le décor du tutoriel : rien sur le chemin, rien devant la bille, rien qui flotte
 ```

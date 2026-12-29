@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cen86r3jo8gm6"
-path="res://.godot/imported/barriere.glb-b784bede9e6ca32ea5858dc87f67c40d.scn"
+uid="uid://o1d1gtlvgbpv"
+path="res://.godot/imported/cloture.glb-d9c4264e6a52a661b8565e50adc55f78.scn"
 
 [deps]
 
-source_file="res://art/objets/barriere.glb"
-dest_files=["res://.godot/imported/barriere.glb-b784bede9e6ca32ea5858dc87f67c40d.scn"]
+source_file="res://art/objets/cloture.glb"
+dest_files=["res://.godot/imported/cloture.glb-d9c4264e6a52a661b8565e50adc55f78.scn"]
 
 [params]
 

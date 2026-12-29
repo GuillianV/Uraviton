@@ -1,16 +1,21 @@
-# Le décor du tutoriel : ce que l'essai a montré
-**Dépassé** : barrières et fanions sont refusés par l'utilisateur, flèches et chevrons sont coupés. Restent utiles : les places et ce qui s'y voit.
+# Le décor du tutoriel
+`jeu/art/decor_tutoriel.tscn`, chargé par le niveau. Deux listes en haut de `decor_tutoriel.gd` : les îlots (`ISLETS`) et les objets (`THINGS`), dans les coordonnées du niveau. Seulement des images, aucun contact.
 
-Essai du 29/12/2026 en 390x844, sur le brouillon du parcours (`docs/niveaux/tutoriel.md`), bille arrêtée. Rien n'est posé dans le niveau. Coordonnées (x, z) du plan, à revoir quand le sol ne bouge plus.
-
-| Passage | Signes essayés | Vu |
+| Passage | Ce qui est posé | Vu en 390x665, caméra du jeu, bille arrêtée |
 |---|---|---|
-| Poche (4) | 3 `virage` taille 1,2 vers la gauche, derrière le mur du fond : x 25, 21, 17, z -109 | se lisent dès le belvédère, par-dessus le mur |
-| Après la porte (6) | 3 `barriere` au-delà du bord : x 11, 7, 3, z -44 ; une `fleche` derrière | les rayures se voient ; la flèche, à l'ombre, est bronze : lisible, pas éclatante |
-| Le choix (8) | une `fleche` taille 1,15 vers la gauche : (-9,8, -128,6) | plus claire que le tremplin jaune. À la taille 1,4, le bord de l'écran la coupait |
-| Arrivée | 2 `fanion` taille 3 (13,5 m) : x -17,5 et 7,5, z -236 | visibles dès le départ, au choix et au sommet |
+| Poche | trois clôtures derrière le mur du fond, deux touffes de fleurs à gauche ; un sapin, un chêne et un buisson derrière, à droite | lu dès l'approche ; la gauche reste ouverte |
+| Sortie de la porte | un rocher, deux clôtures, des fleurs, au-delà du bord ouvert | le côté droit de l'écran, où l'on va, reste libre |
+| Petit trou | une clôture cassée de chaque côté, au bord | se lit de 22 à 14 m avant le bord, puis sort de l'écran |
+| Choix | trois touffes de fleurs le long de la voie sûre ; derrière son premier virage, une souche, deux clôtures et des fleurs à gauche | la clôture mène l'oeil à gauche ; rien près du sable jaune |
+| Grand trou | une clôture cassée de chaque côté, au bord | se lit du sommet jusqu'à 13 m avant le bord |
 
-**À régler en posant le décor**
-- Du départ, on voit déjà la flèche d'après la porte, et elle montre la gauche. L'ôter, ou la cacher de ce côté.
-- Au choix, les fanions de l'arrivée encadrent la montée derrière le tremplin : ils attirent aussi vers le jaune. Seul un débutant dira si la flèche suffit.
-- Les bords ouverts du brouillon n'ont pas encore leur bord de quartz blanc.
+Du départ, on voit la clôture d'après la porte, petite, à droite : le chemin tourne à droite, elle ne trompe pas.
+Laissés vides, comme demandé dans `docs/niveaux/tutoriel.md` : les trois réceptions de saut. Du sommet, le mât est dégagé ; les clôtures du grand trou l'encadrent.
+
+## Mesuré
+`python espace/artiste/decor.py` : 32 objets affichés (9 îlots, 23 modèles), 16 172 triangles, 0 contact. Au plus près, 0,09 m entre un îlot et le dehors d'un mur. Rien entre la caméra et la bille, ni devant les 16 m qui suivent, tous les 2 m, caméra droite ou tournée de 25 degrés. Rien ne dépasse de son îlot. Avec `temoin`, un buisson posé exprès sur le chemin est bien trouvé.
+
+## Faible
+- **Dans les 13 derniers mètres d'une rampe, rien ne dit « trou »** : le chemin remplit l'écran, et le bord cache le vide. Aucun objet posé à côté ne peut le corriger. Il faudrait changer le sol, par exemple la bande du bord.
+- En gris, la clôture d'après la porte est proche de la terre de son îlot : c'est le bord blanc et le vide qui préviennent.
+- Pas vérifié : un vrai téléphone, et ce que comprend un nouveau joueur.

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bbbo7kuxkvny3"
-path="res://.godot/imported/fanion.glb-6b9c6615fcf66afa5d91496ca2755e76.scn"
+uid="uid://bkxjd6mygqwoc"
+path="res://.godot/imported/pierres.glb-718993bef3634b62636e88edad32bbe8.scn"
 
 [deps]
 
-source_file="res://art/objets/fanion.glb"
-dest_files=["res://.godot/imported/fanion.glb-6b9c6615fcf66afa5d91496ca2755e76.scn"]
+source_file="res://art/objets/pierres.glb"
+dest_files=["res://.godot/imported/pierres.glb-718993bef3634b62636e88edad32bbe8.scn"]
 
 [params]
 

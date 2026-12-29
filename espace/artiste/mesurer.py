@@ -10,7 +10,7 @@ STEP = 398  # one picture and its margin
 BOXES = {  # places on the showcase "decor", and the share to read: 50 is the middle, 95 finds a thin light edge
     "herbe": ((420, 585, 770, 825), 50), "bois": ((1255, 585, 1565, 825), 50), "granit": ((1640, 670, 1930, 825), 50),
     "quartz": ((5, 345, 73, 480), 95), "terre": ((20, 528, 155, 572), 50), "îlot": ((810, 256, 895, 280), 50),
-    "flèche": ((732, 225, 770, 240), 50), "vide près": ((50, 650, 340, 830), 50), "vide loin": ((1215, 130, 1560, 155), 50),
+    "vide près": ((50, 650, 340, 830), 50), "vide loin": ((1215, 130, 1560, 155), 50),
 }
 
 
