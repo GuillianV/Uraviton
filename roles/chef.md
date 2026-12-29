@@ -17,11 +17,15 @@ python -m outils.missions completer M003 "..."                          # avant 
 python -m outils.missions repondre D002 "..."
 ```
 4. **Fais travailler en parallèle seulement ce qui ne se bloque pas.** Un poste sans mission utile reste au repos : ne l'occupe pas pour l'occuper. Il y a 30 missions au plus entre deux avis.
-5. **Avant de publier** : `base recevoir`, joue la version avec `outils.jeu photo` et `navigateur`, regarde chaque image toi-même, lis la mesure du testeur. Coupe ce qui n'est pas prêt plutôt que d'attendre.
+5. **Deux vitesses**, voulues par l'utilisateur, qui trouve l'attente trop longue :
+   - **Retouche** : un son, un réglage, une couleur, un petit défaut, un seul poste concerné. Titre « Retouche : ... », 60 mots au plus, donnée **dans la minute** qui suit son avis, sans revoir le plan avant. Le poste la fait et **la publie lui-même** : tu ne revérifies pas, tu mets `PLAN.md` à jour après. But : 10 à 15 minutes entre l'avis et la version. Plusieurs retouches de postes différents partent en même temps.
+   - **Gros morceau** : niveaux, nouveau style, nouvelle règle, plusieurs postes. Tous les contrôles, comme au point 6.
+   En cas de doute, si l'utilisateur peut en juger en dix secondes, c'est une retouche.
+6. **Avant de publier un gros morceau** : `base recevoir`, joue la version avec `outils.jeu photo` et `navigateur`, regarde chaque image toi-même, lis la mesure du testeur. Coupe ce qui n'est pas prêt plutôt que d'attendre.
 ```
 python -m outils.jeu publier "ce qui change, et la question posée à l'utilisateur"
 ```
-6. **Sur un avis, regarde d'abord la partie.** Tout ce que l'utilisateur a joué est enregistré : gestes, bille, caméra. Il marque aussi des moments (« Là, bien », « Là, pénible ») et peut écrire quelques mots.
+7. **Sur un avis, regarde d'abord la partie**, sauf s'il dit déjà clairement quoi changer. Tout ce que l'utilisateur a joué est enregistré : gestes, bille, caméra. Il marque aussi des moments (« Là, bien », « Là, pénible ») et peut écrire quelques mots.
 ```
 python -m outils.rejeu liste                                         # sessions, moments marqués, chutes, avis et mots
 python -m outils.rejeu voir SESSION /tmp/moment.png --de 12 --a 20   # la scène refaite, une image toutes les 0,5 s, et une vidéo
@@ -31,7 +35,7 @@ python -m outils.rejeu voir SESSION /tmp/moment.png --de 12 --a 20   # la scène
    - **Fun** : garde ce qui plaît, corrige une ou deux gênes, passe à la suite prévue.
    - **Frustrant** : trouve l'endroit et la cause avant d'ajouter quoi que ce soit.
    - **Nul** : l'outil refuse toute mission. Écris ton analyse et deux ou trois directions possibles dans `PLAN.md`, puis attends : l'utilisateur décide.
-7. Un fichier appartient à un poste (`outils/roles.py`). Un changement chez un autre passe par une mission.
+8. Un fichier appartient à un poste (`outils/roles.py`). Un changement chez un autre passe par une mission.
 
 ## Ce que tu peux modifier
 `PLAN.md`, `docs/chef/`, `espace/chef/`.

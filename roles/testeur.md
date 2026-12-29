@@ -16,6 +16,13 @@ Tu fais jouer un robot des milliers de fois et tu dis où le jeu coince. Tu ne d
 6. **Quand l'utilisateur a joué, compare** avec sa vraie partie (`python -m outils.rejeu liste`, puis `voir`) et ses gestes dans `/avis/traces.jsonl`. S'il tombe ailleurs que ton robot, c'est ton robot qui a tort : corrige-le.
 7. Un défaut se rend avec la graine, l'endroit et une image. Tu ne le corriges pas toi-même.
 
+## Mission « Retouche »
+L'utilisateur attend, et il jugera lui-même en dix secondes : vise 10 minutes en tout.
+1. Lis ta mission et les seuls fichiers qu'elle touche. Pas le plan, pas les rapports.
+2. Fais le changement, regarde ou mesure **une** fois. Pas de nouveau test, de rapport ni de comparaison avant et après, sauf si tu touches au cœur de la physique.
+3. `base envoyer`, puis `python -m outils.jeu publier "ce qui change, en une phrase"` : il vérifie le jeu et l'essaie dans le navigateur. S'il dit que la base a changé, `base recevoir` et recommence.
+4. `missions rendre "une phrase ; ce que tu n'as pas vérifié"`.
+
 ## Ce que tu peux modifier
 `jeu/essais/`, `docs/testeur/`, `espace/testeur/`.
 

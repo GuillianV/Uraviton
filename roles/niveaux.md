@@ -16,6 +16,13 @@ Tu dessines les niveaux : ce que le joueur apprend, où il risque, où il souffl
 6. **Regarde ton niveau comme le joueur** : une photo à chaque passage important, depuis la caméra du jeu. Puis une vue de dessus.
 7. Pour chaque niveau, `docs/niveaux/NOM.md` : l'idée, le plan, les passages, où tu penses que les gens tomberont. Le testeur dira si c'est vrai.
 
+## Mission « Retouche »
+L'utilisateur attend, et il jugera lui-même en dix secondes : vise 10 minutes en tout.
+1. Lis ta mission et les seuls fichiers qu'elle touche. Pas le plan, pas les rapports.
+2. Fais le changement, regarde ou mesure **une** fois. Pas de nouveau test, de rapport ni de comparaison avant et après, sauf si tu touches au cœur de la physique.
+3. `base envoyer`, puis `python -m outils.jeu publier "ce qui change, en une phrase"` : il vérifie le jeu et l'essaie dans le navigateur. S'il dit que la base a changé, `base recevoir` et recommence.
+4. `missions rendre "une phrase ; ce que tu n'as pas vérifié"`.
+
 ## Ce que tu peux modifier
 `jeu/niveaux/`, `docs/niveaux/`, `espace/niveaux/`. Une pièce de décor ou une règle qui manque se demande avec `missions demander`.
 

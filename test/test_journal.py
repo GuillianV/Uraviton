@@ -2,7 +2,7 @@
 import unittest
 
 from outils import config
-from outils.journal import build_log, build_next_id, find_current_mission, find_give_block, find_waiting_missions, is_news_for
+from outils.journal import build_log, build_next_id, find_current_mission, find_give_block, find_waiting_missions, is_news_for, may_publish
 
 GIVEN = {"kind": "donnee", "id": "M001", "post": "testeur", "title": "robot", "text": "jouer", "at_s": 10}
 TAKEN = {"kind": "prise", "id": "M001", "account": "compte-1", "at_s": 20}
@@ -42,6 +42,11 @@ class JournalTest(unittest.TestCase):
         self.assertEqual([is_news_for(e, post="chef", log=log) for e in (GIVEN, TAKEN, question, answer, ENDED, OPINION)], [False, False, True, False, True, True])
         self.assertEqual([is_news_for(answer, post=post, log=log) for post in ("testeur", "artiste")], [True, False])
         self.assertEqual((build_next_id(log, prefix="M"), build_next_id(log, prefix="D")), ("M002", "D002"))
+
+    def test_a_small_mission_is_published_by_its_own_post(self) -> None:
+        quick = GIVEN | {"title": "Retouche : un bonk"}
+        self.assertEqual([may_publish(build_log(entries), post="testeur") for entries in ([], [GIVEN, TAKEN], [quick], [quick, TAKEN], [quick, TAKEN, ENDED])], [False, False, False, True, False])
+        self.assertEqual([may_publish(build_log([quick, TAKEN]), post=post) for post in ("chef", "artiste")], [True, False])
 
     def test_unknown_line_stops(self) -> None:
         with self.assertRaises(ValueError):

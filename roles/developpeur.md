@@ -19,6 +19,13 @@ Tu fais la bille, la caméra, les règles du jeu, le chrono, et le chargement de
 9. **Réglages choisis par le joueur** : `Journal.send_settings({"push_mps_per_pixel": 0.05})` ouvre son avis dans la page, et les deux partent ensemble. Des noms de `conduite.tres` et des nombres, 40 au plus.
 10. Une scène de test dans `jeu/tests/` pour chaque règle du jeu. Seulement ce qui est demandé, rien « au cas où ».
 
+## Mission « Retouche »
+L'utilisateur attend, et il jugera lui-même en dix secondes : vise 10 minutes en tout.
+1. Lis ta mission et les seuls fichiers qu'elle touche. Pas le plan, pas les rapports.
+2. Fais le changement, regarde ou mesure **une** fois. Pas de nouveau test, de rapport ni de comparaison avant et après, sauf si tu touches au cœur de la physique.
+3. `base envoyer`, puis `python -m outils.jeu publier "ce qui change, en une phrase"` : il vérifie le jeu et l'essaie dans le navigateur. S'il dit que la base a changé, `base recevoir` et recommence.
+4. `missions rendre "une phrase ; ce que tu n'as pas vérifié"`.
+
 ## Ce que tu peux modifier
 `jeu/` (sauf `jeu/journal/`), `docs/developpeur/`, `espace/developpeur/`. `jeu/niveaux/`, `jeu/art/`, `jeu/sons/`, `jeu/interface/` et `jeu/essais/` ont chacun leur poste : n'y touche que pour réparer une panne, et dis-le.
 

@@ -1,6 +1,7 @@
 # Runs, looks at and publishes the Godot game. Side effects: processes (godot, chromium), disk, network on this machine only.
 # Command line: python -m outils.jeu verifier | photo SORTIE.png [--scene res://...] [--instants 1,3,6] [--taille 390x844] [-- arguments du jeu] | navigateur SORTIE.png | publier "note"
 import argparse
+import fcntl
 import functools
 import gzip
 import http.server
@@ -14,7 +15,6 @@ import threading
 from pathlib import Path
 
 from outils import config
-from outils.roles import LEAD_POST
 
 GAME_DIR = Path("jeu")
 CHECK_FRAME_COUNT = 180
@@ -128,10 +128,13 @@ def build_checked_web(folder: Path, *, picture: Path) -> None:
 
 def publish(note: str) -> None:
     from outils.base import find_unshared_work
+    from outils.journal import build_log, may_publish
     from outils.missions import load_entries, save_entries
 
-    if config.get_post() != LEAD_POST:
-        raise SystemExit("seul le chef publie")
+    if not may_publish(build_log(load_entries()), post=config.get_post()):
+        raise SystemExit("seul le chef publie, ou le poste qui a une mission « Retouche »")
+    lock = open(config.RELEASES_DIR / ".verrou", "w")  # two posts never publish at once; released when this program ends
+    fcntl.flock(lock, fcntl.LOCK_EX)
     if find_unshared_work() or subprocess.run(["git", "diff", "--quiet", "HEAD", "origin/main"], check=False).returncode:
         raise SystemExit("publie seulement la base commune : « python -m outils.base recevoir » d'abord")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()  # to show a play of this version again

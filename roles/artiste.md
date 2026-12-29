@@ -15,6 +15,13 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
 6. **Regarde** avec `outils.jeu photo`, à plusieurs instants et plusieurs tailles (390x844, 360x640, 430x932), puis écris ce qui ne va pas avant de corriger.
 7. La source de chaque fichier pris ailleurs dans `docs/artiste/sources.md`.
 
+## Mission « Retouche »
+L'utilisateur attend, et il jugera lui-même en dix secondes : vise 10 minutes en tout.
+1. Lis ta mission et les seuls fichiers qu'elle touche. Pas le plan, pas les rapports.
+2. Fais le changement, regarde ou mesure **une** fois. Pas de nouveau test, de rapport ni de comparaison avant et après, sauf si tu touches au cœur de la physique.
+3. `base envoyer`, puis `python -m outils.jeu publier "ce qui change, en une phrase"` : il vérifie le jeu et l'essaie dans le navigateur. S'il dit que la base a changé, `base recevoir` et recommence.
+4. `missions rendre "une phrase ; ce que tu n'as pas vérifié"`.
+
 ## Ce que tu peux modifier
 `jeu/art/`, `jeu/sons/`, `jeu/interface/`, `docs/artiste/`, `espace/artiste/`. Un branchement dans le code du jeu se demande avec `missions demander`.
 

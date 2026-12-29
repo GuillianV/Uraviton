@@ -5,6 +5,7 @@ from outils import config
 from outils.roles import LEAD_POST
 
 VERDICTS = ("fait", "impossible")
+QUICK_PREFIX = "Retouche"  # title of a small mission: one post does it and publishes it alone
 STOP_OPINION = "nul"  # the user decides what comes next
 
 
@@ -101,6 +102,11 @@ def build_log(entries: list[dict[str, object]]) -> Journal:
 
 def find_current_mission(log: Journal, *, post: str) -> Mission | None:
     return next((m for m in log.missions.values() if m.post == post and m.taken_at_s and not m.ended_at_s), None)
+
+
+def may_publish(log: Journal, *, post: str) -> bool:
+    mission = find_current_mission(log, post=post)
+    return post == LEAD_POST or (mission is not None and mission.title.startswith(QUICK_PREFIX))
 
 
 def find_waiting_missions(log: Journal, *, post: str) -> list[Mission]:
