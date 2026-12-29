@@ -67,3 +67,17 @@ func _draw_plate(place: Rect2, colour: Color, radius: float, border := Color.TRA
 		plate.border_color = border
 		plate.set_border_width_all(2)
 	draw_style_box(plate, place)
+
+
+## One line of text. at: its left end, middle or right end, at half its height.
+func _write(text: String, at: Vector2, text_size: int, ink := NIGHT, alignment := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	if alignment == HORIZONTAL_ALIGNMENT_CENTER:
+		at.x -= _measure(text, text_size) / 2.0
+	elif alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		at.x -= _measure(text, text_size)
+	at.y += (FONT.get_ascent(text_size) - FONT.get_descent(text_size)) / 2.0
+	draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, ink)
+
+
+func _measure(text: String, text_size: int) -> float:
+	return FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x

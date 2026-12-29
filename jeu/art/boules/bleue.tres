@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://art/matieres/bille.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/body = Color(0.184, 0.498, 0.878, 1)
+shader_parameter/body_dark = Color(0.078, 0.227, 0.502, 1)
+shader_parameter/ribbon = Color(0.969, 0.929, 0.839, 1)

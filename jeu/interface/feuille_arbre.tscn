@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://interface/feuille.tscn" id="feuille"]
+[ext_resource type="Script" path="res://interface/feuille_arbre.gd" id="script"]
+
+[node name="FeuilleArbre" instance=ExtResource("feuille")]
+script = ExtResource("script")
+
+[node name="Principal" parent="Papier"]
+visible = false

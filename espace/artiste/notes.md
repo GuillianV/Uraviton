@@ -48,3 +48,6 @@
 - La planche ne se voit qu'à 18 m : 30 m avant, on est dans le virage.
 - 29/12/2026, M055 : bord de la mer lu dans une image des distances (`rivage.res`, écrite par `ile_terrain.gd`) ; des anneaux de triangles se croisent dans les criques. Sans écran, Godot enregistre les couleurs d'une matière à `null` : écrire le `.tres` en texte.
 - M055, ancien décor retiré : `decor_tutoriel`, `decor.py`, `decor_tutoriel.md`, `souche.glb` (dans git avant cette date). `ilot.tres` ne sert plus qu'à la vitrine `decor`. `touffe` et `pierres` gardées pour l'île fournie, encore posées nulle part.
+- 29/12/2026, M056 : feuilles et boules du menu. Tout est dans `docs/artiste/menu.md`. Vitrines `menu` et `boules` ; `menu` avec `doigt` dans une copie du jeu (`cp -r jeu` puis `vitrines`), `godot --headless`.
+- La vitrine `interface` bascule le son enregistré à chaque passage (`user://son.cfg`, commun à toutes les copies) : une icône de son différente entre deux photos vient de là.
+- Boules dans un SubViewport : laisser la caméra à 1 m et mettre les boules à l'échelle ; changer `Camera3D.size` en même temps que la vue donnait des boules énormes et coupées. Il faut presque deux fois le soleil du jeu pour retrouver le même rouge.

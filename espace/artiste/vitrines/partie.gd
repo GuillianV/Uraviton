@@ -56,6 +56,5 @@ func _physics_process(delta: float) -> void:
 			$Arrivee.celebrate()
 			$Resultat.show_result(_time_s)
 			$Principal/EcranJeu.hide()
-			$Principal/Panneau.hide()
 	elif Engine.get_physics_frames() % 60 == 0:
 		print("after ", _time_s, " s: z ", ball.global_position.z, " y ", ball.global_position.y)

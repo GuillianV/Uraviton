@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/accueil_boutons.gd" id="accueil"]
+[ext_resource type="Script" path="res://interface/noms_lieux.gd" id="noms"]
+[ext_resource type="Script" path="res://interface/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://interface/bouton.gd" id="bouton"]
+
+[node name="AccueilBoutons" type="CanvasLayer"]
+layer = 2
+script = ExtResource("accueil")
+
+[node name="Noms" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("noms")
+
+[node name="Passer" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("zone")
+
+[node name="Jouer" type="Control" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -90.0
+offset_right = -24.0
+offset_bottom = -22.0
+script = ExtResource("bouton")
+text = "Jouer"
+text_size = 29
+is_dark = true
+
+[node name="Roue" type="Control" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 64.0
+offset_bottom = 64.0
+script = ExtResource("bouton")
+drawing = 5
+
+[node name="Son" type="Control" parent="."]
+offset_left = 72.0
+offset_top = 12.0
+offset_right = 232.0
+offset_bottom = 64.0
+script = ExtResource("bouton")
+drawing = 2

@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://interface/feuille.tscn" id="feuille"]
+[ext_resource type="Script" path="res://interface/feuille_niveau.gd" id="script"]
+[ext_resource type="Script" path="res://interface/temps.gd" id="temps"]
+
+[node name="FeuilleNiveau" instance=ExtResource("feuille")]
+script = ExtResource("script")
+
+[node name="Principal" parent="Papier"]
+text = "Jouer"
+
+[node name="Record" type="Control" parent="Papier"]
+offset_left = 20.0
+offset_top = 69.0
+offset_right = 220.0
+offset_bottom = 115.0
+mouse_filter = 2
+script = ExtResource("temps")
+text_size = 46
+ink = Color(0.0509804, 0.121569, 0.219608, 1)
+alignment = 0
+
+[node name="Temps1" type="Control" parent="Papier"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 159.0
+offset_right = -20.0
+offset_bottom = 201.0
+mouse_filter = 2
+script = ExtResource("temps")
+text_size = 18
+ink = Color(0.0509804, 0.121569, 0.219608, 1)
+alignment = 2
+
+[node name="Temps2" type="Control" parent="Papier"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 201.0
+offset_right = -20.0
+offset_bottom = 243.0
+mouse_filter = 2
+script = ExtResource("temps")
+text_size = 18
+ink = Color(0.0509804, 0.121569, 0.219608, 1)
+alignment = 2
+
+[node name="Temps3" type="Control" parent="Papier"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 243.0
+offset_right = -20.0
+offset_bottom = 285.0
+mouse_filter = 2
+script = ExtResource("temps")
+text_size = 18
+ink = Color(0.0509804, 0.121569, 0.219608, 1)
+alignment = 2

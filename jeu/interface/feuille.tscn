@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interface/feuille.gd" id="feuille"]
+[ext_resource type="Script" path="res://interface/zone.gd" id="zone"]
+[ext_resource type="Script" path="res://interface/bouton.gd" id="bouton"]
+
+[node name="Feuille" type="CanvasLayer"]
+layer = 3
+script = ExtResource("feuille")
+
+[node name="Papier" type="Control" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("zone")
+
+[node name="Retour" type="Control" parent="Papier"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -100.0
+offset_right = 98.0
+offset_bottom = -13.0
+script = ExtResource("bouton")
+drawing = 4
+caption = "Retour"
+
+[node name="Principal" type="Control" parent="Papier"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 106.0
+offset_top = -101.0
+offset_right = -18.0
+offset_bottom = -37.0
+script = ExtResource("bouton")
+text_size = 22
+is_dark = true
