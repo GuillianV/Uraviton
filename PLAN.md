@@ -101,7 +101,7 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 - **Règle** : téléphone vertical, rien ne change ; écran plus large en proportion que 390 x 665, même hauteur vue et plus de largeur ; plus de bandes noires ; boutons à la taille du pouce, dans les coins ; plier ou tourner ne perd ni partie ni chrono ; même geste, même force.
 - **Avantage voulu** : « On doit être limite avantagé sur un écran plus grand. » La physique, elle, reste la même pour tous.
 - **Image plus nette** (22:45 UTC : « c'était pas très qualitatif parce que c'était zoomé ») : le zoom du carré disparaît, les bords en escalier sont lissés, le sol reste net au loin, pleine finesse gardée. Le plus beau réglage ; il ne se coupe seul, une fois, que si le jeu devient injouable. *À vérifier sur ses deux téléphones* : le coût ne se mesure pas ici, et la marge du 360 x 614 (plafond 59-60) est inconnue.
-- M081 (développeur), puis l'artiste regarde les côtés de l'île ; publiée dès que c'est bon, sans attendre la v12.
+- M081 (développeur) ; en même temps, l'artiste complète les côtés de l'île (M084) ; publiée dès que c'est bon, sans attendre la v12.
 - **Hors de nos droits** : la barre « Là, bien / Là, pénible / Mon avis » mange de la hauteur à l'horizontale ; elle est dans la page du site (`serveur/`), à l'utilisateur seul.
 - **Ses deux appareils** : l'habituel, 360 x 614, et un pliant, vu déplié en 932 x 516. L'île au premier jour y était normale (réponse de l'utilisateur). Le pliant plié n'a pas été vu : la règle doit tenir pour toute proportion, même plus étroite.
 
