@@ -60,3 +60,5 @@
 - M026 rendue (13:48 UTC) : la bille touche le mât (0,5 m), au sol ou en l'air ; mesures dans son résumé. Ne pas publier avant M024 (mât invisible) et M028 (drapeau). À regarder moi-même : le freinage au mât depuis 16 m/s, peut-être brusque.
 - Donnée au testeur, après M023 : le robot arrive au mât, enfermee.gd. Quand M022 et M027 sont rendues : mesure du tutoriel figé, puis juge.
 - 29/12, 13:51 UTC, accord : île de la v5 = ravin le plus souvent, eau rare (rivière ou petit lac). Noté dans PLAN.md ; rien à changer dans la v4. À mettre dans la mission de l'île.
+- M023 rendue (13:53 UTC) : python jeu/essais/mesurer.py NIVEAU [raccourci]. Tracé 8a311a4 : habitué 24/24, 49 s et 0,2 chute ; débutant 24/24, 96 s et 3 chutes ; 0 creux. Planche trop dure pour le débutant (57 %) : ajouté à M027. Trou jaune : débutant 81 % de chutes, risque voulu, gardé ; le raccourci ne fait gagner que 4 s. Les « 0 creux » d'avant ne valaient rien.
+- Pour une prochaine mission du développeur : dernière ligne de docs/developpeur/niveaux.md (saut_de_place, trop_bas) à corriger ; 3 petits sauts de 5 cm sans cause (graines dans docs/testeur/tutoriel.md), rares.
