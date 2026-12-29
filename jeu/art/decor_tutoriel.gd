@@ -19,8 +19,8 @@ const ISLETS := [
 	[Vector3(-12.3, -0.3, -125.5), Vector2(1.9, 5.0), 0.0],
 	[Vector3(-5.6, -0.2, -145.4), Vector2(6.0, 2.3), -48.0],
 	# Yellow hole: at its edge, on both sides, along its slanted way
-	[Vector3(-2.7, 1.05, -140.6), Vector2(2.4, 1.3), -19.9],
-	[Vector3(8.9, 1.05, -136.4), Vector2(2.4, 1.3), -19.9],
+	[Vector3(-2.7, 0.45, -140.6), Vector2(2.4, 1.3), -19.9],
+	[Vector3(8.9, 0.45, -136.4), Vector2(2.4, 1.3), -19.9],
 	# Big hole: at its edge, on both sides
 	[Vector3(6.4, 2.5, -233.5), Vector2(3.3, 1.6), 0.0],
 	[Vector3(22.6, 2.5, -233.5), Vector2(3.3, 1.6), 0.0],
@@ -53,8 +53,8 @@ const THINGS := [
 	["cloture", Vector3(-7.45, -0.2, -146.55), -48.0, 1.2],
 	["fleurs", Vector3(-9.0, -0.2, -148.9), -48.0, 1.3],
 
-	["cloture_cassee", Vector3(-2.65, 1.05, -140.59), -19.9, 1.1],
-	["cloture_cassee", Vector3(8.90, 1.05, -136.41), 160.1, 1.1],
+	["cloture_cassee", Vector3(-2.65, 0.45, -140.59), -19.9, 1.1],
+	["cloture_cassee", Vector3(8.90, 0.45, -136.41), 160.1, 1.1],
 
 	["cloture_cassee", Vector3(7.0, 2.5, -233.5), 0.0, 1.2],
 	["cloture_cassee", Vector3(22.0, 2.5, -233.5), 180.0, 1.2],
