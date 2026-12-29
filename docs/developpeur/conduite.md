@@ -60,7 +60,6 @@ godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn     # aussi
 godot --headless --path jeu --fixed-fps 60 res://tests/demi_tour.tscn    # la caméra quand la bille revient vers le joueur
 godot --headless --path jeu --fixed-fps 60 res://tests/reglages.tscn     # les réglages du joueur, aux deux bouts
 godot --headless --path jeu --fixed-fps 60 res://tests/branchement.tscn  # sons, éclats, recommencer, panneau
-python -m espace.developpeur.navigateur_panneau /tmp/panneau             # le vrai jeu exporté, touché au doigt en 390x665 et 360x640
 godot --headless --path jeu --fixed-fps 60 res://tests/coins.tscn        # 162 billes lâchées dans les deux coins
 godot --headless --path jeu --fixed-fps 60 res://tests/chute.tscn        # temps de retour au départ
 godot --headless --path jeu --fixed-fps 60 res://tests/parcours.tscn     # passe par toutes les parties du terrain
@@ -79,7 +78,9 @@ Pour l'ancienne caméra avec sa bille, ajouter à la fin de `demi_tour.tscn` : `
 
 Ses gestes rejoués sur deux copies de `jeu/` : `python espace/developpeur/sondes/recul.py 3f7a985d64a6d92c 302.1 3.2 AVANT/jeu APRES/jeu`. Le robot : `sh jeu/essais/lancer.sh /tmp/robot 20 1`.
 
-## Les réglages du joueur
+## Le panneau de réglages, pour nos essais
+**Pas dans le jeu publié (version 4, sa demande) : même physique pour tous.** La conduite vient seulement de `conduite.tres`, et les réglages gardés sur un téléphone ne sont plus lus. Pour un essai, cocher `has_panel` sur `principal.tscn` posée dans une scène de test, comme `tests/branchement.tscn`.
+
 `jeu/regles/reglages_joueur.gd`. Chacun agit seul et tout de suite. Mesuré aux deux bouts :
 
 | Nom dans le panneau | Dans `conduite.tres` | De | À | Notre valeur | Ce qui change d'un bout à l'autre |

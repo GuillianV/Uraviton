@@ -1,20 +1,23 @@
 # The rules of a game: the clock starts at the first push and stops when the ball touches the mast. A ball that falls comes back to the last relay. Tells the journal.
-# Joins the ball to its sounds, to the picture of its hits, and to the panel of settings.
+# Joins the ball to its sounds and to the picture of its hits. The driving is that of bille/conduite.tres, the same for everybody.
 extends Node3D
 
 const TEST_GROUND := 0
 const FIRST_LEVEL := "res://niveaux/tutoriel.json"
 const FINISH := preload("res://art/arrivee.tscn")
+const PANEL := preload("res://interface/panneau.tscn")
 
 ## A level that takes the place of the test ground, see docs/developpeur/niveaux.md.
 ## Empty: the first level when the game is launched, the test ground when a test or the robot holds this scene.
 @export_file("*.json") var level_path := ""
+## For our trials only: the panel of settings, and the values it kept. Never in the published game.
+@export var has_panel := false
 
 var level: Level
+var player_settings: PlayerSettings  # only with the panel
 
 @onready var _ball: RigidBody3D = $Bille
 @onready var _camera: Camera3D = $Camera
-@onready var player_settings := PlayerSettings.new(_ball.settings)
 @onready var _start: Vector3 = _ball.global_position
 @onready var _back_place := _start  # where a fall brings the ball back
 var _back_heading := 0.0
@@ -36,7 +39,8 @@ func _ready() -> void:
 		Journal.note("abandon", {"niveau": _get_number()})
 		_begin())
 	$Resultat.restart_pressed.connect(_begin)
-	_join_panel()
+	if has_panel:
+		_add_panel()
 	_begin()
 
 
@@ -94,7 +98,8 @@ func _end() -> void:
 
 func _show_result(is_shown: bool) -> void:
 	$EcranJeu.visible = not is_shown
-	$Panneau.visible = not is_shown
+	if has_panel:
+		$Panneau.visible = not is_shown
 	if is_shown:
 		$Resultat.show_result(_time_s)
 	else:
@@ -130,7 +135,9 @@ func _open_level() -> void:
 	add_child(_finish)
 
 
-func _join_panel() -> void:
+func _add_panel() -> void:
+	player_settings = PlayerSettings.new(_ball.settings)
+	add_child(PANEL.instantiate())
 	$Panneau.show_settings(player_settings.get_rows())
 	$Panneau.setting_changed.connect(player_settings.slide)
 	$Panneau.reset_pressed.connect(func() -> void:

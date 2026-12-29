@@ -128,11 +128,11 @@ func _check_arrival(arrival: Array) -> void:
 	_check("%s : le chrono est arrêté" % title, clock != "" and _read_clock() == clock)
 	_check("%s : la durée écrite est celle du chrono" % title, TimeDigits.write(_journal.get_last("reussite").duree + 0.005) == clock or TimeDigits.write(_journal.get_last("reussite").duree - 0.005) == clock)
 	_check("%s : le résultat montre ce temps" % title, _game.get_node("Resultat").visible and _game.get_node("Resultat/Feuille/Temps")._written == clock)
-	_check("%s : les boutons du jeu sont cachés" % title, not _game.get_node("EcranJeu").visible and not _game.get_node("Panneau").visible)
+	_check("%s : les boutons du jeu sont cachés" % title, not _game.get_node("EcranJeu").visible)
 	_game.get_node("Resultat").restart_pressed.emit()
 	await _wait(0.5)
 	_check("%s : recommencer ramène au départ, chrono à 0" % title, _is_waiting_at(_level.start) and _read_clock() == "0:00,0")
-	_check("%s : les boutons reviennent" % title, not _game.get_node("Resultat").visible and _game.get_node("EcranJeu").visible and _game.get_node("Panneau").visible)
+	_check("%s : les boutons reviennent" % title, not _game.get_node("Resultat").visible and _game.get_node("EcranJeu").visible)
 	_check("%s : un « debut », pas d'« abandon »" % title, _journal.count("debut") == begun + 1 and _journal.count("abandon") == given_up)
 
 

@@ -66,8 +66,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _look_from_above() -> void:
-	for overlay: String in ["EcranJeu", "Panneau"]:
-		_game.get_node(overlay).hide()
+	_game.get_node("EcranJeu").hide()
 	var box := _level.get_box()
 	var screen := get_viewport().get_visible_rect().size
 	var camera := Camera3D.new()

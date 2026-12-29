@@ -7,3 +7,4 @@
 script = ExtResource("test")
 
 [node name="Principal" parent="." instance=ExtResource("principal")]
+has_panel = true

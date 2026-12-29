@@ -10,6 +10,7 @@ M012 (version 3) : sa bille dans `conduite.tres`, demi-tour de la caméra quand 
 M017 : format des niveaux (`docs/developpeur/niveaux.md`), `jeu/parcours/` : `chemin.gd` (points -> tranches), `niveau.gd` (tranches -> sol, murs, blocs), `photo` et `points`. Test : `tests/niveau.tscn`.
 M018 : la partie entière dans `jeu/regles/partie.gd` (chrono, arrivée, résultat, recommencer). Test : `tests/partie.tscn`. Au navigateur, aux deux tailles : `python -m espace.developpeur.navigateur_partie DOSSIER` (petit niveau droit dans une copie), et `... DOSSIER vrai` pour ouvrir le vrai tutoriel.
 M026 : la partie finit en touchant le mât (`Level.is_finished`, `hold`, `_build_mast`), plus à une ligne. Le dessin est à l'artiste, le contact au niveau.
+M030 : plus de panneau ni de réglages gardés dans le jeu publié ; `has_panel` (`partie.gd`) les remet pour un essai.
 
 ## À savoir avant de changer
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.
@@ -31,7 +32,6 @@ M026 : la partie finit en touchant le mât (`Level.is_finished`, `hold`, `_build
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
-- `navigateur_panneau.py` attend le terrain d'essai au lancement : à revoir dès que le tutoriel existe.
 - Sans carte graphique et serveur chargé, le jeu au navigateur tourne à 4 images par seconde, donc au ralenti : attendre des messages du journal, pas des durées. `scaling_3d/scale` baissé dans la copie : sans lui, l'essai dépasse 2 min.
 - `Skin` est une classe de Godot ; `bsearch_custom` refuse un nombre sur un tableau typé.
 - Un rayon peut passer pile entre deux triangles du sol : en lancer un second à 1 mm avant de croire à un trou.

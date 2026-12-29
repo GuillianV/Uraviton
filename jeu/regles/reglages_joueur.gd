@@ -1,4 +1,4 @@
-# The settings that the player may change while playing. They act at once, and the phone keeps them.
+# The settings that the panel changes while playing, for our trials only (has_panel in partie.gd). They act at once and are kept.
 # The panel shows get_rows(), then calls slide(), reset() or send(). It counts from 0 to 100; what is kept and sent is in the units of bille/conduite.tres.
 class_name PlayerSettings
 extends RefCounted
