@@ -19,7 +19,7 @@ Toutes les scènes sont dans `res://interface/`, cachées au départ. `memory` e
 - `ball_shown` : la boule touchée, à poser sur le rond. `ball_chosen` : celle à garder, avec `memory.choose_ball(id)`. Sur « Retour » sans choix, remettre `memory.ball_id` sur le rond.
 - **`record_s` se lit avant `add_time`** : c'est le record d'avant la partie, 0 s'il n'y en a pas. Sinon « Nouveau record » n'est jamais écrit.
 - `has_next` reste faux tant qu'il n'y a qu'un niveau (écran 6 bis) ; vrai donne l'écran 6.
-- `feuille_fin` remplace `resultat.tscn`, qui n'a pas changé. Son `close()` est immédiat : la partie suivante commence dessous.
+- `feuille_fin` a remplacé `resultat.tscn`, retiré le 29/12 (M071). Son `close()` est immédiat : la partie suivante commence dessous.
 
 ## Les noms des lieux
 `show_place(place, at, memory.stage)` pour `ilot`, `atelier` ou `arbre`. `at` est le point de l'écran juste au-dessus du lieu (`Camera3D.unproject_position`) ; on peut l'appeler à chaque image. Le nom reste toujours dans l'écran. Une fois le lieu touché : `hide_place(place)` et `memory.touch_place(place)`.

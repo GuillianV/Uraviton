@@ -1,6 +1,6 @@
 # L'île vivante (M067)
 
-Tout le tracé, les deux voies, au niveau du passage de M064 que l'utilisateur a aimé. **À part : rien n'est branché dans le jeu**, `ile.tscn`, le tracé et les contacts n'ont pas changé.
+Tout le tracé, les deux voies, au niveau du passage de M064 que l'utilisateur a aimé. **Rangée dans le jeu depuis M071 (`res://art/ile_vivante.tscn`), pas branchée** : `ile.tscn`, le tracé et les contacts n'ont pas changé. Pour la brancher : `docs/artiste/ile.md`, « L'île vivante dans le jeu ».
 
 - `tour1.jpg` à `tour4.jpg` : le tour, une image tous les 15 m, bille posée, 390x665. `raccourci.jpg` : l'autre voie. `*_gris.jpg` : les mêmes en gris.
 - `vivant.mp4` : 27 s sans son, trois morceaux qui partent de 5, 130 et 280 m, avec la caméra du jeu. La bille est poussée par un programme, à 9 m/s au plus : l'utilisateur va environ deux fois plus vite.
@@ -27,7 +27,7 @@ Caméra du jeu, 390x665, bille posée. Limite : 110 000 triangles.
 
 - Partout, compté à 117 places : **96 418 triangles et 117 appels au plus**, au départ. L'île de la v7 : 106 508 et 103 appels ; M064 : 109 197 et 136 appels. Donc moins de triangles que la v7, mais encore 14 appels de plus.
 - En roulant, pendant le film : 91 097 triangles et 112 appels au plus. Dans le couloir du grand vol : 90 466 triangles au plus.
-- Fichiers : 1,6 Mo (`espace/artiste/vitrines/vivant/`). Limite : 5 Mo.
+- Fichiers : 1,6 Mo (`jeu/art/ile_vivante/`). Limite : 5 Mo.
 
 **Baisser l'herbe** : un seul nombre, `density` dans `ile_vivante.gd`, de 0 à 1. Pour l'essayer : `densite=0.5`.
 
@@ -39,7 +39,7 @@ Caméra du jeu, 390x665, bille posée. Limite : 110 000 triangles.
 - Vent, caméra immobile à 64 m : l'herbe, les touffes au pied des murs et les feuillages bougent ; le chemin et la bille non.
 
 ## Ce qui reste faible
-- **La fluidité sur un vrai téléphone n'est pas mesurée**, ni l'export dans le navigateur avec ces fichiers.
+- **La fluidité sur un vrai téléphone n'est pas mesurée.** L'export, lui, est essayé dans Chromium (M071).
 - La grande colline du couloir du grand vol est dessinée, pas plantée : on n'y pose rien. De près, elle a de l'herbe ; de loin, elle paraît plus lisse que le reste.
 - Sous le bout de quelques murs, au bord des trous, un fin trait clair : il était déjà dans la v7.
 - **Bille dans les parois des trous** (`docs/testeur/ile.md`, défaut 1) : pas corrigé, le terrain seul ne suffit pas. `jeu/parcours/niveau.gd` ne compte que les faces presque plates (normale y > 0,6), donc pas une paroi raide. Supposé : compter aussi les parois une fois la bille sous le sol du chemin. C'est au développeur.
@@ -52,8 +52,4 @@ python espace/artiste/vivant.py film
 python espace/artiste/ile.py vivante      # contacts, vue, pieds, couloir du vol
 SCENE=res://vitrines/vivant.tscn python espace/artiste/compter.py
 ```
-Une étape seule : `objets`, `lumiere`, `sol` ou `herbe` à la place de `refaire`. La scène : `espace/artiste/vitrines/vivant.tscn`. `mur=1` ou `mur=-1` met la bille contre un mur. Les plantes de chaque lieu : `PLANTS` et `PARTS` de `espace/artiste/vivant/fournir.gd`. Le vent : `vitrines/vivant/vent.gdshaderinc`.
-
-## Pour la brancher, après la v8
-- `importer="keep"` dans le `.import` de ses images, et `*.webp`, `*.bin`, `*.json` dans `include_filter` : sinon elles manquent dans le navigateur.
-- Appeler `bake_ground(level)` une fois le niveau construit, et couper les ombres de tout sauf de la bille (voir `_ready` de `vitrines/vivant.gd`).
+Une étape seule : `objets`, `lumiere`, `sol` ou `herbe` à la place de `refaire`. La scène : `espace/artiste/vitrines/vivant.tscn`. `mur=1` ou `mur=-1` met la bille contre un mur. Les plantes de chaque lieu : `PLANTS` et `PARTS` de `espace/artiste/vivant/fournir.gd`. Le vent : `jeu/art/ile_vivante/vent.gdshaderinc`.

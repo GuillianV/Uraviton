@@ -10,24 +10,19 @@ var _ball: RigidBody3D
 
 
 func _ready() -> void:
-	var island: Node3D = load("res://vitrines/vivant/ile_vivante.gd").new()
+	_decor = "res://art/ile_vivante.tscn"
 	var hidden := PackedStringArray()
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("densite="):
-			island.density = argument.get_slice("=", 1).to_float()
+			var density := argument.get_slice("=", 1).to_float()
+			get_tree().node_added.connect(func(node: Node) -> void:  # before its _ready(), that sows
+				if "density" in node:
+					node.density = density)
 		if argument.begins_with("sans="):
 			hidden = argument.get_slice("=", 1).split(",")
 		_rolls = _rolls or argument == "roule=1"
 	super()
-	var old := _game.level.find_child("Ile", true, false) as Node3D
-	old.add_sibling(island)
-	for part in old.get_children():
-		if part is not MultiMeshInstance3D:
-			part.reparent(island)
-	old.free()
-	island.bake_ground(_game.level)
-	for part: GeometryInstance3D in _game.level.find_children("*", "GeometryInstance3D", true, false):
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_game.level.get_node("Ile").bake_ground(_game.level)
 	for name_start in hidden:
 		for part in _game.level.find_children(name_start + "*", "", true, false):
 			part.hide()

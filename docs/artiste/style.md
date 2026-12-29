@@ -75,6 +75,6 @@ python espace/artiste/mesurer.py /tmp/style/390x844.png      # les clartés du t
 blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les neuf objets
 python espace/artiste/ile.py                                # l'île : contacts, vue cachée, sol ; « refaire » si le tracé a bougé
 python espace/artiste/compter.py                            # l'île : triangles par image, 110 000 au plus
-python espace/artiste/ile.py vivante                        # les mêmes mesures sur l'île vivante, tant qu'elle est à part
+python espace/artiste/ile.py vivante                        # les mêmes mesures sur l'île vivante, tant qu'elle n'est pas branchée
 SCENE=res://vitrines/vivant.tscn python espace/artiste/compter.py
 ```

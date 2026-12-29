@@ -1,10 +1,12 @@
 # The living island: ground baked by Cycles, no live shadow but that of the ball, full of plants and of grass that moves in the wind.
 # Everything that moves does so in a shader, and nothing here touches the ball. Its files are written by espace/artiste/vivant.py.
+# For whoever shows it: docs/artiste/ile.md, « L'île vivante dans le jeu ».
 extends "res://art/ile.gd"
 
-## The one number for a slower phone: 1 all the grass, 0.5 every second clump, 0 none.
+## The one number for a slower phone: 1 all the grass, 0.5 every second clump, 0 none. Read once, when the island enters the tree.
 @export_range(0.0, 1.0) var density := 1.0
 
+const HERE := "res://art/ile_vivante/"
 const NEAR_M := 12.0  # from the camera to the middle of a cell of grass: farther, each blade is one triangle instead of two
 const SEEN_M := 44.0
 const CELL_M := 8.0
@@ -69,11 +71,11 @@ const GROUND_END := """
 	EMISSION = ALBEDO * baked_back * baked.b;
 }"""
 
-var _here: String = get_script().resource_path.get_base_dir() + "/"
 var _light: Dictionary
 var _ground: Texture2D
 var _feet: Texture2D
 var _grass: Texture2D
+var _colours: Texture2D
 var _materials := {}  # material of the ground -> the same, baked
 var _seen_materials := {}
 
@@ -83,6 +85,7 @@ func _ready() -> void:
 	_ground = _open("lumiere_sol.webp")
 	_feet = _open("lumiere_pieds.webp")
 	_grass = _open("herbe.webp", true)
+	_colours = _open("couleurs.png")
 	var groups := {}  # [file, piece x, piece z] -> where
 	for thing: Array in _read("decor.json").objets:
 		var is_low: bool = thing[0].get_file() in LOW_SEEN and not (thing[0].get_file() == "fleurs" and thing[3] > SIGN_SIZE)
@@ -102,11 +105,17 @@ func _ready() -> void:
 
 
 func _read(file: String) -> Variant:
-	return JSON.parse_string(FileAccess.get_file_as_string(_here + file))
+	return JSON.parse_string(FileAccess.get_file_as_string(HERE + file))
 
 
+## Read as plain bytes: these pictures are not imported ("keep"), so an export holds them as they are.
 func _open(file: String, is_tiled := false) -> Texture2D:
-	var picture := Image.load_from_file(_here + file)
+	var bytes := FileAccess.get_file_as_bytes(HERE + file)
+	var picture := Image.new()
+	if file.ends_with(".png"):
+		picture.load_png_from_buffer(bytes)
+	else:
+		picture.load_webp_from_buffer(bytes)
 	if is_tiled:
 		picture.generate_mipmaps()
 	return ImageTexture.create_from_image(picture)
@@ -115,7 +124,7 @@ func _open(file: String, is_tiled := false) -> Texture2D:
 func _get_seen(file: String) -> ShaderMaterial:
 	if file not in _seen_materials:
 		var values := _get_lights()
-		values.merge({"picture": _open("couleurs.png"), "feet": _feet, "warmth": WARMTH, "is_low": file in SHADED})
+		values.merge({"picture": _colours, "feet": _feet, "warmth": WARMTH, "is_low": file in SHADED})
 		if file in SWAYS:
 			values.merge({"sway_m": SWAYS[file][0], "from_m": SWAYS[file][1], "top_m": SWAYS[file][2]})
 		_seen_materials[file] = _make_material("objets", values)
@@ -139,7 +148,7 @@ func _get_back(of: String) -> Vector3:
 
 func _make_material(shader: String, values: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = load(_here + shader + ".gdshader")
+	material.shader = load(HERE + shader + ".gdshader")
 	for value: String in values:
 		material.set_shader_parameter(value, values[value])
 	return material
@@ -148,7 +157,7 @@ func _make_material(shader: String, values: Dictionary) -> ShaderMaterial:
 ## Each cell has its grass twice: near, and simpler farther. Only one of the two is drawn.
 ## herbe.bin is already what a MultiMesh takes: number of cells, [x, y, z, flower or not, clumps] of each, then the clumps.
 func _sow() -> void:
-	var numbers := FileAccess.get_file_as_bytes(_here + "herbe.bin").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).to_float32_array()
+	var numbers := FileAccess.get_file_as_bytes(HERE + "herbe.bin").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).to_float32_array()
 	var values := _get_lights()
 	values.merge({"baked_ground": _ground, "foot": FOOT, "fresh": FRESH, "dry": DRY, "seen_m": SEEN_M})
 	var material := _make_material("herbe", values)
@@ -257,15 +266,18 @@ func _add_butterflies() -> void:
 
 
 ## The path takes its lighter picture (espace/artiste/vivant/chemin.gd). The old one stays, hidden: the ball reads there what it rolls on.
+## Once, after the level has entered the tree: it looks for its lawn there, by the material that changes here. Nothing of the level casts a shadow any more.
 func bake_ground(level: Node3D) -> void:
-	var old: MeshInstance3D = level.find_child("Chemin", true, false).find_child("Dessin", true, false)
-	var path := MeshInstance3D.new()
-	path.name = "Chemin"
-	path.mesh = load(_here + "chemin.res")
-	for surface in path.mesh.get_surface_count():
-		path.set_surface_override_material(surface, old.get_active_material(surface))
-	add_child(path, true)
-	old.hide()
+	var road := level.find_child("Chemin", true, false)
+	var old: MeshInstance3D = road.find_child("Dessin", true, false) if road else null  # none in some tests
+	if old:
+		var path := MeshInstance3D.new()
+		path.name = "Chemin"
+		path.mesh = load(HERE + "chemin.res")
+		for surface in path.mesh.get_surface_count():
+			path.set_surface_override_material(surface, old.get_active_material(surface))
+		add_child(path, true)
+		old.hide()
 	for part: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var picture := part as MeshInstance3D
@@ -290,7 +302,7 @@ func _get_baked(old: ShaderMaterial) -> ShaderMaterial:
 		reading = "(facing.y > 0.5 ? vec3(1.0, 1.0, 0.0) : mix(vec3(1.0, 1.0, 0.0), read_baked(place, normalize(facing)), vec3(0.0, 0.35, 1.0)))"
 	var code := old.shader.code.strip_edges().replace("void fragment() {", GROUND_CODE).left(-1) + GROUND_END % reading
 	if is_lawn:
-		code = code.replace("render_mode specular_disabled;", "render_mode specular_disabled;\n#include \"%svent.gdshaderinc\"" % _here)
+		code = code.replace("render_mode specular_disabled;", "render_mode specular_disabled;\n#include \"%svent.gdshaderinc\"" % HERE)
 		code = code.replace("* tint;\n\t} else if (UV.y < 1.5)", "* tint;\n" + MEADOW_CODE + "\t} else if (UV.y < 1.5)")
 	var material: ShaderMaterial = old.duplicate()
 	material.shader = Shader.new()

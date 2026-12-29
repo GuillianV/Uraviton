@@ -24,7 +24,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = Path("espace/artiste")
-OUT = HERE / "vitrines/vivant"
+OUT = Path("jeu/art/ile_vivante")
 TARGET = Path("docs/artiste/vivant")
 SCENE = "res://vitrines/vivant.tscn"
 SHEETS = [("tour1", range(0, 120, 15)), ("tour2", range(120, 240, 15)), ("tour3", range(240, 360, 15)), ("tour4", [360, 375, 390, 405, 420, 435, 448, 450]),

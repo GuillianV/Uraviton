@@ -58,7 +58,7 @@
 - 29/12/2026, M060 : essai de cuisson. Tout est dans `docs/artiste/cuisson/LISEZ-MOI.md`. Cuire le sol, pas les objets ; le gain de triangles vient des ombres du décor retirées, pas de la cuisson. Avant de vanter une technique, essayer la version sans elle.
 - Rendu Compatibility : `ALBEDO` y est lu comme une couleur d'écran, et un soleil avec ombre s'ajoute dans une seconde passe, à l'écran. Une lumière refaite à la main doit suivre ces deux règles (`objets_cuits.gdshader`), sinon elle est trop sombre.
 - Cuire un sapin point par point le noircit : les points sont à l'ombre de l'étage du dessus. Mesurer à l'intérieur des triangles.
-- Images lues avec `Image.load_from_file` : à l'export, `importer="keep"` dans leur `.import` et `*.webp` dans `include_filter`, sinon elles manquent dans le navigateur.
+- Images lues par leurs octets : `importer="keep"` dans leur `.import` suffit à l'export (essayé en M071). Seul ce que Godot ne connaît pas (`*.bin`, `*.json`) doit être dans `include_filter`.
 - 29/12/2026, M064 : premier passage vivant. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`.
 - Compatibility : une couleur donnée en `uniform` n'est pas convertie, même `source_color` : passer par `to_light()` (`vent.gdshaderinc`), sinon l'herbe est pâle.
 - Compter aussi au départ (2 et 8 m) et en roulant : six arrêts seuls avaient caché 158 642 triangles. L'herbe proche coûte le plus ; découper les objets en carrés plus petits n'ôte rien et ajoute 40 appels.
@@ -73,3 +73,4 @@
 - `ile_decor.gd` ne regarde qu'un point du pied sur cinq : des chênes flottaient. `fournir.gd` les regarde tous.
 - Colline où l'on ne peut rien poser (couloir du grand vol) : la dessiner dans le shader du sol, elle ne coûte aucun triangle.
 - Vitrine : `mur=1` ou `mur=-1` met la bille contre un mur.
+- 29/12/2026, M071 : île vivante rangée dans `jeu/art/`, pas branchée. Mode d'emploi : `docs/artiste/ile.md`, « L'île vivante dans le jeu ». Essayer un export ou un branchement : copie de `jeu`, puis `find_game_problems`, `export_web` et `try_in_browser` de `outils/jeu.py` depuis le dossier de la copie. Temps d'arrivée : `vitrines/temps.tscn`.

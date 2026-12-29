@@ -3,6 +3,22 @@
 
 La première île (M037, M043) est refusée par l'utilisateur : le chemin y flottait entre des mini-îles. Maintenant le chemin est incrusté dans une seule île, d'un seul morceau.
 
+## L'île vivante dans le jeu
+`res://art/ile_vivante.tscn` remplace `ile.tscn` : terrain, mer, lac, décor, herbe au vent, papillons, mêmes coordonnées, aucun contact. **Pas branchée** : le jeu montre toujours `ile.tscn`. Pour le développeur :
+1. **Charger** : dans `jeu/niveaux/tutoriel.json` (fichier du poste niveaux), `"decor": "res://art/ile_vivante.tscn"`. Rien d'autre ne la nomme, sauf un test (point 8).
+2. **`bake_ground(level)`**, une seule fois, **après `_find_lawn()`** : il change la matière `ile.tres`, à laquelle le niveau reconnaît la pelouse. Avant, plus aucune chute sur la pelouse. À la fin de `Level._ready()` :
+   ```
+   for part in get_children():
+   	if part.has_method("bake_ground"):
+   		part.bake_ground(self)
+   ```
+3. Il pose la lumière cuite, remplace l'image du chemin par la même en moins de triangles, et coupe les ombres de tout le niveau. Il ne touche ni la bille ni le mât, qui sont hors du niveau : comme dans la vitrine, le mât garde donc son ombre. Un objet ajouté au niveau après lui ferait encore une ombre.
+4. **Export** : la ligne exacte de `jeu/export_presets.cfg` est `include_filter="*.json, *.bin"`. Sans `*.bin`, `herbe.bin` manque et il n'y a pas d'herbe. Les images partent déjà, grâce à `importer="keep"` dans leurs `.import`, à garder.
+5. **`density`**, sur la racine de la scène : 1 toute l'herbe, 0,5 la moitié, 0 aucune. Se lit une fois, quand l'île entre dans l'arbre.
+6. **Temps ici**, sans carte graphique, trois passages, contre `ile.tscn` : lire 20 à 22 ms (6 à 7) ; entrer dans l'arbre, où l'herbe se sème, 354 à 389 ms (93 à 94), **d'un seul bloc** ; `bake_ground` 11 à 13 ms ; trois premières images 1,05 à 1,13 s (0,62 à 0,65). Pas mesuré sur un téléphone. Se refait avec `vitrines/temps.tscn`.
+7. **Si le tracé bouge** : `ile.py refaire`, puis `vivant.py refaire` (16 min), sinon la lumière et l'herbe restent à l'ancienne place.
+8. **Essayé branché ainsi, sur une copie** : tous les tests passent, l'export s'ouvre dans Chromium sans erreur (l'île elle-même y a été regardée au départ, par la vitrine), la pelouse trouvée est la même (5 984 triangles). `tests/pelouse.gd` nomme `ile.tscn` : y mettre la nouvelle île, il passe aussi.
+
 ## Si le tracé bouge
 ```
 python espace/artiste/ile.py refaire   # le terrain, le décor, puis contacts, vue cachée, pelouse, un seul morceau

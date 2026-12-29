@@ -7,6 +7,7 @@
 # haut=6: the ball that many metres above the floor. cap=40: the camera late in a turn, that many degrees to the left.
 extends Node3D
 
+var _decor := "res://art/ile.tscn"
 var _shown_s := 1.0  # 0.2 when only counting
 
 var _game: Node3D
@@ -23,7 +24,7 @@ var _flight: Array[Array] = []  # [ball, camera] as recorded on the phone
 
 func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://niveaux/tutoriel.json"))
-	data.decor = "res://art/ile.tscn"
+	data.decor = _decor
 	var road := 0
 	var view := PackedFloat64Array()
 	for argument in OS.get_cmdline_user_args():
