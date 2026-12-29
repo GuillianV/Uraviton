@@ -13,7 +13,7 @@
 3. Robot (testeur), puis juge, deux passages au plus.
 4. Sols naturels, mât d'arrivée, objets naturels qui guident (artiste, développeur), pendant que le parcours se finit.
 5. **Publier dès que le parcours se finit et que le juge le dit prêt.** La forme du sol ne bouge plus.
-6. **Version 5 : l'île.** Le chemin est posé dans une petite île décorée, avec un ravin là où l'on tombe, le plus souvent. De l'eau plus rarement, seulement là où il y a vraiment de l'eau : une rivière, un petit lac (choix de l'utilisateur, 13:51 UTC). Elle se fait pendant que l'utilisateur joue. Puis tout le monde attend son avis.
+6. **Version 5 : l'île.** Le chemin est posé dans une petite île décorée, avec un ravin là où l'on tombe, le plus souvent. De l'eau plus rarement, seulement là où il y a vraiment de l'eau : une rivière, un petit lac (choix de l'utilisateur, 13:51 UTC). Décor un cran plus détaillé, d'après son style (`/ressources/kaykit`, `style-qualitatif.md`) : sapins et chênes tirés d'`arbres_v2`, sous 5 000 triangles chacun, rochers avec mousse, souches et bois mort, herbes hautes, fougères, quelques ruines allégées ; peu de modèles, répétés et variés. Le terrain et les modèles se font pendant que l'utilisateur joue ; **on ne remplit l'île qu'après avoir lu les images par seconde de sa partie en version 4**.
 
 ## Règles du niveau
 - **Aucun piège** : partout où la bille peut se poser, on revient au chemin avec des gestes, ou bien c'est une chute. Aucun creux fermé.
