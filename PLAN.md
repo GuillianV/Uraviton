@@ -53,6 +53,9 @@ Quand l'utilisateur a choisi ses réglages, car les niveaux se dessinent d'aprè
 | Les images de 2023 sont gardées, recolorées | Leur site les donne en CC0 (`docs/artiste/sources.md`). Le ciel de montagne et les rampes, d'origine inconnue, ne sont pas repris |
 
 ## Suppositions à vérifier sur le téléphone
+- Version 2, la bille lourde lui convient sans être trop lente : 5 m/s en 0,68 s au lieu de 0,10 ; arrêt depuis 8 m/s en 10,9 m au lieu de 5,8 (`docs/developpeur/conduite.md`).
+- Elle ne fait pas trop tomber : le robot tombe 2,08 fois par minute au lieu de 0,76, mais il force ses gestes (`docs/testeur/robot.md`).
+- Les sons sont bons : mesurés, jamais écoutés.
 - 12 m/s au plus conviennent : il trouve qu'on y arrive trop vite, pas que c'est trop.
 - Les demi-tours lents de la caméra ne gênent pas : il en a fait et trouve la caméra « fluide ».
 - Son pouce reste au milieu et à droite : 90 % des glissés entre x 149 et 325, y 195 et 497, sur un écran de 390 x 665. Une seule partie, donc une indication pour placer les boutons, pas une règle.
