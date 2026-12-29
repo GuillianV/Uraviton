@@ -1,6 +1,6 @@
 # Style du jeu
 
-**L'ambiance.** Un jardin de jouet sur une petite île, un matin d'été : herbe, terre, sable et pierre, formes rondes, couleurs franches, rien de réaliste. Style KayKit, esprit Super Battle Golf (connu ici par des critiques écrites, pas par ses images).
+**L'ambiance.** Un jardin de jouet sur une petite île, un matin d'été : herbe, terre et pierre, formes rondes, couleurs franches, rien de réaliste. Style KayKit, esprit Super Battle Golf (connu ici par des critiques écrites, pas par ses images).
 
 **Trois règles avant les autres.** Le sol est clair et bordé de blanc. Un trou est une entaille de terre brune, jamais bleue. Le rouge n'est qu'à la bille.
 
@@ -13,9 +13,9 @@ Le nom est celui du fichier et du niveau, gardé du prototype ; le dessin est na
 |---|---|---|---|---|
 | quartz | **pierre claire**, joints beiges | 100 | 100 | **les bords**, toujours |
 | herbe | deux verts, bandes de 2 m | 78 | 85 | le sol ordinaire |
-| bois | **terre battue**, grain fin, ombres douces | 64 | 77 | rampes, passerelles, sauts |
+| bois | **terre battue**, grain fin, ombres douces | 64 | 77 | rampes, passerelles, sauts, **les deux tremplins** |
 | granit | **dalles de pierre dans l'herbe** | 74 | 83 | sol dur, murs du fond, gros blocs |
-| plastique | **sable jaune**, grain fin, creux à peine visibles | 88 | 92 | le tremplin du raccourci, et lui seul : il attire l'oeil |
+| plastique | **sable jaune**, grain fin, creux à peine visibles | 88 | 92 | **plus posé nulle part** : refusé par l'utilisateur, 29/12 (M078). Le nom reste permis dans les niveaux |
 | pelouse de l'île | vert sombre, sans bandes | 60 | 73 | autour du chemin : **on ne roule pas dessus** |
 | terre | brune, en couches | 49 | 67 | la falaise de la côte, et elle seule |
 | entaille | haut net et clair, puis brun de plus en plus sombre, **sans couches** | pas mesurée | | les trous : la profondeur se lit par le noir du fond |
@@ -30,7 +30,7 @@ En gris, herbe, terre battue et dalles se ressemblent : un danger se montre par 
 ## Sol, bords, vide
 - Tout se fait dans Godot (`jeu/art/matieres/sol.gdshader`). Dessin fin et peint, dégradés doux ; aucune photo.
 - Le dessin est en mètres dans le monde, donc seulement pour ce qui ne bouge pas. Les bandes, les brins et les dalles font sentir la vitesse.
-- **Terre et sable** (M072) : ni tache à bord net, ni rayure, ni caillou dessiné ; l'utilisateur les a trouvés laids. Leur bord avec l'herbe est irrégulier et des brins en débordent (`bord.webp`, dans l'île vivante seulement). Contre la pierre, le bord reste droit : c'est lui qui annonce le trou.
+- **Terre** (M072) : ni tache à bord net, ni rayure, ni caillou dessiné ; l'utilisateur les a trouvés laids. Son bord avec l'herbe est irrégulier et des brins en débordent (`bord.webp`, dans l'île vivante seulement). Contre la pierre, le bord reste droit : c'est lui qui annonce le trou.
 - Le ciel (`ciel.gdshader`) : deux rangs de nuages ronds et plats sur l'horizon, le vide dessous.
 
 ## Lumière
@@ -52,6 +52,7 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 | `pierres` | 240 | 11 | 2,2 x 0,5 | pas posées |
 
 ## Placer le décor
+- **Un raccourci s'annonce sans autre couleur** : bande blanche en haut du tremplin, clôtures cassées des deux côtés, falaise d'en face (M079).
 - **Trois signes, toujours les mêmes** : une clôture entière là où le chemin tourne, une clôture en travers et cassée au bord d'un trou, des fleurs du côté où il faut aller. Pas de panneau.
 - Bois des clôtures : `wood_dark`, patiné. Le bois des troncs devient corail au soleil, trop près de la bille ; le miel devient orange de chantier.
 - **Le drapeau jaune à étoile bleue n'est qu'à l'arrivée** : c'est le but, on le voit de loin.
@@ -59,13 +60,13 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 - Rien ne flotte : tout est posé sur l'île. **Aucun îlot** : l'utilisateur les a refusés.
 - Sur l'île, des grappes (un grand objet, 2 à 4 petits), et **de l'herbe partout entre elles** : l'utilisateur veut que ce soit rempli et vivant. Haute près des murs, basse au bord des trous.
 - **Le vent** passe en vagues sur l'herbe, les fleurs et les feuillages. Jamais sur la pierre ni le bois.
-- **Sur le chemin, des touffes au pied des murs seulement**, côté intérieur : son accord, 29/12. Moins sur la terre, le sable et la pierre que sur l'herbe. Milieu dégagé ; aucune à un bord sans mur ni devant un trou ; la bille reste visible collée au mur.
+- **Sur le chemin, des touffes au pied des murs seulement**, côté intérieur : son accord, 29/12. Moins sur la terre et la pierre que sur l'herbe. Milieu dégagé ; aucune à un bord sans mur ni devant un trou ; la bille reste visible collée au mur.
 - **Chaque lieu a ses plantes** : sapinière, clairière, jardin de pierre, éboulis, bois mort, pré fleuri, lac, montagne, verger (`PLANTS` et `PARTS` de `espace/artiste/vivant/fournir.gd`).
 - Autour d'un trou, rien ne cache les deux côtés de l'entaille : c'est par eux qu'on le voit venir.
 - Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
-Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits objets semés partout (l'herbe, elle, est voulue). **Refusé par l'utilisateur** : la terre à taches et cailloux, le sable à rayures orange, le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
+Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits objets semés partout (l'herbe, elle, est voulue). **Refusé par l'utilisateur** : la terre à taches et cailloux, le sable jaune sur le chemin (« Continue juste la terre »), le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
 Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu, la carte, le chargement et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`. L'île vivante : `vivant/LISEZ-MOI.md`.
 

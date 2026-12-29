@@ -6,14 +6,15 @@ Tout le tracé, les deux voies, au niveau du passage de M064 que l'utilisateur a
 - `vivant.mp4` : 27 s sans son, trois morceaux qui partent de 5, 130 et 280 m, avec la caméra du jeu. La bille est poussée par un programme, à 9 m/s au plus : l'utilisateur va environ deux fois plus vite.
 
 ## Ce qui change depuis M064
-- **Touffes au pied des murs, côté intérieur** : 4 732, au vent. Moins sur la terre, le sable et la pierre que sur l'herbe. Milieu dégagé ; aucune à un bord sans mur ni devant un trou. Image seulement : aucun contact.
-- **Dehors** : 61 536 touffes d'herbe, dont 4 849 en fleur, et 1 033 objets. Chaque lieu a ses plantes : sapinière, clairière, jardin de pierre, éboulis, bois mort, pré fleuri, lac, montagne, verger. Collines du fond garnies.
-- **Départ allégé** : les morceaux plats du chemin sont joints, 13 884 triangles au lieu de 31 174, même forme.
-- **Papillons** : 43, 40 % plus grands et un peu plus clairs. **Chênes** écartés de l'entaille ; plus aucun objet ne flotte.
+- **Touffes au pied des murs, côté intérieur** : 4 732, au vent. Moins sur la terre et la pierre que sur l'herbe. Milieu dégagé ; aucune à un bord sans mur ni devant un trou. Image seulement : aucun contact.
+- **Dehors** : 61 323 touffes d'herbe, dont 4 832 en fleur, et 1 003 objets. Chaque lieu a ses plantes : sapinière, clairière, jardin de pierre, éboulis, bois mort, pré fleuri, lac, montagne, verger. Collines du fond garnies.
+- **Départ allégé** : les morceaux plats du chemin sont joints, 13 728 triangles au lieu de 31 198, même forme.
+- **Papillons** : 41, 40 % plus grands et un peu plus clairs. **Chênes** écartés de l'entaille ; plus aucun objet ne flotte.
 
-## Terre, sable et bord de l'herbe (M072)
-- Terre (`bois.jpg`) et sable (`plastique.jpg`) sont peints par `espace/artiste/matieres.py bois plastique`. Avant et après : `docs/artiste/textures/`.
-- **Le bord de l'herbe est dessiné sur la terre et le sable**, sans triangle en plus : l'image `bord.webp` donne la forme des brins, et `chemin.res` dit à chaque point sa distance à l'herbe. Le vrai changement de sol n'a pas bougé : les brins mordent sur la terre, en image seulement.
+## Terre et bord de l'herbe (M072, M079)
+- Plus aucun sable sur le chemin : l'utilisateur l'a refusé, le tremplin du raccourci est en terre, 8 m de large. Avant et après, à côté du petit : `docs/artiste/textures/tremplin.jpg`, faite par `espace/artiste/planche_tremplin.py`.
+- La terre (`bois.jpg`) est peinte par `espace/artiste/matieres.py bois`. Avant et après de M072, sable refusé compris : les autres images de `docs/artiste/textures/`.
+- **Le bord de l'herbe est dessiné sur la terre**, sans triangle en plus : l'image `bord.webp` donne la forme des brins, et `chemin.res` dit à chaque point sa distance à l'herbe. Le vrai changement de sol n'a pas bougé : les brins mordent sur la terre, en image seulement.
 - Contre la pierre d'un tremplin, aucun bord dessiné : le trou se lit comme avant.
 - Si le tracé bouge, `vivant.py refaire` refait le tout.
 
@@ -32,6 +33,7 @@ Caméra du jeu, 390x665, bille posée. Limite : 110 000 triangles.
 | 435 m | 55706 triangles, 65 appels | 48318 triangles, 65 appels | 40993 triangles, 48 appels |
 
 - Partout, compté à 117 places : **96 418 triangles et 117 appels au plus**, au départ. L'île de la v7 : 106 508 et 103 appels ; M064 : 109 197 et 136 appels. Donc moins de triangles que la v7, mais encore 14 appels de plus.
+- Depuis M079 (tremplin en terre élargi), mêmes 117 places : 93 992 triangles au plus. Le tableau ci-dessus date de M067.
 - En roulant, pendant le film : 91 097 triangles et 112 appels au plus. Dans le couloir du grand vol : 90 466 triangles au plus.
 - Fichiers : 1,6 Mo (`jeu/art/ile_vivante/`). Limite : 5 Mo.
 

@@ -61,7 +61,7 @@ const GASHES: Array[Array] = [
 	[0, "bord du vide 2", -4.6, [Vector2(-3, -18), Vector2(-7, -20.5), Vector2(-11, -20), Vector2(-15, -15), Vector2(-16.5, -7), Vector2(-17, 1), Vector2(-15, 10), Vector2(-9, 16), Vector2(-1, 18), Vector2(5, 15), Vector2(7, 9), Vector2(6, 4), Vector2(0, 0), Vector2(-3, -10)]],
 	[0, "planche ouverte", -4.6, [Vector2(-2, 0), Vector2(-6, -2.5), Vector2(-12, -4), Vector2(-17, -1), Vector2(-18, 5), Vector2(-14, 10), Vector2(-8, 11), Vector2(-3.5, 8.2), Vector2(3.5, 8.2), Vector2(6.5, 8), Vector2(7.9, 4), Vector2(6.8, 0), Vector2(3.5, -0.3)]],
 	[0, "petit trou", -4.6, [Vector2(0, -6.5), Vector2(-7, -8.5), Vector2(-14, -8.5), Vector2(-19, -3), Vector2(-19, 3), Vector2(-14, 7), Vector2(-9, 6.5), Vector2(-5, 2.6), Vector2(5, 2.6), Vector2(8, 7), Vector2(13, 9), Vector2(19, 6.5), Vector2(20, 2), Vector2(18, -4), Vector2(12, -8), Vector2(6, -8.5)]],
-	[1, "trou jaune", -4.6, [Vector2(-3, -0.8), Vector2(-7, 0.8), Vector2(-11, 4), Vector2(-12, 7.5), Vector2(-9, 8.5), Vector2(-5, 6.8), Vector2(5, 6.8), Vector2(9, 10), Vector2(15, 10), Vector2(19, 5), Vector2(18, -1), Vector2(13, -5), Vector2(7, -4.5), Vector2(3, -1.5)]],
+	[1, "trou jaune", -4.6, [Vector2(-4, -0.8), Vector2(-8, 0.8), Vector2(-12, 4), Vector2(-13, 7.5), Vector2(-10, 8.5), Vector2(-6, 6.8), Vector2(6, 6.8), Vector2(10, 10), Vector2(16, 10), Vector2(20, 5), Vector2(19, -1), Vector2(14, -5), Vector2(8, -4.5), Vector2(4, -1.5)]],
 	[0, "grand trou", -7.5, [Vector2(0, -7.5), Vector2(-8, -10), Vector2(-15, -9.5), Vector2(-21, -5), Vector2(-22, 1), Vector2(-19, 6), Vector2(-13, 8), Vector2(-9, 6), Vector2(-7, 3.9), Vector2(7, 3.9), Vector2(9, 6), Vector2(13, 8), Vector2(19, 6), Vector2(22, 1), Vector2(21, -5), Vector2(15, -9.5), Vector2(8, -10)]]]
 const BRIDGES: Array[Array] = [[0, "planche ouverte", "planche fin"]]  # the path passes over the gash
 const LIP_STEP_M := 0.9
@@ -427,6 +427,7 @@ func _put_coast() -> void:
 
 ## Laid over the lawn, their feet under it: a wall of rock in front, towards the path; behind, the lawn goes up to its top.
 func _put_outcrops() -> void:
+	_dice.seed = 7  # their own draw: a change of a gash leaves them as they are
 	for row in OUTCROPS:
 		var first := _get_beside(row)
 		var front: Vector2 = (_get_beside([row[0], row[1], row[2], row[3], 0.0]) - first).normalized().rotated(_dice.randf_range(-0.6, 0.6))

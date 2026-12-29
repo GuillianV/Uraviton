@@ -68,7 +68,7 @@ La roue ouvre une pastille, « Son » ou « Son coupé », rien d'autre. Elle ga
 
 ## Faible
 - Le chargement montre l'île d'accueil, même avant le niveau : une image par niveau viendra avec le deuxième.
-- La pastèque est verte comme l'herbe : elle tient par ses bandes et son ombre. La jaune sur le sable du tremplin tient par son ruban, sa moitié brune et son ombre.
+- La pastèque est verte comme l'herbe : elle tient par ses bandes et son ombre.
 - Le galet est la boule la plus discrète sur la pierre.
 - Vu seulement ici, sans carte graphique : ni vrai téléphone, ni vrai soleil.
 

@@ -1,9 +1,9 @@
-# The seven balls in the real level, on grass, earth, stone and sand, with the real camera: one place each second, 0.1 s per picture is enough to see them roll.
+# The seven balls in the real level, on grass, earth and stone, with the real camera: one place each second, 0.1 s per picture is enough to see them roll.
 # Pictures: TAILLES=390x665 python espace/artiste/regarder.py DOSSIER res://vitrines/boules.tscn 0.5,1.5,2.5,3.5
 # Arguments: une=agate: this ball only, in the place of the real one. vite=20: metres per second at which they turn, 0 = still.
 extends Node3D
 
-const PLACES := [[0, "depart", 20.0], [0, "montee", 3.0], [0, "sommet", 3.5], [1, "sable jaune", 1.5]]  # [road, point, metres after it]: grass, earth, stone, sand
+const PLACES := [[0, "depart", 20.0], [0, "montee", 3.0], [0, "sommet", 3.5], [1, "sable jaune", 1.5]]  # [road, point, metres after it]: grass, earth, stone, earth
 const COLUMNS := 4
 const GAP_M := 1.35
 

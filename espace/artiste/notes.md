@@ -80,3 +80,8 @@
 - 29/12/2026, M075 : carte d'îlot, écran de chargement, « Uravi » dans `interface/mot.gd`. Tout est dans `docs/artiste/menu.md`. Vitrines `attente` (avec `doigt`) et `affiche` (l'image du chargement, par `affiche.py`).
 - `RenderingServer.frame_post_draw` n'arrive jamais en `--headless` : dans le jeu, attendre `process_frame`.
 - Plusieurs rendus de la même vue à comparer : `Engine.time_scale = 0`, sinon l'eau bouge entre deux.
+- 29/12/2026, M079 : île refaite autour du tremplin en terre, 8 m. Une largeur du chemin change : élargir l'entaille (`GASHES`) et les clôtures (`HOLES`) d'autant, à la main, puis `ile.py refaire`, `vivant.py objets`, `herbe`, `lumiere`.
+- `ile_decor.gd` prenait la mer pour du sol : un chêne avait un pied dans l'eau. Lac et mer comptent maintenant comme de l'eau.
+- Marches de roche et entailles partageaient un tirage au hasard : changer une entaille déplaçait les marches. Elles ont leur propre tirage. `ile.py` les juge mauvaises sans message : lire « pied à ... », 0,1 m au moins.
+- Un objet de moins au début de `fournir.gd` décale le hasard de tous les suivants : tout le sol est à recuire (12 min).
+- Une ancienne lumière cuite sous un chemin élargi = taches noires au pied des nouveaux murs. Juger la forme avant, la couleur après la cuisson.

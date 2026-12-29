@@ -64,7 +64,7 @@ const SIGNS: Array[Array] = [
 const HOLES: Array[Array] = [
 	[0, "planche ouverte", 5.2, 5.2, 1.1],
 	[0, "petit trou", 8.0, 8.0, 1.1],
-	[1, "trou jaune", 7.4, 7.4, 1.1],
+	[1, "trou jaune", 8.4, 8.4, 1.1],
 	[0, "grand trou", 11.5, 11.5, 1.2],
 ]
 const BANK_M := 0.9  # from the edge of the gash to the fence
@@ -72,7 +72,7 @@ const BANK_M := 0.9  # from the edge of the gash to the fence
 var _level: Level
 var _looks: RefCounted
 var _ground: Array[TriangleMesh] = []
-var _water: TriangleMesh
+var _water: Array[TriangleMesh] = []  # the lake and the sea
 var _models := {}  # file -> {mesh, some of its points, reach, solid, foot}
 var _dice := RandomNumberGenerator.new()
 var _things: Array = []
@@ -86,8 +86,8 @@ func _init() -> void:
 	_looks = preload("ile_regards.gd").new(_level)
 	var land: Node3D = load("res://art/ile/terrain.scn").instantiate()
 	for piece: MeshInstance3D in land.get_children():
-		if piece.name == "Lac":
-			_water = piece.mesh.generate_triangle_mesh()
+		if piece.name in ["Lac", "Mer"]:
+			_water.append(piece.mesh.generate_triangle_mesh())
 		else:
 			_ground.append(piece.mesh.generate_triangle_mesh())
 	land.free()
@@ -208,13 +208,15 @@ func _get_model(file: String) -> Dictionary:
 func _find_ground(at: Vector3) -> float:
 	var from := Vector3(at.x, 30.0, at.z)
 	var to := Vector3(at.x, -30.0, at.z)
-	if _water.intersect_segment(from, to):
-		return -INF
 	var highest := -INF
 	for piece in _ground:
 		var hit := piece.intersect_segment(from, to)
 		if hit and hit.normal.y > 0.5:
 			highest = maxf(highest, hit.position.y)
+	for piece in _water:  # the sea goes on under the whole island
+		var hit := piece.intersect_segment(from, to)
+		if hit and hit.position.y > highest:
+			return -INF
 	return highest
 
 

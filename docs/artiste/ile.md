@@ -27,7 +27,7 @@ python espace/artiste/compter.py       # triangles par image à 117 endroits
 Tout se place par rapport aux points nommés du tracé (« bord du vide 2 », « petit trou »...) : si un point change de nom, corriger les tables.
 
 ## Terrain et eau
-`docs/artiste/modeles/ile_terrain.gd` : 9 989 triangles en 9 morceaux, 180 Ko avec l'eau, sans ombre portée ni contact.
+`docs/artiste/modeles/ile_terrain.gd` : 10 007 triangles en 9 morceaux, 180 Ko avec l'eau, sans ombre portée ni contact.
 - **La pelouse part du bord du chemin**, 0,13 m sous lui au plus près, des deux côtés. Un chemin haut tire la terre à lui : le belvédère, la grande montée, le sommet et les tremplins sont des collines.
 - **Cinq entailles**, et elles seules : table `GASHES` (contour en mètres, vu par la bille qui arrive). Haut net et clair, puis terre de plus en plus sombre, sans couches : avec des couches, la paroi ressemblait à une marche. Même lumière sur toutes les parois, sinon celle du bord du vide était noire. Une face de cette terre pend aussi sous le bord du chemin (`_hang_apron`). Elles sont larges de chaque côté du chemin et commencent avant la lèvre : à 30 m/s, c'est par les côtés qu'on voit un trou.
 - **Aspérités**, à plus de 6 m du chemin : bosses et creux (`KNOLLS`), pointes et criques (`CAPES`), cinq marches de roche (`OUTCROPS`). Une marche est une pièce à part, pied enfoncé, qui se fond dans la pelouse par derrière. Une bosse monte de 0,3 m de plus par mètre d'éloignement, au plus.
@@ -38,10 +38,10 @@ Tout se place par rapport aux points nommés du tracé (« bord du vide 2 », «
 | Mesure | Résultat |
 |---|---|
 | Contact | 0 |
-| Morceaux de terre | 1 ; pied des marches de roche à 0,34 m au moins sous la pelouse |
+| Morceaux de terre | 1 ; pied des marches de roche à 0,28 m au moins sous la pelouse |
 | Pelouse sous le chemin | 0,13 m au plus près |
-| Fond des trous | 1,47 m plus bas que la hauteur où une chute compte |
-| Regards | 22 508, aucun gêné |
+| Fond des trous | 1,53 m plus bas que la hauteur où une chute compte |
+| Regards | 22 543, aucun gêné |
 | Triangles par image, 390x665 | **109 270 au plus**, sur 117 endroits ; budget 110 000 |
 
 Regardé en 390x665, en couleur et en gris, 30 m avant : bord du vide, planche, petit trou, grand trou ; trou jaune à 25 m (le raccourci commence là) et avant le choix.
@@ -55,7 +55,7 @@ Regardé en 390x665, en couleur et en gris, 30 m avant : bord du vide, planche, 
 - Pas vu sur un vrai téléphone.
 
 ## Décor
-`docs/artiste/modeles/ile_decor.gd` écrit `jeu/art/ile/decor.json`, que `ile.gd` lit. 146 objets, tous posés sur l'île, enfoncés de 0,1 m. Un objet trop en pente ou dans le couloir du grand vol est laissé de côté (7), et le script le dit.
+`docs/artiste/modeles/ile_decor.gd` écrit `jeu/art/ile/decor.json`, que `ile.gd` lit. 143 objets, tous posés sur l'île, enfoncés de 0,1 m. Un objet trop en pente ou dans le couloir du grand vol est laissé de côté (10), et le script le dit.
 
 | Table | Ce qu'elle dit |
 |---|---|
