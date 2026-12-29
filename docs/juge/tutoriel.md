@@ -1,62 +1,53 @@
-# Le tutoriel : premier passage du juge
+# Le tutoriel : second passage du juge
 
-Niveau jugé : `jeu/niveaux/tutoriel.json`, envoi 34bc55c, sans décor.
+Niveau jugé : `jeu/niveaux/tutoriel.json`, envoi fb984b5, avec son décor et les clôtures abaissées (17060cb).
 
-**Verdict : à revoir, pour un seul point.** Le niveau se finit et ses tailles sont bonnes. Il échoue à l'étage **Lisible** : le trou de 6 m du raccourci ne se voit pas quand on choisit, ni à temps quand on y va. Une fois ce point réglé, rien d'autre de ce que j'ai vu n'empêche de le donner à jouer.
+**Verdict : prêt à être joué par l'utilisateur.** Le trou jaune, seule raison du « à revoir » au premier passage, s'annonce maintenant à temps. Aucun étage n'échoue. Trois réserves attendent son avis. S'il est amusant, lui seul le dira.
 
-![Le trou jaune, de plus en plus près](trou_jaune.png)
+![Le robot habitué va vers le trou jaune, une image toutes les 0,5 s ; il quitte le bord vers 0:30,2](trou_jaune.png)
 
 ## Les étages
 
 | Étage | Résultat | Ce qui le montre |
 |---|---|---|
-| Finissable | **passe** | Robot, voie sûre : 72 arrivées sur 72, 0 creux fermé, bille jamais coincée. Raccourci : 70 sur 72, les deux échecs chez le débutant |
-| À la bonne taille | **passe**, la planche de peu | L'habitué arrive aux deux trous obligatoires à 9 m/s au moins, pour 6,0 et 6,6 nécessaires (chiffres du plan). Planche : 4 fois la bille, mais le débutant y tombe 13 fois sur 40 |
-| Lisible | **échoue** | Voir le tableau suivant |
-| Il enseigne, rythme, surprise et choix | **pas jugés** | Un étage du dessous échoue. Ce sera pour le second passage |
+| Finissable | **passe** | Premier passage : 72 arrivées sur 72 sur la voie sûre, bille jamais coincée. Voie sûre inchangée |
+| À la bonne taille | **passe**, la planche de peu | Premier passage. Le débutant du robot tombe 13 fois sur 40 à la planche |
+| Lisible | **passe** | Trou jaune : tableau suivant. Petit trou : réserve 1 |
+| Il enseigne | **passe**, réserve sur le freinage | Tourner, monter, passer à l'étroit et sauter viennent d'abord sans danger, puis avec du vide. Tout se mêle à la fin. Aucun texte d'aide |
+| Il a un rythme | **passe**, réserve sur le détour | Temps forts : bord du vide, planche et petit trou, puis le plongeon et le grand saut à la fin. Entre eux, le détour et la montée sont calmes |
+| Il surprend et laisse choisir | **passe** | Au sommet, le mât, l'île et le tremplin apparaissent ensemble. Choix : un détour entre des murs, ou un saut de 6 m |
 
-**Quand le trou lui-même se voit** (photos en 390x665 ; temps du robot, valeur du milieu ; il faut 1 s) :
+**Le trou jaune.** Temps restant avant le bord, valeur du milieu (il faut 1 s) :
 
-| Trou | Il apparaît | Débutant | Habitué |
+| Distance du bord | Ce que je vois | Débutant | Habitué |
 |---|---|---|---|
-| jaune, 6 m | 7 m avant le bord, un trait brun | 1,0 s | **0,7 s** |
-| petit, 2 m | 1,6 m avant le bord | **0,3 s** | **0,1 s** |
-| grand, 3,5 m | du sommet : l'île est détachée, vide sur les côtés. Caché ensuite | 3,0 s | 1,7 s |
+| 24 m, au choix | la falaise d'en face, une clôture cassée de chaque côté | 3,4 s | 2,4 s |
+| 17 m | la mer des deux côtés du tremplin | 2,4 s | 1,7 s |
+| 9 m | la bande de vide au milieu commence | 1,2 s | 0,9 s |
 
-La bande blanche se voit de loin, mais elle est la même devant le trou de 0,5 m, sans danger, et devant celui de 6 m. Elle annonce un bord, pas un risque.
+Pour l'habitué, le vide du milieu arrive donc un peu tard. Ce sont la falaise, les clôtures et la mer sur les côtés qui préviennent à temps. **Je suppose** qu'une personne les comprend.
 
-## Avant de publier
+## Trois réserves, du plus utile au moins utile
+Aucune n'empêche de finir ni de comprendre la partie.
 
-**1. Le trou jaune (passage 8).**
-- **Ce que le joueur vit** : au choix, l'herbe d'en face semble toucher le haut du tremplin. Il croit prendre une simple bosse. Le débutant du robot tombe 108 fois sur 131, l'habitué et le bon jamais.
-- **Ce qu'il devrait vivre** : voir, avant de quitter la voie sûre, qu'il y a un grand vide à sauter, et le voir encore 1 s avant le bord.
-- Je suppose que cela peut se faire sans bouger le tracé, avec le décor en cours. Au designer et à l'artiste de le dire.
+1. **Le petit trou (passage 7).** On voit le vide 0,1 à 0,2 s avant, en étant dessus. Celui qui le rate doit refaire la planche. Il devrait voir ce qu'il saute, et recommencer ce saut seul. Peu fréquent : 1 chute sur 25 chez le débutant (premier passage).
+2. **Le détour (passage 8), le passage le plus plat.** 10 s pour l'habitué, 17 s pour le débutant, soit un cinquième de la partie, sans geste nouveau. Il devrait être plus court à vivre : enlever plutôt qu'ajouter.
+3. **Freiner.** Au demi-tour (4), rien n'y oblige : un mur peut arrêter la bille à la place du joueur (choc fort dans 3 parties sur 8 chez le débutant, 1 sur 8 chez l'habitué). Ne pas freiner coûte pour la première fois au bord du vide (6). Le joueur devrait l'avoir compris avant. Le relais est tout près.
 
-## Peut attendre l'avis de l'utilisateur
-
-**2. Le petit trou (passage 7).** C'est le premier saut où l'on peut tomber, et on ne voit le vide qu'en étant dessus. Celui qui le rate revient 45 m avant et doit refaire la planche, le passage où le débutant tombe le plus. Il devrait voir ce qu'il saute, et recommencer le saut seul. Peu fréquent : 1 chute sur 25 chez le débutant, 0 chez les autres.
-
-**3. Le passage le plus plat : le détour (passage 8, 88 m).** Du choix au relais suivant : 10 s pour l'habitué, 16 s pour le débutant, entre des murs, sans une chute ni un geste nouveau. Il devrait être plus court à vivre, ou donner quelque chose à faire. Si on y touche, enlever plutôt qu'ajouter.
-
-## Où la suite ou le danger se voit mal sans décor
-- **Les trois trous**, le jaune d'abord.
-- **Bord du vide (6), au milieu du virage** : pendant environ 1 s, l'écran ne montre que l'herbe, le bord et la mer. La suite est à droite, hors de l'écran.
-- **Virages 2 et demi-tour 4** : la même chose, mais un mur courbe montre le sens. Moins gênant.
-- **Relais** : rien ne les montre. C'est une décision du plan, je la note seulement.
+**À savoir aussi** : on ne peut pas tomber avant le bord du vide, soit environ 20 s pour l'habitué et 32 s pour le débutant. C'est long pour quelqu'un qui connaît déjà la bille.
 
 ## Écarts avec le plan
-- « La suite du chemin se voit » : oui en général, avec la réserve du bord du vide.
-- « De loin, le vide se voit peu » : de près aussi, jusqu'à 7 m du bord pour le jaune et 1,6 m pour le petit.
-- Raccourci « 7 s de moins » avec le pilote : le robot gagne 4 s, habitué (47 et 43 s) comme bon (43 et 39 s).
+- Raccourci « 7 s de moins » : le robot en gagne environ 4 (habitué 47 et 43 à 44 s, bon 43 et 39 s). Le débutant y perd du temps, 99 s contre 88.
+- La mer des deux côtés du jaune se voit dès 17 m, et non 10 : mieux que prévu.
 
 ## Ce que je n'ai pas vérifié
-- Aucune personne n'a joué ce niveau. Le robot classe les passages, il ne prédit pas les chutes de quelqu'un.
-- Les distances viennent de photos avec la bille arrêtée. En mouvement, je n'ai regardé qu'une partie de l'habitué, jusqu'au petit trou.
-- Je n'ai pas vu le niveau avec son décor. À revoir quand il sera posé.
-
-**Avec le testeur** (`docs/testeur/tutoriel.md`, arrivé après mes mesures) : mêmes chiffres. Il conclut que rien de ce qu'il a mesuré n'empêche de publier. Son robot connaît le tracé : il ne peut pas dire qu'un trou se voit mal.
+- Aucune personne n'a joué ce niveau. Le robot connaît le tracé : il ne peut pas dire si un signe se comprend.
+- Qu'un nouveau joueur comprenne que les deux voies mènent à l'arrivée.
+- Qu'un nouveau joueur devine qu'il faut glisser le doigt : l'écran de départ ne le montre pas. L'utilisateur, lui, connaît déjà le geste.
+- Les photos à l'arrêt et les temps datent d'avant les clôtures abaissées de 0,6 m. Les images en mouvement sont d'après : le trou s'y voit autant.
 
 ## Refaire les mesures
-Chutes et arrivées : `python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json`, puis la même avec `raccourci` (24 parties par joueur).
-Temps avant les trous : `sh espace/juge/annonce.sh /tmp/annonce` (8 parties par joueur et par voie).
-Images : `sh espace/niveaux/banc/photos_telephone.sh /tmp/photos` ; pour d'autres endroits, changer les mètres dans ce script (raccourci 8, 17, 19, 24 ; petit trou 251, 252).
+- Temps et chocs : `sh espace/juge/annonce.sh /tmp/annonce` (8 parties par joueur et par voie).
+- Images en mouvement : `sh espace/juge/film.sh /tmp/film.png 28 31.5 passe=raccourci`.
+- Images à l'arrêt : `sh espace/niveaux/banc/photos_telephone.sh /tmp/photos`, en changeant les mètres (raccourci 0, 8, 14, 16, 18).
+- Chutes, arrivées et temps de partie : chiffres du testeur et du plan (`docs/testeur/tutoriel.md`, `docs/niveaux/tutoriel.md`), pas refaits.

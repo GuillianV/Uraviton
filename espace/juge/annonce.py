@@ -40,6 +40,17 @@ for j in ("debutant","habitue"):
     print("planche 223 -> 231",span("principal",223,231,15))
     print("detour choix 263 -> relais montee 353",span("principal",263,353,60))
     if p=="raccourci":
-        print("jaune 18 -> 25,1",span("raccourci",18,25.1,10)); print("jaune 0 -> fin",span("raccourci",1,56,60))
+        print("jaune, mer sur les cotes 8 -> 25,1",span("raccourci",8,25.1,8)); print("jaune, bande de vide 16 -> 25,1",span("raccourci",16,25.1,8)); print("jaune 0 -> fin",span("raccourci",1,56,60))
     print("demi-tour 124 -> 152",span("principal",124,152,30))
     print("0 -> 182",span("principal",7,182,90))
+    if p=="principal":
+        print("temps depuis le depart",{m:span("principal",7,m,170)[0] for m in (60,112,152,182,205,235,253,263,353,381,415,433)})
+        for a,b,name in ((117,152,"demi-tour"),(182,205,"bord du vide")):  # a shock: more than 3 m/s of change between two poses (0.1 s)
+            hits=0; n=0
+            for pos in runs:
+                A=[t for t,_ in crossings(pos,"principal",a)]; B=[t for t,_ in crossings(pos,"principal",b)]
+                if not A or not B: continue
+                seg=[q for q in pos if A[-1]<=q[0]<=B[-1]]; n+=1
+                v=[((y[1]-x[1])/(y[0]-x[0]),(y[3]-x[3])/(y[0]-x[0])) for x,y in zip(seg,seg[1:]) if y[0]>x[0]]
+                hits+=max((((d[0]-c[0])**2+(d[1]-c[1])**2)**.5 for c,d in zip(v,v[1:])),default=0)>3
+            print(name,"chocs forts contre un mur",hits,"/",n)

@@ -11,10 +11,18 @@ Page : `docs/juge/tutoriel.md`. L'utilisateur n'a pas encore joué ce niveau.
 5. Il trouve le détour long s'il le prend.
 6. Première partie entre 50 et 90 s.
 
-**Au second passage** : regarder surtout le trou jaune depuis le choix, puis juger les étages Il enseigne, Il a un rythme, Il surprend et laisse choisir.
-- À vérifier là : freiner est-il appris avant le bord du vide ? Au demi-tour (4), le mur peut freiner à la place du joueur.
+## Tutoriel, second passage (29 décembre 2026, envois fb984b5 et 17060cb) : prêt
+Aucun étage n'échoue. Il n'y aura pas de troisième passage. Les prévisions 1 à 6 restent, le raccourci s'est seulement ouvert. J'ajoute, toujours supposé :
+
+7. Au jaune, il voit qu'il y a un vide : s'il tombe, ses mots parleront d'élan ou de direction, pas de surprise. S'il écrit « je ne l'ai pas vu », mon étage Lisible était mal jugé.
+8. S'il trouve quelque chose long, c'est le détour ou les 20 premières secondes, où l'on ne peut pas tomber.
+9. Au demi-tour (4), il touche le mur au moins une fois au lieu de freiner.
+
+**Quand il aura joué** : `/avis/avis.jsonl` pour ses mots, `python -m outils.rejeu liste` pour ses parties ; comparer point par point.
 
 ## Méthode
 - Les photos arrêtées suffisent pour un trou. Pour un virage, prendre le robot en mouvement : `outils.jeu photo` avec `res://essais/robot.tscn`.
 - Vrai format téléphone : copier `jeu/` et mettre `window_height_override=665`, comme `espace/niveaux/banc/photos_telephone.sh`.
 - Une trace du robot : 11 nombres par pose (temps, bille x y z, caméra x y z, 4 pour l'angle).
+- `film.sh` : le robot en mouvement, au vrai format, une image toutes les 0,5 s. `annonce.sh` : temps avant les trous, temps de passage, chocs contre les murs.
+- Juste avant de rendre, regarder si un autre poste a envoyé quelque chose sur le même endroit (l'artiste avait bougé les clôtures pendant mon passage).
