@@ -55,6 +55,10 @@ static func mix(a: Dictionary, b: Dictionary, share: float) -> Dictionary:
 	return {"place": a.place.interpolate_with(b.place, share), "focal_px": lerpf(a.focal_px, b.focal_px, share)}
 
 
+func get_view() -> Dictionary:
+	return {"place": global_transform, "focal_px": WIDTH_PX / 2.0 / tan(deg_to_rad(fov) / 2.0)}
+
+
 func use(view: Dictionary) -> void:
 	global_transform = view.place
 	fov = rad_to_deg(2.0 * atan(WIDTH_PX / 2.0 / view.focal_px))

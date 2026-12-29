@@ -16,6 +16,7 @@ const PANEL := preload("res://interface/panneau.tscn")
 ## Where the times and the feats of this game are kept. Null: nothing is kept, as in the game without a menu, in the tests and with the robot. Give it before adding this scene.
 var memory: GameMemory
 
+## Give one that is already built before adding this scene, or let level_path open it.
 var level: Level
 var player_settings: PlayerSettings  # only with the panel
 
@@ -32,10 +33,14 @@ var _feats: FeatWatcher  # only with a memory
 
 
 func _ready() -> void:
-	if not level_path and get_tree().current_scene == self and FileAccess.file_exists(FIRST_LEVEL):
+	if not level and not level_path and get_tree().current_scene == self and FileAccess.file_exists(FIRST_LEVEL):
 		level_path = FIRST_LEVEL
-	if level_path:
-		_open_level()
+	if not level and level_path:
+		level = _open_level()
+	if level:
+		_place_level()
+	if memory:
+		$Bille/Dessin.set_surface_override_material(0, Balls.get_look(memory.ball_id))
 	_ball.wall_hit.connect(func(place: Vector3, normal: Vector3, lost_mps: float) -> void:
 		$Sons.hit(lost_mps)
 		$Choc.play(place, normal, lost_mps))
@@ -134,12 +139,16 @@ func _get_number() -> int:
 	return level.number if level else TEST_GROUND
 
 
-func _open_level() -> void:
+## Null when the level has problems.
+func _open_level() -> Level:
 	var opened := Level.open(level_path)
 	if opened.problems:
 		opened.free()
-		return
-	level = opened
+		return null
+	return opened
+
+
+func _place_level() -> void:
 	$Terrain.free()
 	level.name = "Terrain"
 	add_child(level)

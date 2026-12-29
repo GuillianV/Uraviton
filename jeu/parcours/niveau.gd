@@ -15,6 +15,7 @@ const FORK_REACH_M := 40.0
 const SAME_PLACE_M := 0.0005
 const SMALLEST_OVERLAP_M2 := 0.0001
 const STRAIGHT_M := 0.0001  # a corner of a slab nearer than this to the line between its neighbours is not one
+const EDGE_PARTS := 4  # the edges of a road are the longest to build: one step for each part
 const CELL_M := 8.0
 const RELAY_REACH_M := 1.0
 const RELAY_HEIGHT_M := 3.0
@@ -52,6 +53,8 @@ var _solid := PackedVector3Array()
 var _cells := {}  # square of the ground -> slices of the roads near it
 var _box: AABB
 var _lawn: TriangleMesh  # null without an island
+var _path := ""
+var _steps: Array[Callable] = []  # what is left to build
 
 
 func _ready() -> void:
@@ -60,7 +63,16 @@ func _ready() -> void:
 
 ## Never null. A level with problems is not built.
 static func open(path: String) -> Level:
+	var level := begin(path)
+	while level.build_step():
+		pass
+	return level
+
+
+## A level to build one step at a time, while something else is on the screen. The same as open(), once build_step() says that nothing is left.
+static func begin(path: String) -> Level:
 	var level := Level.new()
+	level._path = path
 	var json := JSON.new()
 	if not FileAccess.file_exists(path):
 		level.problems.append("le fichier n'existe pas")
@@ -69,44 +81,60 @@ static func open(path: String) -> Level:
 	elif json.data is not Dictionary:
 		level.problems.append("le fichier doit commencer par une accolade")
 	else:
-		level._read(json.data)
-	for problem in level.problems:
-		push_error("%s : %s" % [path, problem])
+		level._plan(json.data)
 	return level
 
 
 static func from_data(data: Dictionary) -> Level:
 	var level := Level.new()
-	level._read(data)
-	for problem in level.problems:
-		push_error(problem)
+	level._plan(data)
+	while level.build_step():
+		pass
 	return level
 
 
-func _read(data: Dictionary) -> void:
+## False once the level is whole, or stopped by a problem.
+func build_step() -> bool:
+	if _steps and problems.is_empty():
+		_steps.pop_front().call()
+	if _steps and problems.is_empty():
+		return true
+	_steps.clear()
+	for problem in problems:
+		push_error("%s : %s" % [_path, problem] if _path else problem)
+	return false
+
+
+func _plan(data: Dictionary) -> void:
 	_check_words(data, LEVEL_KEYS, "le niveau")
 	level_name = data.get("nom", "")
 	number = int(data.get("numero", 0))
 	for row: Dictionary in data.get("chemins", []):
 		_check_words(row, ROAD_KEYS, "chemin « %s »" % row.get("nom", ""))
-		_add_road(row)
-		if problems:
-			return
-	if roads.is_empty():
+		_steps.append(_add_road.bind(row))
+	if _steps.is_empty():
 		problems.append("il faut au moins un chemin")
-		return
+	_steps.append(_join_roads)
+	for i in data.get("chemins", []).size():
+		_steps.append(_build_road.bind(i))
+		for side: float in [-1.0, 1.0]:
+			for part in EDGE_PARTS:
+				_steps.append(_add_edges.bind(i, side, part))
+	_steps.append(_build_blocks.bind(data.get("blocs", [])))
+	_steps.append(_build_mast)
+	_steps.append(_finish_bodies)
+	_steps.append(_sort_in_cells)
+	_steps.append(_add_decor.bind(data.get("decor", "")))
+
+
+func _join_roads() -> void:
 	for i in range(1, roads.size()):
 		for end: float in [0.0, 1.0]:
 			_weld(roads[i], end == 0.0, forks[i - 1].from_m if end == 0.0 else forks[i - 1].to_m)
 	_find_roles()
-	if problems:
-		return
-	_build_roads()
-	_build_blocks(data.get("blocs", []))
-	_build_mast()
-	_finish_bodies()
-	_sort_in_cells()
-	var decor: String = data.get("decor", "")
+
+
+func _add_decor(decor: String) -> void:
 	if decor and ResourceLoader.exists(decor):
 		add_child(load(decor).instantiate())
 
@@ -444,22 +472,19 @@ func _add_quad(matter: String, corners: Array[Vector3], normal_from: Vector3, no
 	_add_triangle(matter, [corners[0], corners[2], corners[3]], [normal_from, normal_to, normal_from], is_solid)
 
 
-func _build_roads() -> void:
-	for road in roads:
-		var lanes := _count_lanes(road)
-		for i in road.slices.size() - 1:
-			var from := road.slices[i]
-			var to := road.slices[i + 1]
-			if not from.has_floor:
-				continue
-			if not from.is_welded:
-				_add_floor(from, to, lanes[i], lanes[i + 1])
-				if i == 0 or not road.slices[i - 1].has_floor:
-					_add_floor_end(from, -from.way, from.matter)
-				if not to.has_floor:
-					_add_floor_end(to, from.way, from.matter)
-		for side: float in [-1.0, 1.0]:
-			_add_edges(road, side)
+func _build_road(i_road: int) -> void:
+	var road := roads[i_road]
+	var lanes := _count_lanes(road)
+	for i in road.slices.size() - 1:
+		var from := road.slices[i]
+		var to := road.slices[i + 1]
+		if not from.has_floor or from.is_welded:
+			continue
+		_add_floor(from, to, lanes[i], lanes[i + 1])
+		if i == 0 or not road.slices[i - 1].has_floor:
+			_add_floor_end(from, -from.way, from.matter)
+		if not to.has_floor:
+			_add_floor_end(to, from.way, from.matter)
 
 
 ## In how many lanes the floor is cut across, at each slice. Two quads must cut the edge between them in the same way.
@@ -513,18 +538,22 @@ func _add_floor_end(slice: LevelRoad.Slice, out: Vector3, matter: String) -> voi
 
 
 ## Walls and drawn borders of one side. They leave the way free where another road begins.
-func _add_edges(road: LevelRoad, side: float) -> void:
-	var kinds: Array[String] = []
-	for i in road.slices.size() - 1:
+func _add_edges(i_road: int, side: float, part: int) -> void:
+	var road := roads[i_road]
+	var count := road.slices.size() - 1
+	var first := count * part / EDGE_PARTS
+	var last := count * (part + 1) / EDGE_PARTS - 1
+	var kinds := {-1: "rien", count: "rien"}
+	for i in range(maxi(first - 1, 0), mini(last + 1, count - 1) + 1):
 		var from := road.slices[i]
 		var kind: String = from.point["gauche" if side < 0.0 else "droite"] if from.has_floor else "rien"
 		if kind != "rien" and _is_on_other_floor(road, i, side, kind == "mur"):
 			kind = "rien"
-		kinds.append(kind)
-	for i in kinds.size():
+		kinds[i] = kind
+	for i in range(first, last + 1):
 		if kinds[i] == "rien":
 			continue
-		var is_wall := kinds[i] == "mur"
+		var is_wall: bool = kinds[i] == "mur"
 		var section := _get_section(is_wall)
 		var from := road.slices[i]
 		var to := road.slices[i + 1]
@@ -536,9 +565,9 @@ func _add_edges(road: LevelRoad, side: float) -> void:
 			var out_from := from.right * side * facing[k].x + Vector3.UP * facing[k].y
 			var out_to := to.right * side * facing[k].x + Vector3.UP * facing[k].y
 			_add_quad(EDGE_MATTER, [here[k], there[k], there[next], here[next]], out_from, out_to, is_wall)
-		if i == 0 or kinds[i - 1] != kinds[i]:
+		if kinds[i - 1] != kinds[i]:
 			_add_quad(EDGE_MATTER, [here[0], here[1], here[2], here[3]], -from.way, -from.way, is_wall)
-		if i == kinds.size() - 1 or kinds[i + 1] != kinds[i]:
+		if kinds[i + 1] != kinds[i]:
 			_add_quad(EDGE_MATTER, [there[0], there[1], there[2], there[3]], to.way, to.way, is_wall)
 
 
@@ -558,10 +587,14 @@ func _is_on_other_floor(road: LevelRoad, quad: int, side: float, is_wall: bool) 
 	for other in roads:
 		if other == road:
 			continue
-		for k in other.slices.size() - 1:
+		var next := 0
+		while next < other.slices.size() - 1:
+			var k := next
 			var near := other.slices[k]
-			var reach := near.half_m + from.half_m + LevelRoad.STEP_M + WALL_THICKNESS_M
-			if not near.has_floor or near.place.distance_squared_to(from.place) > reach * reach:
+			var gap := near.place.distance_to(from.place)
+			var around := from.half_m + LevelRoad.STEP_M + WALL_THICKNESS_M
+			next += maxi(1, int((gap - other.widest_half_m - around) / other.longest_step_m))  # none of the slices left out can be near enough
+			if not near.has_floor or gap > near.half_m + around:
 				continue
 			var outline := _get_outline(other, k, k)
 			for out in outs:

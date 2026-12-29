@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://accueil/accueil.gd" id="1"]
+[ext_resource type="Script" path="res://accueil/camera.gd" id="2"]
+[ext_resource type="Script" path="res://accueil/boule.gd" id="3"]
+[ext_resource type="Environment" path="res://art/ambiance.tres" id="4"]
+[ext_resource type="PackedScene" path="res://art/soleil.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://interface/accueil_boutons.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://interface/feuille_niveau.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://interface/feuille_atelier.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://interface/feuille_arbre.tscn" id="9"]
+
+[sub_resource type="SphereMesh" id="boule"]
+radius = 1.0
+height = 2.0
+
+[node name="Accueil" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Monde" type="WorldEnvironment" parent="."]
+environment = ExtResource("4")
+
+[node name="Soleil" parent="." instance=ExtResource("5")]
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+script = ExtResource("2")
+
+[node name="Boule" type="MeshInstance3D" parent="."]
+mesh = SubResource("boule")
+script = ExtResource("3")
+
+[node name="BouleAtelier" type="MeshInstance3D" parent="."]
+mesh = SubResource("boule")
+script = ExtResource("3")
+
+[node name="AccueilBoutons" parent="." instance=ExtResource("6")]
+
+[node name="FeuilleNiveau" parent="." instance=ExtResource("7")]
+
+[node name="FeuilleAtelier" parent="." instance=ExtResource("8")]
+
+[node name="FeuilleArbre" parent="." instance=ExtResource("9")]

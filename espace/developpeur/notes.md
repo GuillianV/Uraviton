@@ -17,6 +17,9 @@ M041 : le doigt compte en pixels du téléphone (`_get_phone_scale` dans `bille.
 M044 : toucher la pelouse de l'île est une chute (`is_in_lawn`, `_find_lawn` dans `niveau.gd`), lue dans les triangles dessinés avec `ile.tres`. Sondes, dans une copie dont le décor est `ile.tscn` : `sondes/pelouse.gd` (vols), `sondes/pelouse_partie.gd` (ses parties, bords, image).
 M052 : `regles/memoire.gd` (`GameMemory`) et `regles/succes.gd` (`FeatWatcher`), pas branchés : `memory` de `partie.gd` est nul dans le jeu publié. Tout est dans `docs/developpeur/memoire.md`. Temps d'ouverture : `python -m espace.developpeur.ouverture`, à refaire contre `/publie/v007` après le menu.
 
+M053 : l'île d'accueil, `jeu/accueil/`, pas branchée (mode d'emploi et ce qui reste à brancher : `docs/developpeur/accueil.md`). `Level.begin()` puis `build_step()` construit un niveau par étapes. Au navigateur : `python -m espace.developpeur.navigateur_accueil DOSSIER`. À l'étape 1 la route passe jusqu'à 0,41 m dans la zone cachée derrière l'atelier et 5 cm dans son cercle : accepté pour le trajet (`ROAD_GAP_M`), pas pour la boule libre.
+Ouverture, 6 essais chacun en alternance (`python -m espace.developpeur.ouverture essais=6 "appuis=195,785;195,700;247,775" /publie/v007 DOSSIER`, DOSSIER = export dont la scène principale est l'accueil), au milieu : premier message du jeu 13,1 s en v7, 9,5 s avec l'accueil ; première poussée 20,9 s (18,5 à 23,4) contre 26,9 s (19,0 à 29,5). Chronométré dans 5 autres ouvertures : construire le niveau prend 1,3 s en tout, dont 0 à 0,6 s d'un coup après le dernier « Jouer ». Le reste est le menu, à 5 images par seconde ici : le script rate souvent un appui et attend son tour suivant (5 à 7 s au lieu de 1 à 1,5).
+
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.
@@ -38,6 +41,8 @@ M052 : `regles/memoire.gd` (`GameMemory`) et `regles/succes.gd` (`FeatWatcher`),
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
+- `niveau`, `partie` et `succes` affichent 76, 2 et 4 objets non libérés à la fin : déjà le cas en 9e7c5a9, pas une panne nouvelle.
+- `ouverture.py` avec `appuis` : le premier appui peut tomber avant que la page écoute, et les suivants arrivent alors sur l'île. Pour « passer », toucher 195,700, vide partout ; 195,400 ouvrait l'arbre et l'essai n'en sortait plus (5 fois sur 12).
 - Sans carte graphique et serveur chargé, le jeu au navigateur tourne à 4 images par seconde, donc au ralenti : attendre des messages du journal, pas des durées. `scaling_3d/scale` baissé dans la copie : sans lui, l'essai dépasse 2 min.
 - `Skin` est une classe de Godot ; `bsearch_custom` refuse un nombre sur un tableau typé.
 - Un rayon peut passer pile entre deux triangles du sol : en lancer un second à 1 mm avant de croire à un trou.

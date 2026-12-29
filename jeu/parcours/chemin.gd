@@ -40,6 +40,8 @@ class Slice:
 var name: String
 var points: Array[Dictionary] = []  # complete, with at_m, radius_m, turn_rad and bend_m (length of the vertical curve)
 var slices: Array[Slice] = []
+var widest_half_m := 0.0
+var longest_step_m := NEAREST_CUTS_M  # between two slices that follow each other
 var problems := PackedStringArray()
 
 
@@ -232,6 +234,9 @@ func _cut() -> void:
 	slices[-1].point = points[-1]
 	slices[-1].matter = points[-1].matiere
 	slices[-1].has_floor = false
+	for i in slices.size():
+		widest_half_m = maxf(widest_half_m, slices[i].half_m)
+		longest_step_m = maxf(longest_step_m, slices[i].place.distance_to(slices[maxi(i - 1, 0)].place))
 
 
 func _add_slice(at_m: float, point: Dictionary, next: Dictionary) -> void:

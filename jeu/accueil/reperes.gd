@@ -13,10 +13,14 @@ const ISLET_M := 1.25
 const BRIDGE_ARC_M := 0.2
 const BALL_RADIUS_M := 0.78
 const BALL_RADIUS_ON_ISLET_M := 0.55
+const STAND_BALL_RADIUS_M := 0.66  # on the stand of the workshop
 const ROAD_WIDTH_M := 1.75
 const BRIDGE_WIDTH_M := 1.15
 const MAST_SIZE := 0.5  # of art/arrivee.tscn
 const ROAD_STEPS := 12  # places between two points of the road
+const JOIN_M := 2.5  # how far along the road the ball joins it
+const WAY_STEPS := 12
+const KEEP_IN_TRIES := 8
 
 ## middle, half: the land, an ellipse. room: the ellipse where the middle of the ball stays. north_m: the end of the land, where the bridge begins.
 const STAGES: Array[Dictionary] = [
@@ -76,8 +80,60 @@ func get_box(place: String) -> AABB:
 	return BOXES[place][stage]
 
 
+func get_ring() -> Vector3:
+	return $Boule.global_position
+
+
+## Where the chosen ball is shown, at stage 1.
+func get_stand() -> Transform3D:
+	return $Atelier/Socle.global_transform
+
+
+func get_mast() -> Transform3D:
+	return $Ilot1/Mat.global_transform
+
+
+## The way of a ball that leaves from here: it joins the road without going through anything, then follows it to the mast.
+func make_way(from: Vector2) -> Curve3D:
+	var join_m := road.get_closest_offset(_on(from, GROUND_M))
+	var last_m := join_m + JOIN_M
+	while join_m > 0.0 and not _is_free(join_m):
+		join_m -= 0.1
+	while join_m < last_m and _is_free(join_m + 0.1):
+		join_m += 0.1
+	var frame := road.sample_baked_with_rotation(join_m)
+	var to := Vector2(frame.origin.x, frame.origin.z)
+	var ahead := -Vector2(frame.basis.z.x, frame.basis.z.z).normalized()
+	var turn := to - ahead * from.distance_to(to) / 2.0
+	var way := Curve3D.new()
+	for i in WAY_STEPS:
+		var share := float(i) / WAY_STEPS
+		way.add_point(_on(keep_in(from.lerp(turn, share).lerp(turn.lerp(to, share), share)), GROUND_M))
+	var length_m := road.get_baked_length()
+	while join_m < length_m:
+		way.add_point(road.sample_baked(join_m))
+		join_m += 0.25
+	way.add_point(road.get_point_position(road.point_count - 1))
+	return way
+
+
+func _is_free(at_m: float) -> bool:
+	var place := road.sample_baked(at_m)
+	var flat := Vector2(place.x, place.z)
+	return keep_in(flat).distance_to(flat) < 0.01
+
+
 ## The place nearest to this one where the ball can be, on the land. x, z.
 func keep_in(place: Vector2) -> Vector2:
+	for i in KEEP_IN_TRIES:  # out of the tree may be out of the land, and back
+		var kept := _keep_in_once(place)
+		if kept.distance_to(place) < 0.001:
+			return kept
+		place = kept
+	return place
+
+
+func _keep_in_once(place: Vector2) -> Vector2:
 	var at := STAGES[stage]
 	for name: String in SOLIDS:
 		var solid: Dictionary = SOLIDS[name][stage]

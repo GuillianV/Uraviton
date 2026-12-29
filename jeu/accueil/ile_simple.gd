@@ -9,6 +9,7 @@ const STONE := Color("f3efe4")
 const WOOD := Color("a9694a")
 const LEAVES := Color("3f9f57")
 const ROOF := Color("2b78bf")
+const FEAT := Color("f2b71f")
 const RING := Color("d9ab78")
 const SEA := Color("2b7fc0")
 const MAST := preload("res://art/arrivee.tscn")
@@ -45,6 +46,14 @@ func set_stage(stage: int) -> void:
 	else:
 		_add_workshop(workshop)
 		_add_tree(tree, 0.25, 2.2, 1.3)
+
+
+## One yellow ball in the tree for each feat.
+func show_feats(count: int) -> void:
+	var tree: Vector3 = $Reperes/Arbre.position
+	for i in count:
+		var side := Vector3.BACK.rotated(Vector3.RIGHT, -0.5 + 0.5 * (i % 3)).rotated(Vector3.UP, -0.7 + 0.35 * i)
+		_add(SphereMesh.new(), tree + Vector3.UP * 3.0 + side * 1.35, Vector3.ONE * 0.5, FEAT)
 
 
 func _add_land(middle: Vector3, half: Vector2) -> void:

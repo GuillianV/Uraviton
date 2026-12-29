@@ -1,0 +1,236 @@
+# The home island, at both stages: the ball is never lost nor hidden, its way crosses nothing, real touches open each place and « Jouer » opens the level.
+extends Node
+
+const HOME := preload("res://accueil/accueil.tscn")
+const SIZES: Array[Vector2i] = [Vector2i(390, 844), Vector2i(390, 665), Vector2i(360, 640)]
+const PUSH_COUNT := 60
+const GAP_M := 0.02
+const ROAD_GAP_M := 0.1  # around the round shape that stands for a place
+const BUTTON_TOP_PX := 95.0  # « Jouer », from the bottom of the screen
+const LONGEST_JUMP_M := 1.0
+
+var _failures := 0
+var _home: Home
+var _random := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_random.seed = 5
+	for stage in 2:
+		for size in SIZES:
+			get_window().size = size
+			await _open(stage)
+			_check_taps(stage, size)
+			await _check_ball(stage, size)
+			_home.free()
+		await _check_ways(stage)
+	get_window().size = SIZES[2]
+	await _check_places()
+	await _check_slide()
+	await _check_level(false)
+	await _check_level(true)
+	get_tree().quit(1 if _failures else 0)
+
+
+func _check(rule: String, is_true: bool) -> void:
+	if not is_true:
+		_failures += 1
+		printerr("ECHEC ", rule)
+
+
+func _open(stage: int) -> void:
+	var path := "user://accueil_%d.json" % OS.get_process_id()
+	DirAccess.remove_absolute(path)
+	var memory := GameMemory.new(path)
+	if stage:
+		memory.add_feat("arrivee")
+		memory.choose_ball("jaune")
+	_home = HOME.instantiate()
+	_home.memory = memory
+	add_child(_home)
+	DirAccess.remove_absolute(path)
+	await _wait(0.1)
+
+
+func _wait(duration_s: float) -> void:
+	for i in ceili(duration_s * 60.0):
+		await get_tree().process_frame
+
+
+func _touch(at: Vector2, is_pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.position = at
+	event.pressed = is_pressed
+	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
+	await get_tree().process_frame
+
+
+func _drag(at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.position = at
+	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
+	await get_tree().process_frame
+
+
+func _tap(at: Vector2) -> void:
+	await _touch(at, true)
+	await _touch(at, false)
+
+
+func _get_ball() -> HomeBall:
+	return _home.get_node("Boule")
+
+
+func _get_places() -> HomePlaces:
+	return HomePlaces.find_in(_home)
+
+
+## with_behind: nor hidden behind a place. The road may pass there: the camera goes with the ball.
+func _is_clear(flat: Vector2, stage: int, with_behind: bool, gap_m: float) -> bool:
+	for name: String in HomePlaces.SOLIDS:
+		var solid: Dictionary = HomePlaces.SOLIDS[name][stage]
+		var foot: Vector2 = HomePlaces.STAGES[stage][name]
+		var nearest := Geometry2D.get_closest_point_to_segment(flat, foot, foot + Vector2(0.0, -solid.behind_m if with_behind else 0.0))
+		if flat.distance_to(nearest) < solid.radius_m + HomePlaces.BALL_RADIUS_M - gap_m:
+			return false
+	return true
+
+
+func _is_on_land(flat: Vector2, stage: int) -> bool:
+	var at := HomePlaces.STAGES[stage]
+	return ((flat - at.middle) / at.room).length() < 1.0 + GAP_M
+
+
+func _check_taps(stage: int, size: Vector2i) -> void:
+	var title := "étape %d, %s" % [stage, size]
+	for name in Home.PLACES:
+		var zone := _home.get_zone(name)
+		_check("%s : %s se touche au pouce (%s)" % [title, name, zone.size], minf(zone.size.x, zone.size.y) >= Home.SMALLEST_TOUCH_PX - 0.1)
+		_check("%s : %s est dans l'écran (%s)" % [title, name, zone], get_viewport().get_visible_rect().encloses(zone.grow(-4.0)))
+		_check("%s : le milieu de %s le touche" % [title, name], _home.find_place(zone.get_center()) == name)
+	var ring := (_home.get_node("Camera") as Camera3D).unproject_position(_get_ball().global_position)
+	_check("%s : la boule n'est pas un lieu" % title, _home.find_place(ring) == "")
+
+
+## Pushed anywhere, hard, for a long time.
+func _check_ball(stage: int, size: Vector2i) -> void:
+	var title := "étape %d, %s" % [stage, size]
+	var camera: Camera3D = _home.get_node("Camera")
+	var screen := get_viewport().get_visible_rect().size
+	var is_kept := true
+	var lowest := 0.0
+	var is_shown := true
+	for i in PUSH_COUNT:
+		_get_ball().push(Vector2.from_angle(_random.randf() * TAU) * 200.0)
+		for frame in 40:
+			await get_tree().process_frame
+			var middle := _get_ball().global_position
+			var flat := Vector2(middle.x, middle.z)
+			is_kept = is_kept and _is_clear(flat, stage, true, GAP_M) and _is_on_land(flat, stage)
+			var at := camera.unproject_position(middle)
+			var radius_px := camera.unproject_position(middle + Vector3.RIGHT * HomePlaces.BALL_RADIUS_M).distance_to(at)
+			lowest = maxf(lowest, at.y + radius_px)
+			is_shown = is_shown and at.x > radius_px and at.x < screen.x - radius_px
+	_check("%s : la boule reste sur l'herbe, jamais dans un lieu ni derrière" % title, is_kept)
+	_check("%s : la boule reste dans l'écran" % title, is_shown)
+	_check("%s : la boule ne passe pas sous « Jouer » (%.0f sur %.0f)" % [title, lowest, screen.y], lowest < screen.y - BUTTON_TOP_PX)
+
+
+func _check_ways(stage: int) -> void:
+	await _open(stage)
+	var places := _get_places()
+	var at := HomePlaces.STAGES[stage]
+	var foot := places.road.get_point_position(places.road.point_count - 1)
+	var longest := 0.0
+	for x in range(-10, 11):
+		for z in range(-10, 11):
+			var from: Vector2 = at.middle + Vector2(x, z) / 10.0 * at.room
+			if places.keep_in(from).distance_to(from) > 0.001:
+				continue
+			var way := places.make_way(from)
+			longest = maxf(longest, way.get_baked_length())
+			var is_clear := true
+			var jump := 0.0
+			for i in way.point_count:
+				var place := way.get_point_position(i)
+				is_clear = is_clear and _is_clear(Vector2(place.x, place.z), stage, false, ROAD_GAP_M)
+				if i:
+					jump = maxf(jump, place.distance_to(way.get_point_position(i - 1)))
+			_check("étape %d : le trajet depuis %s ne traverse rien" % [stage, from], is_clear)
+			_check("étape %d : le trajet depuis %s est d'un seul tenant (%.2f m)" % [stage, from, jump], jump < LONGEST_JUMP_M)
+			_check("étape %d : le trajet depuis %s part de la boule et finit au mât" % [stage, from], Vector2(way.get_point_position(0).x, way.get_point_position(0).z).distance_to(from) < 0.01 and way.get_point_position(way.point_count - 1).distance_to(foot) < 0.01)
+	print("étape %d : trajet le plus long %.1f m" % [stage, longest])
+	_home.free()
+
+
+## The place in the middle of what its sheet leaves, in 0.4 s, and back.
+func _check_places() -> void:
+	await _open(1)
+	var camera: HomeCamera = _home.get_node("Camera")
+	var before := camera.global_transform
+	for name in Home.PLACES:
+		var sheet: Sheet = _home._sheets[name]
+		await _tap(_home.get_zone(name).get_center())
+		await _wait(Home.MOVE_S + 0.05)
+		_check("un appui ouvre %s" % name, _home.place == name and sheet.visible)
+		_check("%s : la caméra et la feuille sont arrivées" % name, _home._since_s < Home.MOVE_S + 0.1 and _home.is_still() and is_equal_approx(-sheet.get_node("Papier").offset_top, sheet.height))
+		var top := get_viewport().get_visible_rect().size.y - sheet.height
+		_check("%s : au milieu de ce que la feuille laisse" % name, _home.get_zone(name).get_center().y < top)
+		_check("%s : son nom ne revient plus" % name, _home.memory.is_touched(name))
+		await _tap(sheet.get_node("Papier/Retour").get_global_rect().get_center())
+		await _wait(Home.MOVE_S + 0.05)
+		_check("%s : retour sur l'île" % name, _home.place == "" and not sheet.visible and camera.global_transform.is_equal_approx(before))
+	var looks: Array = [_get_ball().material_override]
+	_home.get_node("FeuilleAtelier").ball_shown.emit("rouge")
+	looks.append(_get_ball().material_override)
+	_check("l'atelier montre la boule touchée", looks == [Balls.get_look("jaune"), Balls.get_look("rouge")])
+	_home.free()
+
+
+func _check_slide() -> void:
+	await _open(0)
+	var at := _home.get_zone("atelier").get_center()
+	var before := _get_ball().global_position
+	await _touch(at, true)
+	for i in 5:
+		await _drag(at + Vector2(12.0, 12.0) * (i + 1))
+	await _touch(at + Vector2(60.0, 60.0), false)
+	await _wait(1.0)
+	_check("un doigt qui glisse sur un lieu pousse la boule", _home.place == "" and _get_ball().global_position.distance_to(before) > 0.5)
+	_home.free()
+
+
+## With the whole way, then with a tap that skips it.
+func _check_level(is_skipped: bool) -> void:
+	var title := "passé" if is_skipped else "roulé"
+	await _open(1)
+	var screen := get_viewport().get_visible_rect().size
+	var sheet: Sheet = _home.get_node("FeuilleNiveau")
+	if not is_skipped:
+		await _wait(1.0)  # the level is built meanwhile
+		_check("le niveau est prêt derrière l'accueil", _home._loader.is_ready)
+	await _tap(_home.get_node("AccueilBoutons/Jouer").get_global_rect().get_center())
+	var way_s := _home._way_s
+	_check("%s : la boule roule 1 à 2 s (%.1f)" % [title, way_s], way_s >= 1.0 and way_s <= 2.0)
+	await _wait(0.3)
+	_check("%s : pas encore de feuille" % title, not sheet.visible)
+	if is_skipped:
+		await _tap(screen / 2.0)
+	await _wait(Home.MOVE_S + 0.05 if is_skipped else way_s - 0.2)
+	var foot := _get_places().road.get_point_position(_get_places().road.point_count - 1)
+	_check("%s : la boule est au pied du mât, la feuille est montée" % title, sheet.visible and _home.is_still() and _get_ball().global_position.distance_to(foot + Vector3.UP * HomePlaces.BALL_RADIUS_ON_ISLET_M) < 0.05)
+	if not is_skipped:  # back, and again
+		await _tap(sheet.get_node("Papier/Retour").get_global_rect().get_center())
+		await _wait(Home.MOVE_S + 0.05)
+		_check("retour : la boule est revenue sur son rond", _get_ball().global_position.distance_to(_get_places().get_ring() + Vector3.UP * HomePlaces.BALL_RADIUS_M) < 0.05)
+		await _tap(_home.get_zone("ilot").get_center())
+		await _wait(Home.MOVE_S + 0.05)
+	await _tap(sheet.get_node("Papier/Principal").get_global_rect().get_center())
+	await _wait(0.1)
+	_check("%s : l'accueil est parti" % title, not is_instance_valid(_home))
+	var game := get_child(get_child_count() - 1)
+	var ball: RigidBody3D = game.get_node("Bille")
+	_check("%s : le niveau est ouvert, au départ" % title, game.level.number == Home.LEVEL and ball.global_position.distance_to(game.level.start.place) < 0.1)
+	_check("%s : la caméra du jeu montre la partie" % title, get_viewport().get_camera_3d() == game.get_node("Camera"))
+	_check("%s : la boule choisie" % title, ball.get_node("Dessin").get_active_material(0) == Balls.get_look("jaune"))
+	game.free()

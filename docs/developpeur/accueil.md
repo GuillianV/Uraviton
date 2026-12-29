@@ -1,11 +1,13 @@
 # L'île d'accueil (v8)
 
-`jeu/accueil/accueil.tscn`, à part, pas branché. Tout y est en formes simples ; chaque fichier de l'artiste prend la place des formes dès qu'il existe, sans rien changer au code.
+`jeu/accueil/accueil.tscn`, à part, pas branché. Il marche au doigt, avec les feuilles, les boutons et les boules de l'artiste (`docs/artiste/menu.md`). L'île est encore en formes simples : `ile_accueil.tscn` prend sa place dès qu'elle existe, sans rien changer au code.
 
 ## L'île : `res://art/accueil/ile_accueil.tscn` (artiste)
-1. La scène contient `res://accueil/reperes.tscn`, à l'origine, sans la tourner ni l'agrandir. C'est là que sont `Boule`, `Atelier`, `Arbre`, `Ilot1`, avec en plus `Ilot1/Mat` et `Chemin`.
+1. La scène contient `res://accueil/reperes.tscn`, à l'origine, sans la tourner ni l'agrandir. C'est là que sont `Boule`, `Atelier`, `Arbre`, `Ilot1`, avec en plus `Ilot1/Mat`, `Chemin` et `Atelier/Socle`.
 2. `set_stage(stage)` appelle d'abord `$Reperes.set_stage(stage)`, puis dessine l'étape : 0 premier jour, 1 après une première arrivée. Elle peut être appelée plusieurs fois.
-3. Modèle à suivre : `jeu/accueil/ile_simple.gd`, court, qui dessine les deux étapes à partir des repères.
+3. `show_feats(count)` est appelée après `set_stage` : une boule dans l'arbre par haut fait, 6 au plus.
+4. **`Atelier/Socle`** (nouveau) : le milieu de la boule montrée dans l'atelier à l'étape 1, à 1,4 m du sol. L'accueil y met lui-même la boule choisie, 0,66 m de rayon : le dessus de ton socle va donc à 0,74 m. L'île dessine le socle, pas la boule.
+5. Modèle à suivre : `jeu/accueil/ile_simple.gd`, court, qui dessine les deux étapes à partir des repères.
 
 L'accueil pose lui-même la boule, la caméra, le soleil, le ciel, les noms des lieux et les boutons. L'île dessine tout le reste, mer et mât (`res://art/arrivee.tscn`, échelle 0,5) compris. Aucun contact physique.
 
@@ -29,7 +31,21 @@ Mètres, repère de Godot : x à droite, y en haut, **-z vers le nord**, la mer 
 
 Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `reperes.gd` et tout suit (caméra, chemin, appuis).
 
-### Regarder
+## Ce que fait l'accueil
+- **Un appui** sur un lieu, ou sur son nom : la caméra et la feuille arrivent ensemble en 0,4 s, « Retour » pareil. Toucher l'îlot ouvre sa feuille sans faire rouler la boule.
+- **Un doigt qui glisse** de 24 pixels ou plus pousse la boule, même s'il part d'un lieu. Elle reste sur l'herbe, jamais dans un lieu ni cachée derrière.
+- **« Jouer »** : la boule roule de 1,2 à 1,9 s jusqu'au mât, puis la feuille monte. Un appui pendant qu'elle roule : tout finit en 0,4 s.
+- **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait d'un coup, et l'image s'arrête pendant ce temps.
+
+## Brancher (pas fait)
+1. `run/main_scene` de `project.godot` : `res://accueil/accueil.tscn`. L'accueil crée sa `GameMemory` et la donne à la partie, avec le niveau déjà construit ; la partie met la boule choisie.
+2. Dans `partie.gd`, reste à faire : `feuille_fin.tscn` à la place de `resultat.tscn`, et son `back_pressed` qui rouvre l'accueil avec la même `memory` (à donner avant `add_child`).
+3. « Le jardin » est écrit dans `LEVEL_NAME` (`accueil.gd`), pas lu dans `tutoriel.json`.
+
+## Regarder et essayer
+```
+python -m espace.developpeur.navigateur_accueil DOSSIER [390x844:0 ...]   # vrais touchers, taille:étape, une planche d'images par cas
+```
 ```
 python -m outils.jeu photo /tmp/a.png --scene res://accueil/photo.tscn --instants 0.3 -- etape=1 vue=atelier
 ```
