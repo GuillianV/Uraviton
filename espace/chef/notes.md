@@ -166,3 +166,4 @@
 - M072 rendue (22:14 UTC). À vérifier avec la v10 : l'export navigateur (pas refait par l'artiste), et si la terre unie montre moins la vitesse (supposé).
 - 29/12, 22:16 UTC, accord : terre validée, sable jaune refusé. M078 (niveaux) : tremplin du raccourci en terre, un peu plus large. À sa remise, tout de suite : artiste (recuire bake, entaille et clôtures à la nouvelle largeur, image avant/après à côté du petit dans docs/artiste/textures/, à montrer à l'utilisateur ; textes qui parlent de jaune), puis testeur (grand_vol, mêmes gestes, fausses chutes). Passe avant caméra et carte. Bloque la v10.
 - M073 rendue (22:18 UTC) : avant = 1,32 s pour se remettre derrière, écart de 59° pour un geste vers soi. Complété dans M076. Le testeur attend le tremplin (M078 puis artiste).
+- M078 rendue (22:28 UTC) : 8 m de large, bande blanche de 0,5 m, vols d'expert pareils. M079 (artiste, île autour, planche tremplin.jpg à lui montrer) et M080 (testeur, robot à 8 m) données.
