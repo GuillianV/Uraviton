@@ -1,8 +1,8 @@
 # Style du jeu
 
-**L'ambiance.** Un jardin de jouet en plein ciel, un matin d'été : herbe, terre, sable et pierre, formes rondes, couleurs franches, rien de réaliste. Style KayKit, esprit Super Battle Golf (connu ici par des critiques écrites, pas par ses images).
+**L'ambiance.** Un jardin de jouet sur une petite île, un matin d'été : herbe, terre, sable et pierre, formes rondes, couleurs franches, rien de réaliste. Style KayKit, esprit Super Battle Golf (connu ici par des critiques écrites, pas par ses images).
 
-**Trois règles avant les autres.** Le sol est clair et bordé de blanc. Le vide est bleu de nuit. Le rouge n'est qu'à la bille.
+**Trois règles avant les autres.** Le sol est clair et bordé de blanc. Un trou est une entaille de terre brune, jamais bleue. Le rouge n'est qu'à la bille.
 
 ## Palette, mesurée à l'écran
 Clarté de 0 (noir) à 100 (blanc), au soleil. « Voile » : la même image mêlée à 35 % de blanc, pour imiter le soleil sur la vitre (35 % est supposé).
@@ -16,10 +16,11 @@ Le nom est celui du fichier et du niveau, gardé du prototype ; le dessin est na
 | bois | **terre battue**, taches et petits cailloux | 64 | 77 | rampes, passerelles, sauts |
 | granit | **dalles de pierre dans l'herbe** | 74 | 83 | sol dur, murs du fond, gros blocs |
 | plastique | **sable jaune**, vagues | 88 | 92 | le tremplin du raccourci, et lui seul : il attire l'oeil |
-| îlot | vert sombre, sans bandes | 60 | 73 | sous le décor : **on ne roule pas dessus** |
-| terre | brune, en couches | 49 | 67 | les flancs sous l'herbe |
-| eau | **turquoise à plat**, plus clair au bord | pas mesurée | | le lac de l'île, et lui seul : jamais là où l'on tombe |
-| vide | bleu de nuit | 12 près, 39 loin | 45, 61 | rien d'autre n'est aussi sombre en grand |
+| pelouse de l'île | vert sombre, sans bandes | 60 | 73 | autour du chemin : **on ne roule pas dessus** |
+| terre | brune, en couches | 49 | 67 | les parois des entailles, plus sombres au fond, et la falaise de la côte |
+| eau | **turquoise à plat**, plus clair au bord | pas mesurée | | le lac, et la mer tout autour, plus foncée au large : jamais dans un trou |
+| sable | crème | pas mesurée | | la plage, et elle seule |
+| vide | bleu de nuit | 12 près, 39 loin | 45, 61 | la version publiée, sans île ; il disparaît avec elle |
 | bille | deux rouges, un ruban crème | de 15 à 100 | | son ruban et son ombre la détachent |
 
 En gris, herbe, terre battue et dalles se ressemblent : un danger se montre par un bord blanc, un signe ou une hauteur, jamais par un changement de sol.
@@ -53,15 +54,15 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 - Bois des clôtures : `wood_dark`, patiné. Le bois des troncs devient corail au soleil, trop près de la bille ; le miel devient orange de chantier.
 - **Le drapeau jaune à étoile bleue n'est qu'à l'arrivée** : c'est le but, on le voit de loin.
 - Aucun objet n'arrête la bille : il se pose au-delà du bord ou derrière un mur, jamais sur le chemin.
-- Rien ne flotte : tout est posé sur le terrain de l'île, ou sur un îlot (`ilot.tres`, un cône de terre), un peu plus bas que le chemin.
+- Rien ne flotte : tout est posé sur l'île. **Aucun îlot** : l'utilisateur les a refusés.
 - Sur l'île, des grappes (un grand objet, 2 à 4 petits) avec de la pelouse vide entre elles.
-- Après un trou, aucun îlot : le vide sombre doit se voir de chaque côté.
+- Autour d'un trou, rien ne cache les deux côtés de l'entaille : c'est par eux qu'on le voit venir.
 - Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
-Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
+Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
-Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le décor du tutoriel : `decor_tutoriel.md`. L'île et ses neuf modèles : `ile.md`.
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le décor du tutoriel : `decor_tutoriel.md`. L'île, son terrain et ses neuf modèles : `ile.md`.
 
 ## Regarder
 ```

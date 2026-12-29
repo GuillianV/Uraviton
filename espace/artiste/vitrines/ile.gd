@@ -3,6 +3,7 @@
 # Arguments: a=places in metres, one each second. chemin=raccourci. decor=v4: the published one, to compare. vue=x,z,metres: from above.
 # compte=/tmp/a.txt: writes there what is drawn at each place, five places each second. sol=1: the island without anything on it.
 # vol=2b0cbd8e7975c99f/52: the flight of a real game that starts after this second; a= is then a list of z, ball and camera as they really were.
+# oeil=x,y,z,x,y,z: from the first place, towards the second.
 # haut=6: the ball that many metres above the floor. cap=40: the camera late in a turn, that many degrees to the left.
 extends Node3D
 
@@ -37,7 +38,7 @@ func _ready() -> void:
 			"haut": _up_m = parts[1].to_float()
 			"cap": _late_deg = parts[1].to_float()
 			"vol": _read_flight(parts[1].get_slice("/", 0), parts[1].get_slice("/", 1).to_float())
-			"vue": view = parts[1].split_floats(",")
+			"vue", "oeil": view = parts[1].split_floats(",")
 	var copy := "user://ile_%d.json" % OS.get_process_id()  # several of these run at the same time
 	FileAccess.open(copy, FileAccess.WRITE).store_string(JSON.stringify(data))
 	_game = load("res://principal.tscn").instantiate()
@@ -50,11 +51,15 @@ func _ready() -> void:
 	if view:
 		_game.get_node("EcranJeu").hide()
 		var camera := Camera3D.new()
-		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.size = view[2]
-		camera.position = Vector3(view[0], 60, view[1])
-		camera.rotation_degrees.x = -90
 		add_child(camera)
+		if view.size() == 6:
+			camera.fov = 40.0
+			camera.look_at_from_position(Vector3(view[0], view[1], view[2]), Vector3(view[3], view[4], view[5]))
+		else:
+			camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+			camera.size = view[2]
+			camera.position = Vector3(view[0], 60, view[1])
+			camera.rotation_degrees.x = -90
 		camera.make_current()
 		_places = []
 

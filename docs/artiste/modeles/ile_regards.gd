@@ -12,11 +12,13 @@ const FAR_M := 48.0
 const FLIGHT := AABB(Vector3(-2.0, -30.0, -212.0), Vector3(18.0, 44.0, 86.0))
 
 var _level: Level
+var _floor := TriangleMesh.new()  # of the paths: what a crest hides is not hidden by the land
 var _groups: Array[Dictionary] = []  # {place, stops: Array of {text, eye, looks: Array of [Vector3, String]}}, one for each place along the path
 
 
 func _init(level: Level) -> void:
 	_level = level
+	_read_floor()
 	var settings: DrivingSettings = load("res://bille/conduite.tres")
 	for r in level.roads.size():
 		var road := level.roads[r]
@@ -33,16 +35,29 @@ func _init(level: Level) -> void:
 					var ball := road.get_place(at_m) + slice.right * part * (floor_half_m - 1.0 if up_m == 0.0 else slice.half_m) + Vector3.UP * (Level.BALL_RADIUS_M + up_m)
 					for late in LATE_DEG:
 						var way := slice.way.rotated(Vector3.UP, deg_to_rad(late))
+						var eye := ball - way * settings.camera_distance_m + Vector3.UP * settings.camera_height_m
 						var looks: Array = [[ball, "la bille"]]
 						for ahead_m in AHEAD_M:
 							var next := road.get_place(minf(at_m + ahead_m, end_m)) + Vector3.UP * 0.3
 							var gap := next - ball
-							if rad_to_deg(way.angle_to(Vector3(gap.x, 0.0, gap.z))) < HALF_VIEW_DEG:
+							if rad_to_deg(way.angle_to(Vector3(gap.x, 0.0, gap.z))) < HALF_VIEW_DEG and not _floor.intersect_segment(eye, next):
 								looks.append([next, "%d m devant" % ahead_m])
-						stops.append({"text": "%s %d m, bille à %d m de haut, caméra %d°" % [road.name, at_m, up_m, late],
-							"eye": ball - way * settings.camera_distance_m + Vector3.UP * settings.camera_height_m, "looks": looks})
+						stops.append({"text": "%s %d m, bille à %d m de haut, caméra %d°" % [road.name, at_m, up_m, late], "eye": eye, "looks": looks})
 			_groups.append({"place": slice.place, "stops": stops})
 			at_m += STEP_M
+
+
+func _read_floor() -> void:
+	var faces := PackedVector3Array()
+	for road in _level.roads:
+		for i in range(1, road.slices.size()):
+			var one := road.slices[i - 1]
+			var next := road.slices[i]
+			var is_slit := i > 1 and next.has_floor and road.slices[i - 2].has_floor  # the 0.5 m behind the first lip
+			if one.has_floor or is_slit:
+				var corners: Array[Vector3] = [one.place - one.right * one.half_m, one.place + one.right * one.half_m, next.place + next.right * next.half_m, next.place - next.right * next.half_m]
+				faces.append_array([corners[0], corners[1], corners[2], corners[0], corners[2], corners[3]])
+	_floor.create_from_faces(faces)
 
 
 ## The looks that a thing stops. most: enough of them.

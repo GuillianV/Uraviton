@@ -1,9 +1,8 @@
-# Does the island touch the path, hide it, or catch a ball that falls? Prints the numbers and ends by itself.
+# Is the island one piece, under the path, and does nothing touch or hide the path? Prints the numbers and ends by itself.
 # Started by espace/artiste/ile.py. Arguments: part=1/4, one share of the looks.
 # temoin: a bush on the path, a tree that hides a ball in the air, and a sheet of lawn above the path, which must all be found.
 extends Node3D
 
-const BESIDE_M := 6.0  # a ball that leaves by an open edge falls 3 m within this
 const NEAR_M := 0.3
 
 var _level: Level
@@ -18,7 +17,7 @@ func _ready() -> void:
 	_looks = load("res://ile_regards.gd").new(_level)
 	var island: Node3D = load("res://art/ile.tscn").instantiate()
 	add_child(island)
-	var places: Dictionary = island.read()
+	var places: Dictionary = island.read() if island.has_method("read") else {"objets": [], "rochers": []}  # the bare land
 	var things: Array = places.objets.duplicate()
 	for rock: Array in places.rochers:
 		things.append_array(rock[3])
@@ -69,6 +68,7 @@ func _ready() -> void:
 		_wrong += bodies
 		print("ILE %d objets posés, %d dessins (un modèle répété n'en fait qu'un par morceau d'île), %d triangles, %d contact, %d regards" % [things.size(), shown, triangles, bodies, _looks.count()])
 		_measure_ground()
+		_measure_land()
 		for thing: Array in places.objets:
 			_measure_foot(thing, meshes[thing[0]][0], island.get_place(thing))
 	for i in solids.size():
@@ -98,48 +98,74 @@ func _measure_foot(thing: Array, mesh: Mesh, place: Transform3D) -> void:
 		print("SOL %s %s : un pied %.2f m au-dessus du sol" % [thing[0], thing[1], over])
 
 
-## The lawn stays under the floor, and under the height where a ball counts as fallen, beside the open edges.
+## The lawn stays under the floor. In a hole, the ground is lower than the height where a ball counts as fallen.
 func _measure_ground() -> void:
 	var over := INF
-	var catches := {}
-	for r in _level.roads.size():
-		for slice: LevelRoad.Slice in _level.roads[r].slices:
-			if not slice.has_floor:
-				continue
-			for part: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-				over = minf(over, slice.place.y - _get_ground(slice.place + slice.right * slice.half_m * part))
-			for side: float in [-1.0, 1.0]:
-				if slice.point["gauche" if side < 0.0 else "droite"] == "mur":
-					continue
-				for out_m: float in [1.0, 2.0, 3.0, 4.0, 5.0, BESIDE_M]:
-					var spot := slice.get_corner(side, out_m)
-					if _get_ground(spot) > spot.y - slice.point.chute and _find_gap(spot) > 0.0:
-						var key := "chemin %d, %s" % [r, "gauche" if side < 0.0 else "droite"]
-						if key not in catches:
-							catches[key] = []
-						catches[key].append("%d m (à %d m du bord)" % [slice.at_m, out_m])
-						break
-	print("SOL %.2f m au plus près sous le chemin" % over)
-	if over < 0.1:
-		_wrong += 1
-	for key: String in catches:
-		print("SOL trop près d'un bord ouvert, %s : %s" % [key, ", ".join(catches[key])])
-
-
-## Metres to the outside of the nearest path. Under 0: on it.
-func _find_gap(spot: Vector3) -> float:
-	var smallest := INF
+	var deep := INF
 	for road in _level.roads:
-		for slice in road.slices:
-			var away := spot - slice.place
-			if slice.has_floor and absf(away.x) < 14.0 and absf(away.z) < 14.0 and absf(away.dot(slice.way)) < 0.6:
-				smallest = minf(smallest, absf(away.dot(slice.right)) - slice.half_m - 0.6)
-	return smallest
+		for slice: LevelRoad.Slice in road.slices:
+			for part: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+				var gap := slice.place.y - _get_ground(slice.place + slice.right * slice.half_m * part)
+				if slice.has_floor:
+					over = minf(over, gap)
+				elif absf(part) < 1.0 and not _is_floor_near(slice.place):
+					deep = minf(deep, gap - slice.point.chute)
+	print("SOL %.2f m au plus près sous le chemin ; au fond des trous, %.2f m plus bas que la hauteur où une chute compte" % [over, deep])
+	if over < 0.1 or deep < 0.0:
+		_wrong += 1
+
+
+## Within 1.5 m of a lip: there the ground is the wall of the hole.
+func _is_floor_near(spot: Vector3) -> bool:
+	return _level.roads.any(func(road: LevelRoad) -> bool: return road.slices.any(func(slice: LevelRoad.Slice) -> bool: return slice.has_floor and slice.place.distance_to(spot) < 1.5))
+
+
+## The land is one single piece. Beside the path it is never higher than the nearest floor: no hill in a flight, none before the eye.
+func _measure_land() -> void:
+	var piece_of := {}  # corner -> next corner of its piece
+	var find := func(corner: Vector3) -> Vector3:
+		while piece_of[corner] != corner:
+			piece_of[corner] = piece_of[piece_of[corner]]
+			corner = piece_of[corner]
+		return corner
+	var highest := -INF
+	var where := Vector3.ZERO
+	var spots := {}
+	for land in _ground:
+		var faces := land.get_faces()
+		for i in range(0, faces.size(), 3):
+			for k in 3:
+				var corner := faces[i + k].snappedf(0.01)
+				piece_of.get_or_add(corner, corner)
+				spots[corner] = true
+				piece_of[find.call(corner)] = find.call(faces[i].snappedf(0.01))
+	var pieces := {}
+	for corner: Vector3 in piece_of:
+		pieces[find.call(corner)] = true
+	for spot: Vector3 in spots:
+		var floors: Array[Vector2] = []  # metres to the path, its height
+		var nearest := INF
+		for road in _level.roads:
+			for i in range(0, road.slices.size(), 2):
+				var slice := road.slices[i]
+				if slice.has_floor:
+					floors.append(Vector2(maxf(Vector2(spot.x - slice.place.x, spot.z - slice.place.z).length() - slice.half_m, 0.0), slice.place.y))
+					nearest = minf(nearest, floors[-1].x)
+		var floor_y := -INF
+		for near in floors:
+			if near.x < nearest + 1.0:  # a high lip and a low landing are neighbours
+				floor_y = maxf(floor_y, near.y)
+		if spot.y - floor_y > highest:
+			highest = spot.y - floor_y
+			where = spot
+	print("SOL terre en %d morceau(x) ; au plus haut, %.2f m par rapport au chemin le plus proche, en %s" % [pieces.size(), highest, where.round()])
+	if pieces.size() != 1 or highest > 0.3:
+		_wrong += 1
 
 
 func _measure(thing: Dictionary) -> void:
 	var gap := INF
-	if not thing.name.begins_with("Terrain") and thing.name != "Lac":
+	if not thing.name.begins_with("Terrain") and thing.name not in ["Lac", "Mer"]:
 		var spots := PackedVector3Array()
 		var reach := 0.0
 		for corner: Vector3 in thing.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:

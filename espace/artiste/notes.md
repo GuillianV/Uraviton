@@ -39,3 +39,6 @@
 - Regards lents (70 s) : trier d'abord ce qui est assez près pour gêner, 3 s et mêmes résultats.
 - 29/12/2026, M045 : couloir du grand vol vidé. `vol=SESSION/SECONDE` dans la vitrine `ile` remet la bille et la caméra là où elles étaient sur son téléphone.
 - `missions attendre` rend d'abord les vieilles réponses jamais lues : vérifier le numéro, relancer si ce n'est pas la bonne.
+- 29/12/2026, M048 : une seule île, terrain nu. Tout est dans `docs/artiste/ile.md`. `ile_terrain.gd` est réécrit : des points, une seule triangulation, la hauteur de la pelouse tirée par le chemin. Le décor de M043 n'est plus lu.
+- `regarder.py` veut la scène entière (`res://vitrines/ile.tscn`) : avec un nom faux il montre le jeu publié sans rien dire. Une place `a=` par seconde : instants 0.5,1.5,2.5.
+- Défauts trouvés en regardant : entailles trop étroites, le trou ne se voyait pas venir ; côte trop découpée ; pelouse qui descendait jusqu'au sable dans les coins de la côte.
