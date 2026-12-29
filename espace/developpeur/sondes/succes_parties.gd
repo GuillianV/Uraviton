@@ -1,4 +1,4 @@
-# Which feats the games of the user give: their places, ten each second, go through the watcher of the game (jeu/regles/succes.gd) with the falls and the finishes of the journal.
+# Which feats the games of the user give, if each session began with a new memory: their places, ten each second, go through the watcher of the game (jeu/regles/succes.gd) with the falls and the finishes of the journal.
 # godot --headless --path jeu --script /base/developpeur/espace/developpeur/sondes/succes_parties.gd
 # Only on the tutorial: before version 4, the ball was on the test ground.
 extends SceneTree
@@ -33,7 +33,7 @@ func _replay(level: Level, steps: Array) -> void:
 	var now := [0.0]
 	var is_playing := false
 	var old := Vector3.INF
-	watcher.obtained.connect(func(feat: String) -> void: print("  %6.1f s : %s" % [now[0], feat]))
+	var owned: Array[String] = []
 	for step: Array in steps:
 		var delta: float = step[0] - now[0]
 		now[0] = step[0]
@@ -46,7 +46,10 @@ func _replay(level: Level, steps: Array) -> void:
 				watcher.fall()
 			"reussite":
 				print("  %6.1f s : (arrivée en %.2f s)" % [now[0], step[2].duree])
-				watcher.finish(step[2].duree)
+				var given := watcher.finish(step[2].duree, owned)
+				print("           réussis : %s ; donné : %s" % [", ".join(watcher.done), given if given else "rien"])
+				if given:
+					owned.append(given)
 				is_playing = false
 			"place":
 				if old != Vector3.INF and old.distance_to(step[2]) > JUMP_MPS * delta:

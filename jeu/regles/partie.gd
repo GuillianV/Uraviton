@@ -104,7 +104,9 @@ func _end() -> void:
 	Journal.note("reussite", {"niveau": _get_number(), "duree": snappedf(_time_s, 0.01)})
 	if memory:
 		memory.add_time(_get_number(), _time_s)
-		_feats.finish(_time_s)
+		var feat := _feats.finish(_time_s, memory.feats)
+		if feat:
+			memory.add_feat(feat)
 	_finish.celebrate()
 	_show_result(true)
 
@@ -148,7 +150,6 @@ func _open_level() -> void:
 	add_child(_finish)
 	if memory:
 		_feats = FeatWatcher.new(level, _ball.get_rid())
-		_feats.obtained.connect(memory.add_feat)
 
 
 func _add_panel() -> void:

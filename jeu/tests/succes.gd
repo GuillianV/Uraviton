@@ -1,4 +1,4 @@
-# Each feat obtained in a game, and not obtained when it must not be: after each case, the feats of a new memory are exactly those expected.
+# Each feat done in a game, and not done when it must not be; then the only one that the mast gives.
 # godot --headless --path jeu --fixed-fps 60 res://tests/succes.tscn
 extends Node3D
 
@@ -32,10 +32,11 @@ func _ready() -> void:
 	await _check_mast()
 	await _check_walls()
 	await _check_flights()
+	await _check_gifts()
 	await _open(2)
 	await _start()
 	await _finish(30.0)
-	_expect("un autre niveau que Le jardin, 30 s, sans tomber", ["arrivee"])
+	_expect("un autre niveau que Le jardin, 30 s, sans tomber", [])
 	_check("son temps est gardé sous son numéro", _game.memory.best_times(2).size() == 1 and _game.memory.best_times(1).is_empty())
 	await _open(1, false)
 	await _finish(30.0)
@@ -52,30 +53,30 @@ func _check_finishes() -> void:
 	await _wait(0.5)
 	_expect("rien avant l'arrivée", [])
 	await _finish(59.5)
-	_expect("59,5 s sans tomber", ["arrivee", "minute", "sans_chute"])
+	_expect("59,5 s sans tomber", ["minute", "sans_chute"])
 	_check("le temps est gardé", _game.memory.best_times(1).size() == 1 and absf(_game.memory.best_times(1)[0].time_s - 59.5) < 0.5)
 	await _start()
 	await _finish(60.0)
-	_expect("60 s sans tomber", ["arrivee", "sans_chute"])
+	_expect("60 s sans tomber", ["sans_chute"])
 	await _start()
 	await _fall()
 	await _finish(30.0)
-	_expect("30 s avec une chute", ["arrivee", "minute"])
+	_expect("30 s avec une chute", ["minute"])
 	await _start()
 	await _fall()
 	_game.get_node("EcranJeu").restart_pressed.emit()
 	await _wait(0.1)
 	await _finish(30.0)
-	_expect("une chute, puis recommencer : la nouvelle partie est sans chute", ["arrivee", "minute", "sans_chute"])
+	_expect("une chute, puis recommencer : la nouvelle partie est sans chute", ["minute", "sans_chute"])
 
 
 func _check_mast() -> void:
 	await _start()
 	await _throw(Vector3(0, 3.0, -141), Vector3(0, 5, -14))
-	_expect("le mât touché en plein saut", ["arrivee", "minute", "sans_chute", "mat_en_vol"])
+	_expect("le mât touché en plein saut", ["minute", "sans_chute", "mat_en_vol"])
 	await _start()
 	await _throw(Vector3(0, FLAT_M, -148), Vector3(0, 1.8, -8))
-	_expect("le mât touché juste après avoir quitté le sol", ["arrivee", "minute", "sans_chute"])
+	_expect("le mât touché juste après avoir quitté le sol", ["minute", "sans_chute"])
 
 
 func _check_walls() -> void:
@@ -121,7 +122,39 @@ func _check_flights() -> void:
 	await _finish(70.0)
 	_game.get_node("Resultat").restart_pressed.emit()
 	await _wait(1.0)
-	_expect("revenir du mât au départ n'est pas un vol", ["arrivee", "sans_chute"])
+	_expect("revenir du mât au départ n'est pas un vol", [])
+
+
+## The memory after the finish: one more feat at most, whatever was done.
+func _check_gifts() -> void:
+	const FLIGHT := Vector3(0, 28, -34)
+	await _start()
+	await _throw(Vector3(0, FLAT_M, -58), FLIGHT, 4.6)
+	_check("rien n'est donné pendant la course", _game._feats.done == ["grand_vol"] and _game.memory.feats.is_empty())
+	_game.get_node("EcranJeu").restart_pressed.emit()
+	await _wait(0.1)
+	_check("ni pour une partie abandonnée", _game._feats.done.is_empty() and _game.memory.feats.is_empty())
+	await _throw(Vector3(0, FLAT_M, -58), FLIGHT, 4.6)
+	await _finish(30.0)
+	_expect_gift("première arrivée, avec un grand vol", ["arrivee"])
+	var owned: Array[String] = ["arrivee"]
+	for feat: String in ["grand_vol", "mat_en_vol", "mur", "sans_chute", "minute"]:
+		await _start(owned)
+		await _throw(Vector3(-6.5, 2.5, -20), Vector3(6, 1, 0))
+		await _throw(Vector3(0, FLAT_M, -58), FLIGHT, 4.6)
+		await _throw(Vector3(0, 3.0, -141), Vector3(0, 5, -14))
+		owned.append(feat)
+		_expect("tout réussi dans la même partie", ["grand_vol", "mat_en_vol", "mur", "sans_chute", "minute"])
+		_expect_gift("  le mât donne le suivant, %s" % feat, owned)
+	_game.get_node("Resultat").restart_pressed.emit()
+	await _wait(0.1)
+	await _finish(30.0)
+	_expect_gift("plus rien à donner", owned)
+	await _start(["arrivee"])
+	await _throw(Vector3(0, FLAT_M, -58), FLIGHT, 4.6)
+	await _fall()
+	await _finish(70.0)
+	_expect_gift("un grand vol, puis une chute ailleurs : il compte encore", ["arrivee", "grand_vol"])
 
 
 func _throw(place: Vector3, speed: Vector3, duration_s := 2.0) -> void:
@@ -142,13 +175,12 @@ func _throw(place: Vector3, speed: Vector3, duration_s := 2.0) -> void:
 			_flown_m = Vector2(gap.x, gap.z).length()
 
 
-## A new game with a new memory.
-func _start() -> void:
+## A new game with a new memory, where the player already has these feats.
+func _start(owned: Array[String] = []) -> void:
 	DirAccess.remove_absolute(_path + "_memoire.json")
 	_game.memory = GameMemory.new(_path + "_memoire.json")
-	for link in _game._feats.obtained.get_connections():
-		_game._feats.obtained.disconnect(link.callable)
-	_game._feats.obtained.connect(_game.memory.add_feat)
+	for feat in owned:
+		_game.memory.add_feat(feat)
 	_game._begin()
 	await _wait(0.1)
 
@@ -187,10 +219,14 @@ func _open(number: int, has_memory := true) -> void:
 
 
 func _expect(what: String, feats: Array) -> void:
-	var found: Array = _game.memory.feats.duplicate()
+	var found: Array = _game._feats.done.duplicate()
 	found.sort()
 	feats.sort()
 	_check("%s : %s" % [what, ", ".join(found) if found else "rien"], found == feats)
+
+
+func _expect_gift(what: String, feats: Array) -> void:
+	_check("%s : %s" % [what, ", ".join(_game.memory.feats)], _game.memory.feats == feats)
 
 
 func _wait(duration_s: float) -> void:

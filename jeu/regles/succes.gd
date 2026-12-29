@@ -1,9 +1,7 @@
 # Recognizes the feats of memoire.gd during a game, from the places of the ball alone: it changes nothing and shows nothing.
-# partie.gd calls begin, look at each step, then fall or finish. What counts exactly: docs/developpeur/memoire.md
+# partie.gd calls begin, look at each step, then fall or finish. A game gives one feat at most, at the mast. What counts exactly: docs/developpeur/memoire.md
 class_name FeatWatcher
 extends RefCounted
-
-signal obtained(feat: String)
 
 const GARDEN := 1  # the number of the level « Le jardin »
 const MINUTE_S := 60.0
@@ -13,6 +11,11 @@ const SHORTEST_JUMP_S := 0.3
 const STEP_M := 0.25  # between two looks: a wall is 0.6 m thick
 const WALL_UP_M := 0.5  # above the floor beside it
 const DEEPEST_M := 40.0
+## Which one a finish gives, when several were done in the same game. The first finish ever gives only itself.
+const FIRST_GIVEN: Array[String] = ["grand_vol", "mat_en_vol", "mur", "sans_chute", "minute"]
+
+## Done since the start of this game, even those that the player already has.
+var done: Array[String] = []
 
 var _level: Level
 var _ball: RID  # not to be seen by the looks downwards
@@ -33,6 +36,7 @@ func _init(level: Level, ball: RID) -> void:
 
 ## A new game.
 func begin() -> void:
+	done.clear()
 	_falls = 0
 	_forget()
 
@@ -54,18 +58,28 @@ func look(place: Vector3, delta: float) -> void:
 	_old = place
 
 
-## The ball touches the mast, on the floor or in the air.
-func finish(time_s: float) -> void:
-	obtained.emit("arrivee")
+## The ball touches the mast, on the floor or in the air. Gives the new feat, or "". owned: those that the player already has.
+func finish(time_s: float, owned: Array[String]) -> String:
 	if _level.number == GARDEN:
 		if time_s < MINUTE_S:
-			obtained.emit("minute")
+			_note("minute")
 		if _falls == 0:
-			obtained.emit("sans_chute")
+			_note("sans_chute")
 	if _left_floor_at != Vector3.INF and _air_s >= SHORTEST_JUMP_S:
-		obtained.emit("mat_en_vol")
+		_note("mat_en_vol")
 	_land(_old)
 	_tell_wall()
+	if GameMemory.FIRST_FINISH not in owned:
+		return GameMemory.FIRST_FINISH
+	for feat in FIRST_GIVEN:
+		if feat in done and feat not in owned:
+			return feat
+	return ""
+
+
+func _note(feat: String) -> void:
+	if feat not in done:
+		done.append(feat)
 
 
 func _forget() -> void:
@@ -94,13 +108,13 @@ func _look_at(place: Vector3) -> void:
 
 func _land(place: Vector3) -> void:
 	if _left_floor_at != Vector3.INF and Vector2(place.x - _left_floor_at.x, place.z - _left_floor_at.z).length() > LONG_FLIGHT_M:
-		obtained.emit("grand_vol")
+		_note("grand_vol")
 	_left_floor_at = Vector3.INF
 
 
 func _tell_wall() -> void:
 	if _is_over_wall:
-		obtained.emit("mur")
+		_note("mur")
 	_is_over_wall = false
 
 

@@ -20,8 +20,11 @@ add_child(game)
 ```
 Une seule `GameMemory` pour tout le jeu : deux s'effaceraient l'une l'autre. Chaque changement est écrit tout de suite, dans `user://memoire.json`.
 
+## Un succès au plus par partie finie
+Donné au mât, jamais pendant la course ni pour une partie abandonnée. La toute première arrivée donne `arrivee`, seule. Ensuite, parmi ceux réussis dans la partie et pas encore obtenus, le premier de cette liste : `grand_vol`, `mat_en_vol`, `mur`, `sans_chute`, `minute` (`FIRST_GIVEN` dans `jeu/regles/succes.gd`). Rien de nouveau : rien. Un `grand_vol` ou un `mur` réussi avant une chute compte encore à l'arrivée.
+
 ## Ce qui compte pour chaque succès
-| Succès | Obtenu | Pas obtenu |
+| Succès | Réussi | Pas réussi |
 |---|---|---|
 | `arrivee` | le mât est touché | |
 | `minute` | Le jardin, moins de 60,00 s | 60,00 s, un autre niveau |
@@ -42,7 +45,7 @@ Rejouées dans la même règle, d'après les places notées tous les 0,1 s : `go
 | `8ec68dcbe5ebbe95` (v6) | à 13,5 et 20,9 s | à 20,9 s | |
 | `2b0cbd8e7975c99f` (v6) | à 24,0, 31,3 et 54,9 s | à 31,3 et 54,9 s | `mat_en_vol` et `minute` deux fois, `sans_chute` une fois |
 
-**À savoir pour le choix des succès** : `mur` tombe dans chacune de ces quatre parties, `grand_vol` seulement depuis les 35 m/s. Sa dernière partie, finie en 20,02 s, donne les six succès à elle seule : toutes les boules d'un coup.
+Avec un succès au plus par partie, et une mémoire neuve au début de chaque session, il aurait reçu : v4, `arrivee`, `mur`, puis `sans_chute` ; dernière session de la v6, `arrivee`, puis `grand_vol`.
 
 ## Temps avant de pouvoir jouer
 `python -m espace.developpeur.ouverture actuel /publie/v007` compare l'export du moment à une version publiée, à tour de rôle. Page neuve, 390x844, réseau simulé à 20 Mbit/s. Pour le menu : `appuis=x,y;x,y` donne les appuis à faire avant de pousser.
@@ -55,7 +58,7 @@ Rejouées dans la même règle, d'après les places notées tous les 0,1 s : `go
 **Ce ne sont pas les temps de son téléphone** : pas de carte graphique ici, et un serveur chargé. L'écart entre les deux lignes est plus petit que le hasard. Seule compte la comparaison faite dans la même commande.
 
 ## Vérifié
-- `tests/succes.tscn` : chaque succès obtenu, et pas obtenu dans les cas du tableau (sauf les blocs, écartés dans le code mais sans essai). `tests/memoire.tscn` : relecture, fichier absent, vide, coupé, ou avec des valeurs fausses.
+- `tests/succes.tscn` : chaque succès réussi, et pas réussi dans les cas du tableau (sauf les blocs, écartés dans le code mais sans essai) ; un seul donné au mât, dans l'ordre ; rien pendant la course ni après un abandon. `tests/memoire.tscn` : relecture, fichier absent, vide, coupé, ou avec des valeurs fausses.
 - **Au navigateur** : `python -m espace.developpeur.navigateur_memoire` finit une partie avec de vrais glissés, ferme le navigateur 0,3 s après, le rouvre et retrouve tout ; puis abîme le fichier : le jeu s'ouvre comme pour un nouveau joueur, et garde la partie suivante.
 
 ## Limites
