@@ -2,8 +2,8 @@
 
 [node name="Soleil" type="DirectionalLight3D"]
 rotation_degrees = Vector3(-55, -35, 0)
-light_color = Color(1, 0.97, 0.9, 1)
-light_energy = 0.47
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 0.52
 shadow_enabled = true
 shadow_bias = 0.05
 directional_shadow_mode = 0

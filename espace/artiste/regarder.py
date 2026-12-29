@@ -12,12 +12,12 @@ from pathlib import Path
 
 from PIL import Image
 
-SIZES = ("390x665", "360x640", "430x932")  # the first is the phone of the user
+SIZES = ("390x844", "390x665", "360x640", "430x932")  # the second is what the browser leaves on the phone of the user
 VEIL = 0.35  # share of white light added by the sun on the glass: a guess, not a measure
 
 target_dir = Path(sys.argv[1])
-scene = sys.argv[2] if len(sys.argv) > 2 else "res://art/vitrine.tscn"
-instants = sys.argv[3] if len(sys.argv) > 3 else "0.25,0.9,1.55,2.2,2.85"
+scene = sys.argv[2] if len(sys.argv) > 2 else "res://vitrines/decor.tscn"
+instants = sys.argv[3] if len(sys.argv) > 3 else "0.5,1.5,2.5,3.5,4.5,5.5"
 target_dir.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as folder:
     runs = []

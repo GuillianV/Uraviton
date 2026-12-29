@@ -1,9 +1,11 @@
 # D'où vient chaque fichier
 
-## Images de 2023 : gardées, CC0
+## Images de 2023 : CC0, plus dans le jeu
+Rangées dans `espace/artiste/textures_2023/`. Le jeu ne s'en sert plus depuis M021 : ses matières sont dessinées.
+
 Site 3dtextures.me. Page de licence lue le 29/12/2026, https://3dtextures.me/about/ : « All textures on this site are licensed as CC0. »
 
-| Fichier de `jeu/art/textures/` | Page |
+| Fichier | Page |
 |---|---|
 | `grass_005_basecolor.jpg` | https://3dtextures.me/2020/08/28/grass-005/ |
 | `granite_001_color.jpg` | https://3dtextures.me/2018/03/07/granite-001/ |
@@ -19,7 +21,9 @@ Comment on le sait : même nom et même numéro, et l'aperçu de chaque page, co
 ## Fait ici
 | Fichier | Comment |
 |---|---|
-| `jeu/art/matieres/{herbe,granit,quartz,bois}.jpg` | `espace/artiste/matieres.py`, à partir des images ci-dessus, recolorées |
+| `jeu/art/matieres/{herbe,granit,quartz,bois}.jpg` | `espace/artiste/matieres.py`, dessinées par programme, sans photo |
+| `jeu/art/objets/*.glb` | `docs/artiste/modeles/objets.py`, avec Blender. Arbres : fonctions de l'utilisateur, lues dans `/ressources/kaykit/foret_ruines/`, pas copiées |
+| `jeu/art/objets/couleurs.png` | le même script : quelques cases de couleurs de `kaykit_atlas.png` (voir `arrivee.glb`) |
 | `jeu/sons/*.wav` | `espace/artiste/sons.py` |
 | `jeu/art/arrivee.glb` | `docs/artiste/modeles/arrivee.py`, avec Blender et les outils de `/ressources/kaykit`. Le fichier contient leur image de couleurs (`kaykit_atlas.png`), faite de cases des packs KayKit : CC0 d'après leur `SKILL.md`, page de licence non relue |
 | confettis, damier au sol, plastique, bille, ciel, soleil, choc, dessins des boutons | par programme, sans image |

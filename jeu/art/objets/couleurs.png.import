@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0hid3krui0qo"
-path="res://.godot/imported/grass_005_basecolor.jpg-4ddf6c3535b364f032d75eb34f1d7a8e.ctex"
+uid="uid://46dect1ixrty"
+path="res://.godot/imported/couleurs.png-3608a6a426d6d86917dc7ca73fef3b98.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/textures/grass_005_basecolor.jpg"
-dest_files=["res://.godot/imported/grass_005_basecolor.jpg-4ddf6c3535b364f032d75eb34f1d7a8e.ctex"]
+source_file="res://art/objets/couleurs.png"
+dest_files=["res://.godot/imported/couleurs.png-3608a6a426d6d86917dc7ca73fef3b98.ctex"]
 
 [params]
 
@@ -40,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

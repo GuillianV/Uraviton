@@ -1,17 +1,22 @@
 # Notes de l'artiste
-- 29/12/2026, M002 : matières, ciel, soleil, vitrine (`res://art/vitrine.tscn`). Style dans `docs/artiste/style.md`.
+- 29/12/2026, M002 : matières, ciel, soleil (refaits en M021). Style dans `docs/artiste/style.md`.
 - 29/12/2026, M010 : panneau, boutons, choc, sons. Scènes d'essai dans `espace/artiste/vitrines/`, copiées par `regarder.py` et `ecouter.py`, jamais publiées.
 - 29/12/2026, M015 : bonk à la place du choc. Personne ne l'a écouté ici : seulement mesuré. `random.random(27843)` dans `sons.py` garde les roulements identiques.
 - Un volume linéaire négatif, même de peu, donne NaN dans Godot : le son reste au volume d'avant.
 - Sons : `compress/mode=0` dans les `.import`. La boucle est écrite dans le `.wav`. Écouter dans le navigateur : les volumes n'y sont pas ceux de Godot.
 - Choc essayé et retiré : anneau et traits par-dessus la bille (faisait un viseur).
-- `mesurer.py` a ses cadres pour l'ancienne photo de 390x844 : à recaler sur 390x665 avant de s'en servir.
+- `mesurer.py` : cadres calés sur la vitrine `decor` en 390x844. À refaire si `decor.gd` ou la caméra bouge.
 - `outils.jeu photo --taille` ne change pas la taille de l'image (toujours celle de `project.godot`). `regarder.py` contourne avec une copie du jeu par taille.
 - Image nouvelle : mettre `mipmaps/generate=true` et `detect_3d/compress_to=0` dans son `.import`, sinon elle scintille au loin.
 - Essayé et retiré : point bleu sur la bille (faisait un œil) ; soleil à 0,58 et plus (quartz blanc pur).
-- `jeu/art/textures` sert encore à `principal.tscn` et à `matieres.py`. Quand `principal.tscn` ne s'en sert plus : déplacer dans `espace/artiste/`, pour alléger le jeu.
 - Pas vérifié : la vitesse sur un vrai téléphone, le vrai plein soleil.
 - 29/12/2026, M020 : chrono, résultat, arrivée. `vitrines/partie.tscn` est l'essai dans le vrai jeu : son sol a un `Dessin` sous sa `CollisionShape3D`, avec la matière sur le mesh, sinon `bille.gd` donne des erreurs.
 - Un `.glb` dans `jeu/art/` : `gltf/embedded_image_handling=3` dans son `.import`, sinon Godot sort une copie de l'atlas à côté.
 - Une couleur donnée à un MultiMesh ne se convertit pas avec `srgb_to_linear()` : elle devient sombre.
 - Essayé et retiré : une arche d'arrivée (hors de l'image, ou dans la caméra).
+- 29/12/2026, M021 : style KayKit. Vitrine `espace/artiste/vitrines/decor.tscn`, sur `parcours/exemple.json`, vraie bille et vraie caméra. Objets : `docs/artiste/modeles/objets.py`.
+- Un matériau commun à plusieurs `.glb` : `_subresources` avec `use_external/path` dans chaque `.import`.
+- Défauts trouvés en regardant, à ne pas refaire : îlots du même vert que le chemin ; panneau de virage caché par le mur de 0,8 m ; barrière vue par la tranche ; jaune olive à l'ombre ; herbe fluo ; granit violet.
+- Bonks : travail en attente dans `git stash` (« quatre bonks »), pour la toute fin.
+- Émission de `objets.tres` : (0,48 0,36 0,26) = flèche brune à l'ombre ; (0,72 0,56 0,36) = jaune citron au soleil ; gardé (0,6 0,44 0,28).
+- Essai des signes sur le tutoriel : `docs/artiste/decor_tutoriel.md`, sur une copie du banc de `espace/niveaux/banc`.

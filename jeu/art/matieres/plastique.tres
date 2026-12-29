@@ -4,7 +4,7 @@
 
 [resource]
 shader = ExtResource("1")
-shader_parameter/tint = Color(0.88, 0.65, 0.12, 1)
-shader_parameter/gloss = 0.7
+shader_parameter/tint = Color(0.93, 0.68, 0.1, 1)
+shader_parameter/gloss = 0.6
 shader_parameter/joint_m = 1.0
-shader_parameter/joint_strength = 0.25
+shader_parameter/joint_strength = 0.2

@@ -6,5 +6,5 @@
 [resource]
 shader = ExtResource("1")
 shader_parameter/picture = ExtResource("2")
-shader_parameter/picture_m = 2.0
+shader_parameter/picture_m = 4.0
 shader_parameter/gloss = 0.1

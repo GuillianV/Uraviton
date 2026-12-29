@@ -1,41 +1,95 @@
-# Makes jeu/art/matieres/*.jpg from the CC0 pictures of 2023: same grain, colours of docs/artiste/style.md.
+# Makes jeu/art/matieres/*.jpg: painted like a toy, flat colours and a few large shapes, no photo. Each picture repeats without a seam.
 # Side effects: disk. Command line, from the root: python espace/artiste/matieres.py
+import math
+import random
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
-SOURCE_DIR, TARGET_DIR = Path("jeu/art/textures"), Path("jeu/art/matieres")
-
-
-def load_grain(name: str, *, blur_px: float) -> np.ndarray:
-    """Brightness of the picture without its large stains (they show the repeat), spread over 0..1."""
-    grey = np.asarray(Image.open(SOURCE_DIR / name).convert("L"), dtype=float)
-    fy, fx = np.meshgrid(np.fft.fftfreq(grey.shape[0]), np.fft.fftfreq(grey.shape[1]), indexing="ij")
-    keep = 1 - np.exp(-2 * (np.pi * blur_px) ** 2 * (fx**2 + fy**2))
-    grain = np.fft.ifft2(np.fft.fft2(grey) * keep).real
-    low, high = np.percentile(grain, [2, 98])
-    return np.clip((grain - low) / (high - low), 0, 1)
+TARGET_DIR = Path("jeu/art/matieres")
+SIZE = 1024
+FINE = 2  # drawn larger, then reduced: soft edges
 
 
-def paint(grain: np.ndarray, *colours: str) -> np.ndarray:
-    """From the first colour (grain 0) to the last (grain 1)."""
-    stops = np.array([[int(c[i : i + 2], 16) for i in (0, 2, 4)] for c in colours], dtype=float)
-    places = np.linspace(0, 1, len(stops))
-    return np.stack([np.interp(grain, places, stops[:, i]) for i in range(3)], axis=-1)
+class Sheet:
+    """A picture whose right edge meets its left one, and its top its bottom. Places and sizes go from 0 to 1."""
+
+    def __init__(self, colour: str) -> None:
+        self.picture = Image.new("RGB", (SIZE * FINE, SIZE * FINE), colour)
+        self.pen = ImageDraw.Draw(self.picture)
+
+    def add_shape(self, points: list[tuple[float, float]], colour: str) -> None:
+        side = SIZE * FINE
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                self.pen.polygon([((x + dx) * side, (y + dy) * side) for x, y in points], fill=colour)
+
+    def add_blob(self, chance: random.Random, x: float, y: float, radius: float, colour: str, *, flat: float = 1.0) -> None:
+        """A soft puddle: a circle whose radius wanders."""
+        waves = [(k, chance.uniform(0.04, 0.16), chance.uniform(0, math.tau)) for k in (2, 3, 5)]
+        points = []
+        for i in range(72):
+            turn = math.tau * i / 72
+            reach = radius * (1 + sum(size * math.sin(k * turn + shift) for k, size, shift in waves))
+            points.append((x + reach * math.cos(turn), y + reach * math.sin(turn) * flat))
+        self.add_shape(points, colour)
+
+    def save(self, name: str) -> None:
+        self.picture.resize((SIZE, SIZE), Image.LANCZOS).save(TARGET_DIR / f"{name}.jpg", quality=90)
 
 
-def save(name: str, picture: np.ndarray) -> None:
-    Image.fromarray(picture.clip(0, 255).astype(np.uint8)).save(TARGET_DIR / f"{name}.jpg", quality=88)
+def paint_grass() -> None:  # 6 m
+    chance = random.Random(4)
+    sheet = Sheet("#6ba644")
+    for i in range(11):
+        sheet.add_blob(chance, chance.random(), chance.random(), chance.uniform(0.05, 0.13), "#74af4b" if i % 2 else "#639e3f", flat=0.6)
+    for _ in range(46):  # tufts of three blades
+        x, y, tall = chance.random(), chance.random(), chance.uniform(0.012, 0.02)
+        colour = chance.choice(("#87bf58", "#87bf58", "#558c38"))
+        for lean in (-0.55, 0.0, 0.55):
+            foot = x + lean * tall * 0.5
+            sheet.add_shape([(foot - tall * 0.16, y), (foot + tall * 0.16, y), (foot + lean * tall, y - tall * (1.0 - abs(lean) * 0.4))], colour)
+    sheet.save("herbe")
 
 
-save("herbe", paint(load_grain("grass_005_basecolor.jpg", blur_px=24), "4a7d33", "6a9e45", "8cb95f"))
-save("granit", paint(load_grain("granite_001_color.jpg", blur_px=40), "3b3e45", "62666e", "8d9197"))
-save("quartz", paint(load_grain("quartz_003_basecolor.jpg", blur_px=60) ** 0.5, "b3aea4", "c9c4b9", "d2cdc3"))
+def paint_wood() -> None:  # 4 m, eight planks along x
+    chance = random.Random(8)
+    sheet = Sheet("#b9783f")
+    wide = 1 / 8
+    for i, colour in enumerate(("#c98a4b", "#bd7c40", "#d09453", "#c18145", "#cc8e4f", "#b8773c", "#d29857", "#c48548")):
+        top = i * wide
+        sheet.add_shape([(0, top), (1, top), (1, top + wide), (0, top + wide)], colour)
+        for _ in range(3):  # long painted veins, pointed at both ends
+            x, y, long = chance.random(), top + wide * chance.uniform(0.2, 0.8), chance.uniform(0.12, 0.3)
+            sheet.add_shape([(x, y), (x + long / 2, y - 0.004), (x + long, y), (x + long / 2, y + 0.004)], "#a96b34")
+        joint = chance.random()
+        sheet.add_shape([(joint, top), (joint + 0.007, top), (joint + 0.007, top + wide), (joint, top + wide)], "#7d4a26")
+        sheet.add_shape([(0, top), (1, top), (1, top + 0.009), (0, top + 0.009)], "#7d4a26")
+        sheet.add_shape([(0, top + 0.009), (1, top + 0.009), (1, top + 0.015), (0, top + 0.015)], "#e0aa68")
+    sheet.save("bois")
 
-wood = paint(load_grain("wood_026_basecolor.jpg", blur_px=60), "7a4e2c", "b07c4a", "cda06c")
-plank_px = wood.shape[0] // 4
-for i in range(4):  # four planks, not all of the same shade
-    wood[i * plank_px : (i + 1) * plank_px] *= (1.0, 0.9, 1.05, 0.95)[i]
-    wood[i * plank_px : i * plank_px + 4] *= 0.45
-save("bois", wood)
+
+def paint_granite() -> None:  # 4 m
+    chance = random.Random(15)
+    sheet = Sheet("#87908f")
+    for i in range(12):
+        sheet.add_blob(chance, chance.random(), chance.random(), chance.uniform(0.06, 0.12), "#919a99" if i % 2 else "#7d8685")
+    for _ in range(90):  # large grains, as in a terrazzo
+        x, y, radius, turn = chance.random(), chance.random(), chance.uniform(0.006, 0.016), chance.uniform(0, math.tau)
+        corners = [(x + radius * chance.uniform(0.7, 1.2) * math.cos(turn + k * math.tau / 5), y + radius * chance.uniform(0.7, 1.2) * math.sin(turn + k * math.tau / 5)) for k in range(5)]
+        sheet.add_shape(corners, chance.choice(("#aeb6b4", "#aeb6b4", "#676f70")))
+    sheet.save("granit")
+
+
+def paint_quartz() -> None:  # 4 m
+    chance = random.Random(23)
+    sheet = Sheet("#d9d3c6")
+    for i in range(10):
+        sheet.add_blob(chance, chance.random(), chance.random(), chance.uniform(0.07, 0.14), "#ddd8cc" if i % 2 else "#d4cdbf")
+    sheet.save("quartz")
+
+
+paint_grass()
+paint_wood()
+paint_granite()
+paint_quartz()

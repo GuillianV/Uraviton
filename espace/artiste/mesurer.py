@@ -1,4 +1,4 @@
-# Lightness L* (0 black, 100 white) of each material, the void and the ball on the 390x844 picture of regarder.py; second number: under its veil.
+# Lightness L* (0 black, 100 white) of the ground, the void and the ball on the 390x844 picture of regarder.py; second number: under its veil.
 # Command line: python espace/artiste/mesurer.py DOSSIER/390x844.png
 import sys
 
@@ -7,8 +7,11 @@ from PIL import Image
 
 VEIL = 0.35  # as in regarder.py
 STEP = 398  # one picture and its margin
-BOXES = {name: (i * STEP + 90, 490, i * STEP + 300, 620) for i, name in enumerate(["herbe", "bois", "granit", "quartz", "plastique"])}
-BOXES |= {"vide près": (350, 300, 388, 330), "vide loin": (280, 155, 385, 170), "ciel bas": (0, 130, 390, 145)}
+BOXES = {  # places on the showcase "decor", and the share to read: 50 is the middle, 95 finds a thin light edge
+    "herbe": ((420, 585, 770, 825), 50), "bois": ((1255, 585, 1565, 825), 50), "granit": ((1640, 670, 1930, 825), 50),
+    "quartz": ((5, 345, 73, 480), 95), "terre": ((20, 528, 155, 572), 50), "îlot": ((810, 256, 895, 280), 50),
+    "flèche": ((732, 225, 770, 240), 50), "vide près": ((50, 650, 340, 830), 50), "vide loin": ((1215, 130, 1560, 155), 50),
+}
 
 
 def measure(box: tuple[int, int, int, int], *, veil: float, share: float = 50) -> float:
@@ -19,8 +22,8 @@ def measure(box: tuple[int, int, int, int], *, veil: float, share: float = 50) -
 
 
 picture = Image.open(sys.argv[1]).convert("RGB")
-for name, box in BOXES.items():
-    print(f"{name:10} {measure(box, veil=0):3.0f} {measure(box, veil=VEIL):3.0f}")
-for i in range(5):
-    box = (i * STEP + 165, 392, i * STEP + 225, 452)
+for name, (box, share) in BOXES.items():
+    print(f"{name:10} {measure(box, veil=0, share=share):3.0f} {measure(box, veil=VEIL, share=share):3.0f}")
+for i in range(6):
+    box = (i * STEP + 165, 464, i * STEP + 225, 524)
     print(f"bille {i}, sombre et clair : {measure(box, veil=0, share=10):.0f} {measure(box, veil=0, share=90):.0f}")

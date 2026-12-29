@@ -1,81 +1,63 @@
 # Style du jeu
 
-**L'ambiance.** Un jouet bien fait, posé très haut au-dessus de la mer, un matin clair.
+**L'ambiance.** Un parcours de jouets en plein ciel, un matin d'été : formes rondes, couleurs franches, rien de réaliste. Style KayKit, esprit Super Battle Golf (connu ici par des critiques écrites, pas par ses images).
 
-**Une règle avant les autres.** Le sol est clair ou moyen, le vide est presque noir, le rouge n'est qu'à la bille.
+**Trois règles avant les autres.** Le sol est clair et bordé de blanc. Le vide est bleu de nuit. Le rouge n'est qu'à la bille.
 
 ## Palette, mesurée à l'écran
-Clarté de 0 (noir) à 100 (blanc), sur la vitrine, sol au soleil. « Voile » : la même image mêlée à 35 % de blanc, pour imiter le soleil sur la vitre (le 35 % est supposé).
+Clarté de 0 (noir) à 100 (blanc), au soleil. « Voile » : la même image mêlée à 35 % de blanc, pour imiter le soleil sur la vitre (35 % est supposé).
 
-| Quoi | Aspect | Clarté | Sous voile | À quoi ça sert |
+| Quoi | Aspect | Clarté | Voile | À quoi ça sert |
 |---|---|---|---|---|
-| quartz | blanc, dalles de 1 m | 91 | 94 | **les bords**, surtout ceux qui donnent sur le vide |
-| plastique | jaune, dalles de 1 m | 80 | 87 | blocs à contourner, passages à remarquer |
-| herbe | vert tondu, bandes de 2 m | 69 | 80 | le sol ordinaire |
-| bois | planches de 50 cm | 60 | 74 | rampes, passerelles |
-| granit | gris bleuté, grain fin | 55 | 71 | murs, gros blocs |
-| vide | bleu de nuit | 10 près, 34 loin | 44, 58 | rien d'autre n'est aussi sombre |
-| bille | deux rouges et un ruban crème | de 11 à 100 | | son ruban clair et son rouge sombre la détachent de tous les sols |
+| quartz | blanc, dalles de 1 m | 99 | 99 | **les bords**, toujours |
+| herbe | deux verts, bandes de 2 m | 78 | 85 | le sol ordinaire |
+| bois | planches orangées de 50 cm | 70 | 80 | rampes, passerelles |
+| granit | gris, éclats clairs | 68 | 80 | sol dur, gros blocs |
+| plastique | jaune, dalles de 1 m | pas mesuré | | blocs à contourner |
+| îlot | vert sombre, sans bandes | 60 | 73 | sous le décor : **on ne roule pas dessus** |
+| terre | brune, en couches | 49 | 67 | les flancs sous l'herbe |
+| vide | bleu de nuit | 12 près, 39 loin | 45, 61 | rien d'autre n'est aussi sombre en grand |
+| bille | deux rouges, un ruban crème | de 15 à 100 | | son ruban et son ombre la détachent |
 
-Herbe, bois et granit se ressemblent en gris : ne pas compter sur leur seule différence pour montrer un bord ou un danger. Mettre un bord de quartz entre les deux, ou une hauteur.
+En gris, herbe, bois et granit se ressemblent : un danger se montre par un bord blanc, un signe ou une hauteur, jamais par un changement de sol.
 
-## Matières
-- Le dessin est posé en mètres dans le monde : un bloc de n'importe quelle taille montre le même grain, sans réglage. **Seulement pour ce qui ne bouge pas** : sur un objet mobile, le dessin glisserait.
-- Bandes, planches et dalles ont une taille fixe : elles font sentir la vitesse.
-- La bille est de l'émail brillant. Son ruban tourne comme la couture d'une balle de tennis : quel que soit l'axe, une grande forme claire passe devant nous. Fait pour une `SphereMesh`, de n'importe quel rayon.
+## Sol, bords, vide
+- Tout se fait dans Godot (`jeu/art/matieres/sol.gdshader`). Aplats et grandes taches, aucun grain de photo.
+- Le dessin est en mètres dans le monde, donc seulement pour ce qui ne bouge pas. Bandes, planches et dalles font sentir la vitesse.
+- Le ciel (`ciel.gdshader`) : deux rangs de nuages ronds et plats sur l'horizon, le vide dessous.
 
 ## Lumière
-- `res://art/ambiance.tres` et `res://art/soleil.tscn` vont ensemble : avec un autre soleil, le quartz redevient blanc pur.
-- Le soleil vient de la gauche, derrière la caméra de départ : dessus clair, face moyenne, côté sombre. L'ombre de la bille dit sa hauteur ; ne pas la couper.
+Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensemble. Quand on roule vers le soleil, les objets sont vus du côté de l'ombre : `objets.tres` y ajoute un peu de couleur chaude, sinon le jaune tourne à l'olive. Pas plus : au soleil il deviendrait citron.
 
-## Police
-Vegur gras (CC0), une seule graisse, 16 et 17 pixels sur un écran large de 390. Elle a les accents.
+## Les huit objets
+`jeu/art/objets/*.glb`, faits par `docs/artiste/modeles/objets.py`, avec les fonctions d'arbres de l'utilisateur. Un seul matériau, une image de 4 Ko. **5 592 triangles et 201 Ko en tout.**
 
-## Boutons et panneau
-- Papier crème `f7edd6`, encre bleu de nuit `0d1f38`. Jaune `f2b71f` seulement sous le doigt. Plein bleu : le bouton principal, ou un panneau ouvert.
-- Ronds de 52 en haut, hors de la zone du pouce : réglages à gauche, son et recommencer à droite.
-- Le panneau tient sous la bille arrêtée, même sur 390 x 665.
-- Tout ce qui se touche hérite de `TouchZone` (`res://interface/zone.gd`) : le doigt posé dessus ne pousse pas la bille, un geste de conduite qui passe dessus ne l'appuie pas. Pas de `Button` de Godot.
+| Objet | Triangles | Ko | Large x haut (m) | Usage |
+|---|---|---|---|---|
+| `sapin` | 648 | 20 | 4,0 x 5,1 | décor ; seul à finir en doré |
+| `chene` | 1 916 | 64 | 4,8 x 4,7 | décor ; le plus lourd, peu à la fois |
+| `buisson` | 540 | 13 | 3,1 x 1,9 | décor bas |
+| `rocher` | 640 | 21 | 3,1 x 2,3 | décor bas |
+| `fanion` | 324 | 13 | 2,3 x 4,5 | par deux : une porte à viser |
+| `fleche` | 496 | 21 | 3,4 x 3,9 | un choix ou un raccourci |
+| `virage` | 560 | 25 | 3,6 x 3,0 | par trois, dehors du virage ; se lit par-dessus un mur de 0,8 m |
+| `barriere` | 468 | 20 | 3,6 x 1,9 | le vide est juste derrière |
 
-## Chrono et résultat
-- Le chrono : chiffres crème bordés de nuit, 38 pixels, sans plaque pour moins cacher la vue. Chaque chiffre a une place fixe. Les dixièmes sont coupés, pas arrondis : `1:59,9`.
-- Le résultat : une feuille crème de 200 pixels en bas, sous la bille. La bille, la coupe et les confettis restent visibles au-dessus. Le bouton arrive 0,6 s après le temps, pour que le pouce qui conduisait n'appuie pas dessus.
-- Un doigt qui glisse de 24 pixels ou plus n'appuie sur aucun bouton : il conduisait.
-
-## Arrivée
-- Damier au sol, un drapeau à damier de chaque côté, une grande coupe jaune au bout. Pas d'arche : en tenant le téléphone debout, elle sort de l'image ou passe dans la caméra.
-- `passage_m` : largeur du chemin (4 à 16, 10 par défaut). `court_m` : de la ligne au bout du chemin (12 par défaut), la coupe est juste après, au-dessus du vide.
-- La ligne commence à z 0 et fait 3 m vers -z. Rien n'arrête la bille : c'est au niveau ou aux règles de le faire.
-- **Sur un sol plat, à 40 m, le chrono cache le haut de la coupe** sur 390x665 et 360x640. Avec une arrivée 3 m plus bas que le chemin qui y mène, tout se voit (regardé). À préférer dans un niveau.
-- `celebrate()` : 1,4 s. La coupe saute et fait un tour, 90 confettis s'envolent de ses deux côtés, aux couleurs de la palette, sans rouge.
-
-## Choc et sons
-- Le choc est un éclat crème bordé de bleu, derrière la bille, de 0,18 à 0,34 s. Rien sous 1 m/s perdu, le plus grand à 15 m/s (`res://sons/force.gd`, commun au son et à l'image).
-- Le son du choc est un « bonk » : une tête creuse, une note qui tombe aussitôt, une bouche qui se referme. Trois variantes, jamais deux fois la même de suite. Plus on tape vite, plus il est fort et grave.
-- Un haut-parleur de téléphone perd les graves sous 850 Hz environ (lu dans des brevets, pas mesuré sur son téléphone). Le bonk garde donc 84 à 87 % de son énergie entre 500 et 2000 Hz ; l'ancien choc en avait 4 à 19 %.
-- Un navigateur joue les sons 1,4 fois plus fort que leur fichier (mesuré). Le choc le plus fort y monte à 0,72 sur 1, avec le roulement et deux chocs rapprochés à 0,82 : un nouveau choc baisse la fin du précédent.
-
-**Changer le bonk** : les trois lignes `BONKS` de `espace/artiste/sons.py`, puis relancer ce fichier.
-
-| Pour le rendre | Changer |
-|---|---|
-| plus aigu, plus petit | la 1re valeur, sa note (330) : monter. Au-dessus de 450 il devient un « bink » (supposé) |
-| plus long | la 2e, le temps de s'éteindre (0,075 s) : monter. Au-delà de 0,12 il sonne comme une cloche (supposé) |
-| plus drôle | la 3e, la chute de départ (0,7) : monter vers 1,5. Il glisse plus, comme dans un dessin animé (supposé) |
-| plus clair ou plus bouché | les deux dernières, la bouche ouverte puis fermée (1500, 800) |
+## Placer le décor
+- **Jaune sur bleu : par ici. Rayures jaunes et noires : le vide.** Jamais l'un pour l'autre.
+- `fleche` et `virage` montrent la droite. Tournés d'un demi-tour, ils montrent la gauche : les deux faces sont pareilles.
+- Aucun objet n'arrête la bille : une barrière se pose au-delà du bord ou derrière un mur, jamais sur le chemin.
+- Rien ne flotte : tout est posé sur un îlot (`ilot.tres`, un cône de terre), un peu plus bas que le chemin.
+- Trois signes de suite au plus, tournés vers la bille qui arrive. Arbres et rochers derrière les signes, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
-Du rouge ailleurs que sur la bille. Un sol sombre. Un dégradé violet, une lueur, un flou, du brouillard. Une matière sans taille réelle. Plus d'une lumière avec ombre.
+Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits détails semés partout. **Refusé par l'utilisateur** : statues, saule pleureur, et sols, chemins, bordures ou falaises faits dans Blender.
+
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Signes essayés sur le tutoriel : `decor_tutoriel.md`.
 
 ## Regarder
 ```
-python espace/artiste/regarder.py /tmp/style              # couleur, gris et voile, en trois tailles : 25 s
-# espace/artiste/mesurer.py (les clartés du tableau) attend encore une photo de 390x844 : cadres à recaler
-python espace/artiste/regarder.py /tmp/ui res://vitrines/interface.tscn 0.8,1.5,2.4,3.5     # panneau et boutons, avec un doigt
-python espace/artiste/regarder.py /tmp/choc res://vitrines/choc.tscn 0.1,1.1,2.14,3.37,4.55  # chocs sur de vrais murs
-python espace/artiste/regarder.py /tmp/arrivee res://vitrines/arrivee.tscn 0.1,3,4.4,5 vue=route temps=119.9   # vue : route, loin, large, etroit, haut
-python espace/artiste/regarder.py /tmp/partie res://vitrines/partie.tscn 0.4,3,4.3,4.9,5.4,6.5                # la même chose avec la vraie bille et la vraie caméra
-python espace/artiste/sons.py /tmp/ondes.png               # refait les sons, montre et mesure les ondes
-python espace/artiste/comparer_chocs.py /tmp/chocs.png      # où est l'énergie du choc, avec et sans le petit haut-parleur
-PYTHONPATH=. python espace/artiste/ecouter.py               # mesure les sons dans un navigateur : 1 min
+python espace/artiste/regarder.py /tmp/style                 # la vitrine : couleur, gris et voile, en quatre tailles
+python espace/artiste/mesurer.py /tmp/style/390x844.png      # les clartés du tableau
+blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les huit objets
 ```

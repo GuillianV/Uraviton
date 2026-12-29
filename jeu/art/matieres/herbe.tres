@@ -6,6 +6,7 @@
 [resource]
 shader = ExtResource("1")
 shader_parameter/picture = ExtResource("2")
-shader_parameter/picture_m = 5.0
+shader_parameter/picture_m = 6.0
 shader_parameter/stripe_m = 2.0
-shader_parameter/stripe_strength = 0.16
+shader_parameter/stripe_strength = 0.17
+shader_parameter/has_earth = true

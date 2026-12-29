@@ -1,12 +1,9 @@
 [gd_resource type="Environment" format=3]
 
-[sub_resource type="ProceduralSkyMaterial" id="ciel_m"]
-sky_top_color = Color(0.2, 0.47, 0.8, 1)
-sky_horizon_color = Color(0.74, 0.86, 0.93, 1)
-ground_horizon_color = Color(0.2, 0.38, 0.52, 1)
-ground_bottom_color = Color(0.03, 0.1, 0.2, 1)
-ground_curve = 0.06
-sun_angle_max = 0.0
+[ext_resource type="Shader" path="res://art/ciel.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="ciel_m"]
+shader = ExtResource("1")
 
 [sub_resource type="Sky" id="ciel"]
 sky_material = SubResource("ciel_m")
@@ -16,6 +13,6 @@ radiance_size = 1
 background_mode = 2
 sky = SubResource("ciel")
 ambient_light_source = 2
-ambient_light_color = Color(0.72, 0.82, 1, 1)
-ambient_light_energy = 0.37
+ambient_light_color = Color(0.7, 0.82, 1, 1)
+ambient_light_energy = 0.42
 reflected_light_source = 2
