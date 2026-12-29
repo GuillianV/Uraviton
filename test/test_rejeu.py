@@ -12,5 +12,5 @@ class ReplayTest(unittest.TestCase):
 
     def test_a_session_in_words(self) -> None:
         events = [{"kind": "chute", "t": 12.2, "niveau": 1, "version": 2}, {"kind": "moment_penible", "t": 14, "version": 2}]
-        text = describe_session("abc", events=events, traces=[{"t": 31}], opinions=[{"opinion": "frustrant", "reasons": ["la caméra"], "words": "ça tourne"}])
-        self.assertEqual(text.splitlines(), ["abc v002 : 31 s de jeu, 1 chute", "  à 12 s : chute (niveau 1)", "  à 14 s : PÉNIBLE", "  avis : FRUSTRANT la caméra « ça tourne »"])
+        text = describe_session("abc", events=events, traces=[{"t": 31}], opinions=[{"opinion": "frustrant", "reasons": ["la caméra"], "words": "ça tourne", "settings": {"push": 0.05}}])
+        self.assertEqual(text.splitlines(), ["abc v002 : 31 s de jeu, 1 chute", "  à 12 s : chute (niveau 1)", "  à 14 s : PÉNIBLE", "  avis : FRUSTRANT la caméra « ça tourne »", '  RÉGLAGES CHOISIS : {"push": 0.05}'])

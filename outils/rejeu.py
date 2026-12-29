@@ -38,7 +38,8 @@ def describe_session(session: str, *, events: list[dict[str, object]], traces: l
     end_s = max((line["t"] for line in traces if "t" in line), default=0)
     lines = [f"{session} v{(events or traces)[0]['version']:03d} : {end_s:.0f} s de jeu, " + (", ".join(f"{counts[kind]} {kind}" for kind in ("debut", "chute", "reussite", "abandon") if counts[kind]) or "aucun événement")]
     lines += [f"  à {event['t']:.0f} s : {MOMENTS.get(event['kind'], 'chute')}" + (f" (niveau {event['niveau']:.0f})" if "niveau" in event else "") for event in events if event["kind"] in (*MOMENTS, "chute")]
-    lines += [f"  avis : {opinion['opinion'].upper()} {', '.join(opinion['reasons'])}" + (f" « {opinion['words']} »" if opinion.get("words") else "") for opinion in opinions]
+    lines += [f"  avis : {opinion['opinion'].upper()} {', '.join(opinion['reasons'])}" + (f" « {opinion['words']} »" if opinion.get("words") else "")
+              + (f"\n  RÉGLAGES CHOISIS : {json.dumps(opinion['settings'])}" if opinion.get("settings") else "") for opinion in opinions]
     return "\n".join(lines)
 
 

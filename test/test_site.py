@@ -59,6 +59,13 @@ class SiteTest(unittest.TestCase):
         bad = [trace | {"poses": [1] * 10}, trace | {"gestes": ["a"] * 7}, trace | {"poses": "x" * 11}, {"kind": "trace", "t": 1}]
         self.assertEqual([self.ask("POST", "/j/cle/evenements", HEAD | {"lines": [line]})[0] for line in bad], [400] * 4)
 
+    def test_settings_are_names_and_numbers(self) -> None:
+        body = HEAD | {"opinion": "fun", "reasons": []}
+        self.assertEqual(self.ask("POST", "/j/cle/avis", body | {"settings": {"push_mps_per_pixel": 0.0512345}})[0], 204)
+        self.assertEqual(json.loads((self.folder / "avis/avis.jsonl").read_text())["settings"], {"push_mps_per_pixel": 0.05123})
+        bad = [{"a b": 1}, {"push": "fort"}, {"push": True}, [1], {f"s{n}": 1 for n in range(41)}]
+        self.assertEqual([self.ask("POST", "/j/cle/avis", body | {"settings": settings})[0] for settings in bad], [400] * len(bad))
+
     def test_words_stay_short_and_on_one_line(self) -> None:
         self.assertEqual(self.ask("POST", "/j/cle/avis", HEAD | {"opinion": "fun", "reasons": [], "words": "ça glisse\n{} trop"})[0], 204)
         self.assertEqual(json.loads((self.folder / "avis/avis.jsonl").read_text())["words"], "ça glisse {} trop")
