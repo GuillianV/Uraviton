@@ -5,7 +5,8 @@ M003, M008 : finies. M023 : `mesurer.py` mesure un niveau et un chemin en une co
 Premiers chiffres du tutoriel : `docs/testeur/tutoriel.md`. À chaque changement du tracé : `mesurer.py` sur chaque chemin, REGARDER `carte.png`, rendre les passages les plus ratés avec une graine et une image.
 Dès que l'utilisateur a joué le tutoriel : comparer ses chutes par endroit à celles de l'habitué. Écart connu : l'habitué fonce moins (6 % du temps au-dessus de 10 m/s, lui 22 %).
 
-M029 : le robot joue avec le mât (`is_finished`, `mat_manque`, `come_back_to_end`). Chiffres refaits sur le tracé 8a311a4 : à refaire quand le tracé est figé.
+M029 : le robot joue avec le mât (`is_finished`, `mat_manque`, `come_back_to_end`). Chiffres refaits sur le tracé figé 98002dc.
+Défaut connu du robot : au raccourci, s'il glisse sur la voie sûre au choix, il pousse vers le jaune à travers le mur (`enfermee`, débutant, graine 24). À corriger : le laisser changer de voie.
 
 ## Outils (`jeu/essais/`)
 - `mesurer.py` : la commande pour un niveau. Lance `robot.gd` (`niveau=`, `passe=`) et `enfermee.gd` dans une copie du jeu.

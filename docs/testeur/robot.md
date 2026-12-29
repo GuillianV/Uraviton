@@ -59,7 +59,7 @@ Face à ses vraies parties, sur le terrain d'essai (robot : 48 parties de 72 s p
 « Mesuré » vaut pour l'habitué ; débutant et bon sont placés autour de lui.
 
 ## Alertes vérifiées
-- **Mât** : sur une ligne droite de 30 m, 48 parties, dont 24 avec une visée exprès mauvaise (30°) : 48 arrivées, et le jeu s'était déclaré fini à chaque fois. 10 passages à côté, tous chez le débutant, tous suivis d'un retour au mât.
+- **Mât** : sur une ligne droite de 30 m, 48 parties, dont 24 avec une visée exprès mauvaise (30°) : 48 arrivées, et le jeu s'était déclaré fini à chaque fois. 11 passages à côté, tous chez le débutant, tous suivis d'un retour au mât.
 - `saut_de_place` compare avec le relais, `trop_bas` avec la `chute` du niveau : 0 sur l'exemple. Pannes ajoutées exprès dans des copies : retour décalé de 1 m, vu ; chute vue 1 m trop bas, vue 18 fois.
 - **La recherche de creux ne marchait plus depuis la version 3** : ses poussées échouaient. Réparée : elle trouve un puits ajouté exprès, 0 sur l'exemple et sur le terrain d'essai. Sur le tutoriel, trop large, elle dépassait la limite du moteur (10 240 billes) : elle les pose maintenant par 1500 au plus.
 
