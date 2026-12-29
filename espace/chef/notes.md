@@ -18,3 +18,6 @@
 - Publication de la v1 juste après cette note. Ensuite : aucune mission, attendre l'avis. À l'avis : roles/chef.md point 6, `rejeu liste` puis `voir`. Regarder d'abord les demi-tours, la planche, les images par seconde.
 - Avant la v2, à demander au testeur : « reçu » de essais/navigateur.py est faux avec deux doigts. Les glissés de traces.jsonl aussi (jeu/journal est à l'utilisateur) : se fier aux places des doigts.
 - v001 PUBLIÉE le 29/12/2026 à 10:11 UTC, environ 12 Mo à télécharger. Équipe au repos : aucune mission avant l'avis.
+- 29/12, 10:15 UTC : avis FUN sur la v1 (session d679cb8968b9aaa1), raison « la caméra ». Analyse dans PLAN.md. Les 2 « pénible » = bille enfermée derrière le coin coupé CoinEst du terrain d'essai, sans bouton recommencer.
+- Ordre de la v2 : développeur (format et règles), artiste (interface, sons, arrivée), testeur (robot comparé à la vraie partie) en parallèle. Quand le format est rendu : mission à niveaux. Quand l'interface est rendue : mission de branchement au développeur. Puis testeur sur les 3 niveaux, puis publier.
+- Lecture d'une partie seconde par seconde : traces.jsonl, poses par 11 et gestes par 7 (voir jeu/journal/journal.gd).
