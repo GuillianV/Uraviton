@@ -12,6 +12,7 @@ M018 : la partie entière dans `jeu/regles/partie.gd` (chrono, arrivée, résult
 M026 : la partie finit en touchant le mât (`Level.is_finished`, `hold`, `_build_mast`), plus à une ligne. Le dessin est à l'artiste, le contact au niveau.
 M030 : plus de panneau ni de réglages gardés dans le jeu publié ; `has_panel` (`partie.gd`) les remet pour un essai.
 M038 : poussée +10 %, `turn_strength` +20 %, plafond `max_push_mps` (« La retouche après la version 4 » dans `conduite.md`).
+M040 : `max_speed_mps` 35. Sonde des murs : `sondes/murs.*` (à une fourche il n'y a pas de mur : `_is_on_other_floor`).
 
 ## À savoir avant de changer
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.

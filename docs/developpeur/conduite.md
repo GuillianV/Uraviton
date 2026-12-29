@@ -7,6 +7,18 @@
 - **Quand il fonce en arrière, la caméra se remet derrière la bille**, même s'il tire sans arrêt vers lui.
 - **Un petit recul lent ou un rebond ne tourne pas la caméra.** Le reste de la caméra n'a pas changé.
 
+## 35 m/s au maximum (M040)
+Sa demande : « passe la à 35 m/s ». Seul `max_speed_mps` change (16 avant). Le plafond laisse atteindre 35. Sur le plat, 10 s en ligne droite :
+
+| Doigt vers l'avant | Vitesse la plus haute |
+|---|---|
+| 1200 pixels par seconde | 22,5 m/s |
+| ses gestes de la version 4, de 210 à 220 s (1560 en moyenne), tous comptés droit devant | 29,2 m/s, 25 en 2,8 s |
+| 1800 | 32,8 m/s |
+| 2200 et plus | 34,8 m/s, 34 en 2,7 s |
+
+**Murs** : la bille lancée sur tous les murs du tutoriel, tous les 3 m, à 25, 30 et 35 m/s, à 90, 60, 45, 30 et 15° : 0 traversée sur   tirs, 24 passages par-dessus. Blocs et mât : 0 sur 1 440. Sonde : copier `espace/developpeur/sondes/murs.*` dans `tests/` d'une copie de `jeu/`, puis `godot --headless --path COPIE --fixed-fps 60 res://tests/murs.tscn -- pas=3 phases=4`.
+
 ## La retouche après la version 4 (M038)
 Son avis : « il manque de maniabilité et surtout, très légèrement d'accélération », et un plafond à l'accélération. Mêmes gestes, avant puis maintenant :
 
@@ -98,7 +110,7 @@ Ses gestes rejoués sur deux copies de `jeu/` : `python espace/developpeur/sonde
 | Nom dans le panneau | Dans `conduite.tres` | De | À | Notre valeur | Ce qui change d'un bout à l'autre |
 |---|---|---|---|---|---|
 | Accélération | `push_mps_per_pixel` | 0,006 | 0,07 | 0,01386 | après un geste : 0,4 à 7,2 m/s |
-| Vitesse maximum | `max_speed_mps` | 7 | 24 | 16 | quatre gestes de 400 pixels : 7,0 à 11,7 m/s |
+| Vitesse maximum | `max_speed_mps` | 7 | 40 | 35 | quatre gestes de 400 pixels : 7,0 à 11,7 m/s |
 | Poids | `push_spread_s` | 0 | 0,5 | 0,305 | à la fin d'un geste : 1,8 à 0,7 m/s |
 | Maniabilité | `turn_strength` | 0,4 | 2 | 1,862 | un geste de côté à 8 m/s : 5° à 26° |
 | Freinage | `drag_per_s` | 0,2 | 1,5 | 0,694 | 1 s après 8 m/s, il reste 6,0 à 1,5 m/s |
