@@ -95,3 +95,5 @@
 - Tout ce que testeur et juge ont mesuré vaut pour 16 m/s au plus : à refaire si le tracé change.
 - 29/12, 15:25 UTC, accord : principe « waouh » des experts, inscrit dans PLAN.md (Règles du niveau). À rappeler dans la PROCHAINE mission de niveaux et du juge (ne pas boucher ni compter comme défaut un raccourci de joueur expérimenté). Rien à changer dans la v6.
 - M040 rendue, v006 PUBLIÉE vers 15:35 UTC par le développeur : 35 m/s. À l'avis : regarder caméra, sauts, mât et endroits où il s'envole ; décider ensuite si le tracé s'agrandit (niveaux, avec le principe « waouh »), AVANT de remplir l'île. En cours : M037 (artiste), M041 (développeur).
+- 29/12, 15:36 UTC, accord : v6 « La cest bien ». Conduite figée. M042 au testeur : robot « rapide » réglé sur lui, tutoriel rejoué à 30 m/s. Pour l'artiste après M037 : décor lisible à 30 m/s, rien devant la caméra en vol ou au-dessus des murs (decor.py ne contrôle que la trajectoire normale), terrain qui suit le tracé.
+- Le tracé ne change pas pour l'instant : il n'a rien demandé. Attendre une partie v6 finie avant d'en décider.
