@@ -28,6 +28,7 @@
 - **Ce qu'on voit du chemin, à hauteur de caméra**, pas d'en haut : petites forêts, buissons, hautes herbes, fleurs, rochers, ruines. Toujours vrais : trous et virages lisibles, bille jamais cachée, couloir du grand vol libre.
 - **Essai de cuisson, un seul passage** : lumière et ombres des objets fixes calculées dans Blender (Cycles), la bille seule garde son ombre en direct. Avant et après : image, triangles, appels de dessin, Mo. Pas de gain, ou plus laid : on ne le fait pas. Se refait par une commande si le tracé bouge.
 - **Budget** : 110 000 triangles était supposé. La v7 dira si son téléphone tient ; mais à 59 images par seconde, l'écran est au maximum : cela prouve que ça passe, pas combien il reste. *Proposé* : monter par paliers, une version à la fois, en lisant les lignes `images`.
+- **Décidé après l'essai (M060, premier virage)** : sol cuit dans Blender, objets non cuits, seule la bille fait une ombre en direct (« version E », `docs/artiste/cuisson/`). 561 objets de plus et pourtant 14 à 35 % de triangles de moins que la v7 : le gain vient des ombres en direct retirées ; la cuisson rend ces ombres au sol. Cuire aussi les objets ne se voit presque pas. La fluidité sur un vrai téléphone n'est pas mesurée. L'île entière est en cours (M062), à part, et sort après la v8.
 - Ordre de l'artiste : île d'accueil (M059, elle seule retient le menu), essai de cuisson (M060), île fournie.
 
 ## Version 8 : le menu est une île (planche validée par l'utilisateur, 29/12, 16:53 UTC : « impeccable », « Tu peux lancer »)
