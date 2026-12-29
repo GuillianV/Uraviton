@@ -19,7 +19,7 @@ La bille fait 1 m de large : une largeur en mètres est aussi une largeur en bil
 | 5 Vers soi | 40 x 9, murs ; porte de 3,5 | tremplin 10°, haut de 1, trou de 0,5 | 7, 12 au plus | la caméra se retourne ; premier saut, impossible à rater | 0,3 |
 | 6 Au bord du vide | 23 x 12, bords ouverts | plat | 5 | tourner et freiner, avec un risque | 0,4 |
 | 7 Étroit, puis saut | quai 13 x 8 entre murs, **planche 12 x 4** (4 m entre murs, puis 8 m de vide des deux côtés), élan 13 x 8, **trou de 2**, réception 7 x 10 entre murs | tremplin 10°, haut de 1 | 7 sur la planche, 9 au saut | tenir droit, puis sauter pour de vrai | 0,6 puis 0,7 |
-| 8 Le choix | sûr : détour 88 x 9, murs. Risqué : 57 m, tremplin jaune x 6, murs, **trou de 6** | 20°, haut de 1,5 | 6 à 7, 12 au plus dans le détour | le raccourci : 7 s de moins | 0,3 ou 0,8 |
+| 8 Le choix | sûr : détour 88 x 9, murs. Risqué : 57 m, tremplin jaune x 6, murs jusqu'à 2,5 m du bord, **trou de 6**, réception x 9 entre murs | 30°, haut de 0,9 ; réception h 0,4, puis 0 | 6 à 7, 12 au plus dans le détour | le raccourci : 7 s de moins | 0,3 ou 0,8 |
 | 9 Grande montée | 23,5 x 8, puis sommet 9 x 10, murs | 12°, h 0 à 5 | 10 à 11 | l'élan, en grand ; souffler au sommet, d'où l'on ne tombe pas | 0,3 |
 | 10 Plongeon et grand saut | plongeon 14, plat 6, tremplin 6 x 8, murs, **trou de 3,5**, île 32 x 16 fermée par des murs, mât au milieu | 12° h 5 à 2, puis 10° h 2 à 3, île h 0 | 14 au plus, 11 au saut | tout ensemble : élan, droit, saut, viser le mât | 0,95 |
 
@@ -47,7 +47,7 @@ La bille fait 1 m de large : une largeur en mètres est aussi une largeur en bil
 | 2 m (passage 7) | 6,0 m/s | 7,8 m/s | 1,8 m/s |
 | 3,5 m (passage 10) | 6,6 m/s | 9,1 m/s au moins | 2,5 m/s |
 
-- **Trou jaune de 6 m** : 10,3 m/s nécessaires sans pousser en l'air (calculé par l'outil du développeur). En continuant de pousser, il passe avec moins.
+- **Trou jaune de 6 m** : 9,7 m/s nécessaires sans pousser en l'air (calculé par l'outil du développeur ; 10,3 avant). En continuant de pousser, il passe avec moins.
 - **Photos en 390x665** : 42 endroits regardés sur le tracé d'avant, puis de nouveau la planche, le choix et l'arrivée après les derniers changements. La suite du chemin se voit, et aucun mur ne la cache.
 
 **Robot du testeur**, voie sûre, 24 parties par joueur (`mesurer.py`, avec le vrai mât). Il classe les passages, il ne prédit pas les chutes d'une vraie personne.
@@ -68,7 +68,27 @@ Ailleurs, aucune chute. Trois petits sauts sans raison connue (`saute_seule`), t
 
 **La planche, avant et après** : 3 m de large et sans mur, le débutant y tombait 36 fois sur 62 (58 %) ; maintenant 13 sur 40. Un autre essai, sur le bout du niveau autour de la planche, donne 26 sur 107 (24 %). Le but, une sur trois au plus, est atteint **de peu** dans le premier. Le vide reste ouvert des deux côtés sur 8 m, et le parcours a la même longueur.
 
-**Raccourci** : ni changé, ni remesuré avec le robot depuis. Les chiffres du testeur (`docs/testeur/tutoriel.md`) valent pour le trou jaune.
+**Raccourci, refait pour que le vide se voie** (24 parties par joueur ; entre parenthèses, l'ancienne forme, mesurée par le testeur) :
+
+| | Débutant | Habitué | Bon |
+|---|---|---|---|
+| arrivent | 24 sur 24 (22) | 24 sur 24 (24) | 24 sur 24 (24) |
+| chutes / venues au trou jaune | 96 / 120, 80 % (108 / 131, 82 %) | 0 (0) | 0 (0) |
+| temps du milieu, chutes comprises | 99 s (103) | 44 s (43) | 39 s (39) |
+
+0 creux fermé, 0 bille coincée. L'écart chez le débutant est trop petit pour dire que c'est plus facile. Le « 48 s » du pilote, plus haut, date de l'ancienne forme.
+
+## Le trou jaune se voit avant le choix
+La lèvre est plus basse (0,9 au lieu de 1,5), la réception un peu relevée (0,4), et les murs s'arrêtent 2,5 m avant la lèvre. Le trou et la réception n'ont pas bougé sur la carte. Photos en 390x665, bille arrêtée, avec les clôtures cassées de l'artiste :
+
+| Où | Ce qu'on voit |
+|---|---|
+| au choix, 25 m avant le bord | une fine falaise brune derrière la bande blanche, une clôture cassée de chaque côté |
+| 17 m avant | la falaise, nette |
+| 10 m avant, environ 1 s pour l'habitué | toute la falaise, et la mer sombre des deux côtés du tremplin |
+| 7 m avant | la bande de vide entre la lèvre et la falaise |
+
+**Du choix, c'est la falaise qui annonce le vide** : le fond du trou lui-même ne se voit qu'à 7 m.
 
 La réception du petit saut et le sommet sont fermés par des murs : ce sont les endroits où l'on souffle.
 
@@ -82,7 +102,8 @@ La réception du petit saut et le sommet sont fermés par des murs : ce sont les
 ## Mes doutes
 - **La planche est peut-être encore dure** : 32 %, sur 40 passages seulement, c'est juste sous la limite.
 - **Personne n'a encore joué ce niveau**, ni sur un vrai téléphone. Tout vient du pilote, du robot et des images.
-- **De loin, le vide d'un trou se voit peu depuis la rampe** : c'est la bande de quartz blanc, en haut du tremplin, qui l'annonce.
+- **Trou jaune** : la falaise est fine à l'écran depuis le choix. Qu'une personne en mouvement la remarque et comprenne qu'il faut sauter reste supposé.
+- **Le petit et le grand trou se voient peu depuis leur rampe** : c'est la bande de quartz blanc, en haut du tremplin, qui les annonce.
 - **Le choix** : vert au milieu et jaune à droite, c'est vu en image. Qu'un débutant comprenne que les deux mènent à l'arrivée reste supposé.
 
 ## Pour l'artiste
@@ -90,6 +111,7 @@ La réception du petit saut et le sommet sont fermés par des murs : ce sont les
 - **Mât** : pied en (14,5, 0, -253,8). Rien d'autre sur la place : on y roule partout, jusqu'à 15 m derrière lui.
 - **Planche (7)** : elle fait maintenant 4 m de large, x de -7 à -3. Murs de z -72 à -76, puis de z -84 à -88. Entre les deux, garder le vide visible des deux côtés.
 - **Choix (8)** : la voie sûre va tout droit. L'endroit utile pour guider est derrière le mur du premier virage du détour, vers z -139, x de -12 à -4.
+- **Trou jaune (8)** : lèvre à y 0,9, réception à y 0,4. Garder vides les deux côtés du tremplin sur ses 2,5 derniers mètres, et la vue sur la falaise d'en face : c'est par là qu'on voit le vide.
 - **Poche (4) et sortie de la porte (6)** : mur du fond à z -105,5, bord du sol à z -45.
 
 **Déjà dans le sol** : bordure de quartz blanc sur les bords ouverts, bande de quartz blanc en haut de chaque tremplin. Garder ce signe pour le danger seul.

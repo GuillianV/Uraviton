@@ -1,7 +1,8 @@
 # Notes du poste niveaux
 
 ## Où j'en suis
-M027 : place du mât fermée (murs des côtés, bloc au fond), planche de 4 m avec 4 m de murs à l'entrée et un entonnoir à la sortie. Tracé figé, `docs/niveaux/tutoriel.md` à jour. Rien d'autre à faire tant que le juge ou l'utilisateur n'a rien dit.
+M034 : trou jaune visible dès le choix (tremplin 30°, lèvre 0,9, réception 0,4, murs finis 2,5 m avant la lèvre). Robot, photos et plan à jour. Pilote (`mesurer_tout.sh`) pas relancé pour le raccourci.
+M027 : place du mât fermée, planche de 4 m avec murs à l'entrée et entonnoir à la sortie.
 Si la forme change : `mesurer_tout.sh`, `photos_telephone.sh`, robot, vue de dessus, puis le plan, et prévenir l'artiste, qui pose son décor sur ces cotes.
 
 ## Appris en construisant (M022)
@@ -14,6 +15,14 @@ Si la forme change : `mesurer_tout.sh`, `photos_telephone.sh`, robot, vue de des
 
 - **Planche (M027)** : élargir ne suffit pas. Au-delà de 3,6 m, le robot ne la croit plus étroite et fonce (4,5 m : 37 % de chutes, 5 m : 36 %). Des murs à l'entrée font plus, mais il faut aussi un entonnoir à la sortie, sinon les chutes passent juste après.
 - **Un mât manqué** se mesure avec une main qui pousse encore après, sinon la bille s'arrête avant le mur et rien n'est essayé.
+
+## Faire voir un trou (M034)
+- Du haut de la caméra (4 m), la part de falaise visible derrière une lèvre vaut environ : hauteur de la réception - hauteur de la lèvre + longueur du trou x (4 - hauteur de la lèvre) / distance de la caméra à la lèvre. Donc **lèvre basse, réception un peu relevée**, et pas de mur au bord du tremplin.
+- Réception aussi haute que la lèvre (0,8 et 0,8 à 25° ; 0,8 et 1,0 à 28°) : l'habitué se met à tomber. À 0,4, il ne tombe plus.
+- Une lèvre plus basse raccourcit le saut, une pente plus forte (28 à 30°) le rallonge. Pied de pente à 30° : le robot passe 24 fois sur 24.
+- 35 à 40° avec une lèvre de 0,6 à 0,8 : refusé, deux points à moins de 0,5 m.
+- Raccourci : plat obligatoire jusqu'à 19,0 m et à partir de 37,6 m environ.
+- `mesurer.py` marche sur une copie du niveau : comparer là, puis changer le vrai fichier une seule fois.
 
 ## Le format, appris en l'essayant
 - Un ruban : pas de grande poche rectangulaire. Demi-tour = deux virages de rayon 7, au moins 14 m entre les deux allées.

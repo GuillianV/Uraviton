@@ -64,10 +64,14 @@
       "vers": "retrouvailles",
       "points": [
         {"nom": "entree jaune", "en": [-2.282, 0, -123.524], "largeur": 7.5, "gauche": "mur", "droite": "mur"},
-        {"nom": "tremplin jaune", "en": [2.133, 0, -135.752], "largeur": 6, "matiere": "plastique"},
-        {"en": [3.213, 1.158, -138.743], "matiere": "quartz"},
-        {"nom": "trou jaune", "en": [3.532, 1.5, -139.627], "trou": true},
-        {"nom": "reception jaune", "en": [5.57, 0, -145.27], "largeur": 9, "matiere": "herbe", "gauche": "mur", "droite": "mur"}
+        {"nom": "sable jaune", "en": [1.823, 0, -134.896], "largeur": 6, "matiere": "plastique"},
+        {"en": [2.683, 0, -137.276], "gauche": "bordure", "droite": "bordure"},
+        {"nom": "tremplin jaune", "en": [3.002, 0, -138.161], "arrondi": 2},
+        {"en": [3.213, 0.3573, -138.743], "matiere": "quartz"},
+        {"nom": "trou jaune", "en": [3.532, 0.9, -139.627], "trou": true},
+        {"nom": "reception jaune", "en": [5.57, 0.4, -145.27], "largeur": 9, "matiere": "herbe", "gauche": "mur", "droite": "mur"},
+        {"en": [6.249, 0.4, -147.151], "arrondi": 3},
+        {"nom": "bas jaune", "en": [7.370, 0, -150.255], "arrondi": 2}
       ]
     }
   ],
