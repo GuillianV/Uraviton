@@ -2,9 +2,21 @@
 
 [ext_resource type="Script" path="res://interface/ecran_jeu.gd" id="ecran"]
 [ext_resource type="Script" path="res://interface/bouton.gd" id="bouton"]
+[ext_resource type="Script" path="res://interface/temps.gd" id="temps"]
 
 [node name="EcranJeu" type="CanvasLayer"]
 script = ExtResource("ecran")
+
+[node name="Temps" type="Control" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -67.0
+offset_top = 12.0
+offset_right = 67.0
+offset_bottom = 64.0
+mouse_filter = 2
+script = ExtResource("temps")
+edge = 10
 
 [node name="Son" type="Control" parent="."]
 anchor_left = 1.0

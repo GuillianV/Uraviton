@@ -21,7 +21,8 @@ Comment on le sait : même nom et même numéro, et l'aperçu de chaque page, co
 |---|---|
 | `jeu/art/matieres/{herbe,granit,quartz,bois}.jpg` | `espace/artiste/matieres.py`, à partir des images ci-dessus, recolorées |
 | `jeu/sons/*.wav` | `espace/artiste/sons.py` |
-| plastique, bille, ciel, soleil, choc, dessins des boutons | par programme, sans image |
+| `jeu/art/arrivee.glb` | `docs/artiste/modeles/arrivee.py`, avec Blender et les outils de `/ressources/kaykit`. Le fichier contient leur image de couleurs (`kaykit_atlas.png`), faite de cases des packs KayKit : CC0 d'après leur `SKILL.md`, page de licence non relue |
+| confettis, damier au sol, plastique, bille, ciel, soleil, choc, dessins des boutons | par programme, sans image |
 
 ## Pas repris
 Le ciel de montagne (« Alps ») et les rampes du projet Unity : origine non cherchée, donc à ne pas utiliser.

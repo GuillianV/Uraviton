@@ -11,3 +11,7 @@
 - Essayé et retiré : point bleu sur la bille (faisait un œil) ; soleil à 0,58 et plus (quartz blanc pur).
 - `jeu/art/textures` sert encore à `principal.tscn` et à `matieres.py`. Quand `principal.tscn` ne s'en sert plus : déplacer dans `espace/artiste/`, pour alléger le jeu.
 - Pas vérifié : la vitesse sur un vrai téléphone, le vrai plein soleil.
+- 29/12/2026, M020 : chrono, résultat, arrivée. `vitrines/partie.tscn` est l'essai dans le vrai jeu : son sol a un `Dessin` sous sa `CollisionShape3D`, avec la matière sur le mesh, sinon `bille.gd` donne des erreurs.
+- Un `.glb` dans `jeu/art/` : `gltf/embedded_image_handling=3` dans son `.import`, sinon Godot sort une copie de l'atlas à côté.
+- Une couleur donnée à un MultiMesh ne se convertit pas avec `srgb_to_linear()` : elle devient sombre.
+- Essayé et retiré : une arche d'arrivée (hors de l'image, ou dans la caméra).

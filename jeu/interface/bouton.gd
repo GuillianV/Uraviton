@@ -5,7 +5,6 @@ extends TouchZone
 
 enum Drawing { NONE, RESTART, SOUND, SETTINGS }
 
-const TEXT_SIZE := 17
 const STROKE := 3.5
 
 @export var drawing := Drawing.NONE:
@@ -16,6 +15,7 @@ const STROKE := 3.5
 	set(value):
 		text = value
 		queue_redraw()
+@export var text_size := 17
 ## Dark: the main button of a group, or a panel that is open.
 @export var is_dark := false:
 	set(value):
@@ -55,9 +55,9 @@ func _draw() -> void:
 				draw_line(Vector2(middle.x - 13, y), Vector2(middle.x + 13, y), ink, 3.0, true)
 				draw_circle(Vector2(middle.x + [6.0, -6.0, 3.0][line], y), 5.0, ink, true, -1.0, true)
 	if text:
-		var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
-		var base := middle.y + (FONT.get_ascent(TEXT_SIZE) - FONT.get_descent(TEXT_SIZE)) / 2.0
-		draw_string(FONT, Vector2(middle.x - width / 2.0, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, ink)
+		var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
+		var base := middle.y + (FONT.get_ascent(text_size) - FONT.get_descent(text_size)) / 2.0
+		draw_string(FONT, Vector2(middle.x - width / 2.0, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, ink)
 
 
 func _fill(points: PackedVector2Array, ink: Color) -> void:

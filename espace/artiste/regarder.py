@@ -1,7 +1,7 @@
 # Takes the pictures a style check needs: colour, grey, and pale as under the sun, at the phone sizes, all at once.
 # "photo --taille" always gives the size written in project.godot, so each size gets its own copy of the game.
 # The scenes of espace/artiste/vitrines are added to the copy, as res://vitrines/: the parts of the artist in the real game.
-# Side effects: processes, disk (DOSSIER and temporary copies). Command line, from the root: python espace/artiste/regarder.py DOSSIER [res://scene.tscn] [instants]
+# Side effects: processes, disk (DOSSIER and temporary copies). Command line, from the root: python espace/artiste/regarder.py DOSSIER [res://scene.tscn] [instants] [arguments of the scene]
 import os
 import re
 import shutil
@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as folder:
         project = game_dir / "project.godot"
         text = re.sub(r"(window_width_override)=\d+", rf"\1={width}", project.read_text())
         project.write_text(re.sub(r"(window_height_override)=\d+", rf"\1={height}", text))
-        command = [sys.executable, "-m", "outils.jeu", "photo", str(target_dir.resolve() / f"{size}.png"), "--scene", scene, "--instants", instants, "--taille", size]
+        command = [sys.executable, "-m", "outils.jeu", "photo", str(target_dir.resolve() / f"{size}.png"), "--scene", scene, "--instants", instants, "--taille", size, "--", *sys.argv[4:]]
         runs.append(subprocess.Popen(command, cwd=game_dir.parent, env=os.environ | {"PYTHONPATH": str(Path.cwd())}))
     if any([run.wait() for run in runs]):
         raise SystemExit("une photo a échoué")

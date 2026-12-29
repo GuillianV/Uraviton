@@ -9,11 +9,14 @@ const SAND := Color("d9c9a3")
 const YELLOW := Color("f2b71f")
 const FONT := preload("res://interface/vegur_gras.otf")
 
+const TAP_SLIP := 24.0  # a finger that slides further than this was driving, it did not tap
+
 signal tapped
 
 var is_held := false
 
 var _finger := -1
+var _pressed_at := Vector2.ZERO
 
 
 func _init() -> void:
@@ -25,6 +28,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and event.pressed:
 		if _finger == -1 and is_visible_in_tree() and _has(event):
 			_finger = event.index
+			_pressed_at = event.position
 			_hold(true)
 			_follow(make_input_local(event).position)
 			get_viewport().set_input_as_handled()
@@ -32,7 +36,7 @@ func _input(event: InputEvent) -> void:
 		_finger = -1
 		_hold(false)
 		get_viewport().set_input_as_handled()
-		if _has(event) and is_visible_in_tree() and not event.canceled:
+		if _has(event) and is_visible_in_tree() and not event.canceled and event.position.distance_to(_pressed_at) < TAP_SLIP:
 			tapped.emit()
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_hold(_has(event))
