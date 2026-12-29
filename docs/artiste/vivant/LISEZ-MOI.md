@@ -1,6 +1,6 @@
 # Premier passage vivant (M064)
 
-Le premier virage, rempli d'herbe qui bouge au vent. C'est un essai, à part : rien n'est branché dans le jeu, et `ile.tscn` n'a pas changé. Au-delà de 75 m environ, on voit l'île de la v7.
+Le premier virage, rempli d'herbe qui bouge au vent. C'est un essai, à part : rien n'est branché dans le jeu, et `ile.tscn` n'a pas changé. Il remplit un rectangle de 104 sur 142 m autour du premier virage ; au-delà, l'île n'est ni cuite ni semée.
 
 - `vivant.mp4` : 11 s, la bille roule de 5 à 69 m, avec la caméra du jeu, en 390x665, sans son. Elle est poussée par un programme, à 9 m/s au plus : l'utilisateur va environ deux fois plus vite.
 - `roule.jpg` : huit moments de ce film. `arrets.jpg` et `arrets_gris.jpg` : six endroits, bille posée.
