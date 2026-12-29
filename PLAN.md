@@ -2,6 +2,19 @@
 
 **Le jeu.** On pousse une bille au doigt, vue de derrière, sur un chemin suspendu fait de matières qu'on reconnaît. On va du départ à l'arrivée le plus vite possible, sans tomber. Un pouce, un téléphone tenu debout, un simple lien.
 
+## Le cap (l'utilisateur, 29/12, 22:47 UTC)
+« Le but, vraiment, c'est de finir : un menu, un niveau, une sélection des boules. C'est le MVP ultime. »
+
+**Étape 1, maintenant, le MVP** : menu, un niveau, choix de l'Uravi, le tout solide. Ce qui est en file y suffit, **rien ne s'y ajoute** : v10 (île vivante, chargement, tremplin en terre, Uravi), v11 (grands écrans), v12 (caméra des virages, carte d'îlot). Seul lui dit que le MVP est bon.
+
+**Étape 2, seulement après**, dans cet ordre :
+1. la beauté du jeu ;
+2. un premier niveau « un peu fun, un peu intriguant » ;
+3. les performances : **120 images par seconde obligatoires sur son pliant** (relevé en v9 : 79 et 80 dans le niveau, 60 sur l'île) ;
+4. des outils et une méthode réutilisables pour les niveaux suivants : terrain, décor, herbe, cuisson, essais.
+
+D'ici là, aucun choix ne doit rendre les 120 impossibles : la fluidité passe avant le lissage des bords. La fréquence de l'écran est notée dès la v11 si le navigateur la donne, pour savoir ce qui plafonne.
+
 ## Version 4 : une première partie jouable, publiée le 29/12 à 15:13 UTC, avis « Fun » à 15:17
 **Un seul niveau, le tutoriel.** Le lien s'ouvre sur la bille au départ, chrono à 0. Il part à la première poussée. On touche le mât du drapeau, on voit son temps, un appui et on recommence. Rien d'autre.
 
@@ -98,7 +111,7 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 1. **Caméra** (M082) : deux fois plus prompte dans les virages, et un geste garde la direction demandée pendant qu'elle tourne. Rouverte par lui, pour cela seulement : force, vitesse, freinage, rebond ne bougent pas. Avant, mesuré sur ses gestes (`docs/testeur/virages.md`) : 1,32 s pour se remettre derrière la bille, 59° d'écart pour un geste vers soi.
 2. **Carte d'îlot** (M083 ; carte de l'artiste faite) : elle monte quand la bille s'arrête une demi-seconde, la bille reste poussable. Essayée à deux îlots, un seul dans le jeu.
 
-**Ensuite : les hauts faits.** Proposition : un petit arbre par îlot pour les siens, le grand arbre pour les généraux. D'abord une planche de l'artiste, avec deux îlots et 30 hauts faits ou plus ; rien à coder avant son accord. **Plus tard, à sa demande** : optimisation et shaders.
+**Ensuite : les hauts faits.** Proposition : un petit arbre par îlot pour les siens, le grand arbre pour les généraux. Une planche de l'artiste, avec deux îlots et 30 hauts faits ou plus, seulement s'il est libre ; rien à coder avant son accord, et rien de plus dans l'étape 1.
 
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
