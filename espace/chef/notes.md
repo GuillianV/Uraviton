@@ -90,3 +90,6 @@
 - Île : images par seconde lues (58 à 60), remplissage permis. Quand M037 est rendue : regarder les images, puis mission de remplissage et branchement, testeur, contrôles, v6.
 - Le robot « habitué » est trop lent (44 à 50 s contre 27) : à recaler sur ses parties v4 et v5 seulement quand une mesure en aura besoin.
 - rejeu voir : le panneau du résultat reste affiché après « Recommencer » ; c'est l'outil qui ne rejoue pas l'appui, pas le jeu.
+- 29/12, 15:20 et 15:24 UTC, deux accords : vitesse maximum 35 m/s, la vraie valeur ; avant de publier, ne corriger QUE la bille qui traverse un mur ; ni murs, ni murs invisibles, ni tracé changés. v005 PUBLIÉE par le développeur (M038) avec 16 m/s avant que je lise ce mot. M040 « Retouche » = 35 m/s, il publie la v6. M041 = geste en pixels du téléphone (remplace M039), pas publié.
+- À DIRE À L'ARTISTE dès que M037 est rendue (on ne peut pas compléter une mission commencée) : le tracé peut encore bouger, le terrain doit se refaire depuis le fichier du niveau. Ne pas donner le remplissage de l'île avant son avis sur les 35 m/s.
+- Tout ce que testeur et juge ont mesuré vaut pour 16 m/s au plus : à refaire si le tracé change.
