@@ -9,7 +9,7 @@ Vrais touchers, sol plat, conduite de la version 6 (35 m/s). Cinq cas : petit ge
 | 360, 390 et 430 de large ; 30, 60 et 120 images par seconde | 0,4 % au plus | 0,5 % au plus | 0,1 % au plus |
 | les mêmes largeurs, 15 images par seconde | -1,0 % au plus | -0,9 % au plus | +0,5 % au plus |
 
-**Avant M041** (versions 4 à 6), le geste comptait en part de la largeur : le même geste en pixels donnait +12 % de vitesse sur 360 et -14 % sur 430. L'utilisateur, sur 390, ne voit aucun changement.
+**Avant M041** (versions 4 à 6), le geste comptait en part de la largeur : le même geste en pixels donnait +12 % de vitesse sur 360 et -14 % sur 430. Pour l'utilisateur aussi, la poussée a changé : ses départs, refaits à partir de ses traces, correspondent à un téléphone de 360 de large, qui a perdu environ 8 % de poussée depuis la v7 (360 / 390). Le journal ne dit pas la taille du téléphone : il note 390 pour tout le monde, la largeur du jeu.
 
 **Ce que la règle change** : un geste qui traverse le même quart de l'écran ne donne plus la même vitesse. Sur 360 : -11 % de vitesse, -16 % de distance ; sur 430 : +15 % et +22 %. C'est voulu : un grand écran laisse plus de place au pouce.
 

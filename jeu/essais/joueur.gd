@@ -75,6 +75,7 @@ var _last_gap_m := 0.0
 
 func setup(name: String, dice: RandomNumberGenerator, ball: RigidBody3D) -> void:
 	profile = PROFILES[name].duplicate()
+	profile.thumb_mps_per_pixel = 0.0  # what it believes one pixel gives. 0: it knows the ball. Give the old value for a thumb not used to a new push yet
 	_dice = dice
 	_ball = ball
 	_rest = roundi(profile.reaction_s * TOUCHES_PER_S)
@@ -171,9 +172,13 @@ func play() -> Vector2:
 	var ended := _hold_left <= 0 if _is_holding else _swipe.is_empty()
 	if ended or (_is_holding and not FINGER_AREA.has_point(finger)):
 		_lift()
-	_seen[-1].push = travel.rotated(-_ball.camera.get_push_heading()) * _ball.settings.push_mps_per_pixel
+	_seen[-1].push = travel.rotated(-_ball.camera.get_push_heading()) * _get_mps_per_pixel()
 	_coming += _seen[-1].push * (1.0 - _ball.settings.push_direct_part)
 	return travel
+
+
+func _get_mps_per_pixel() -> float:
+	return profile.thumb_mps_per_pixel if profile.thumb_mps_per_pixel > 0.0 else _ball.settings.push_mps_per_pixel
 
 
 func _lift() -> void:
@@ -416,7 +421,7 @@ func _put_finger() -> void:
 		_hold_step = Vector2.ZERO
 		finger = _choose_finger_place(Vector2.ZERO)
 	else:
-		_start_swipe(_get_missing(guess) / _ball.settings.push_mps_per_pixel)
+		_start_swipe(_get_missing(guess) / _get_mps_per_pixel())
 
 
 ## The speed to add, as the finger should slide it, with the errors of the thumb.
@@ -471,7 +476,7 @@ func _hold() -> Vector2:
 		is_narrow = _sees_narrow(guess)
 		if is_narrow and _wants_hold:
 			_hold_left = maxi(_hold_left, 2 * DECISION_TOUCHES)
-		_hold_step = _get_missing(guess) / _ball.settings.push_mps_per_pixel / 0.3 / TOUCHES_PER_S  # catches up in 0.3 s
+		_hold_step = _get_missing(guess) / _get_mps_per_pixel() / 0.3 / TOUCHES_PER_S  # catches up in 0.3 s
 		_hold_step = _hold_step.limit_length(FASTEST_FINGER_PX_PER_S / TOUCHES_PER_S)
 	return _hold_step
 

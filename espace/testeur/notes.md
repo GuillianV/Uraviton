@@ -19,7 +19,12 @@ M050 : l'île habillée et branchée (a1933b1) ne fait pas tomber à tort une bi
 
 M063 : menu de la v8 (75a7261) essayé, page `docs/testeur/menu.md`. Un seul blocage, les appuis sur les boutons absents du Journal (D006), corrigé en 60e0a0f et revérifié. Reste à la relecture : fausse arrivée dès la 2e partie d'une session, film toujours en 390x844.
 
+M070 : conduite de la v9 (0,0162 et 0,0758) : rien n'empêche de publier. Page `docs/testeur/v9.md`. À regarder dans sa première partie en v9 : la planche (il y est tombé en v8, 81,5 s de la session 2f29) et la longueur de ses vols jaunes.
+
 ## Outils (`jeu/essais/`)
+- `grand_vol.py` : ses six vrais vols jaunes repris 0,7 s avant, avec d'autres réglages ; 25 variations chacun, 35 s. Compare des réglages, ne prédit pas sa distance.
+- `murs.gd` : la sonde du développeur, plus un doigt qui pousse vers le mur (`doigt=26`). Six programmes, 5 minutes, dans une copie à un seul fil de physique.
+- `thumb_mps_per_pixel=0.01386` (`mesurer.py`, `robot.gd`) : le pouce garde les gestes d'une autre conduite. Quand la poussée change, mesurer les deux : pouce habitué, et pas encore.
 - `menu.py` (et `menu_sonde.gd`) : le menu au navigateur, vrais touchers, un cas par nom ; `garde` reprend le dernier export. `relire_menu.py` : relit une de ces sessions comme `outils.rejeu` et compare les moments.
 - `memes_gestes.gd` : ses vrais gestes redonnés en vrais touchers, place de la bille à chaque pas ; comparer deux versions octet par octet. Donner un `XDG_DATA_HOME` à part.
 - `ile.gd` : l'île et la chute. `marges` (chaque place du chemin), `tirs` (billes lancées partout), `traces` (vraies parties). Un cas se rejoue avec `tirs=2972 suivi=1`, mêmes `graine` et `pas`.
@@ -63,3 +68,7 @@ M063 : menu de la v8 (75a7261) essayé, page `docs/testeur/menu.md`. Un seul blo
 - `--write-movie` prend la hauteur de `window_height_override` (844), pas celle de `--resolution`.
 - Mémoire occupée : comparer les tours 4 et 7, pas 1 et 5 (les premiers remplissent les caches).
 - Après « Retour », mêmes gestes mais trajet un peu différent : comparer à un geste décalé de 8 ms avant de crier au défaut.
+- Le pouce du robot connaît la conduite et raccourcit ses gestes : seul, il cache l'effet d'une poussée plus forte.
+- Plusieurs reprises sur la même bille : les réglages de la précédente restent. Toujours tous les donner (deux colonnes identiques m'ont alerté).
+- Le journal note 390 de large pour tout le monde : c'est le jeu, pas le téléphone.
+- « Il n'est jamais tombé là » : relire les lignes `chute` de `/avis/parties.jsonl` avant de l'écrire. C'était faux pour la planche.
