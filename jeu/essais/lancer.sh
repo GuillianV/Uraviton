@@ -1,5 +1,6 @@
 #!/bin/sh
-# Many games at once in 6 programs. From the root: sh jeu/essais/lancer.sh FOLDER GAMES_PER_PROGRAM FIRST_SEED [fou=1]
+# Many games at once in 6 programs. From the root: sh jeu/essais/lancer.sh FOLDER GAMES_PER_PROGRAM FIRST_SEED [joueur=bon duree=72 trace=1 ...]
+# Everything after the first seed goes to robot.gd: see its first lines.
 folder=$1; games=$2; first=$3; shift 3
 mkdir -p "$folder"
 # A copy with one physics thread: the same games, twice as fast.

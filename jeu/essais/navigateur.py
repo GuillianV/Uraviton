@@ -99,7 +99,7 @@ def two_fingers(p: Phone) -> None:
         p.wait(16)
     p.say("deux doigts, 100 px chacun vers le haut")
     before = p.state()
-    p.touch("End", (1, 290, 600))
+    p.touch("End", (0, 100, 600))
     p.wait(100)
     p.say("premier doigt levé, l'autre immobile")
     for step in range(1, 9):
@@ -135,7 +135,7 @@ def thumbs(p: Phone) -> None:
         p.wait(16)
     p.say("pouce gauche, 60 px vers le haut")
     p.touch("Start", (0, 100, 640), (1, 290, 700))
-    p.touch("End", (1, 290, 700))
+    p.touch("End", (0, 100, 640))
     for step in range(1, 7):
         p.touch("Move", (1, 290, 700 - 10 * step))
         p.wait(16)

@@ -35,6 +35,8 @@ def main() -> None:
     for path in sorted(folder.glob("*.jsonl")):
         for line in path.read_text().splitlines():
             event = json.loads(line)
+            if "quoi_arrive" not in event:
+                continue
             kinds[event["quoi_arrive"]].append(event)
     games = kinds["partie"]
     side = int(41 * SCALE + 2 * MARGIN)
@@ -58,7 +60,7 @@ def main() -> None:
         radius = 6 + 2 * len(falls) ** 0.5
         draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(215, 30, 30, 190))
         draw.text((x, y), str(len(falls)), fill="white", font=font, anchor="mm")
-    draw.text((MARGIN, side), f"{len(games)} parties d'une minute. Rouge : chutes. Bleu : trajets. Croix violette : saut sans raison sur sol plat.", fill="white", font=font)
+    draw.text((MARGIN, side), f"{len(games)} parties. Rouge : chutes. Bleu : trajets. Croix violette : saut sans raison sur sol plat.", fill="white", font=font)
     image.save(target)
 
     print("événements :", {kind: (len(events), f"{len({e['graine'] for e in events})} parties") for kind, events in kinds.items() if kind != "ici"})

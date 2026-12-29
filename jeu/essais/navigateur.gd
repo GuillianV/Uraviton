@@ -6,6 +6,7 @@ extends Node3D
 
 var _touches := 0
 var _travel := Vector2.ZERO
+var _finger_places := {}
 
 
 func _ready() -> void:
@@ -14,9 +15,16 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag:
+	# Like bille.gd: event.relative is wrong with two fingers in a browser.
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_finger_places[event.index] = event.position
+		else:
+			_finger_places.erase(event.index)
+	elif event is InputEventScreenDrag:
 		_touches += 1
-		_travel += event.relative
+		_travel += event.position - _finger_places.get(event.index, event.position)
+		_finger_places[event.index] = event.position
 
 
 func _process(_delta: float) -> void:
