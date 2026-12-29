@@ -3,7 +3,7 @@
 # ./installer.sh SOURCE_FOLDER BASE_FOLDER      only the first time; ./installer.sh SOURCE BASE outils replaces the tools, the site and the settings
 set -euo pipefail
 source=$1; base=$2; posts="chef niveaux artiste developpeur testeur"
-mkdir -p "$base"/{postes,hooks,outillage,publie,avis,site,partage/{etat,quotas}}
+mkdir -p "$base"/{postes,hooks,outillage,publie,avis,site,partage/{etat,quotas},ressources/{blender,level-design}}
 rsync -a --delete --exclude __pycache__ "$source/outils" "$source/serveur/settings.json" "$base/outillage/"
 rsync -a "$source/serveur/site/" "$base/site/"; cp "$source"/serveur/{docker-compose.yml,voir.sh} "$base/"; cp "$source/serveur/pre-receive" "$base/hooks/"
 chmod +x "$base/hooks/pre-receive" "$base/voir.sh"

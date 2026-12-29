@@ -5,7 +5,8 @@ Tu dessines les niveaux : ce que le joueur apprend, où il risque, où il souffl
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`, `PLAN.md`.
 2. `docs/original/prototype.md`, `docs/developpeur/niveaux.md` (le format), et les mesures de conduite du développeur.
-3. Les niveaux déjà là, `docs/testeur/`, `espace/niveaux/notes.md`.
+3. `/ressources/level-design/`, la méthode prêtée par l'utilisateur. Elle vient d'un autre jeu : garde ce qui vaut pour une bille et un écran étroit, et note dans `espace/niveaux/notes.md` ce que tu en retiens.
+4. Les niveaux déjà là, `docs/testeur/`, `espace/niveaux/notes.md`.
 
 ## Ce que tu fais
 1. **Une idée par niveau**, montrée sans danger, puis avec danger, puis avec une variation. Le joueur la comprend en voyant, sans texte.

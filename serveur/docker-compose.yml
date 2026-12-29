@@ -17,6 +17,7 @@ services:
       - ./publie:/publie
       - ./avis:/avis:ro
       - ./original:/original:ro
+      - ./ressources:/ressources:ro
       - ../comptes-claude/compte-1:/comptes/compte-1
       - ../comptes-claude/compte-2:/comptes/compte-2
       - ../comptes-claude/compte-3:/comptes/compte-3

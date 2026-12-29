@@ -22,6 +22,7 @@ But : une bille **agréable à piloter au doigt** et **3 niveaux courts**, jouab
 | `jeu/essais/` | le robot joueur du testeur. Pas dans la version publiée |
 | `docs/original/prototype.md` | ce que l'utilisateur avait fait en 2023 dans Unity, avec les réglages exacts |
 | `/original` | son projet Unity, en lecture seule |
+| `/ressources` | ce que l'utilisateur prête, en lecture seule : `blender/` (3D) et `level-design/` (méthode). Peut être vide |
 | `docs/TON_POSTE/` | ce que tu écris pour les autres |
 | `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
 | `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) ce qu'il a fait en jouant (`parties.jsonl`) et ses gestes (`traces.jsonl`) |
@@ -41,5 +42,6 @@ python -m outils.rejeu liste                    # les parties de l'utilisateur ;
 ```
 - **Regarde tes images** avec Read. Un écran qu'on n'a pas regardé n'est pas fini.
 - Godot seul : `godot --headless --path jeu ...`, et `--fixed-fps 60` pour jouer plus vite que le temps réel. Lance `--import` après avoir ajouté une image ou un son, et envoie les fichiers `.import` et `.uid` avec.
+- Blender 4.2 sans écran : `blender -b --python-exit-code 1 -P script.py -- arguments`. Rendu avec Cycles sur le processeur, 480x480 et 24 passes suffisent pour juger une forme.
 - Pas de carte graphique ici : les images par seconde se jugent sur le téléphone, avec les lignes `images` de `/avis/parties.jsonl`.
 - Le serveur sert aussi à autre chose : pas plus de 6 programmes lourds à la fois.

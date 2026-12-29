@@ -13,7 +13,7 @@
     ]
   },
   "permissions": {
-    "additionalDirectories": ["/original", "/avis"],
+    "additionalDirectories": ["/original", "/ressources", "/avis"],
     "deny": ["Read(//comptes/**)", "Edit(//comptes/**)", "Edit(//partage/**)", "Edit(//publie/**)"]
   }
 }

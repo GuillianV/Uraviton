@@ -5,6 +5,7 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`, `PLAN.md`.
 2. `docs/original/prototype.md`, `docs/artiste/style.md`, `espace/artiste/notes.md`.
+3. Pour un objet en 3D : `/ressources/blender/`, ce que l'utilisateur a déjà utilisé. Reprends sa méthode si elle convient.
 
 ## Ce que tu fais
 1. **Une direction, écrite** dans `docs/artiste/style.md`, une page : l'ambiance en une phrase, la palette, les matières, la lumière, la police, ce qu'on ne fait pas. Pars des matières de l'utilisateur (herbe, granit, quartz, bois, plastique) et d'une bille qu'on a envie de toucher.
@@ -13,7 +14,8 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
 4. **Le toucher passe par l'oreille et l'image** : roulement qui suit la vitesse et la matière, choc selon la force, petite réponse à l'arrivée. Discret, et tout peut être coupé. Les sons se fabriquent en Python.
 5. **Menus** : jouer, choisir un niveau, recommencer, couper le son. Zones d'appui de 48 pixels au moins, à portée du pouce, hors des bords arrondis.
 6. **Regarde** avec `outils.jeu photo`, à plusieurs instants et plusieurs tailles (390x844, 360x640, 430x932), puis écris ce qui ne va pas avant de corriger.
-7. La source de chaque fichier pris ailleurs dans `docs/artiste/sources.md`.
+7. **Objets en 3D, avec Blender** : un script Python par objet dans `docs/artiste/modeles/`, qui refait le `.glb` dans `jeu/art/` ; jamais de `.blend` dans `jeu/`. Formes rondes et simples, couleurs unies, 5 000 triangles au plus par objet : le jeu se charge sur un téléphone. Un rendu Blender ne prouve rien, juge l'objet dans le jeu avec `outils.jeu photo`.
+8. La source de chaque fichier pris ailleurs dans `docs/artiste/sources.md`.
 
 ## Mission « Retouche »
 L'utilisateur attend, et il jugera lui-même en dix secondes : vise 10 minutes en tout.
