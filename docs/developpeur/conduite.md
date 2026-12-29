@@ -101,7 +101,7 @@ Il est calculé dans `bille.gd`, pas par la matière : un mur est un contact pre
 - `bille.gd` envoie `wall_hit` une fois par choc contre un mur, un bloc ou l'arête du haut d'un mur. `partie.gd` le passe au son et à l'éclat.
 - Un même mur ne compte de nouveau que si la bille l'a quitté depuis 0,1 s. Un autre mur, dans un coin, compte tout de suite.
 - La vitesse perdue est le changement de vitesse contre le mur, rebond compris : 3,0 pour un mur tapé à 3 m/s, 8,0 à 6 m/s, 19,1 à 12 m/s. L'artiste n'a ni son ni image sous 1 m/s.
-- Doigt appuyé 2 s contre un mur en le longeant, ou bille tenue 2 s dans un coin : aucun choc. En arrivant dans un coin à 8,5 m/s, 4 rebonds de plus en plus faibles s'entendent. Quatre gestes forts contre lui, accélération et rebond au plus haut : 3 chocs.
+- Doigt appuyé 2 s contre un mur en le longeant, ou bille tenue 2 s dans un coin : aucun choc. En arrivant dans un coin à 8,5 m/s, 4 rebonds de plus en plus faibles s'entendent. Quatre gestes forts contre un mur, accélération et rebond au plus haut : 3 chocs.
 - Le roulement suit la matière du dessin posé sous la bille. Une matière nouvelle demande un son du même nom dans `jeu/sons/sons.gd`.
 
 ## Recommencer
