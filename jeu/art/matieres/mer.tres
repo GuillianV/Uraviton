@@ -1,7 +1,10 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://art/matieres/eau.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://art/ile/rivage.res" id="2"]
 
 [resource]
 shader = ExtResource("1")
 shader_parameter/open_sea = Color(0.13, 0.47, 0.68, 1)
+shader_parameter/shore_map = ExtResource("2")
+shader_parameter/shore_zone = Vector4(-97, -318, 186, 383)

@@ -11,11 +11,11 @@ python espace/artiste/compter.py       # triangles par image à 117 endroits
 Tout se place par rapport aux points nommés du tracé (« bord du vide 2 », « petit trou »...) : si un point change de nom, corriger les tables.
 
 ## Terrain et eau
-`docs/artiste/modeles/ile_terrain.gd` : 10 769 triangles en 9 morceaux, 186 Ko avec l'eau, sans ombre portée ni contact.
+`docs/artiste/modeles/ile_terrain.gd` : 9 989 triangles en 9 morceaux, 180 Ko avec l'eau, sans ombre portée ni contact.
 - **La pelouse part du bord du chemin**, 0,13 m sous lui au plus près, des deux côtés. Un chemin haut tire la terre à lui : le belvédère, la grande montée, le sommet et les tremplins sont des collines.
 - **Cinq entailles**, et elles seules : table `GASHES` (contour en mètres, vu par la bille qui arrive). Haut net et clair, puis terre de plus en plus sombre, sans couches : avec des couches, la paroi ressemblait à une marche. Même lumière sur toutes les parois, sinon celle du bord du vide était noire. Une face de cette terre pend aussi sous le bord du chemin (`_hang_apron`). Elles sont larges de chaque côté du chemin et commencent avant la lèvre : à 30 m/s, c'est par les côtés qu'on voit un trou.
 - **Aspérités**, à plus de 6 m du chemin : bosses et creux (`KNOLLS`), pointes et criques (`CAPES`), cinq marches de roche (`OUTCROPS`). Une marche est une pièce à part, pied enfoncé, qui se fond dans la pelouse par derrière. Une bosse monte de 0,3 m de plus par mètre d'éloignement, au plus.
-- **Le lac** : table `LAKE`, dans le creux du détour. **La mer** : 5,6 m plus bas que le départ, tout autour, derrière une falaise basse et du sable.
+- **Le lac** : table `LAKE`, dans le creux du détour. **La mer** : 5,6 m plus bas que le départ, tout autour, derrière une falaise basse et du sable. Ses couleurs suivent la distance au bord de l'eau, lue dans une petite image que le même script écrit (`jeu/art/ile/rivage.res`, 1 pixel par mètre, 83 Ko) : avec des anneaux de triangles, l'eau claire finissait en lignes droites et en rayures dans les criques.
 - **Bord sans mur** : la bordure blanche du chemin, puis l'entaille brune ou la pelouse vert sombre.
 
 ## Mesuré

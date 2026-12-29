@@ -50,6 +50,10 @@ const CAPES: Array[Array] = [
 const COAST_LIP_Y := -1.9
 const SEA_Y := -5.6
 const SEA_FAR_M := 3000.0
+## Picture of the metres to the water's edge, one pixel for each metre: rings of triangles crossed each other in the coves and made streaks.
+const SHORE_MAP := "res://art/ile/rivage.res"
+const SEA_LOOK := "res://art/matieres/mer.tres"
+const SHORE_FAR_M := 20.0
 
 # --- Gashes: [road, point, y of the bottom, outline as (metres right, metres ahead) seen by a ball that rolls there]. The path cuts itself out of it.
 # Wide beside the path: at 30 m/s a hole is seen by its sides, long before its lip.
@@ -91,6 +95,7 @@ var _foot := PackedVector2Array()  # of the cliff of the coast
 var _spots := PackedVector2Array()
 var _heights := PackedFloat32Array()
 var _depths := PackedFloat32Array()  # metres under the lip of a gash or of the coast
+var _tide: Array[PackedVector2Array] = []  # where the sand goes under the sea: [from, to], the water on the same side of all
 var _cells := {}  # square of 2 m -> numbers of spots
 var _chunks := {}
 
@@ -114,6 +119,7 @@ func _init() -> void:
 	_put_grid()
 	_join_spots()
 	_put_outcrops()
+	_save_shore_map()
 	_save()
 	_level.free()
 	quit(0)
@@ -535,7 +541,25 @@ func _add_face(kind: Kind, three: Array) -> void:
 	if (corners[2] - corners[0]).cross(corners[1] - corners[0]).y < 0.0:  # the front of a face is where its corners turn clockwise
 		corners = [corners[0], corners[2], corners[1]]
 		three = [three[0], three[2], three[1]]
+	if kind == Kind.SAND:
+		_note_tide(corners)
 	_draw_face(kind, corners, three.map(func(i: int) -> float: return _depths[i]))
+
+
+func _note_tide(corners: Array) -> void:
+	var cut := PackedVector2Array()
+	for i in 3:
+		var one: Vector3 = corners[i - 1]
+		var other: Vector3 = corners[i]
+		if (one.y > SEA_Y) != (other.y > SEA_Y):
+			cut.append(_flat(one.lerp(other, (SEA_Y - one.y) / (other.y - one.y))))
+	if cut.size() < 2:
+		return
+	for corner: Vector3 in corners:
+		if (cut[1] - cut[0]).cross(_flat(corner) - cut[0]) * (SEA_Y - corner.y) < -0.001:
+			cut.reverse()
+			break
+	_tide.append(cut)
 
 
 func _draw_face(kind: Kind, corners: Array, depths: Array, number := 0) -> void:
@@ -592,7 +616,59 @@ func _make_sea() -> MeshInstance3D:
 		middle += at / _coast.size()
 	for at in _coast:
 		far.append(middle + (at - middle).normalized() * SEA_FAR_M)
-	return _make_water("Mer", [[_get_coast(3.0), 0.0], [_get_coast(9.0), 3.0], [_get_coast(22.0), 16.0], [far, 60.0]], SEA_Y, "res://art/matieres/mer.tres")
+	return _make_water("Mer", [[_get_coast(3.0), 0.0], [_get_coast(22.0), 16.0], [far, 60.0]], SEA_Y, SEA_LOOK)
+
+
+func _save_shore_map() -> void:
+	var box := Rect2(_coast[0], Vector2.ZERO)
+	for at in _coast:
+		box = box.expand(at)
+	box = Rect2(box.position.floor(), box.size.ceil()).grow(SHORE_FAR_M + 8.0)
+	var size := Vector2i(box.size)
+	var metres := PackedFloat32Array()
+	metres.resize(size.x * size.y)
+	metres.fill(SHORE_FAR_M)
+	var asides := metres.duplicate()
+	asides.fill(0.0)
+	for cut in _tide:
+		var near := Rect2(cut[0], Vector2.ZERO).expand(cut[1]).grow(SHORE_FAR_M)
+		for z in range(maxi(int(near.position.y - box.position.y), 0), mini(int(near.end.y - box.position.y) + 1, size.y)):
+			for x in range(maxi(int(near.position.x - box.position.x), 0), mini(int(near.end.x - box.position.x) + 1, size.x)):
+				var at := box.position + Vector2(x + 0.5, z + 0.5)
+				var far := at.distance_to(Geometry2D.get_closest_point_to_segment(at, cut[0], cut[1]))
+				# Under 0 on the sand. At a corner two edges are as near: the one seen most from its side knows.
+				var aside := (cut[1] - cut[0]).normalized().cross(at - cut[0])
+				var i := z * size.x + x
+				if far < absf(metres[i]) - 0.001 or (far < absf(metres[i]) + 0.001 and absf(aside) > absf(asides[i])):
+					metres[i] = far * signf(aside)
+					asides[i] = aside
+	# Round the folds of the coves, but not the edge itself.
+	var soft := metres.duplicate()
+	for turn in 3:
+		soft = _blur(_blur(soft, size, Vector2i(1, 0)), size, Vector2i(0, 1))
+	var picture := Image.create_empty(size.x, size.y, false, Image.FORMAT_RH)
+	for z in size.y:
+		for x in size.x:
+			var i := z * size.x + x
+			picture.set_pixel(x, z, Color(lerpf(metres[i], soft[i], smoothstep(1.0, 5.0, metres[i])), 0.0, 0.0))
+	var problem := ResourceSaver.save(ImageTexture.create_from_image(picture), SHORE_MAP, ResourceSaver.FLAG_COMPRESS)
+	# Written as text: without a screen, Godot saves the other colours of the material as null.
+	var sea := FileAccess.get_file_as_string(SEA_LOOK).get_slice("shader_parameter/shore_zone", 0)
+	FileAccess.open(SEA_LOOK, FileAccess.WRITE).store_string(sea + "shader_parameter/shore_zone = Vector4(%d, %d, %d, %d)\n" % [box.position.x, box.position.y, box.size.x, box.size.y])
+	print("TERRAIN rivage %s, zone %s, %d bords, %d Ko, erreur %d" % [size, box, _tide.size(), FileAccess.get_file_as_bytes(SHORE_MAP).size() / 1024, problem])
+
+
+## Each value becomes the middle of its neighbours, 3 m on both sides, along one way.
+func _blur(metres: PackedFloat32Array, size: Vector2i, way: Vector2i) -> PackedFloat32Array:
+	var soft := metres.duplicate()
+	for z in size.y:
+		for x in size.x:
+			var sum := 0.0
+			for k in range(-3, 4):
+				var at := (Vector2i(x, z) + way * k).clamp(Vector2i.ZERO, size - Vector2i.ONE)
+				sum += metres[at.y * size.x + at.x]
+			soft[z * size.x + x] = sum / 7.0
+	return soft
 
 
 # --- File
