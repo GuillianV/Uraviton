@@ -20,7 +20,8 @@
    - Chaque trou se lit à temps à 30 m/s ; un bord sans mur contre l'herbe se voit clairement ; rien devant la caméra, couloir du grand vol libre.
    - On garde les modèles, le style, le tracé, la conduite, le budget de 110 000 triangles, la pelouse touchée = chute.
    - Terrain nu rendu (M048, `docs/artiste/ile/`), comparé à ses mots en 13 endroits : une île, chemin incrusté, collines, cinq entailles, lac. **Validé par l'utilisateur, 16:41 UTC** : « la topologie de l'île est pas mal, j'aime bien », avec « un chouïa d'aspérité » en plus, car « un tout petit peu trop linéaire ». Faible : de face, un ravin brun ressemble à une marche ; à corriger en habillant.
-   - Ordre : habillage et aspérités (M051), en même temps le testeur cherche les fausses chutes (M050) ; branchement ; une partie entière sur les deux voies, robot rapide et ses vols ; publication sans autre accord, il jugera en jouant. Pas de juge : le tracé n'a pas changé, je regarde moi-même les trous. **On ne publie pas l'île refusée.**
+   - Habillée (M051), branchée (M054), **publiée le 29/12 à 17:35 UTC (v007)**. Mesuré par le testeur (M050, `docs/testeur/ile.md`) : aucune fausse chute en roulant, 0 bille coincée, l'île n'ajoute pas de chute ; 1 rebond compté à tort sur 17 712 lancers à 35 m/s au plus, pas corrigé. Regardé par moi : les deux voies et ses trois grands vols. Pas vérifié : la fluidité sur un vrai téléphone.
+   - À corriger avec l'île fournie, sans presser : la bille s'enfonce dans la paroi raide d'un trou avant d'être ramenée (à l'image seulement, 20 fois en 192 parties du robot).
 
 ## Une île plus fournie (avis de l'utilisateur sur l'île habillée, 29/12, 17:07 UTC)
 « Ouai ca fait grave vide, on pourrait pas bake le niveau sur blender directement une fois fini ? » La forme lui plaît, le décor manque. **La v7 sort quand même telle quelle** ; ceci part avec la v8 si c'est prêt, sinon juste après, sans retarder le menu.
