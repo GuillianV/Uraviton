@@ -14,17 +14,20 @@ Vu dans sa partie de la v2 (session 3f7a985d64a6d92c, 412 s, dont environ 326 s 
 - Deux réglages sont au bout de leur barre, ou presque : vitesse maximum (100) et accélération (1). Il aurait peut-être été plus loin : supposé, donc on élargit les barres.
 - Le son du choc : « pas ouf », il veut un « bonk ». L'éclat « colle bien », le rebond « est bien désormais ».
 
-## Version 3 : publiée le 29/12/2026, on attend son avis
-L'utilisateur, pour les niveaux : « juste v2, après on verra ». Cette version ne contient donc que ceci :
-1. Ses réglages deviennent ceux du jeu, tels quels ; « Remettre » les rend.
-2. La caméra se remet face à la direction quand il fonce en arrière. Elle reste pour un petit recul et pour un simple rebond.
-3. Les barres « accélération » (vers le bas) et « vitesse maximum » (vers le haut) vont plus loin.
-4. Un vrai « bonk » pour les chocs : « Le son est pas ouf, l'effet visuel colle bien, je préférerais un bonk ! Le rebond est bien désormais je pense. » L'éclat et le rebond ne changent pas. Personne ne l'a écouté.
+## Avis sur la version 3 (29/12/2026) : Fun
+« Tout est bien sauf le bruit du bonk. » Conduite, caméra en arrière et rebond ne bougent donc plus.
 
-Caméra, avec ses gestes vers soi sans pause (`tests/demi_tour.tscn`) : elle part à 0,60 s et est derrière la bille à 1,68 s ; 0° pour un recul à 2 m/s ou un rebond. Défaut possible à surveiller : après un demi-tour, si le doigt s'arrête plus de 0,35 s, un nouveau geste vers soi freine.
+Vu dans sa partie (session 594c391d018fe748, 88 s, 59 images par seconde) :
+- 6 chutes. 5 au même endroit (x 8 à 15) : il quitte la rampe par la droite, au-dessus du vide, vers l'herbe d'en face. Une fois, à 48 s, il s'y pose, puis tombe plus loin. Aucune plainte, « Là, bien » 2 s après la dernière.
+- **Supposé** : il cherche un raccourci en sautant. Si c'est vrai, un raccourci risqué a sa place dans les niveaux. À lui demander, pas à conclure.
+
+## Version 4 : retouche en cours (M016, artiste)
+Quatre bonks très différents, dont deux vrais enregistrements CC0 au moins. Un bouton du panneau passe de l'un à l'autre et le joue ; il écrit le numéro préféré. Raison : il n'a pas dit ce qui n'allait pas, et personne ici n'entend. Une fois choisi, le bouton et les trois autres sons sont enlevés.
+
+Défaut possible à surveiller : après un demi-tour de la caméra, si le doigt s'arrête plus de 0,35 s, un nouveau geste vers soi freine. Il ne s'en est pas plaint.
 
 ## Les 3 niveaux : en attente de sa décision
-Aucune mission là-dessus (format, menu, arrivée, dessin) avant qu'il le demande. Prévu alors : 20 à 60 s chacun, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts). Les noms des scènes à faire sont dans l'historique de ce fichier (2edda3b).
+Aucune mission là-dessus (format, menu, arrivée, dessin) avant qu'il le demande. La question lui a été posée avec la v3, il n'y a pas répondu. Prévu alors : 20 à 60 s chacun, arrivée, chrono avec meilleur temps, choix du niveau (les trois ouverts). Les noms des scènes à faire sont dans l'historique de ce fichier (2edda3b).
 
 **Règle des niveaux : aucun piège.** Partout où la bille peut se poser, on peut revenir au chemin avec des gestes, ou bien c'est une chute. Donc aucun creux fermé : les coins sont pleins. Penser aussi à une bille qui arrive par les airs ou roule sur un mur.
 
@@ -42,6 +45,7 @@ Aucune mission là-dessus (format, menu, arrivée, dessin) avant qu'il le demand
 | Le panneau arrive dès la version 2 | L'utilisateur trouve lui-même sa conduite, sans un aller-retour par essai. Ses valeurs envoyées deviennent celles de `conduite.tres` |
 | La caméra ne change que pour les départs en arrière | « Fluide et bien » en v1, sa seule gêne en v2 |
 | Le son et la réponse visible du choc arrivent avec le rebond | Un rebond seul ne suffit peut-être pas à faire sentir l'impact (supposé) |
+| Quatre bonks au choix plutôt qu'un nouvel essai seul | Deux sons refusés de suite, sans qu'on sache pourquoi : le choix évite un aller-retour par son |
 | Trois niveaux ouverts dès le début | Avec trois niveaux, bloquer le suivant n'apporte que de l'attente |
 | Les images de 2023 sont gardées, recolorées | Leur site les donne en CC0 (`docs/artiste/sources.md`). Le ciel de montagne et les rampes, d'origine inconnue, ne sont pas repris |
 
