@@ -67,6 +67,12 @@ Référence : `/ressources/menu/` (LISEZ-MOI.md, planche.png). **La v7 sort avan
 
 Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; feuilles et boules (artiste, **après** M051 et les retouches de la v7) ; habillage de l'île d'accueil, dès que l'artiste est libre ; branchement une fois la v7 publiée ; testeur ; mes contrôles ; publication avec une seule question.
 
+## Version 9 : plus d'accélération, et la bille qu'on envoie soi-même (son avis sur la v8, 29/12, 20:39 UTC)
+« Il manque un peu d'acceleration quand meme, améliore ça, depuis l'ile, je ne peux pas envoyer ma boule sur le niveau que je veux ». Sort dès que les deux sont prêtes, **sans attendre l'île vivante**.
+- **Accélération** : la v7 l'avait affaiblie d'environ 8 % chez lui. On croyait son téléphone large de 390 ; le journal note 390 pour tous, c'est la largeur du jeu. Ses traces disent plutôt 360. Poussée 0,01386 -> 0,0162 : la moitié lui rend la v6, l'autre est le « un peu » demandé. Visée de la caméra 0,07 -> 0,0758, comme en v6 chez lui. Le même geste reste égal sur tous les téléphones. Rien d'autre ne bouge.
+- **Île d'accueil** : pont ouvert au doigt, bille plus vive, arrivée sur l'îlot = la feuille s'ouvre ; toucher l'îlot y envoie la bille. « Jouer » reste. Prévu pour plusieurs îlots, un seul aujourd'hui.
+- La vraie largeur du téléphone sera notée, pour ne plus supposer.
+
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
 - **Aucun piège** : partout où la bille peut se poser, on revient au chemin avec des gestes, ou bien c'est une chute. Aucun creux fermé.
@@ -93,8 +99,9 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 | v6, de vive voix, 15:36 UTC | « La cest bien » | sa conduite est la bonne, on n'y touche plus. Puis deux parties finies : 29,9 s et 20,0 s, 59 images par seconde, « moment bien » marqué après la seconde |
 | images du nouveau style, 13:34 UTC | « Le green me plait, le goudron bof et le parquet j'aime pas » ; pas de barrières de chantier, ni drapeaux d'arrivée, ni coupe ; un mât à toucher « comme dans Mario » ; des plateformes « incrustées dans une petite île décorée » | l'herbe reste ; sols naturels et mât en v4, île en v7 |
 | v7, pas encore d'avis écrit | une partie, 39,1 s, une chute, 58 à 59 images par seconde | l'île passe sur son téléphone ; la marge n'est pas connue |
+| v8 | « Il manque un peu d'acceleration […] depuis l'ile, je ne peux pas envoyer ma boule sur le niveau que je veux » ; 28,4 et 30,8 s, une chute, 58 à 60 images par seconde, deux creux à 54 et 47 | les deux demandes font la v9 |
 
-**La conduite, la caméra et le rebond ne bougent plus sans sa demande.**
+**La conduite, la caméra et le rebond ne bougent plus sans sa demande** (rouverte par lui après la v8, pour l'accélération seulement).
 Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en quittant la rampe par la droite, vers l'herbe d'en face. **Supposé** : il cherche un raccourci en sautant. D'où le raccourci du tutoriel.
 
 Vu dans sa partie de la v4 (222 s, 58 à 60 images par seconde) : trois arrivées, 45,4 s, 40,2 s, 27,1 s, toujours par le raccourci jaune, sans y tomber ; une chute, au bord du vide. La troisième fois, 102 gestes, près de 4 par seconde, et plus de 14 m/s 59 % du temps. **Déduit** : le tutoriel se finit sans aide pour lui, et le robot « habitué » (44 à 50 s) est bien plus lent que lui. **Supposé** : le plafond qu'il demande vise ces gestes enchaînés, qui s'ajoutent ; s'il voulait dire la vitesse, il le dira en essayant. Il n'a jamais pris le détour : cette partie ne le juge pas.
@@ -121,7 +128,7 @@ Mesuré à sa vitesse (robot « rapide », 17,9 m/s en moyenne, lui 16,9 à 19,2
 | Le tracé peut encore bouger | À 35 m/s, le niveau sera peut-être trop petit. On attend son avis avant d'y toucher ; le terrain de l'île doit donc suivre le tracé, pas être posé à la main |
 | Toucher la pelouse de l'île = une chute ; la survoler et retomber sur le chemin reste permis | Même résultat qu'aujourd'hui, mais sans voir la bille s'enfoncer. Confirmé avec la nouvelle île, 16:21 UTC. Rouler sur l'île serait une nouvelle règle : à lui de la demander |
 | L'île se remplit sur le tracé actuel | Il n'a rien reproché au niveau à 35 m/s ; le terrain se refait par script si le tracé bouge |
-| Le geste compte en pixels du téléphone, plus en part de la largeur (M041) | « La physique doit être la même pour tout le monde » : le même geste donnait +12 % sur un écran de 360 et -14 % sur 430. Rien ne change sur 390, le sien. Fait : 0,4 % d'écart au plus, mesuré ici, pas sur de vrais téléphones ; part avec la v7 |
+| Le geste compte en pixels du téléphone, plus en part de la largeur (M041) | « La physique doit être la même pour tout le monde » : le même geste donnait +12 % sur un écran de 360 et -14 % sur 430. **Faux pour lui** : son téléphone fait sans doute 360, il a perdu 8 %, rendus en v9. Fait : 0,4 % d'écart au plus, mesuré ici, pas sur de vrais téléphones ; part avec la v7 |
 | Le chrono en temps réel attend l'après v4 | Sous 15 images par seconde, le jeu ralentit et le temps affiché est trop bon ; jamais vu chez l'utilisateur (52 à 60) |
 | Le trou du raccourci doit se voir avant le choix ; le petit trou et le détour, plat, attendent son avis | Le juge, premier passage : seul le premier empêche de publier |
 | Le bonk reste comme il est | Aucun son avant la toute fin, sa demande |
