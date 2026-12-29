@@ -59,3 +59,4 @@
 - D002 (artiste) réglée : raise_flag() à appeler dans _begin(), retouche donnée au développeur après M026. À vérifier : au deuxième départ, le drapeau est en haut.
 - M026 rendue (13:48 UTC) : la bille touche le mât (0,5 m), au sol ou en l'air ; mesures dans son résumé. Ne pas publier avant M024 (mât invisible) et M028 (drapeau). À regarder moi-même : le freinage au mât depuis 16 m/s, peut-être brusque.
 - Donnée au testeur, après M023 : le robot arrive au mât, enfermee.gd. Quand M022 et M027 sont rendues : mesure du tutoriel figé, puis juge.
+- 29/12, 13:51 UTC, accord : île de la v5 = ravin le plus souvent, eau rare (rivière ou petit lac). Noté dans PLAN.md ; rien à changer dans la v4. À mettre dans la mission de l'île.
