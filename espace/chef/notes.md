@@ -37,3 +37,4 @@
 - Ordre de la v3 : M012 développeur (caméra + ses réglages), M013 développeur (format des niveaux et règles), M014 artiste (menu, résultat, chrono, arrivée, 2 sons) en parallèle. Puis niveaux (dès que le format est là), testeur (robot recalé sur la partie v2, dès que M012 est là, puis les 3 niveaux), branchement, publier.
 - 29/12, 11:20 et 11:23 UTC, deux « accord » : NE PAS lancer les niveaux ni leur format, il n'a pas décidé. v3 = ses réglages, caméra en arrière, deux barres élargies, « bonk ». M013 et M014 annulées, M015 (bonk) donnée à l'artiste. Publier dès que M012 est rendue et vérifiée, avec le bonk s'il est prêt.
 - À la publication de la v3 : demander si la caméra et le bonk vont, et s'il veut les 3 niveaux maintenant.
+- M015 (bonk) rendue et reçue, jamais écouté : le dire à la publication. Reste M012.
