@@ -1,5 +1,7 @@
 # Tutoriel : le tracé final (envoi 34bc55c, 29/12)
 
+**Chiffres de la conduite de la version 4.** Ceux de la version 6, avec un joueur rapide en plus : `rapide.md`.
+
 **Rien de ce que j'ai mesuré n'empêche de publier.** L'habitué et le bon arrivent 96 fois sur 96, sans une chute, par les deux voies. C'est un robot : aucune vraie personne n'a encore joué ce niveau.
 
 ## Le robot, comparé au tracé d'avant (98002dc, entre parenthèses)

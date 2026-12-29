@@ -4,11 +4,13 @@
 python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json              # chemin principal
 python jeu/essais/mesurer.py jeu/niveaux/tutoriel.json raccourci    # l'autre chemin, par son nom
 ```
-24 parties par joueur (débutant, habitué, bon) et la recherche des creux fermés. Sortie dans `/tmp/mesure_NIVEAU_CHEMIN/` : `mesure.md` (arrivées, temps, chutes par passage, blocages) et `carte.png` (vue de dessus). `--parties 48` pour plus de parties, `--sortie DOSSIER` pour choisir l'endroit.
+24 parties par joueur (débutant, habitué, bon, rapide), les vols et la recherche des creux fermés. Sortie dans `/tmp/mesure_NIVEAU_CHEMIN/` : `mesure.md` (arrivées, temps, chutes par passage, blocages) et `carte.png` (vue de dessus). `--parties 48` pour plus de parties, `--sortie DOSSIER` pour choisir l'endroit.
 
 **Durée du calcul** : 2 à 3 min par chemin du tutoriel (premiers chiffres : `tutoriel.md`). Aucun lot ne démarre après 190 s et tout s'arrête à 270 s : ce qui n'a pas été joué est alors écrit en bas de `mesure.md`.
 
 ## Lire le résultat
+- **Vols** : où la bille décolle, la longueur, la hauteur, les murs survolés, le chemin gagné, les relais manqués. Des faits, pas des défauts.
+- **`change_de_voie`** : il voulait le raccourci, a glissé sur la voie sûre et la prend. Avant, il poussait à travers le mur.
 - **« 23 / 82 »** : 23 chutes pour 82 venues de la bille à ce passage, une seule comptée entre deux retours. La chute compte pour le dernier sol touché ; un saut raté compte pour le trou.
 - **Le temps** est celui des parties arrivées, chutes comprises. Une partie s'arrête à 180 s.
 - **Arrivée** : la règle du jeu elle-même (`is_finished`), lue à chaque pas : la bille touche le mât.
@@ -37,7 +39,10 @@ Face à ses vraies parties, sur le terrain d'essai (robot : 48 parties de 72 s p
 | temps doigt posé | 40 % | 37 % | 35 % | 41 % | 41 % |
 | chutes par minute | 1,67 | 5,08 | 1,20 | 1,08 | 0,35 |
 
+Ce tableau date de la version 3. **Pour la version 6, lire `rapide.md`** : le joueur « rapide » est réglé sur ses parties à 35 m/s.
+
 ## Ce qu'il ne faut pas lui faire dire
+- **Le rapide est réglé sur 3 parties d'une seule personne**, toutes par le raccourci. Il coupe et vole un peu moins loin que l'utilisateur.
 - **L'habitué fonce moins que l'utilisateur** (6 % du temps au-dessus de 10 m/s, contre 22 %) et tombe moins. Le vrai nombre de chutes sera sans doute plus haut (supposé). Il ne tente pas non plus de saut hors du chemin, comme l'utilisateur depuis la rampe.
 - **Le débutant n'est réglé sur personne.** Il sert à classer les passages d'un niveau, pas à prédire une part d'arrivées.
 - Un creux plus étroit que 50 cm peut échapper à la recherche.
@@ -57,6 +62,15 @@ Face à ses vraies parties, sur le terrain d'essai (robot : 48 parties de 72 s p
 | après une chute, 20 % moins vite à cet endroit, au plus 55 % | **supposé** : on se méfie là où on est tombé |
 
 « Mesuré » vaut pour l'habitué ; débutant et bon sont placés autour de lui.
+
+| Réglage du rapide | Raison |
+|---|---|
+| vitesse visée 35 m/s, partout, planche et trous compris | mesuré : il ne ralentit presque jamais |
+| geste de 150 à 370 px, 460 quand rien ne tourne devant ; 0,12 s ; pause 0,14 s | mesuré : ses gestes de la v6 |
+| un mur au bout du virage le dispense de freiner | vu : les murs tournent la bille à sa place |
+| il regarde 32 m devant, vise à 0,8 s | **supposé**, réglé pour retrouver ses temps par endroit |
+| dans les 50 derniers mètres, il vise le mât et corrige moins de côté (0,54) | calculé : la bille prend 1,862 fois plus fort une poussée de côté |
+| retard 0,25 s, visée à 6° près, longueur à 12 % près, 0,5 % de gestes ratés | **supposé** |
 
 ## Alertes vérifiées
 - **Mât** : sur une ligne droite de 30 m, 48 parties, dont 24 avec une visée exprès mauvaise (30°) : 48 arrivées, et le jeu s'était déclaré fini à chaque fois. 11 passages à côté, tous chez le débutant, tous suivis d'un retour au mât.

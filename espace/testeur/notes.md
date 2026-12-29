@@ -6,13 +6,18 @@ Premiers chiffres du tutoriel : `docs/testeur/tutoriel.md`. À chaque changement
 Dès que l'utilisateur a joué le tutoriel : comparer ses chutes par endroit à celles de l'habitué. Écart connu : l'habitué fonce moins (6 % du temps au-dessus de 10 m/s, lui 22 %).
 
 M029 : le robot joue avec le mât (`is_finished`, `mat_manque`, `come_back_to_end`). Chiffres refaits sur le tracé figé 98002dc.
-Défaut connu du robot : au raccourci, s'il glisse sur la voie sûre au choix, il pousse vers le jaune à travers le mur (`enfermee`, débutant, graine 24). À corriger : le laisser changer de voie.
+Au raccourci, s'il glisse sur la voie sûre, il la prend (`change_de_voie`, corrigé en M042).
 
 M032 : tracé final 34bc55c mesuré, rien n'empêche de publier. Page et images : `docs/testeur/tutoriel.md`, `docs/testeur/tutoriel/`.
 
 M033 : même geste sur tous les écrans, page `docs/testeur/ecrans.md`. À refaire si la conduite, la taille de l'écran du jeu ou le chrono changent.
 
+M042 : joueur « rapide » réglé sur les 3 parties v6 (sessions 8ec68dcbe5ebbe95 et 2b0cbd8e7975c99f), page `docs/testeur/rapide.md`. À faire ensuite : juger l'île avec lui (le décor n'est pas compté dans `bille_cachee`, il faut regarder les images), et le comparer à toute nouvelle partie, surtout par le détour.
+Écarts qui restent : vol jaune plus court (46 m contre 52 à 69), presque jamais de coupe au bord du vide.
+
 ## Outils (`jeu/essais/`)
+- `vols.gd` : décollage, longueur, hauteur, murs survolés, relais manqués ; sert au robot et à `relire.tscn`, qui relit les vraies parties (`/avis/traces.jsonl`).
+- `film.gd` : `tous=0.2` donne une image toutes les 0,2 s. Pour une chute : `tous=T duree=T+1`, sans `part`, ne dessine que 0 et T secondes.
 - `ecrans.py` (et `ecrans.gd`) : écarts en % selon la largeur et les images ; avec `navigateur`, le même geste dans six Chromium et la vitesse recalculée.
 - `film.gd` : une partie entière en images, puis un vrai appui sur « Recommencer ». Ne dessine que les images gardées : 14 s avec 5 programmes.
 - `mat_rate.gd` : 1008 billes lancées à côté du mât. À relancer si la place du mât change.
@@ -24,6 +29,7 @@ M033 : même geste sur tous les écrans, page `docs/testeur/ecrans.md`. À refai
 - `joueur.gd` : le pouce et ses trois sortes. `comparer.py` : robot et vraies parties côte à côte. `enfermee.tscn` : les creux fermés.
 
 ## Pièges
+- Avant d'écrire « ça monte », tester l'écart : la planche à 47 / 103 contre 28 / 83 semble nette et ne l'est pas (z = 1,6).
 - Une alerte à 0 ne prouve rien tant qu'on ne l'a pas vue sonner : ajouter la panne exprès dans une copie. Une attente fixe après le geste avait rendu `repart_seule` muette avec la bille lourde.
 - `repart_seule` lit `_coming_push` de `bille.gd` : si ce nom change, elle recommence à sonner sans raison.
 - Chaque partie a son monde physique neuf (`_begin`). Sans cela, la même graine divergeait après 25 à 37 s selon les parties jouées avant.
