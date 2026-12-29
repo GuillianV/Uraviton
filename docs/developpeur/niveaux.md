@@ -25,7 +25,7 @@ timeout 20 godot --headless --path jeu res://parcours/points.tscn -- niveau=res:
 Un fichier faux n'est pas construit : chaque problème est écrit en français, avec le chemin et le point.
 
 ## Le fichier
-Mètres partout. `x` va à droite, `y` monte, et on part vers les `z` qui baissent quand le premier point est au sud. `en` est le milieu du sol.
+Mètres partout. `en` : [x, y, z], le milieu du sol. Sur la vue de dessus, `x` va à droite et `z` va vers le bas ; `y` monte. Le chemin va dans l'ordre des points, dans n'importe quelle direction.
 ```json
 {
   "nom": "tutoriel", "numero": 1, "decor": "res://art/decor_tutoriel.tscn",
@@ -56,7 +56,7 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 ### Ceci ne vaut que pour un point
 | Mot | Sans rien | Sens |
 |---|---|---|
-| `nom` | | pour les photos, les blocs et les autres chemins |
+| `nom` | | pour les photos, les blocs et les autres chemins. Sans virgule |
 | `role` | | `depart`, `relais`, `arrivee` |
 | `rayon` | 8 | rayon du virage, au milieu du sol. Au moins la moitié de la largeur + 0,5 |
 | `arrondi` | 4 | mètres sur lesquels la pente change. Petit : la bille décolle plus tôt |
@@ -64,11 +64,11 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 
 - **Départ, relais, arrivée** : la direction est celle du chemin. Une chute ramène au dernier relais franchi, la caméra dans le sens du chemin. Le sol peut commencer avant le départ et continuer après l'arrivée.
 - **Bosse** : trois points, bas, haut, bas. Le sommet est un peu plus bas que le point, à cause de l'arrondi.
-- **Trou** : les points de ses deux bords ne tournent pas. Un tremplin est une pente juste avant.
+- **Trou** : les points de ses deux bords ne tournent pas. Un tremplin est une pente juste avant. L'élan donné par la commande est prudent : dans l'exemple elle demande 9,4 et 8,9 m/s, et la bille lancée passe dès 8,6 et 7,8 m/s.
 
 ### Un autre chemin
 `{"nom": "raccourci", "de": "fourche", "vers": "retour", "points": [...]}` part d'un point nommé du chemin principal et y revient. Ses deux bouts sont ajoutés tout seuls, au milieu du chemin principal : n'écrire que les points entre les deux.
-- La jonction doit être **plate**, sans trou ni autre jonction à côté. Les murs et bordures s'y ouvrent seuls.
+- La jonction doit être **plate**, sans trou ni autre jonction à côté : deux chemins ne peuvent pas partir du même endroit. Les murs et bordures s'y ouvrent seuls.
 - Il peut aussi se finir par un saut : `"trou": true` sur son dernier point.
 - Le départ et l'arrivée sont sur le chemin principal ; un relais peut être sur un autre.
 
@@ -78,3 +78,5 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 ## À savoir
 - Le décor ne touche jamais la bille : ce qui la touche est dans ce fichier.
 - Pas de boucle ni de sol penché sur le côté.
+- Plat, virage, pente, bosse et jonction : sur l'exemple, la bille lancée à 5, 8 et 12 m/s ne quitte pas le sol de plus de 5 mm (`timeout 60 godot --headless --path jeu --fixed-fps 60 res://tests/niveau.tscn`). Ce test charge aussi chaque fichier de `jeu/niveaux/`, et échoue s'il a un problème.
+- Le robot du testeur, sur un niveau : `saut_de_place` est écrit à chaque retour au relais, et `trop_bas` compte 3,5 m sous le départ, pas la `chute` du fichier. Ce ne sont pas des défauts du niveau.

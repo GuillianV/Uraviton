@@ -4,6 +4,7 @@ class_name LevelRoad
 extends RefCounted
 
 const STEP_M := 0.5
+const BEND_STEP_M := 0.25  # where the slope changes: on longer flat pieces a fast ball takes off
 const TURN_STEP_RAD := 0.05  # under 3 degrees: a wall made of flat pieces turns the ball like a round one
 const NEAREST_CUTS_M := 0.03  # thinner quads than this are bad for the physics engine
 const SMALLEST_TURN_RAD := 0.0001
@@ -222,6 +223,8 @@ func _cut() -> void:
 			for turning: Dictionary in [point, next]:
 				if absf(middle - turning.at_m) < absf(turning.turn_rad) * turning.rayon / 2.0:
 					step = minf(step, turning.rayon * TURN_STEP_RAD)
+				if absf(middle - turning.at_m) < turning.bend_m / 2.0:
+					step = minf(step, BEND_STEP_M)
 			var count := ceili((cuts[k + 1] - cuts[k]) / step - 0.001)
 			for part in count:
 				_add_slice(lerpf(cuts[k], cuts[k + 1], float(part) / count), point, next)

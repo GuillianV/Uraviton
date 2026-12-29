@@ -10,9 +10,11 @@ const EDGE_MATTER := "quartz"
 const BORDER_WIDTH_M := 0.3
 const BORDER_OUT_M := 0.01  # a drawn border comes out of the floor just enough to be seen
 const BORDER_DOWN_M := 0.39
+const LANE_M := 0.25  # where a road turns on a slope: wider pieces are twisted, and the ball jumps on them
 const FORK_REACH_M := 40.0
 const SAME_PLACE_M := 0.0005
 const SMALLEST_OVERLAP_M2 := 0.0001
+const STRAIGHT_M := 0.0001  # a corner of a slab nearer than this to the line between its neighbours is not one
 const CELL_M := 8.0
 const RELAY_REACH_M := 1.0
 const RELAY_HEIGHT_M := 3.0
@@ -309,6 +311,19 @@ func _add_slab(outline: PackedVector2Array, height: float, known: Array[Vector3]
 			if place.distance_to(corner) < SAME_PLACE_M:
 				corner = place
 		corners.append(corner)
+	for line in open_ends:  # in line with the edge of the other road, such a corner was lost
+		for place: Vector3 in line:
+			for i in corners.size():
+				if place not in corners and _is_between(place, corners[i], corners[(i + 1) % corners.size()]):
+					corners.insert(i + 1, place)
+	var i_corner := 0
+	while i_corner < corners.size():  # useless corners make triangles so thin that the ball jumps on them
+		var corner := corners[i_corner]
+		if _is_between(corner, corners[i_corner - 1], corners[(i_corner + 1) % corners.size()]) and not open_ends.any(func(line: Array) -> bool: return corner in line):
+			corners.remove_at(i_corner)
+		else:
+			i_corner += 1
+	outline = PackedVector2Array(corners.map(func(corner: Vector3) -> Vector2: return Vector2(corner.x, corner.z)))
 	var down := Vector3.DOWN * THICKNESS_M
 	var triangles := Geometry2D.triangulate_polygon(outline)
 	for i in range(0, triangles.size(), 3):
@@ -323,6 +338,10 @@ func _add_slab(outline: PackedVector2Array, height: float, known: Array[Vector3]
 			continue
 		var out := (b - a).normalized().cross(Vector3.UP) * side
 		_add_quad(matter, [a, b, b + down, a + down], out, out)
+
+
+func _is_between(place: Vector3, one: Vector3, other: Vector3) -> bool:
+	return Geometry3D.get_closest_point_to_segment(place, one, other).distance_to(place) < STRAIGHT_M
 
 
 # --- Shapes
@@ -348,13 +367,14 @@ func _add_quad(matter: String, corners: Array[Vector3], normal_from: Vector3, no
 
 func _build_roads() -> void:
 	for road in roads:
+		var lanes := _count_lanes(road)
 		for i in road.slices.size() - 1:
 			var from := road.slices[i]
 			var to := road.slices[i + 1]
 			if not from.has_floor:
 				continue
 			if not from.is_welded:
-				_add_floor(from, to)
+				_add_floor(from, to, lanes[i], lanes[i + 1])
 				if i == 0 or not road.slices[i - 1].has_floor:
 					_add_floor_end(from, -from.way, from.matter)
 				if not to.has_floor:
@@ -363,13 +383,44 @@ func _build_roads() -> void:
 			_add_edges(road, side)
 
 
-func _add_floor(from: LevelRoad.Slice, to: LevelRoad.Slice) -> void:
+## In how many lanes the floor is cut across, at each slice. Two quads must cut the edge between them in the same way.
+func _count_lanes(road: LevelRoad) -> Array[int]:
+	var lanes: Array[int] = []
+	lanes.resize(road.slices.size())
+	lanes.fill(1)
+	for i in road.slices.size() - 1:
+		var from := road.slices[i]
+		var to := road.slices[i + 1]
+		if not from.way.is_equal_approx(to.way) and absf(to.place.y - from.place.y) > SAME_PLACE_M:
+			for k: int in [i, i + 1]:
+				lanes[k] = ceili(2.0 * road.slices[k].half_m / LANE_M)
+	for i in road.slices.size():
+		if road.slices[i].is_welded or road.slices[i - 1].is_welded:
+			lanes[i] = 1
+	return lanes
+
+
+func _add_floor(from: LevelRoad.Slice, to: LevelRoad.Slice, lanes_from: int, lanes_to: int) -> void:
 	var up_from := _get_up(from, from)
 	var up_to := _get_up(to, from)
-	_add_quad(from.matter, [from.get_corner(-1.0), to.get_corner(-1.0), to.get_corner(1.0), from.get_corner(1.0)], up_from, up_to)
+	var a := 0
+	var b := 0
+	while a < lanes_from or b < lanes_to:
+		var left := _get_lane(from, a, lanes_from)
+		var ahead := _get_lane(to, b, lanes_to)
+		if b == lanes_to or (a < lanes_from and float(a + 1) / lanes_from < float(b + 1) / lanes_to):
+			a += 1
+			_add_triangle(from.matter, [left, ahead, _get_lane(from, a, lanes_from)], [up_from, up_to, up_from])
+		else:
+			b += 1
+			_add_triangle(from.matter, [left, ahead, _get_lane(to, b, lanes_to)], [up_from, up_to, up_to])
 	_add_quad(from.matter, [from.get_corner(-1.0, 0.0, -THICKNESS_M), to.get_corner(-1.0, 0.0, -THICKNESS_M), to.get_corner(1.0, 0.0, -THICKNESS_M), from.get_corner(1.0, 0.0, -THICKNESS_M)], -up_from, -up_to)
 	for side: float in [-1.0, 1.0]:
 		_add_quad(from.matter, [from.get_corner(side), to.get_corner(side), to.get_corner(side, 0.0, -THICKNESS_M), from.get_corner(side, 0.0, -THICKNESS_M)], from.right * side, to.right * side)
+
+
+func _get_lane(slice: LevelRoad.Slice, lane: int, lanes: int) -> Vector3:
+	return slice.get_corner(1.0) if lane == lanes else slice.get_corner(-1.0) + slice.right * slice.half_m * 2.0 * lane / lanes
 
 
 ## The slope after a point belongs to the floor after it: at the edge of a hole, the floor before it keeps its own.

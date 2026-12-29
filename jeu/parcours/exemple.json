@@ -14,11 +14,11 @@
         {"nom": "haut", "en": [30, 2, -40], "matiere": "granit"},
         {"nom": "relais 1", "en": [36, 2, -40], "role": "relais"},
         {"nom": "virage 2", "en": [48, 2, -40], "rayon": 6, "gauche": "mur"},
-        {"nom": "bosse, pied", "en": [48, 2, -26], "gauche": "bordure"},
-        {"nom": "bosse, haut", "en": [48, 2.6, -21], "arrondi": 5},
-        {"nom": "bosse, fin", "en": [48, 2, -16], "largeur": 6},
+        {"nom": "bosse pied", "en": [48, 2, -26], "gauche": "bordure"},
+        {"nom": "bosse haut", "en": [48, 2.6, -21], "arrondi": 5},
+        {"nom": "bosse fin", "en": [48, 2, -16], "largeur": 6},
         {"nom": "etroit", "en": [48, 2, -8], "largeur": 2.5, "matiere": "bois"},
-        {"nom": "etroit, fin", "en": [48, 2, 0], "largeur": 2.5},
+        {"nom": "etroit fin", "en": [48, 2, 0], "largeur": 2.5},
         {"nom": "retour", "en": [48, 2, 8], "largeur": 6, "matiere": "herbe"},
         {"nom": "relais 2", "en": [48, 2, 22], "role": "relais"},
         {"nom": "elan", "en": [48, 2, 30], "matiere": "bois"},
@@ -34,12 +34,12 @@
       "vers": "retour",
       "points": [
         {"en": [12, 0, -16], "largeur": 3, "matiere": "bois", "chute": 4},
-        {"nom": "raccourci, pied", "en": [18, 0, -10], "rayon": 6},
-        {"nom": "raccourci, haut", "en": [18, 2.4, 2]},
-        {"nom": "raccourci, virage", "en": [18, 2.4, 8], "rayon": 4},
-        {"nom": "raccourci, elan", "en": [26, 2.4, 8]},
-        {"nom": "raccourci, saut", "en": [30, 2.8, 8], "trou": true},
-        {"nom": "raccourci, reception", "en": [33, 2, 8]}
+        {"nom": "raccourci pied", "en": [18, 0, -10], "rayon": 6},
+        {"nom": "raccourci haut", "en": [18, 2.4, 2]},
+        {"nom": "raccourci virage", "en": [18, 2.4, 8], "rayon": 4},
+        {"nom": "raccourci elan", "en": [26, 2.4, 8]},
+        {"nom": "raccourci saut", "en": [30, 2.8, 8], "trou": true},
+        {"nom": "raccourci reception", "en": [33, 2, 8]}
       ]
     }
   ],

@@ -7,7 +7,7 @@ M005 : deuxième doigt et sauts aux jointures corrigés (« Les doigts » et « 
 M009 (version 2) : bille lourde (poussée étalée), rebond des murs dans `bille.gd`, coins pleins, réglages du joueur (`jeu/regles/reglages_joueur.gd`).
 M011 : sons, choc, boutons et panneau branchés dans `jeu/regles/partie.gd` (« Les sons et l'éclat du choc » dans `conduite.md`). Le 404 du navigateur était `favicon.ico` : la page exportée déclare maintenant une icône vide.
 M012 (version 3) : sa bille dans `conduite.tres`, demi-tour de la caméra quand il fonce en arrière (« Le demi-tour de la caméra » dans `conduite.md`), barres élargies.
-Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono attendent la version 3 (PLAN.md).
+M017 : format des niveaux (`docs/developpeur/niveaux.md`), `jeu/parcours/` : `chemin.gd` (points -> tranches), `niveau.gd` (tranches -> sol, murs, blocs), `photo` et `points`. Test : `tests/niveau.tscn`. Le chrono et l'arrivée : M018.
 
 ## À savoir avant de changer
 - Le doigt s'ajoute dans `push()` et sert au pas de physique suivant. Ne pas le lire dans `_process` : la vitesse dépendrait des images par seconde.
@@ -24,7 +24,11 @@ Le format des niveaux (`docs/developpeur/niveaux.md`), l'arrivée et le chrono a
 - Le remplissage des coins est fait de boîtes, pas de prismes : `essais/robot.gd` lit `shape.size`.
 - `camera_aim_mps_per_pixel` reste à 0,07 quand la poussée change, sinon la caméra répond autrement.
 
+- Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
+
 ## Pièges
+- `Skin` est une classe de Godot ; `bsearch_custom` refuse un nombre sur un tableau typé.
+- Un rayon peut passer pile entre deux triangles du sol : en lancer un second à 1 mm avant de croire à un trou.
 - Quand la poussée baisse, des gestes de test trop courts font échouer `branchement`, `doigts` et `tailles` : allonger les gestes à la taille des siens, pas baisser les seuils.
 - `sondes/recul.py` rejoue ses gestes sur deux copies de `jeu/`. Partir avec le vrai temps depuis la dernière tirée, sinon la caméra tourne trop tôt.
 - Avec `--fixed-fps`, le son avance en temps réel : ne pas compter les sons par leur place de lecture. `tests/branchement.gd` regarde l'ordre des lecteurs.
