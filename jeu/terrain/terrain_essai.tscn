@@ -96,10 +96,6 @@ size = Vector3(5, 0.8, 0.6)
 [sub_resource type="BoxShape3D" id="f_CoinEst"]
 size = Vector3(5, 0.8, 0.6)
 
-[sub_resource type="BoxMesh" id="d_CoinEst"]
-material = ExtResource("quartz")
-size = Vector3(5, 0.8, 0.6)
-
 [sub_resource type="BoxShape3D" id="f_CoinOuest2"]
 size = Vector3(3.1, 0.8, 0.8)
 
@@ -117,15 +113,7 @@ size = Vector3(1.5, 0.8, 0.8)
 [sub_resource type="BoxShape3D" id="f_CoinEst2"]
 size = Vector3(3.1, 0.8, 0.8)
 
-[sub_resource type="BoxMesh" id="d_CoinEst2"]
-material = ExtResource("quartz")
-size = Vector3(3.1, 0.8, 0.8)
-
 [sub_resource type="BoxShape3D" id="f_CoinEst3"]
-size = Vector3(1.5, 0.8, 0.8)
-
-[sub_resource type="BoxMesh" id="d_CoinEst3"]
-material = ExtResource("quartz")
 size = Vector3(1.5, 0.8, 0.8)
 
 [sub_resource type="BoxShape3D" id="f_Bloc1"]
@@ -138,22 +126,10 @@ size = Vector3(2, 1.2, 2)
 [sub_resource type="BoxShape3D" id="f_Bloc2"]
 size = Vector3(2, 1.2, 2)
 
-[sub_resource type="BoxMesh" id="d_Bloc2"]
-material = ExtResource("plastique")
-size = Vector3(2, 1.2, 2)
-
 [sub_resource type="BoxShape3D" id="f_Bloc3"]
 size = Vector3(2, 1.2, 2)
 
-[sub_resource type="BoxMesh" id="d_Bloc3"]
-material = ExtResource("plastique")
-size = Vector3(2, 1.2, 2)
-
 [sub_resource type="BoxShape3D" id="f_Bloc4"]
-size = Vector3(2, 1.2, 2)
-
-[sub_resource type="BoxMesh" id="d_Bloc4"]
-material = ExtResource("plastique")
 size = Vector3(2, 1.2, 2)
 
 [sub_resource type="BoxMesh" id="b_PlaineEst"]
@@ -176,15 +152,7 @@ size = Vector3(6, 0.4, 0.3)
 material = ExtResource("quartz")
 size = Vector3(0.3, 0.4, 10.154)
 
-[sub_resource type="BoxMesh" id="b_RampeEst"]
-material = ExtResource("quartz")
-size = Vector3(0.3, 0.4, 10.154)
-
 [sub_resource type="BoxMesh" id="b_PlateauOuest"]
-material = ExtResource("quartz")
-size = Vector3(0.3, 0.4, 10)
-
-[sub_resource type="BoxMesh" id="b_PlateauEst"]
 material = ExtResource("quartz")
 size = Vector3(0.3, 0.4, 10)
 
@@ -196,15 +164,7 @@ size = Vector3(12, 0.4, 0.3)
 material = ExtResource("quartz")
 size = Vector3(3, 0.4, 0.3)
 
-[sub_resource type="BoxMesh" id="b_PlateauSud2"]
-material = ExtResource("quartz")
-size = Vector3(3, 0.4, 0.3)
-
 [sub_resource type="BoxMesh" id="b_PlancheOuest"]
-material = ExtResource("quartz")
-size = Vector3(0.2, 0.4, 12)
-
-[sub_resource type="BoxMesh" id="b_PlancheEst"]
 material = ExtResource("quartz")
 size = Vector3(0.2, 0.4, 12)
 
@@ -215,14 +175,6 @@ size = Vector3(0.3, 0.4, 8)
 [sub_resource type="BoxMesh" id="b_RetourNord"]
 material = ExtResource("quartz")
 size = Vector3(14, 0.4, 0.3)
-
-[sub_resource type="BoxMesh" id="b_RetourSud1"]
-material = ExtResource("quartz")
-size = Vector3(6, 0.4, 0.3)
-
-[sub_resource type="BoxMesh" id="b_RetourSud2"]
-material = ExtResource("quartz")
-size = Vector3(6, 0.4, 0.3)
 
 [node name="Terrain" type="Node3D"]
 
@@ -321,7 +273,7 @@ transform = Transform3D(0.70711, -0, -0.70711, 0, 1, -0, 0.70711, 0, 0.70711, -9
 shape = SubResource("f_CoinEst")
 
 [node name="Dessin" type="MeshInstance3D" parent="Murs/CoinEst"]
-mesh = SubResource("d_CoinEst")
+mesh = SubResource("d_CoinOuest")
 
 [node name="CoinOuest2" type="CollisionShape3D" parent="Murs"]
 transform = Transform3D(0.70711, 0, 0.70711, 0, 1, -0, -0.70711, 0, 0.70711, -18.8950, 0.4, -18.8950)
@@ -342,14 +294,14 @@ transform = Transform3D(0.70711, -0, -0.70711, 0, 1, -0, 0.70711, 0, 0.70711, -9
 shape = SubResource("f_CoinEst2")
 
 [node name="Dessin" type="MeshInstance3D" parent="Murs/CoinEst2"]
-mesh = SubResource("d_CoinEst2")
+mesh = SubResource("d_CoinOuest2")
 
 [node name="CoinEst3" type="CollisionShape3D" parent="Murs"]
 transform = Transform3D(0.70711, -0, -0.70711, 0, 1, -0, 0.70711, 0, 0.70711, -8.5393, 0.4, -19.4607)
 shape = SubResource("f_CoinEst3")
 
 [node name="Dessin" type="MeshInstance3D" parent="Murs/CoinEst3"]
-mesh = SubResource("d_CoinEst3")
+mesh = SubResource("d_CoinOuest3")
 
 [node name="Blocs" type="StaticBody3D" parent="."]
 physics_material_override = SubResource("sol")
@@ -366,21 +318,21 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 14, 0.6, 9)
 shape = SubResource("f_Bloc2")
 
 [node name="Dessin" type="MeshInstance3D" parent="Blocs/Bloc2"]
-mesh = SubResource("d_Bloc2")
+mesh = SubResource("d_Bloc1")
 
 [node name="Bloc3" type="CollisionShape3D" parent="Blocs"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 9, 0.6, 5)
 shape = SubResource("f_Bloc3")
 
 [node name="Dessin" type="MeshInstance3D" parent="Blocs/Bloc3"]
-mesh = SubResource("d_Bloc3")
+mesh = SubResource("d_Bloc1")
 
 [node name="Bloc4" type="CollisionShape3D" parent="Blocs"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 16, 0.6, 4)
 shape = SubResource("f_Bloc4")
 
 [node name="Dessin" type="MeshInstance3D" parent="Blocs/Bloc4"]
-mesh = SubResource("d_Bloc4")
+mesh = SubResource("d_Bloc1")
 
 [node name="Bordures" type="Node3D" parent="."]
 
@@ -406,7 +358,7 @@ mesh = SubResource("b_RampeOuest")
 
 [node name="RampeEst" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 0.98481, -0.17365, -0, 0.17365, 0.98481, 2.86, 0.69452, -5.033)
-mesh = SubResource("b_RampeEst")
+mesh = SubResource("b_RampeOuest")
 
 [node name="PlateauOuest" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -5.86, 1.5733, -15)
@@ -414,7 +366,7 @@ mesh = SubResource("b_PlateauOuest")
 
 [node name="PlateauEst" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 5.86, 1.5733, -15)
-mesh = SubResource("b_PlateauEst")
+mesh = SubResource("b_PlateauOuest")
 
 [node name="PlateauNord" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 1.5733, -19.86)
@@ -426,7 +378,7 @@ mesh = SubResource("b_PlateauSud1")
 
 [node name="PlateauSud2" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.5, 1.5733, -10.14)
-mesh = SubResource("b_PlateauSud2")
+mesh = SubResource("b_PlateauSud1")
 
 [node name="PlancheOuest" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 12.09, -0.19, -6)
@@ -434,7 +386,7 @@ mesh = SubResource("b_PlancheOuest")
 
 [node name="PlancheEst" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 13.91, -0.19, -6)
-mesh = SubResource("b_PlancheEst")
+mesh = SubResource("b_PlancheOuest")
 
 [node name="RetourEst" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 19.86, -0.19, -16)
@@ -446,8 +398,8 @@ mesh = SubResource("b_RetourNord")
 
 [node name="RetourSud1" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 9, -0.19, -12.14)
-mesh = SubResource("b_RetourSud1")
+mesh = SubResource("b_PlaineNord3")
 
 [node name="RetourSud2" type="MeshInstance3D" parent="Bordures"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 17, -0.19, -12.14)
-mesh = SubResource("b_RetourSud2")
+mesh = SubResource("b_PlaineNord3")
