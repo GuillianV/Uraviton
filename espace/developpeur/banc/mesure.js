@@ -5,6 +5,7 @@ window.bench = window.bench || (() => {
   const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
   const ask = window.requestAnimationFrame.bind(window);
   const lists = [];
+  const store = gl.renderbufferStorageMultisample.bind(gl);
   let list = null, last = 0, running = null, engine = null, waiting = [];
 
   function collect() {
@@ -19,6 +20,11 @@ window.bench = window.bench || (() => {
       gl.deleteQuery(query);
     }
   }
+
+  gl.renderbufferStorageMultisample = (...asked) => {
+    store(...asked);
+    if (asked[2] === gl.RGBA8 || asked[2] === gl.RGB10_A2) bench.given = gl.getRenderbufferParameter(gl.RENDERBUFFER, gl.RENDERBUFFER_SAMPLES);
+  };
 
   window.requestAnimationFrame = draw => ask(now => {
     if (draw !== engine) {
@@ -44,6 +50,8 @@ window.bench = window.bench || (() => {
 
   const mean = values => values.reduce((a, b) => a + b, 0) / values.length;
   return {
+    given: 0,  // samples of each pixel in the last surface made for the colors: a phone may give 4 when 2 are asked
+    allowed: format => [...gl.getInternalformatParameter(gl.RENDERBUFFER, gl[format], gl.SAMPLES)].map(count => count + "x").join(", ") || "aucun",
     mark: () => { engine = running; return engine !== null; },
     open: () => { list = { gap: [], engine: [], card: [] }; last = 0; return lists.push(list) - 1; },
     close: () => { list = null; },

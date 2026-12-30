@@ -1,34 +1,33 @@
-# Tells what costs time on a phone: plays ten seconds of a real play again and again, each time without one thing, and shows the times of the pictures.
-# Never in the published game: espace/developpeur/banc.py puts it in a copy, with compte.gd, mesure.js and trajet.json. How to read it: docs/developpeur/banc.md.
+# Tells what costs time on a phone: plays ten seconds of a real play again and again, each time with one thing changed, and shows the times of the pictures.
+# Never in the published game: espace/developpeur/banc.py puts it in a copy, with the other files of this folder and trajet.json. How to read it: docs/developpeur/banc.md.
 extends Node
 
 const LEVEL := "res://niveaux/tutoriel.json"
 const FONT := preload("res://interface/vegur_gras.otf")
-## The last one is the first one again: if it is slower, the phone got hot and the others are to be read with care.
+## The game as it is comes three times: if it gets slower, the phone got hot and the others are to be read with care.
 const TRIALS := [
 	["Tout, cases de %d m", []],  # cell_m of the game
+	["Lissage 2x", ["2x"]],
+	["Lissage FXAA", ["fxaa"]],
+	["Sans lissage", ["smooth"]],
+	["Résolution 0,75", ["scale"]],
+	["Sans objets", ["objects"]],
+	["Tout, au milieu", []],
 	["Paquets d’avant", ["old"]],
 	["Cases de 48 m", ["48"]],
 	["Cases de 16 m", ["16"]],
-	["Mer unie", ["sea"]],
-	["Ciel uni", ["sky"]],
-	["Sans herbe", ["grass"]],
-	["Sans objets", ["objects"]],
-	["Sans lissage", ["smooth"]],
-	["Résolution 0,75", ["scale"]],
-	["Presque rien", ["sea", "sky", "grass", "objects", "smooth", "scale"]],
-	["Tout, encore", []],
+	["Vraie bille qui roule", ["ball"]],
+	["Tout, à la fin", []],
 ]
 const WARM_UP_S := 0.6  # for each trial: what the phone prepares once must not count
 const SETTLE_S := 1.2  # at the beginning of each trial, not counted
 const COUNTED_S := 6.5
 const TRIANGLES_STEP_S := 0.25  # between two places where they are counted, once everything is measured
 const SMALLER := 0.75
-const PLAIN_SKY := Color(0.36, 0.67, 0.93)
-## Without a clock on the graphics card, the picture is drawn 2, 4, 8 or 16 times, until it takes longer than two turns of a slow screen.
-const HEAVY_MS := 34.0
-const MOST_DRAWS := 16
-const HEAVY_STEP_S := 0.25
+## Drawings in each picture, the same for all the trials. A picture waits for the screen: at 59 Hz, one drawing is then known by steps of 17 / 10 = 1.7 ms.
+const DRAWS := 10
+## A picture of ten drawings is long: without this, the engine would forget a part of the time and the real ball would compute less than in the game.
+const MOST_STEPS_PER_PICTURE := 240
 ## The groups before M106: the low things by squares of 48 m, the rare ones by 1000 m, the others by strips of 48 m.
 const RARE := ["ruine_mur", "ruine_colonne", "cloture", "cloture_cassee", "tronc_couche", "souche_creuse", "rocher_mousse", "chene_large", "sapin_touffu", "rocher"]
 
@@ -37,6 +36,11 @@ var _camera := Camera3D.new()
 var _ball: MeshInstance3D
 var _poses: Array  # t, ball x y z, camera x y z, camera quaternion x y z w
 var _from_s := 0.0  # where the counted part begins
+var _gestures: Array  # t, slide x y in pixels of the phone
+var _ball_from_s := 0.0  # where the recorded ball still waits at the start of the level
+var _real_ball: RigidBody3D
+var _real_clock_s := 0.0  # of the real ball, on the recorded play
+var _next_gesture := 0
 var _clock_s := 0.0  # on the recorded play
 var _last_usec := 0
 var _draws := 1
@@ -45,14 +49,11 @@ var _was_held := true  # during the whole trial
 var _picture_count := 0
 var _calls := 0.0
 
-var _world: WorldEnvironment
-var _sky: Environment
-var _plain_sky: Environment
-var _waters := {}  # node: [its material, the plain one]
-var _grass: Array[Node]
 var _objects := {}  # name of a cut, "" for the game as it is: the same things, in other groups
 var _cell_m: float
 var _smooth: Viewport.MSAA
+var _fxaa: CanvasLayer = load("res://fxaa.gd").new()
+var _given := {}  # number of a trial: samples of each pixel that the browser really gave
 
 var _words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textes/textes.json"))
 var _screen := CanvasLayer.new()
@@ -73,6 +74,10 @@ func _ready() -> void:
 	var play: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://trajet.json"))
 	_poses = play.poses
 	_from_s = play.from_s
+	_gestures = play.gestures
+	_ball_from_s = play.ball_from_s
+	set_physics_process(false)
+	Engine.max_physics_steps_per_frame = MOST_STEPS_PER_PICTURE
 	_open_game()
 	JavaScriptBridge.eval(FileAccess.get_file_as_string("res://mesure.js"), true)
 	while not _ask("bench.mark()"):
@@ -105,6 +110,14 @@ func _process(_delta: float) -> void:
 		RenderingServer.force_draw(false)
 
 
+## The real ball gets the recorded gestures by the door of the finger. The picture still follows the recorded play: it is drawn as in the other trials.
+func _physics_process(delta: float) -> void:
+	_real_clock_s += delta
+	while _next_gesture < _gestures.size() and _gestures[_next_gesture][0] <= _real_clock_s:
+		_real_ball.push(Vector2(_gestures[_next_gesture][1], _gestures[_next_gesture][2]))
+		_next_gesture += 1
+
+
 ## The whole game runs, its ball waiting at the start: only its drawing and the view follow the recorded play. The finger reaches nothing in it.
 func _open_game() -> void:
 	_game = load("res://principal.tscn").instantiate()
@@ -114,6 +127,8 @@ func _open_game() -> void:
 		node.set_process_input(false)
 		node.set_process_unhandled_input(false)
 	Journal.set_process(false)  # no trace and no « images »: this is not a play
+	_game.set_process(false)  # it only watches the pace, and would cut the smoothing
+	_real_ball = _game.get_node("Bille")
 	_ball = _game.get_node("Bille/Dessin")
 	_ball.top_level = true
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -122,24 +137,14 @@ func _open_game() -> void:
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.make_current()
 
-	_world = _game.get_node("Monde")
-	_sky = _world.environment
-	_plain_sky = _sky.duplicate()
-	_plain_sky.background_mode = Environment.BG_COLOR
-	_plain_sky.background_color = PLAIN_SKY
 	_smooth = get_window().msaa_3d
-	for water: MeshInstance3D in _game.find_children("Mer", "MeshInstance3D", true, false) + _game.find_children("Lac", "MeshInstance3D", true, false):
-		var plain := StandardMaterial3D.new()
-		plain.albedo_color = Color(0.13, 0.47, 0.68)
-		plain.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-		_waters[water] = [water.material_override, plain]
+	_fxaa.hide()
+	add_child(_fxaa)
 	var things: Array[Node] = []
 	for node in _game.get_node("Terrain").find_children("*", "MultiMeshInstance3D", true, false):
-		if node.name.begins_with("Herbe"):
-			_grass.append(node)
-		elif not node.name.begins_with("Papillons"):
+		if not node.name.begins_with("Herbe") and not node.name.begins_with("Papillons"):
 			things.append(node)
-	assert(_waters.size() == 2 and _grass and things)
+	assert(things)
 	_cell_m = things[0].get_parent().cell_m
 	_objects[""] = things
 	_objects["old"] = _regroup(things, func(kind: String, is_low: bool, at: Vector3) -> Vector2i:
@@ -180,11 +185,6 @@ func _regroup(things: Array[Node], get_cell: Callable) -> Array[Node]:
 
 
 func _cut(things: Array) -> void:
-	_world.environment = _plain_sky if "sky" in things else _sky
-	for water: MeshInstance3D in _waters:
-		water.material_override = _waters[water][1 if "sea" in things else 0]
-	for node: Node3D in _grass:
-		node.visible = not "grass" in things
 	var shown := ""
 	for cut: String in things:
 		if cut in _objects:
@@ -192,8 +192,17 @@ func _cut(things: Array) -> void:
 	for groups: String in _objects:
 		for node: Node3D in _objects[groups]:
 			node.visible = groups == shown and not "objects" in things
-	get_window().msaa_3d = Viewport.MSAA_DISABLED if "smooth" in things else _smooth
+	_fxaa.visible = "fxaa" in things
+	get_window().msaa_3d = Viewport.MSAA_2X if "2x" in things else Viewport.MSAA_DISABLED if "smooth" in things or "fxaa" in things else _smooth
 	get_window().scaling_3d_scale = SMALLER if "scale" in things else 1.0
+
+
+## The game starts again, with or without the gestures.
+func _roll(is_rolling: bool) -> void:
+	_game._begin()
+	_real_clock_s = _ball_from_s
+	_next_gesture = 0
+	set_physics_process(is_rolling)
 
 
 ## Between two recorded poses, as jeu/journal/journal.gd does.
@@ -218,20 +227,24 @@ func _get_turn(pose: Array) -> Quaternion:
 
 
 func _run() -> Array[Dictionary]:
-	var warm_up := int(_ask("bench.open()"))
+	var draws := int(_ask("window.bench_draws || %d" % DRAWS))  # navigateur_banc.py asks for less: no graphics card there
 	for i in TRIALS.size():
+		_ask("bench.given = 0")
 		_cut(TRIALS[i][1])
 		_clock_s = _from_s + COUNTED_S * i / TRIALS.size()
 		await _wait_until(_clock_s + WARM_UP_S)
-	var has_card := "card" in _read(warm_up)
+		_given[i + 1] = int(_ask("bench.given"))
 
 	var lists: Array[int] = []
 	var lines: Array[Dictionary] = []
 	for i in TRIALS.size():
+		_tell("essai %d" % (i + 1))
 		_cut(TRIALS[i][1])
+		_draws = draws
 		_clock_s = _from_s - SETTLE_S
-		if not has_card:
-			await _make_heavy()
+		if "ball" in TRIALS[i][1]:
+			_clock_s = _ball_from_s
+			_roll(true)
 		await _wait_until(_from_s)
 		_was_held = true
 		_picture_count = 0
@@ -242,7 +255,10 @@ func _run() -> Array[Dictionary]:
 		lines.append({"essai": i + 1, "largeur": roundf(size.x), "hauteur": roundf(size.y), "doigt": int(_was_held), "dessins": _draws,
 				"triangles": 0, "appels": roundf(_calls / maxi(_picture_count, 1))})
 		_ask("bench.close()")
-		_draws = 1
+		if "ball" in TRIALS[i][1]:
+			_tell_ball()
+			_roll(false)
+	_draws = 1
 	await get_tree().create_timer(0.5).timeout  # the last answers of the card
 	var counter: RefCounted = load("res://compte.gd").new()
 	for i in lines.size():
@@ -263,23 +279,6 @@ func _count_triangles(counter: RefCounted) -> float:
 		_place()
 		sum += counter.count(nodes, _camera, get_window().size.x).x
 	return roundf(sum / steps)
-
-
-## Twice as many drawings, as long as the pictures come too fast to tell their cost.
-func _make_heavy() -> void:
-	for i in 3:  # one of the first pictures after a cut can take a second or two
-		await get_tree().process_frame
-	await _wait_until(_clock_s + HEAVY_STEP_S)
-	while _draws < MOST_DRAWS:
-		_clock_s = _from_s - SETTLE_S
-		var list := int(_ask("bench.open()"))
-		await _wait_until(_clock_s + HEAVY_STEP_S)
-		var found := _read(list)
-		if not found.images or found.median >= HEAVY_MS:
-			break
-		_draws *= 2
-	_ask("bench.close()")
-	_clock_s = _from_s - SETTLE_S
 
 
 func _wait_until(clock_s: float) -> void:
@@ -318,6 +317,14 @@ func _tell(state: String) -> void:
 	_ask("window.bench_state = '%s'" % state)
 
 
+## For navigateur_banc.py only: how far the real ball went from the recorded one, and whether it had all its time.
+func _tell_ball() -> void:
+	var place := _real_ball.global_position
+	_ask("window.bench_ball = '%s'" % ("vraie bille à %.1f m de l’enregistrée, à %.1f m du départ, %.1f m/s ; %.2f s jouées pour %.2f" % [
+			place.distance_to(_ball.global_position), place.distance_to(_game.level.start.place), _real_ball.linear_velocity.length(),
+			_real_clock_s - _ball_from_s, _clock_s - _ball_from_s]))
+
+
 func _show_results(lines: Array[Dictionary]) -> void:
 	_game.queue_free()
 	_game = null
@@ -335,6 +342,7 @@ func _show_results(lines: Array[Dictionary]) -> void:
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 0)
+	sheet.add_child(_write("lissages permis : %s   (couleurs du jeu : %s)" % [_ask("bench.allowed('RGBA8')"), _ask("bench.allowed('RGB10_A2')")], 14))
 	sheet.add_child(grid)
 	for line in lines:
 		grid.add_child(_describe(line))
@@ -352,6 +360,8 @@ func _describe(line: Dictionary) -> Control:
 	block.add_theme_constant_override("separation", -3)
 	var head := HBoxContainer.new()
 	var name_: String = TRIALS[line.essai - 1][0]
+	if "2x" in TRIALS[line.essai - 1][1]:
+		name_ += ", vrai" if _given[line.essai] == 2 else " : le téléphone fait %dx" % _given[line.essai]
 	var title := _write(name_ % _cell_m if "%d" in name_ else name_, 17)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
@@ -362,7 +372,7 @@ func _describe(line: Dictionary) -> Control:
 		return block
 	block.add_child(_write("médian %s   95 %% %s   pire %s%s" % [_ms(line, "mediane"), _ms(line, "p95"), _ms(line, "pire"), "" if line.doigt else "   doigt levé"], 14))
 	block.add_child(_write("processeur %s   carte %s   %d k triangles   %d appels%s" % [_ms(line, "processeur"), _ms(line, "carte"), roundi(line.triangles / 1000.0), line.appels,
-			"   x%d" % line.dessins if line.dessins > 1 else ""], 13, Color("b9cbe4")))
+			"   x%d" % line.dessins], 13, Color("b9cbe4")))
 	return block
 
 

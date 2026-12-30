@@ -1,5 +1,5 @@
 # Shows what each cut of the bench changes in the picture, and its results with a trial that has no picture. Writes PNG files in the folder given after --.
-# In a copy of jeu/ with banc.gd, compte.gd and trajet.json (as banc.py makes it) and coupes.gd, coupes.tscn, with a screen, or nothing is drawn:
+# In a copy of jeu/ with banc.gd, compte.gd, fxaa.gd, fxaa.gdshader and trajet.json (as banc.py makes it) and coupes.gd, coupes.tscn, with a screen, or nothing is drawn:
 # xvfb-run -a godot --path COPIE --rendering-method gl_compatibility --resolution 360x614 res://coupes.tscn -- DOSSIER
 extends "res://banc.gd"
 
@@ -40,6 +40,7 @@ func _ready() -> void:
 		var line := {"essai": i + 1, "largeur": 360, "hauteur": 614, "doigt": int(i != 4), "dessins": 2, "triangles": 174884, "appels": 140}
 		_add_times(line, {"images": 0} if i in [2, 10] else {"images": 300, "mean": 33.3, "median": 33.3, "p95": 41.7, "worst": 116.6, "engine": 12.1, "card": 17.9})
 		lines.append(line)
+	_given = {2: 4}
 	_show_results(lines)
 	for frame in 6:
 		await get_tree().process_frame

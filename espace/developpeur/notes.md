@@ -43,9 +43,11 @@ M093 (version 12) : sous un doigt droit, la poussée ne saute plus (`_follow_ges
 
 M096 (part avec la version 13) : plus de texte sur l'île au premier jour, atelier et arbre fermés tant que `memory.stage` vaut 0 (`_is_unlocked` dans `accueil.gd`). `show_place` n'a plus d'étape et ne connaît plus `ilot`.
 
-M098 : banc d'essai des performances, hors du jeu : `banc.py` (fait la page), `banc/`, `navigateur_banc.py` (l'essaie, un seul à la fois). Tout est dans `docs/developpeur/banc.md`. `banc.gd` cherche `Mer`, `Lac`, `Herbe*`, `Soleil`, `Monde`, `Bille/Dessin` par leur nom : à remettre d'accord s'ils changent.
+M098 : banc d'essai des performances, hors du jeu : `banc.py` (fait la page), `banc/`, `navigateur_banc.py` (l'essaie, un seul à la fois). Tout est dans `docs/developpeur/banc.md`. `banc.gd` cherche `Terrain`, `Herbe*`, `Papillons*`, `Bille/Dessin`, `Camera` par leur nom : à remettre d'accord s'ils changent.
 
 M106 : décor groupé par cases carrées, un seul réglage, `cell_m` dans `jeu/art/ile_vivante.gd` ; le banc compare 48, 24, 16 m et les paquets d'avant, et donne les vrais triangles (`banc/compte.gd`). Tout est dans `docs/developpeur/banc.md`. Sondes, mode d'emploi en tête : `cases.py` (images avant et après aux 13 endroits), `coupes.gd` (ce que chaque essai change, feuille de résultats), `compte.gd` (le compte contre celui de Godot). `banc.gd` reconnaît les objets à leur nom : tout MultiMesh de `Terrain` sauf `Herbe*` et `Papillons*`.
+
+M115 : lissage FXAA (`banc/fxaa.gd`, `docs/developpeur/lissage.md`), pas dans le jeu ; banc2 : dix dessins par image pour tous, 2x vérifié à l'écran, vraie bille poussée par `push()` avec les gestes de la partie. Ici le navigateur donne 4x quand on demande 2x. Un essai au navigateur avec le serveur à 45 de charge ne finit pas en 285 s : attendre sous 14 (`/proc/loadavg`).
 
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
