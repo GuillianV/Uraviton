@@ -42,7 +42,10 @@ M136 : contrôle de la v13 prêt, page `docs/testeur/v13.md`. Au signal du chef 
 M143 : mes outils avec le FXAA, finie. `pliant.py` lit `etat.lissage` (`GameScreen.smoothing`) et passe à 932x516 pour `repli`, `charge`, `boutons`, `feuille` ; les autres cas n'ont pas été relancés. `lissage.gd` coupe le FXAA du jeu au départ, sinon il se pose sur tous les réglages comparés.
 - La sonde (`menu_sonde.gd`) coupe aussi le FXAA quand elle coupe la 3D : sinon la page tombe à 11 à 18 images par seconde ici, et le repli part à raison.
 - `repli` tourne seul, après les autres cas.
-- L'atelier et l'arbre n'ouvrent rien avant une première arrivée (M096) : `open_places` (`pliant.py`) en fait une. Dans `menu.py`, le cas « Retour aussitôt, 8 fois » les touche encore vides : il n'essaie plus rien, à corriger.
+- L'atelier et l'arbre n'ouvrent rien avant une première arrivée (M096) : `open_places` (`menu.py`, aussi pour `pliant.py`) en fait une.
+
+M149 : l'île de la v13 au navigateur, page `docs/testeur/v13_ile.md`, sur 4ef3dfd (M135 comprise) : 12 cas sur 12 passés. « Retour » touché dès l'ouverture ne prend pas (le bouton est encore sous l'écran et monte), à 0,3 s il prend : pas un défaut. `pliant.py boutons` pas rejoué depuis que `open_places` a changé de fichier. Ensuite : la v13 complète avec `v13.py`.
+
 
 ## Outils (`jeu/essais/`)
 - `v13.py` : une version entière contre la v12, `seul=murs,gestes,parties,vues`, `panne=1`. Pour la version suivante : changer le 12 de `find_commit(12)`, les moments restent bons si le tracé ne change pas.
@@ -129,6 +132,8 @@ M143 : mes outils avec le FXAA, finie. `pliant.py` lit `etat.lissage` (`GameScre
 - `find()` et `zones` de `menu.py` sont en pixels de la page, plus en pixels du jeu : l'échelle du jeu va de 0,88 à 1,2.
 - Deux fois les mêmes gestes, même version : 0,001 mm d'écart parfois. Comparer avec un seuil (0,1 mm) et un témoin, pas avec `cmp`.
 - Machine occupée (charge 30 à 40) : le jeu passe sous 25 images par seconde même sans 3D. Le repli du lissage part alors à raison : le juger avec `tests/repli.tscn` (horloge simulée) ; au navigateur, garder seulement les arrêts de page.
+- Sur l'île, attendre `!etat.lieu && etat.calme` avant de lire la place d'un lieu : pendant que la vue bouge, un appui sur l'atelier ouvre l'arbre (M149).
+- `navigateur_accueil` n'a que deux tailles par défaut : donner les cas, 932x516 compris.
 - Attendre un état (`until`), jamais 150 ms fixes : « le son ne revient pas » en 1280x800 venait de là.
 - Carte de l'îlot : pour une boule ENVOYÉE (« Jouer », appui), elle monte 0,4 s avant l'arrivée. Attendre `STILL` avant de lire où est la boule.
 - `etat.cartes` n'existe que sur l'île, et la carte se ferme aussi quand le niveau s'ouvre : compter les OUVERTURES, pas les lignes.

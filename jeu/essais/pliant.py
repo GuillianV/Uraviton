@@ -35,14 +35,6 @@ def restart(p) -> None:
     p.wait(600)
 
 
-def open_places(p) -> None:
-    """The workshop and the tree open nothing before a first finish."""
-    p.open_level()
-    p.end_game()
-    p.until("etat.feuille && !etat.sourde")
-    p.go_home()
-
-
 def told(p) -> dict:
     return p.page.evaluate("({pousse: etat.pousse.px, chrono: etat.chrono, vitesse: etat.vitesse, bille: etat.bille, part: etat.part, departs: recus.filter(e => e.kind === 'debut').length, abandons: recus.filter(e => e.kind === 'abandon').length, chutes: recus.filter(e => e.kind === 'chute').length})")
 
@@ -228,7 +220,7 @@ BUTTONS = {"ilot": ["ilot_jouer"], "atelier": ["atelier_retour"], "arbre": ["arb
 
 def sheets(p) -> None:
     """Folded while a sheet comes up, then with the sheet open."""
-    open_places(p)
+    menu.open_places(p)
     for place in ("ilot", "atelier", "arbre"):
         fold(p, UNFOLDED)
         p.until("!etat.lieu && etat.calme")
@@ -323,7 +315,7 @@ def buttons(p) -> None:
     look(p, ["son"], "île, réglages ouverts")
     p.tap("roue")
     p.wait(500)
-    open_places(p)
+    menu.open_places(p)
     for place in ("ilot", "atelier", "arbre"):
         p.tap(place)
         p.until(f"etat.lieu === '{place}' && etat.feuille && etat.calme")

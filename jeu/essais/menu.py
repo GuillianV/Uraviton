@@ -257,6 +257,14 @@ def tour(p: Phone) -> None:
     p.check(kinds["debut"] == 3 and kinds["reussite"] == 3 and kinds["images"] > 5, f"journal : {dict(kinds)}")
 
 
+def open_places(p: Phone) -> None:
+    """The workshop and the tree open nothing before a first finish."""
+    p.open_level()
+    p.end_game()
+    p.until("etat.feuille && !etat.sourde")
+    p.go_home()
+
+
 def hurry_home(p: Phone) -> None:
     """On the island, a player who does not wait."""
     play = p.find("jouer")
@@ -268,12 +276,24 @@ def hurry_home(p: Phone) -> None:
     p.check(p.read("lieu") == "", "glisser vers « Jouer » ne joue pas")
     p.until("etat.calme")
     for name in ("atelier", "arbre"):
-        for _again in range(4):  # « Retour » at once, while the sheet comes up
+        p.tap(name)
+        p.wait(600)
+        p.check(p.read("lieu") == "", f"premier jour, {name} vide : rien ne s'ouvre")
+    open_places(p)
+    closed_in = Counter()
+    for name in ("atelier", "arbre"):
+        for _again in range(4):  # « Retour » at once, while the sheet comes up: the button moves, a tap may fall beside it
+            p.until("!etat.lieu && etat.calme", 5000)  # while the view moves, the place of the workshop is soon the one of the tree
             p.tap(name)
-            p.wait(60)
-            p.tap(f"{name}_retour")
-            p.wait(60)
-            p.tap(f"{name}_retour")
+            p.until(f"etat.lieu === '{name}' && etat.zones.{name}_retour[2]", 5000)
+            taps = 0
+            while p.read("lieu") == name and taps < 6:
+                p.tap(f"{name}_retour")
+                taps += 1
+                p.wait(60 if taps < 3 else 600)  # then like a player who looks again
+            closed_in[taps] += 1
+            p.check(p.read("lieu") == "", f"{name} : « Retour » aussitôt, fermé en {taps} appui(s)")
+    p.say(f"appuis pour fermer : {dict(closed_in)}")
     p.is_alive("Retour aussitôt, 8 fois")
     a, b = p.find("jouer"), p.find("atelier")
     p.down(0, *a)
