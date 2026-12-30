@@ -1,0 +1,290 @@
+[
+ {
+  "version": 22,
+  "cache": "vide",
+  "essais": [
+   {
+    "téléchargé": 8.055,
+    "moteur": 12.1085,
+    "image de chargement": 12.087800048828125,
+    "île prête": 13.27639990234375,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.16160009765625,
+    "images": 636,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.879497,
+    "charge": 0.630859375
+   },
+   {
+    "téléchargé": 8.080300048828125,
+    "moteur": 12.130699951171875,
+    "image de chargement": 12.112,
+    "île prête": 13.34010009765625,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.165400146484375,
+    "images": 630,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.879497,
+    "charge": 0.78076171875
+   },
+   {
+    "téléchargé": 8.0917998046875,
+    "moteur": 12.12510009765625,
+    "image de chargement": 12.108099853515625,
+    "île prête": 13.278199951171874,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.16439990234375,
+    "images": 636,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.879497,
+    "charge": 1.05078125
+   }
+  ]
+ },
+ {
+  "version": 22,
+  "cache": "plein",
+  "essais": [
+   {
+    "téléchargé": 0.445699951171875,
+    "moteur": 3.985199951171875,
+    "image de chargement": 3.97,
+    "île prête": 5.124699951171875,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.15460009765625,
+    "images": 414,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100502,
+    "charge": 0.607421875
+   },
+   {
+    "téléchargé": 0.4507001953125,
+    "moteur": 3.953699951171875,
+    "image de chargement": 3.93560009765625,
+    "île prête": 5.08760009765625,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.150199951171875,
+    "images": 414,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100502,
+    "charge": 0.8076171875
+   },
+   {
+    "téléchargé": 0.456800048828125,
+    "moteur": 4.01539990234375,
+    "image de chargement": 3.9975,
+    "île prête": 5.173199951171875,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.153199951171875,
+    "images": 412,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100502,
+    "charge": 1.203125
+   }
+  ]
+ },
+ {
+  "version": 24,
+  "cache": "vide",
+  "essais": [
+   {
+    "téléchargé": 8.07289990234375,
+    "moteur": 12.21739990234375,
+    "image de chargement": 12.198,
+    "île prête": 13.381,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.16410009765625,
+    "images": 634,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.883256,
+    "charge": 0.552734375
+   },
+   {
+    "téléchargé": 8.064199951171876,
+    "moteur": 12.121699951171875,
+    "image de chargement": 12.10339990234375,
+    "île prête": 13.3095,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.167099853515625,
+    "images": 632,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.883256,
+    "charge": 0.77685546875
+   },
+   {
+    "téléchargé": 8.646699951171875,
+    "moteur": 12.9685,
+    "image de chargement": 12.95,
+    "île prête": 14.105400146484374,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.16560009765625,
+    "images": 416,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.883256,
+    "charge": 1.083984375
+   }
+  ]
+ },
+ {
+  "version": 24,
+  "cache": "plein",
+  "essais": [
+   {
+    "téléchargé": 0.455199951171875,
+    "moteur": 3.97539990234375,
+    "image de chargement": 3.95789990234375,
+    "île prête": 5.14210009765625,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.156800048828125,
+    "images": 412,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100502,
+    "charge": 0.69580078125
+   },
+   {
+    "téléchargé": 0.452699951171875,
+    "moteur": 3.96339990234375,
+    "image de chargement": 3.948199951171875,
+    "île prête": 5.092599853515625,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.1507998046875,
+    "images": 414,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100502,
+    "charge": 0.8115234375
+   },
+   {
+    "téléchargé": 0.52489990234375,
+    "moteur": 4.295300048828125,
+    "image de chargement": 4.276800048828125,
+    "île prête": 5.45060009765625,
+    "compte pret": null,
+    "compte etat": null,
+    "pire image": 0.155300048828125,
+    "images": 412,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100502,
+    "charge": 1.2119140625
+   }
+  ]
+ },
+ {
+  "version": 26,
+  "cache": "vide",
+  "essais": [
+   {
+    "téléchargé": 8.0805,
+    "moteur": 12.175199951171875,
+    "image de chargement": 12.135199951171876,
+    "île prête": 13.48689990234375,
+    "compte pret": 12.17539990234375,
+    "compte etat": 12.33789990234375,
+    "pire image": 0.163300048828125,
+    "images": 614,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.900288,
+    "charge": 0.6396484375
+   },
+   {
+    "téléchargé": 8.0702001953125,
+    "moteur": 12.13139990234375,
+    "image de chargement": 12.11310009765625,
+    "île prête": 13.455800048828126,
+    "compte pret": 12.13160009765625,
+    "compte etat": 12.2937001953125,
+    "pire image": 0.159199951171875,
+    "images": 612,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.900288,
+    "charge": 0.78564453125
+   },
+   {
+    "téléchargé": 8.092800048828124,
+    "moteur": 12.146,
+    "image de chargement": 12.102900146484375,
+    "île prête": 13.449500244140625,
+    "compte pret": 12.146199951171875,
+    "compte etat": 12.312900146484376,
+    "pire image": 0.161300048828125,
+    "images": 616,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 17.900288,
+    "charge": 0.78759765625
+   }
+  ]
+ },
+ {
+  "version": 26,
+  "cache": "plein",
+  "essais": [
+   {
+    "téléchargé": 0.45310009765625,
+    "moteur": 4.04610009765625,
+    "image de chargement": 4.0297001953125,
+    "île prête": 5.37060009765625,
+    "compte pret": 4.04639990234375,
+    "compte etat": 4.211,
+    "pire image": 0.16510009765625,
+    "images": 632,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100737,
+    "charge": 0.69580078125
+   },
+   {
+    "téléchargé": 0.45260009765625,
+    "moteur": 4.003300048828125,
+    "image de chargement": 3.98510009765625,
+    "île prête": 5.3167001953125,
+    "compte pret": 4.00360009765625,
+    "compte etat": 4.168300048828125,
+    "pire image": 0.161300048828125,
+    "images": 634,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100737,
+    "charge": 0.8212890625
+   },
+   {
+    "téléchargé": 0.45369970703125,
+    "moteur": 3.973300048828125,
+    "image de chargement": 3.95539990234375,
+    "île prête": 5.302499755859375,
+    "compte pret": 3.9735,
+    "compte etat": 4.13919970703125,
+    "pire image": 0.16589990234375,
+    "images": 632,
+    "visible": "visible",
+    "carte": "ANGLE (Microsoft Corporation, D3D12 (AMD Radeon RX 6600 XT), OpenGL ES 3.1)",
+    "reçu Mo": 0.100737,
+    "charge": 0.740234375
+   }
+  ]
+ }
+]

@@ -52,6 +52,8 @@ M150 : contrôle complet de la v13 (32fca00) : PRÊTE, page `docs/testeur/v13.md
 - Changer l'ordre des triangles de collision suffit à faire diverger une partie : dès que les murs changent, le point 2 dit NON. Preuve à refaire : `refaire.py DOSSIER ordre`.
 - Le NON « accrochées » de `v13.py` veut 0 : pour la v14, comparer à la version d'avant, endroit par endroit.
 
+M201 : durée du premier chargement, v22, v24, v26 : pas d'écart notable en invité (0,1 à 0,2 s). Page `docs/testeur/chargement.md`, outil `espace/testeur/m201/ouverture.py` (18 ouvertures en 4 min 20 s sur le PC). Pas essayé : un joueur connecté, pour qui l'île peut être construite deux fois depuis la v25.
+- Pour sortir beaucoup de données d'une page : `JSON.stringify` dans la page puis `json.loads`. Et garder les données brutes dès le premier essai : une détection qui ne trouve jamais ressemble à un blocage.
 
 ## Outils (`jeu/essais/`)
 - `v13.py` : une version entière contre la v12, `seul=murs,gestes,parties,vues`, `panne=1`. Pour la version suivante : changer le 12 de `find_commit(12)`, les moments restent bons si le tracé ne change pas.
