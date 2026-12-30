@@ -32,7 +32,7 @@ Réponses écrites après chaque image, avant d'ouvrir la suivante, et non repri
 ---
 
 ## Image 4 (M125)
-Première idée notée après un seul regard, avant le gros plan et avant de relire l'image 1.
+Première idée notée après un seul regard, avant le gros plan et avant de rouvrir cette page. Mes notes, lues avant, résumaient déjà ma réponse à l'image 1 en une ligne.
 
 1. **Objet** : un livre ouvert, posé sur une souche. L'œil va d'abord à la bille rouge, puis à lui : c'est la plus grande surface blanche de l'île. **Sûr.**
 2. **Je le touche**
