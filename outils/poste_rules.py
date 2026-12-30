@@ -15,6 +15,12 @@ class Action(Enum):
     CLOSE = "close"  # mission handed in
 
 
+class CalculationAction(Enum):
+    NONE = "none"
+    WARN = "warn"
+    STOP = "stop"
+
+
 @dataclass(frozen=True, slots=True)
 class PostState:
     has_conversation: bool
@@ -35,6 +41,13 @@ def is_lead_reminder_due(state: PostState) -> bool:
     is_still = not state.has_calculation and not state.is_waiting and state.idle_s >= config.IDLE_REMINDER_S
     is_time = state.reminded_ago_s is None or state.reminded_ago_s >= config.IDLE_REMINDER_S
     return state.has_conversation and not state.is_account_full and is_still and is_time
+
+
+def decide_calculation(*, age_s: float, is_warned: bool) -> CalculationAction:
+    """A post once waited thirty minutes for a measure nobody had asked for, with six cores. Never stopped without a warning."""
+    if not is_warned:
+        return CalculationAction.WARN if age_s >= config.CALCULATION_WARN_S else CalculationAction.NONE
+    return CalculationAction.STOP if age_s >= config.CALCULATION_STOP_S else CalculationAction.NONE
 
 
 def decide_action(*, running: Mission | None, last_ended_ago_s: float | None, state: PostState) -> Action:

@@ -50,4 +50,5 @@ python -m outils.rejeu liste                    # les parties de l'utilisateur ;
 - Godot seul : `godot --headless --path jeu ...`, et `--fixed-fps 60` pour jouer plus vite que le temps réel. Lance `--import` après avoir ajouté une image ou un son, et envoie les fichiers `.import` et `.uid` avec.
 - Blender 4.2 sans écran : `blender -b --python-exit-code 1 -P script.py -- arguments`. Rendu avec Cycles sur le processeur, 480x480 et 24 passes suffisent pour juger une forme.
 - Pas de carte graphique ici : les images par seconde se jugent sur le téléphone, avec les lignes `images` de `/avis/parties.jsonl`.
-- Le serveur sert aussi à autre chose : pas plus de 6 programmes lourds à la fois.
+- Le serveur sert aussi à autre chose : pas plus de 6 programmes lourds à la fois, tous postes ensemble (« uptime » dit s'il est chargé).
+- **Une mesure sert à décider** : essaie-la d'abord sur un cas, estime sa durée, et ne lance que ce que la mission demande. Un calcul de plus de 20 min te vaut un rappel, et il est arrêté à 45 min.

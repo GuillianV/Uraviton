@@ -26,6 +26,8 @@ MAX_SHARED_FILE_BYTES = 5_000_000
 POLL_S = 20
 CLOSE_GRACE_S = 60  # lets a conversation finish its last sentence
 IDLE_REMINDER_S = 20 * 60
+CALCULATION_WARN_S = 20 * 60  # the longest useful one, « vivant.py refaire », takes 16 minutes
+CALCULATION_STOP_S = 45 * 60
 MAX_START_COUNT = 4
 
 

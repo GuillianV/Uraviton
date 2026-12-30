@@ -2,7 +2,7 @@
 import unittest
 
 from outils.journal import Mission
-from outils.poste_rules import Action, PostState, decide_action, is_lead_reminder_due
+from outils.poste_rules import Action, CalculationAction, PostState, decide_action, decide_calculation, is_lead_reminder_due
 
 RUNNING = Mission("M001", "testeur", "robot", "", 0.0, 1.0, 1)
 
@@ -35,6 +35,13 @@ class PosteRulesTest(unittest.TestCase):
         self.assertTrue(is_due(idle=9999, reminded=1200))
         for blocked in (is_due(is_open=False), is_due(idle=1199), is_due(calculation=True), is_due(waiting=True), is_due(full=True), is_due(reminded=1199)):
             self.assertFalse(blocked)
+
+    def test_a_long_calculation_is_warned_then_stopped(self) -> None:
+        self.assertEqual(decide_calculation(age_s=1199, is_warned=False), CalculationAction.NONE)
+        self.assertEqual(decide_calculation(age_s=1200, is_warned=False), CalculationAction.WARN)
+        self.assertEqual(decide_calculation(age_s=2699, is_warned=True), CalculationAction.NONE)
+        self.assertEqual(decide_calculation(age_s=2700, is_warned=True), CalculationAction.STOP)
+        self.assertEqual(decide_calculation(age_s=9999, is_warned=False), CalculationAction.WARN)
 
     def test_closes_after_a_grace(self) -> None:
         self.assertEqual(decide(running=None, ended=10), Action.NONE)
