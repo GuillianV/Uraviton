@@ -1,0 +1,337 @@
+# M171, a sketch: accounts, friends, and the records of a level in three lists, over the real island. Nothing here goes in the game. The numbers are those of docs/ux/comptes_amis.md.
+extends Node3D
+
+const HOME := preload("res://accueil/accueil.tscn")
+const SHEET := preload("res://interface/feuille.tscn")
+const CARD := preload("res://interface/carte_niveau.tscn")
+const GROUP := Vector2(2.95, 1.2)  # the place of the small Uravis, x and z of the island
+const SMALL_ONES := [["bleue", Vector2(-0.45, -0.1), 0.5], ["jaune", Vector2(0.47, -0.28), 0.42], ["ballon", Vector2(0.17, 0.56), 0.36]]
+const FRIENDS := [["Anouk", "jaune"], ["Kiwi", "pasteque"], ["Lou", "galet"], ["Max64", "bleue"], ["Nino", "agate"], ["Petite Tornade", "ballon"], ["Sacha", "rouge"], ["Zoé", "bleue"]]
+const KEYBOARD_UPRIGHT := 0.44  # of the screen, supposed
+const KEYBOARD_LYING := 0.48
+
+
+class Paper extends "res://interface/feuille.gd":
+	var kind := ""
+	var value := ""
+	var mistake := ""
+	var friends: Array = []
+	var above := 0.0  # height above the keyboard
+
+	func show_it() -> void:
+		var tall: float = get_viewport().get_visible_rect().size.y
+		above = tall
+		if kind in ["code", "nom"]:
+			above = tall * (1.0 - (KEYBOARD_LYING if GameScreen.is_lying() else KEYBOARD_UPRIGHT))
+			for button: Control in [_back, _main]:
+				button.offset_top -= tall - above
+				button.offset_bottom -= tall - above
+		_back.drawing = TouchButton.Drawing.ARROW if kind == "code" else TouchButton.Drawing.ISLAND
+		_back.visible = kind != "nom"
+		_main.text = {"amis": "Ajouter un ami", "code": "Ajouter", "nom": "C'est moi"}[kind]
+		if kind == "nom":
+			_main.offset_left = 20.0
+			_main.offset_right = -20.0
+		_open_full()
+		if kind == "amis":
+			for i in mini(friends.size(), _get_shown()):
+				var picture := UraviPicture.new()
+				_paper.add_child(picture)
+				picture.size = Vector2.ONE * 36.0
+				picture.position = Vector2(20.0, TOP + i * _get_step() + (_get_step() - 36.0) / 2.0)
+				picture.show_ball(friends[i][1])
+
+	const TOP := 146.0
+
+	func _get_step() -> float:
+		return Style.ROW_HEIGHT
+
+	func _get_shown() -> int:
+		return floori((height - BUTTONS_HEIGHT - TOP) / _get_step())
+
+	func _draw_content() -> void:
+		var middle := _paper.size.x / 2.0
+		if kind == "amis":
+			_paper._write("Ton code", Vector2(middle, 32.0), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			_paper._write("WDJB MJHT", Vector2(middle, 70.0), 36, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			_paper.draw_rect(Rect2(0.0, TOP - 36.0, _paper.size.x, 36.0), Style.LINE)
+			_paper._write("Tes amis", Vector2(SIDE, TOP - 18.0), 20)
+			if friends:
+				_paper._write(str(friends.size()), Vector2(_paper.size.x - SIDE, TOP - 18.0), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+			else:
+				_paper._write("Personne pour l'instant", Vector2(middle, (TOP + height - BUTTONS_HEIGHT) / 2.0), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			for i in mini(friends.size(), _get_shown()):
+				var y := TOP + i * _get_step()
+				if i:
+					_paper.draw_rect(Rect2(70.0, y, _paper.size.x - 70.0, 1.0), Style.LINE)
+				_paper._write(friends[i][0], Vector2(70.0, y + _get_step() / 2.0), 17)
+			return
+		_paper._write("Le code de ton ami" if kind == "code" else "Ton nom", Vector2(middle, 24.0 if GameScreen.is_lying() else TITLE_Y), TITLE_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		var field := Rect2(20.0, 46.0 if GameScreen.is_lying() else 68.0, _paper.size.x - 40.0, 56.0 if GameScreen.is_lying() else 64.0)
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color.WHITE.lerp(TouchZone.CREAM, 0.35)
+		plate.border_color = TouchZone.NIGHT
+		plate.set_border_width_all(4 if mistake else 2)
+		plate.set_corner_radius_all(14)
+		plate.corner_detail = 12
+		_paper.draw_style_box(plate, field)
+		_paper._write(value, field.get_center(), 36, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		var end := field.get_center().x + _paper._measure(value, 36) / 2.0 + 4.0
+		_paper.draw_rect(Rect2(end, field.get_center().y - 17.0, 2.5, 34.0), TouchZone.NIGHT)
+		if mistake:
+			var width := _paper._measure(mistake, 17) + 28.0
+			var at := Vector2(middle - width / 2.0 + 10.0, field.end.y + (20.0 if GameScreen.is_lying() else 24.0))
+			_paper.draw_circle(at, 10.0, TouchZone.NIGHT, true, -1.0, true)
+			for way: Vector2 in [Vector2(4, 4), Vector2(4, -4)]:
+				_paper.draw_line(at - way, at + way, TouchZone.CREAM, 2.5, true)
+			_paper._write(mistake, at + Vector2(18.0, 0.0), 17)
+
+
+class Card extends "res://interface/carte_niveau.gd":
+	const TABS := ["Toi", "Amis", "Monde"]
+	const TAB := Vector2(114.0, 48.0)
+	const TABS_AT := Vector2(12.0, 5.0)
+	const ROWS_TOP := 57.0
+	const ROW := 31.0
+	const TALL := 240.0
+	var tab := 0
+	var rows: Array = []  # [rank, ball, name or day, time, is it the player]
+	var alone := false
+	var _pictures: Array = []
+
+	func show_level(level_name: String, _times_too: Array[Dictionary]) -> void:
+		_level_name = level_name
+		_open(TALL + BOTTOM_GAP - BUTTONS_HEIGHT, 0.0)
+
+	func show_tab(index: int, content: Array, is_alone := false) -> void:
+		tab = index
+		rows = content
+		alone = is_alone
+		for picture in _pictures:
+			picture.queue_free()
+		_pictures.clear()
+		for i in rows.size():
+			var picture := UraviPicture.new()
+			_paper.add_child(picture)
+			picture.size = Vector2.ONE * 26.0
+			picture.position = Vector2(_get_picture_x(), ROWS_TOP + i * ROW + 2.5)
+			picture.show_ball(rows[i][1])
+			_pictures.append(picture)
+		_paper.queue_redraw()
+
+	func _get_rank_width(rank: String) -> float:
+		return maxf(20.0, _paper._measure(rank, RANK_SIZE) + 12.0)
+
+	func _get_picture_x() -> float:
+		return LEFT + rows.map(func(row: Array) -> float: return _get_rank_width(row[0])).max() + 8.0
+
+	func _draw_paper() -> void:
+		_paper._draw_plate(Rect2(Vector2.ZERO, _paper.size), TouchZone.CREAM, RADIUS, TouchZone.NIGHT)
+		_paper._write(_level_name, Vector2(LEFT, TALL - 52.0), NAME_SIZE)
+		for i in 3:
+			var middle := TABS_AT + Vector2((i + 0.5) * TAB.x, TAB.y / 2.0)
+			_paper._write(TABS[i], middle, 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		_paper.draw_rect(Rect2(TABS_AT.x + 6.0, TABS_AT.y + 39.0, 3.0 * TAB.x - 12.0, 1.0), TouchZone.SAND)
+		var wide := _paper._measure(TABS[tab], 17) + 12.0
+		_paper._draw_plate(Rect2(TABS_AT.x + (tab + 0.5) * TAB.x - wide / 2.0, TABS_AT.y + 36.0, wide, 4.0), TouchZone.NIGHT, 2.0)
+		for i in rows.size():
+			var row: Array = rows[i]
+			var y := ROWS_TOP + (i + 0.5) * ROW
+			if row[4]:
+				_paper._draw_plate(Rect2(10.0, y - ROW / 2.0, _paper.size.x - 20.0, ROW), Style.LINE, 12.0)
+			if i == 1 and row[0] != "2":  # people are missing between the first and the next
+				_paper.draw_rect(Rect2(LEFT, y - ROW / 2.0, _paper.size.x - 2.0 * LEFT, 1.0), TouchZone.SAND)
+			var width := _get_rank_width(row[0])
+			_paper._draw_plate(Rect2(LEFT, y - 10.0, width, 20.0), TouchZone.YELLOW if row[0] == "1" else TouchZone.SAND, 10.0)
+			_paper._write(row[0], Vector2(LEFT + width / 2.0, y), RANK_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			_paper._write(row[2], Vector2(_get_picture_x() + 34.0, y), 17)
+			_paper._write(row[3], Vector2(_paper.size.x - LEFT, y), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+		if alone:
+			var add := Rect2(LEFT, ROWS_TOP + ROW + 7.0, _paper.size.x - 2.0 * LEFT, 48.0)
+			_paper._draw_plate(add, TouchZone.CREAM, 24.0, TouchZone.NIGHT)
+			_paper._write("Ajouter un ami", add.get_center(), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+# The name of the group of Uravis, written as the game writes those of the other places.
+class FriendsName extends PlaceNames:
+	var at := Vector2.ZERO
+
+	func _draw() -> void:
+		_draw_name("Tes amis", at)
+
+
+# The keyboard belongs to the phone: grey, only here to hide what it hides.
+class Keyboard extends Control:
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("d3d6dc"))
+		var lines := ["AZERTYUIOP", "QSDFGHJKLM", "⇧WXCVBN'⌫", "      "]
+		var step := (size.y - 16.0) / 4.0
+		var wide := minf(size.x, 860.0) / 10.0
+		for i in 3:
+			var line: String = lines[i]
+			var left := (size.x - wide * line.length()) / 2.0
+			for j in line.length():
+				_key(Rect2(left + j * wide, 8.0 + i * step, wide, step), line[j] if line[j] not in "⇧⌫" else "")
+		_key(Rect2(size.x / 2.0 - wide * 2.5, 8.0 + 3.0 * step, wide * 5.0, step), "")
+
+	func _key(room: Rect2, letter: String) -> void:
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color.WHITE
+		plate.set_corner_radius_all(6)
+		draw_style_box(plate, room.grow_individual(-3.0, -5.0, -3.0, -5.0))
+		var font := ThemeDB.fallback_font
+		draw_string(font, room.get_center() + Vector2(-room.size.x / 2.0, 7.0), letter, HORIZONTAL_ALIGNMENT_CENTER, room.size.x, 20, Color("30343b"))
+
+
+# The main button, with the coloured G that Google asks for, on white.
+class GoogleButton extends TouchButton:
+	func _draw() -> void:
+		_draw_plate(Rect2(Vector2(2, 2), size - Vector2(4, 4)), NIGHT, size.y / 2.0, CREAM)
+		var words := "Continuer avec Google"
+		var left := (size.x - _measure(words, 22) - 46.0) / 2.0
+		var g := Vector2(left + 17.0, size.y / 2.0)
+		draw_circle(g, 17.0, Color.WHITE, true, -1.0, true)
+		for part: Array in [[-165, -40, "ea4335"], [150, 197, "fbbc05"], [45, 152, "34a853"], [0, 47, "4285f4"]]:
+			draw_arc(g, 8.5, deg_to_rad(part[0]), deg_to_rad(part[1]), 24, Color(part[2]), 4.0, true)
+		draw_rect(Rect2(g.x, g.y - 2.0, 10.4, 4.0), Color("4285f4"))
+		_write(words, Vector2(left + 46.0, size.y / 2.0), 22, CREAM)
+
+
+var _folder := ""
+var _home: Node3D
+
+
+func _ready() -> void:
+	_folder = OS.get_cmdline_user_args()[0]
+	GameScreen.density = float(OS.get_cmdline_user_args()[1])
+	await _wait(0.3)
+	print("écran ", get_viewport().get_visible_rect().size, " couché ", GameScreen.is_lying())
+	# The very first time: nothing is unlocked.
+	await _open_home(false)
+	var play: Control = _home.get_node("AccueilBoutons/Jouer")
+	play.hide()
+	var google := GoogleButton.new()
+	_home.get_node("AccueilBoutons").add_child(google)
+	google.anchor_top = 1.0
+	google.anchor_bottom = 1.0
+	google.offset_top = play.offset_top
+	google.offset_bottom = play.offset_bottom
+	GameScreen.lay_bar(google, 24.0)
+	await _take("connexion")
+	google.free()
+	await _show_paper("nom", "Petite Bille")
+	play.show()
+	_home._roll_to("ilot")
+	await _wait(4.0)
+	await _take("neuf")
+	# Later: one level done, the workshop and the book are there.
+	await _open_home(true)
+	var name_at := _put_friends()
+	await _wait(0.3)
+	await _take("ile")
+	name_at.hide()
+	_home.set_process(false)
+	_home._close_sheet()
+	_home._buttons.close()
+	_look_at_friends()
+	await _show_paper("amis", "", "", FRIENDS)
+	await _show_paper("amis", "", "", [], "amis_vide")
+	await _show_paper("code", "KRTZ PLNV")
+	await _show_paper("code", "KRTZ PLNW", "Aucun joueur avec ce code", [], "code_inconnu")
+	await _open_home(true)
+	_put_friends().hide()
+	var card := CARD.instantiate()
+	card.set_script(Card)
+	_home.add_child(card)
+	_home._sheets.ilot = card
+	_home._roll_to("ilot")
+	await _wait(4.0)
+	card.show_tab(0, [["1", "rouge", "Aujourd'hui", TimeDigits.write(21.34), false], ["2", "jaune", "Hier", TimeDigits.write(22.8), false], ["3", "rouge", "28 décembre", TimeDigits.write(25.12), false]])
+	print("carte ", card._paper.get_global_rect(), " jouer ", card._main.get_global_rect())
+	await _take("carte_toi")
+	card.show_tab(1, [["1", "agate", "Nino", TimeDigits.write(19.87), false], ["4", "ballon", "Petite Tornade", TimeDigits.write(21.02), false], ["5", "rouge", "Toi", TimeDigits.write(21.34), true]])
+	await _take("carte_amis")
+	card.show_tab(2, [["1", "galet", "Filou", TimeDigits.write(16.02), false], ["1 203", "bleue", "Capitaine Comète", TimeDigits.write(21.25), false], ["1 204", "rouge", "Toi", TimeDigits.write(21.34), true]])
+	await _take("carte_monde")
+	card.show_tab(1, [["1", "rouge", "Toi", TimeDigits.write(21.34), true]], true)
+	await _take("carte_seul")
+	get_tree().quit(0)
+
+
+func _open_home(is_later: bool) -> void:
+	if _home:
+		_home.free()
+	var path := "user://amis%s.json" % is_later
+	var memory := GameMemory.new(path)
+	if is_later:
+		memory.add_time(1, 21.34)
+		for feat in ["arrivee", "minute"]:
+			memory.add_feat(feat)
+	_home = HOME.instantiate()
+	_home.memory = memory
+	add_child(_home)
+	await _wait(1.5)
+
+
+## The small Uravis, on the ground, and their name.
+func _put_friends() -> Control:
+	var places: HomePlaces = _home._places
+	for one: Array in SMALL_ONES:
+		var ball := MeshInstance3D.new()
+		ball.mesh = SphereMesh.new()
+		ball.material_override = Balls.get_look(one[0])
+		var ground := places.put_on_ground(GROUP + one[1])
+		ground.y = HomePlaces.GROUND_M + one[2] * 0.96
+		ball.transform = Transform3D(Basis.from_euler(Vector3(0.5, 0.5, 0.25)).scaled(Vector3.ONE * one[2] * 2.0), ground)
+		_home.add_child(ball)
+	var camera: Camera3D = _home.get_node("Camera")
+	var written := FriendsName.new()
+	written.set_anchors_preset(Control.PRESET_FULL_RECT)
+	written.at = camera.unproject_position(Vector3(GROUP.x, HomePlaces.GROUND_M + 1.05, GROUP.y))
+	_home.get_node("AccueilBoutons").add_child(written)
+	print("amis à ", camera.unproject_position(Vector3(GROUP.x, HomePlaces.GROUND_M + 0.4, GROUP.y)), " nom ", written.at, " atelier ", _home.get_zone("atelier"), " livre ", _home.get_zone("arbre"), " jouer ", _home.get_node("AccueilBoutons/Jouer").get_global_rect())
+	return written
+
+
+func _look_at_friends() -> void:
+	var camera: HomeCamera = _home.get_node("Camera")
+	var at := Vector3(GROUP.x, HomePlaces.GROUND_M, GROUP.y)
+	var view := camera._look(at, {"from": Vector3(-1.2, 5.2, 9.0), "to": Vector3(0.0, 0.5, 0.0)}, 1150.0, GameScreen.get_frame().y)
+	view.aside_px = GameScreen.WIDTH / 2.0 if GameScreen.is_lying() else 0.0
+	camera.use(view)
+
+
+func _show_paper(kind: String, value := "", mistake := "", friends: Array = [], title := "") -> void:
+	var paper := SHEET.instantiate()
+	paper.set_script(Paper)
+	_home.add_child(paper)
+	paper.kind = kind
+	paper.value = value
+	paper.mistake = mistake
+	paper.friends = friends
+	paper.show_it()
+	var keyboard: Keyboard
+	if kind in ["code", "nom"]:
+		keyboard = Keyboard.new()
+		var layer := CanvasLayer.new()
+		layer.layer = 9
+		paper.add_child(layer)
+		layer.add_child(keyboard)
+		var screen := get_viewport().get_visible_rect().size
+		keyboard.position = Vector2(0.0, paper.above)
+		keyboard.size = Vector2(screen.x, screen.y - paper.above)
+		print(kind, " libre ", paper.above, " boutons ", paper._main.get_global_rect())
+	await _wait(0.8)
+	await _take(title if title else kind)
+	paper.free()
+
+
+func _take(title: String) -> void:
+	await _wait(0.3)
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_folder + "/%s.png" % title)
+	print(title, ".png")
+
+
+func _wait(time_s: float) -> void:
+	await get_tree().create_timer(time_s).timeout
