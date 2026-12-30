@@ -1,31 +1,36 @@
 # Tells what costs time on a phone: plays ten seconds of a real play again and again, each time without one thing, and shows the times of the pictures.
-# Never in the published game: espace/developpeur/banc.py puts it in a copy, with mesure.js and trajet.json. How to read it: docs/developpeur/banc.md.
+# Never in the published game: espace/developpeur/banc.py puts it in a copy, with compte.gd, mesure.js and trajet.json. How to read it: docs/developpeur/banc.md.
 extends Node
 
 const LEVEL := "res://niveaux/tutoriel.json"
 const FONT := preload("res://interface/vegur_gras.otf")
 ## The last one is the first one again: if it is slower, the phone got hot and the others are to be read with care.
 const TRIALS := [
-	["Tout", []],
-	["Sans ombre ni second passage", ["shadow"]],
+	["Tout, cases de %d m", []],  # cell_m of the game
+	["Paquets d’avant", ["old"]],
+	["Cases de 48 m", ["48"]],
+	["Cases de 16 m", ["16"]],
 	["Mer unie", ["sea"]],
 	["Ciel uni", ["sky"]],
 	["Sans herbe", ["grass"]],
 	["Sans objets", ["objects"]],
 	["Sans lissage", ["smooth"]],
 	["Résolution 0,75", ["scale"]],
-	["Presque rien", ["shadow", "sea", "sky", "grass", "objects", "smooth", "scale"]],
+	["Presque rien", ["sea", "sky", "grass", "objects", "smooth", "scale"]],
 	["Tout, encore", []],
 ]
 const WARM_UP_S := 0.6  # for each trial: what the phone prepares once must not count
-const SETTLE_S := 1.5  # at the beginning of each trial, not counted
-const COUNTED_S := 8.5
+const SETTLE_S := 1.2  # at the beginning of each trial, not counted
+const COUNTED_S := 6.5
+const TRIANGLES_STEP_S := 0.25  # between two places where they are counted, once everything is measured
 const SMALLER := 0.75
 const PLAIN_SKY := Color(0.36, 0.67, 0.93)
 ## Without a clock on the graphics card, the picture is drawn 2, 4, 8 or 16 times, until it takes longer than two turns of a slow screen.
 const HEAVY_MS := 34.0
 const MOST_DRAWS := 16
 const HEAVY_STEP_S := 0.25
+## The groups before M106: the low things by squares of 48 m, the rare ones by 1000 m, the others by strips of 48 m.
+const RARE := ["ruine_mur", "ruine_colonne", "cloture", "cloture_cassee", "tronc_couche", "souche_creuse", "rocher_mousse", "chene_large", "sapin_touffu", "rocher"]
 
 var _game: Node3D
 var _camera := Camera3D.new()
@@ -38,17 +43,15 @@ var _draws := 1
 var _fingers := {}
 var _was_held := true  # during the whole trial
 var _picture_count := 0
-var _triangles := 0.0
 var _calls := 0.0
 
-var _sun: DirectionalLight3D
-var _has_shadow: bool
 var _world: WorldEnvironment
 var _sky: Environment
 var _plain_sky: Environment
 var _waters := {}  # node: [its material, the plain one]
 var _grass: Array[Node]
-var _objects: Array[Node]
+var _objects := {}  # name of a cut, "" for the game as it is: the same things, in other groups
+var _cell_m: float
 var _smooth: Viewport.MSAA
 
 var _words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://textes/textes.json"))
@@ -96,8 +99,7 @@ func _process(_delta: float) -> void:
 		return
 	_was_held = _was_held and not _fingers.is_empty()
 	_picture_count += 1
-	_triangles += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)  # of one drawing, the last
-	_calls += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	_calls += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)  # of one drawing, the last
 	_place()
 	for i in _draws - 1:
 		RenderingServer.force_draw(false)
@@ -120,8 +122,6 @@ func _open_game() -> void:
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.make_current()
 
-	_sun = _game.get_node("Soleil")
-	_has_shadow = _sun.shadow_enabled
 	_world = _game.get_node("Monde")
 	_sky = _world.environment
 	_plain_sky = _sky.duplicate()
@@ -133,20 +133,65 @@ func _open_game() -> void:
 		plain.albedo_color = Color(0.13, 0.47, 0.68)
 		plain.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		_waters[water] = [water.material_override, plain]
+	var things: Array[Node] = []
 	for node in _game.get_node("Terrain").find_children("*", "MultiMeshInstance3D", true, false):
-		(_grass if node.name.begins_with("Herbe") else _objects).append(node)
-	assert(_waters.size() == 2 and _grass and _objects)
+		if node.name.begins_with("Herbe"):
+			_grass.append(node)
+		elif not node.name.begins_with("Papillons"):
+			things.append(node)
+	assert(_waters.size() == 2 and _grass and things)
+	_cell_m = things[0].get_parent().cell_m
+	_objects[""] = things
+	_objects["old"] = _regroup(things, func(kind: String, is_low: bool, at: Vector3) -> Vector2i:
+		return Vector2i(floori(at.x / 48.0) if is_low else 0, floori(at.z / (1000.0 if kind in RARE else 48.0))))
+	for cell: int in [48, 16]:
+		_objects[str(cell)] = _regroup(things, func(_kind: String, _is_low: bool, at: Vector3) -> Vector2i:
+			return Vector2i(floori(at.x / cell), floori(at.z / cell)))
+
+
+## The same models at the same places, seen from as far, drawn by other groups. Hidden: they cost nothing until their trial.
+func _regroup(things: Array[Node], get_cell: Callable) -> Array[Node]:
+	var groups := {}  # [kind, seen from so far, cell] -> [one of its nodes, places]
+	for node: MultiMeshInstance3D in things:
+		var kind := node.name.rstrip("0123456789")
+		for i in node.multimesh.instance_count:
+			var place := node.transform * node.multimesh.get_instance_transform(i)
+			var key := [kind, node.visibility_range_end, get_cell.call(kind, node.visibility_range_end > 0.0, place.origin)]
+			groups.get_or_add(key, [node, []])[1].append(place)
+	var made: Array[Node] = []
+	for group: Array in groups.values():
+		var places: Array = group[1]
+		var middle := Vector3.ZERO  # as _add_all of ile.gd
+		for place: Transform3D in places:
+			middle += place.origin / places.size()
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = group[0].multimesh.mesh
+		many.instance_count = places.size()
+		for i in places.size():
+			many.set_instance_transform(i, places[i].translated(-middle))
+		var look: MultiMeshInstance3D = group[0].duplicate()
+		look.multimesh = many
+		look.position = middle
+		look.hide()
+		group[0].get_parent().add_child(look)
+		made.append(look)
+	return made
 
 
 func _cut(things: Array) -> void:
-	_sun.shadow_enabled = _has_shadow and not "shadow" in things
 	_world.environment = _plain_sky if "sky" in things else _sky
 	for water: MeshInstance3D in _waters:
 		water.material_override = _waters[water][1 if "sea" in things else 0]
 	for node: Node3D in _grass:
 		node.visible = not "grass" in things
-	for node: Node3D in _objects:
-		node.visible = not "objects" in things
+	var shown := ""
+	for cut: String in things:
+		if cut in _objects:
+			shown = cut
+	for groups: String in _objects:
+		for node: Node3D in _objects[groups]:
+			node.visible = groups == shown and not "objects" in things
 	get_window().msaa_3d = Viewport.MSAA_DISABLED if "smooth" in things else _smooth
 	get_window().scaling_3d_scale = SMALLER if "scale" in things else 1.0
 
@@ -190,20 +235,34 @@ func _run() -> Array[Dictionary]:
 		await _wait_until(_from_s)
 		_was_held = true
 		_picture_count = 0
-		_triangles = 0.0
 		_calls = 0.0
 		lists.append(int(_ask("bench.open()")))
 		await _wait_until(_from_s + COUNTED_S)
 		var size := Vector2(get_window().size) / GameScreen.density
 		lines.append({"essai": i + 1, "largeur": roundf(size.x), "hauteur": roundf(size.y), "doigt": int(_was_held), "dessins": _draws,
-				"triangles": roundf(_triangles / _picture_count), "appels": roundf(_calls / _picture_count)})
+				"triangles": 0, "appels": roundf(_calls / maxi(_picture_count, 1))})
 		_ask("bench.close()")
 		_draws = 1
 	await get_tree().create_timer(0.5).timeout  # the last answers of the card
+	var counter: RefCounted = load("res://compte.gd").new()
 	for i in lines.size():
+		_cut(TRIALS[i][1])
+		lines[i].triangles = _count_triangles(counter)
 		_add_times(lines[i], _read(lists[i]))
 		_send(lines[i])
 	return lines
+
+
+## The true ones, on average over the counted part.
+func _count_triangles(counter: RefCounted) -> float:
+	var nodes := _game.find_children("*", "MeshInstance3D", true, false) + _game.find_children("*", "MultiMeshInstance3D", true, false)
+	var sum := 0.0
+	var steps := int(COUNTED_S / TRIANGLES_STEP_S)
+	for i in steps:
+		_clock_s = _from_s + (i + 0.5) * TRIANGLES_STEP_S
+		_place()
+		sum += counter.count(nodes, _camera, get_window().size.x).x
+	return roundf(sum / steps)
 
 
 ## Twice as many drawings, as long as the pictures come too fast to tell their cost.
@@ -228,9 +287,11 @@ func _wait_until(clock_s: float) -> void:
 		await get_tree().process_frame
 
 
-## Milliseconds of one drawing, with the names of the site. No « carte » when the browser does not tell it.
+## Milliseconds of one drawing, with the names of the site. No « carte » when the browser does not tell it. No time and no « appels » without a picture.
 func _add_times(line: Dictionary, found: Dictionary) -> void:
 	line.images = found.images
+	if not found.images:
+		line.erase("appels")
 	var names := {"mean": "moyenne", "median": "mediane", "p95": "p95", "worst": "pire", "engine": "processeur", "card": "carte"}
 	for name: String in names:
 		if name in found:
@@ -266,7 +327,7 @@ func _show_results(lines: Array[Dictionary]) -> void:
 	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_screen.add_child(paper)
 	var sheet := VBoxContainer.new()
-	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	sheet.position = Vector2(10, 10)
 	paper.add_child(sheet)
 	sheet.add_child(_write("%s   %d x %d" % [_words.bench_done, lines[0].largeur, lines[0].hauteur], 17))
 	var grid := GridContainer.new()
@@ -277,6 +338,10 @@ func _show_results(lines: Array[Dictionary]) -> void:
 	sheet.add_child(grid)
 	for line in lines:
 		grid.add_child(_describe(line))
+	var room := get_viewport().get_visible_rect().size - Vector2(20, 20)
+	var fit := minf(1.0, room.y / sheet.get_combined_minimum_size().y)  # one picture of the screen must hold them all
+	sheet.scale = Vector2(fit, fit)
+	sheet.size = room / fit
 	_tell("done")
 
 
@@ -286,11 +351,15 @@ func _describe(line: Dictionary) -> Control:
 	block.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	block.add_theme_constant_override("separation", -3)
 	var head := HBoxContainer.new()
-	var title := _write(TRIALS[line.essai - 1][0], 17)
+	var name_: String = TRIALS[line.essai - 1][0]
+	var title := _write(name_ % _cell_m if "%d" in name_ else name_, 17)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	head.add_child(_write(_ms(line, "moyenne") + " ms", 23, Color("ffd35c")))
+	head.add_child(_write(_ms(line, "moyenne") + " ms" if line.images else "aucune image", 23, Color("ffd35c") if line.images else Color("ff8a73")))
 	block.add_child(head)
+	if not line.images:
+		block.add_child(_write("rien à mesurer : cet essai ne compte pas", 14))
+		return block
 	block.add_child(_write("médian %s   95 %% %s   pire %s%s" % [_ms(line, "mediane"), _ms(line, "p95"), _ms(line, "pire"), "" if line.doigt else "   doigt levé"], 14))
 	block.add_child(_write("processeur %s   carte %s   %d k triangles   %d appels%s" % [_ms(line, "processeur"), _ms(line, "carte"), roundi(line.triangles / 1000.0), line.appels,
 			"   x%d" % line.dessins if line.dessins > 1 else ""], 13, Color("b9cbe4")))

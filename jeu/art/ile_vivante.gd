@@ -5,6 +5,8 @@ extends "res://art/ile.gd"
 
 ## The one number for a slower phone: 1 all the grass, 0.5 every second clump, 0 none. Read once, when the island enters the tree.
 @export_range(0.0, 1.0) var density := 1.0
+## Side of the squares by which the things are drawn, the same for every kind. Smaller: fewer triangles, more drawings. Read once, as density.
+@export_range(8.0, 1000.0) var cell_m := 24.0
 
 const HERE := "res://art/ile_vivante/"
 const GRASS_M := 5.0  # side of herbe.webp
@@ -16,10 +18,7 @@ const PER_CLUMP := 12  # numbers of a MultiMesh
 const SIMPLER := 0.2  # DETAIL of the island of today is 0.27: the triangles saved here pay for the grass
 ## Three models in one file, near, middle and far, written by vivant.py loin: Godot takes one by the distance written in it, SIMPLER does not count.
 const THREE_LEVELS := ["chene", "chene_large", "sapin", "sapin_touffu", "buisson", "fleurs", "fougere"]
-const FEW := ["ruine_mur", "ruine_colonne", "cloture", "cloture_cassee", "tronc_couche", "souche_creuse", "rocher_mousse", "chene_large", "sapin_touffu", "rocher"]
-const FEW_PIECE_M := 1000.0  # fewer drawings for what is rare
-const LOW_CELL_M := 48.0  # the low things are drawn by squares, and not at all from so far:
-const LOW_SEEN := {"fougere": 95.0, "fleurs": 95.0, "pierres": 95.0, "buisson": 130.0}  # to the middle of a square: 34 m less for its nearest corner (M084)
+const LOW_SEEN := {"fougere": 95.0, "fleurs": 95.0, "pierres": 95.0, "buisson": 130.0}  # not drawn at all farther. To the middle of a square: a corner goes 0.7 cell_m sooner or later
 const SIGN_SIZE := 1.15  # larger flowers show the way: seen from everywhere
 const FOOT := Color(0.275, 0.48, 0.21)  # the lawn as it is on the screen, before the light
 const FRESH := Color(0.41, 0.69, 0.19)
@@ -138,10 +137,11 @@ func _ready() -> void:
 	_grass = _open("herbe.webp", true)
 	_fringe = _open("bord.webp", true)
 	_colours = _open("couleurs.png")
-	var groups := {}  # [file, piece x, piece z] -> where
+	var groups := {}  # [file, seen from so far, square x, square z] -> where
 	for thing: Array in _read("decor.json").objets:
-		var is_low: bool = thing[0].get_file() in LOW_SEEN and not (thing[0].get_file() == "fleurs" and thing[3] > SIGN_SIZE)
-		var key := [thing[0], floori(thing[1][0] / LOW_CELL_M), floori(thing[1][2] / LOW_CELL_M)] if is_low else [thing[0], null, floori(thing[1][2] / (FEW_PIECE_M if thing[0].get_file() in FEW else PIECE_M))]
+		var file: String = thing[0].get_file()
+		var seen_m: float = 0.0 if file == "fleurs" and thing[3] > SIGN_SIZE else LOW_SEEN.get(file, 0.0)
+		var key := [thing[0], seen_m, floori(thing[1][0] / cell_m), floori(thing[1][2] / cell_m)]
 		if key not in groups:
 			groups[key] = []
 		groups[key].append(get_place(thing))
@@ -154,7 +154,7 @@ func _ready() -> void:
 			look.multimesh.mesh = load(HERE + key[0].get_file() + ".res")
 			look.lod_bias = 1.0
 		look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		look.visibility_range_end = 0.0 if key[1] == null else LOW_SEEN[key[0].get_file()]
+		look.visibility_range_end = key[1]
 	_sow()
 	_add_butterflies()
 

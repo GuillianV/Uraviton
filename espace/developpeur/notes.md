@@ -45,6 +45,8 @@ M096 (part avec la version 13) : plus de texte sur l'île au premier jour, ateli
 
 M098 : banc d'essai des performances, hors du jeu : `banc.py` (fait la page), `banc/`, `navigateur_banc.py` (l'essaie, un seul à la fois). Tout est dans `docs/developpeur/banc.md`. `banc.gd` cherche `Mer`, `Lac`, `Herbe*`, `Soleil`, `Monde`, `Bille/Dessin` par leur nom : à remettre d'accord s'ils changent.
 
+M106 : décor groupé par cases carrées, un seul réglage, `cell_m` dans `jeu/art/ile_vivante.gd` ; le banc compare 48, 24, 16 m et les paquets d'avant, et donne les vrais triangles (`banc/compte.gd`). Tout est dans `docs/developpeur/banc.md`. Sondes, mode d'emploi en tête : `cases.py` (images avant et après aux 13 endroits), `coupes.gd` (ce que chaque essai change, feuille de résultats), `compte.gd` (le compte contre celui de Godot). `banc.gd` reconnaît les objets à leur nom : tout MultiMesh de `Terrain` sauf `Herbe*` et `Papillons*`.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 ## À savoir avant de changer
@@ -76,6 +78,8 @@ M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série »
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
+- Avec `--headless`, Godot ne rend pas les places des exemplaires d'un MultiMesh : tout compte de triangles passe par `xvfb-run` et `--rendering-method gl_compatibility`. Les niveaux de détail dépendent des vrais pixels : comparer les images en 1080x1842 et 2451x1357.
+- Comparer deux images : `Engine.time_scale = 0`, sinon le vent et la mer changent 5 à 14 % des pixels.
 - Un essai au navigateur : 5 min d'attente au plus (`timeout 285`), sinon plus petit ou plus court (demandé le 30/12 : un comptage de 30 min prenait 6 processeurs sur 8 et ralentissait tous les postes). Pour un seul point : une copie avec deux essais courts, 40 s.
 - Après un changement de lissage ou de résolution, une des premières images peut durer 1 à 2 s ici : ne rien décider sur elle.
 - `outils.jeu verifier` joue les tests l'un après l'autre : 3 min quand le serveur est chargé. Pendant le travail, lancer soi-même les scènes utiles côte à côte.

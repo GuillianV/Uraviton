@@ -11,7 +11,7 @@ from outils.rejeu import build_recording, load_lines
 BENCH = Path("espace/developpeur/banc")
 EXPORT = BENCH / "export"
 SESSION = "4250011b51c28c83"  # his play of version 12 on the 360 x 614 phone, without a fall
-FROM_S, COUNTED_S, MARGIN_S = 13.0, 8.5, 2.0  # its first bends, where his phone showed 46 pictures per second; COUNTED_S is that of banc.gd
+FROM_S, COUNTED_S, MARGIN_S = 13.0, 6.5, 2.0  # its first bends, where his phone showed 46 pictures per second; COUNTED_S is that of banc.gd
 
 
 def cut_play() -> dict[str, object]:
@@ -33,7 +33,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as temporary:
         copy = Path(temporary) / "jeu"
         shutil.copytree(tool.GAME_DIR, copy)
-        for name in ("banc.gd", "banc.tscn", "mesure.js"):
+        for name in ("banc.gd", "banc.tscn", "compte.gd", "mesure.js"):
             shutil.copy(BENCH / name, copy)
         (copy / "trajet.json").write_text(json.dumps(cut_play()))
         replace_once(copy / "project.godot", 'run/main_scene="res://accueil/accueil.tscn"', 'run/main_scene="res://banc.tscn"')
