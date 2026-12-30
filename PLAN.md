@@ -161,7 +161,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | **Le FXAA remplace le 4x** (décidé, 10:39 UTC), repli automatique compris | développeur, M127 | fait, chrono et boutons nets ; une partie entière au navigateur reste à jouer, sur la v13 complète |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
 | Départ sans saccade. Vu dans le code : les matières du tutoriel étaient déjà dessinées derrière le chargement ; les 12 images par seconde de la v12 sont la tranche 0-10 s, où la partie commence à 9,17 s, donc surtout l'ouverture et le chargement. *Corrigé* : l'écran attend que la carte graphique ait rattrapé son retard. *Supposé* : que cela se sente ; sa première partie en v13 le dira (`images`, `debut`) | développeur, M130 | en cours |
-| Textes branchés, puis raccords des murs | **deuxième développeur** (en service depuis 10:49 UTC), M134 puis M135 | en même temps que M127 et M130 ; chacun a ses fichiers, nommés dans sa mission |
+| Textes branchés, puis raccords des murs | **deuxième développeur** (en service depuis 10:49 UTC), M134 puis M135 | **textes : faits**, relus à l'écran par « textes » (M144, prêt) ; le navigateur sur l'île n'a joué que 2 cas sur 12, à finir sur la v13 complète. Murs : en cours |
 | Préparer le contrôle de la v13, une seule commande | testeur, M136 | après M124 |
 | Distance de disparition selon la taille, et tout autre travail sur les objets | personne | **coupé pour la v13** (sa décision, 10:39 UTC) |
 | Pourquoi le Z Fold ralentit au fil de l'essai | à donner | après la v13 |
