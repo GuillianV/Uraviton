@@ -39,3 +39,8 @@ Méthode : écrire chaque réponse dans le fichier avant d'ouvrir l'image suivan
 Page : `docs/juge/ecrans.md`. Défaut principal : on ne sait pas si un haut fait est réussi ou proposé (lu « à faire » à l'image 2). Second : le dessin 10 ressemble au bouton « Recommencer ». Le défilement se comprend, pas ses points.
 Prévision (supposée) : devant un cadre sans récompense, l'utilisateur demandera « c'est fait ou c'est à faire ? ».
 Méthode : les noms d'images neutres aident, mais la liste des envois affichée au départ donnait encore le sujet.
+
+## Île d'accueil, image 4 (M125, 30 décembre 2026)
+Page : `docs/juge/ile_objets.md`. Livre avec couronne et trois signes : liste d'exploits, puis records. Mieux compris que l'image 1, plus d'idée de niveaux. Doute restant : déjà réussi ou à faire (le même qu'à M122).
+Prévision (supposée) : l'utilisateur dira « mes succès » ou « mes records », pas « les niveaux ». S'il bute sur un signe, ce sera la cloche ou la quille.
+Méthode : la liste des envois affichée au départ décrivait l'objet lui-même. Pour un vrai regard neuf, il faut quelqu'un qui n'a pas fait M103, M120 et M122. Noter la première idée avant de relire ses notes, pas après.
