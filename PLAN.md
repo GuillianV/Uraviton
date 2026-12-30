@@ -97,19 +97,25 @@ Ordre : mémoire et succès, puis l'accueil en formes simples (développeur) ; f
 - **Vu dans sa partie** : 59 à 60 images par seconde ; 34, 32 et 35 sur les dix secondes où il revient sur l'île, jamais quand il recommence. **Déduit** : l'image se fige quelques secondes, sans doute le niveau reconstruit. Trois chutes à trois endroits, vers (4 ; -125), (5 ; -130) et (13 ; -234), aucune au bord du vide ; il ne s'en plaint pas.
 - **Repoussé** (*mon choix*, il ne s'en est jamais plaint) : la bille qui s'enfonce dans la paroi d'un trou.
 
-## Version 11 : les grands écrans (22:42 UTC), avant tout le reste chez le développeur
+## Version 11, publiée le 30/12 à 01:28 UTC : les grands écrans (22:42 UTC)
 Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie la même hauteur que le jeu de base, et juste une image plus élargie sur les côtés, quitte à avoir plus de vision. […] Là, c'est injouable. » Vu dans le code : le jeu ne dépasse jamais un carré, d'où les bandes noires.
 - **Règle** : téléphone vertical, rien ne change ; écran plus large en proportion que 390 x 665, même hauteur vue et plus de largeur ; plus de bandes noires ; boutons à la taille du pouce, dans les coins ; plier ou tourner ne perd ni partie ni chrono ; même geste, même force.
 - **Avantage voulu** : « On doit être limite avantagé sur un écran plus grand. » La physique, elle, reste la même pour tous.
 - **Image plus nette** (22:45 UTC : « c'était pas très qualitatif parce que c'était zoomé ») : le zoom du carré disparaît, les bords en escalier sont lissés, le sol reste net au loin, pleine finesse gardée. Le plus beau réglage ; il ne se coupe seul, une fois, que si le jeu devient injouable. *À vérifier sur ses deux téléphones* : le coût ne se mesure pas ici, et la marge du 360 x 614 (plafond 59-60) est inconnue.
-- **Rendus** : M081 (plus de bandes noires, bords lissés 4x, repli unique sous 25 images/s pendant 5 s) et M084 (côtés de l'île). Regardé par moi en 932 x 516 et 1280 x 800 : côtés remplis, aucun bord nu, boutons dans les coins. **Restent** : chargement couché et sol net au loin (M086, artiste), essai du testeur (M087), mes essais au navigateur. Rien de la v12 dans `jeu/` avant la publication.
+- **Rendus** : M081 (plus de bandes noires, bords lissés 4x, repli unique sous 25 images/s pendant 5 s) et M084 (côtés de l'île). Regardé par moi en 932 x 516 et 1280 x 800 : côtés remplis, aucun bord nu, boutons dans les coins. Aussi : chargement couché et sol net au loin (M086).
+- **Contrôlée** (M087, `docs/testeur/v11.md`, et mes essais) : 11 parties sur 11 au mât, plier ou tourner garde partie, chrono et feuilles, même geste = même vitesse sur 12 tailles. **Défaut connu, dit à l'utilisateur** : un doigt posé pendant le pli donne une petite poussée, corrigé en v12 (M088). *Pas vérifié* : vrai pliant, Safari, fluidité.
 - **Coût noté** (développeur, au départ du niveau, 932 x 516) : 78 351 triangles avant, 121 851 après. *À lire dans sa partie sur le pliant* : images par seconde, repli déclenché ou non, fréquence de l'écran.
 - **Hors de nos droits** : la barre « Là, bien / Là, pénible / Mon avis » mange de la hauteur à l'horizontale ; elle est dans la page du site (`serveur/`), à l'utilisateur seul.
 - **Ses deux appareils** : l'habituel, 360 x 614, et un pliant, vu déplié en 932 x 516. L'île au premier jour y était normale (réponse de l'utilisateur). Le pliant plié n'a pas été vu : la règle doit tenir pour toute proportion, même plus étroite.
 
-## Version 12 : la caméra dans les virages, la carte d'îlot
+## Version 12 : la caméra dans les virages, la carte d'îlot, le doigt pendant le pli
 1. **Caméra** (M082) : deux fois plus prompte dans les virages, et un geste garde la direction demandée pendant qu'elle tourne. Rouverte par lui, pour cela seulement : force, vitesse, freinage, rebond ne bougent pas. Avant, mesuré sur ses gestes (`docs/testeur/virages.md`) : 1,32 s pour se remettre derrière la bille, 59° d'écart pour un geste vers soi.
 2. **Carte d'îlot** (M083 ; carte de l'artiste faite) : elle monte quand la bille s'arrête une demi-seconde, la bille reste poussable. Essayée à deux îlots, un seul dans le jeu.
+3. **Retouche** (M088) : un doigt posé pendant le pli ne pousse plus la bille.
+
+La v11 étant publiée, ces trois missions peuvent envoyer dans `jeu/`. Ensuite : le testeur mesure les virages « après », mes essais, publication.
+
+**Gardé pour l'étape 2** : ravins au fond noir uni, plus visibles en large ; décor de loin trop simplifié (`jeu/art/ile.gd:9`) ; drapeau qui cache presque la bille à l'arrivée.
 
 **Ensuite : les hauts faits.** Proposition : un petit arbre par îlot pour les siens, le grand arbre pour les généraux. Une planche de l'artiste, avec deux îlots et 30 hauts faits ou plus, seulement s'il est libre ; rien à coder avant son accord, et rien de plus dans l'étape 1.
 
