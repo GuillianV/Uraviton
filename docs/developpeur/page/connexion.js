@@ -52,7 +52,7 @@ async function getClient() {
 }
 
 /** No answer at all: whose fault. onLine may be wrong, so it only chooses the words. */
-const getSilence = () => navigator.onLine ? "no_answer" : "no_network";
+export const getSilence = () => navigator.onLine ? "no_answer" : "no_network";
 
 /** status: of the answer, 0 or nothing without one. */
 function check({ error, status }, refused = "connect_failed") {
@@ -119,6 +119,19 @@ export async function readProgress(id) {
 	answers.forEach(answer => check(answer));
 	const [player, times, feats] = answers.map(answer => answer.data);
 	return player && { ball: player.ball, times, feats };
+}
+
+/** The best time of each, in order, as the function board of the base gives them. isAlone: no friend at all, not only friends without a time. */
+export async function readBoard(id, isFriends, level, course) {
+	const base = await getClient();
+	if (!id || await getUserId(base) !== id) throw new Failure("connect_failed");
+	const answer = await base.rpc("board", { p_level: level, p_course: course, p_friends: isFriends });
+	check(answer);
+	const rows = answer.data;
+	if (!isFriends || rows.some(row => !row.is_me)) return { rows, isAlone: false };
+	const friends = await base.from("friendships").select("player_a").limit(1);
+	check(friends);
+	return { rows, isAlone: !friends.data.length };
 }
 
 /** One line of the progress, by add_record, add_feat or choose_ball. Gives the word of the base; "refused" too for a line that it cannot read. */

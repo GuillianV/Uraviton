@@ -1,4 +1,4 @@
-// Brings together what the phone and the account keep: part 4 of CONTRAT.md. Nothing is ever removed, on either side.
+// Brings together what the phone and the account keep: part 4 of CONTRAT.md. Nothing is ever removed, on either side. At the end, the lines of the card: part 4 bis.
 import { readProgress, sendLine } from "./connexion.js";
 
 const BEST_COUNT = 3;  // as in the base and in jeu/regles/memoire.gd
@@ -48,3 +48,10 @@ const write = ({ ball, times, feats }) => ({
 	temps: times.map(({ level, course, time_cs, ball, day }) => ({ niveau: level, parcours: course, temps_cs: time_cs, boule: ball, jour: day })),
 	hauts_faits: feats.map(({ feat, level, day }) => ({ nom: feat, niveau: level, jour: day })),
 });
+
+/** The three lines of the card: the first, the one just ahead of the player, the player; 1, 2, 3 for who is among them or has no time. */
+export function choose(rows) {
+	const mine = rows.findIndex(row => row.is_me);
+	const chosen = mine < 3 ? rows.slice(0, 3) : [rows[0], rows[mine - 1], rows[mine]];
+	return chosen.map(({ place, pseudo, ball, time_cs, is_me }) => ({ rang: place, pseudo, boule: ball, temps_cs: time_cs, moi: is_me }));
+}

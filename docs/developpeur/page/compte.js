@@ -3,12 +3,13 @@
 import * as kept from "./garde.js";
 import * as link from "./connexion.js";
 import * as screens from "./ecrans.js";
-import { bringTogether } from "./progression.js";
+import { bringTogether, choose } from "./progression.js";
 
 const SCREENS = ["amis", "liste_amis", "monde", "compte"];
 const getTitle = screen => "sheet_" + screen.replace("liste_", "");  // the names of the words
 const NAME = /^[A-Za-z0-9À-ÖØ-öø-ÿ]{3,12}$/;  // the base checks it too
 const RETURN_WAIT_MS = 1500;
+const LIST_WAIT_MS = 18000, SENDING_WAIT_MS = 5000;  // the game waits 20 s for a list; the times on their way may take the first five
 const isPublic = location.pathname === "/";  // the only address where the script of Google may be: it could read the key in the other
 // Google refuses to sign in inside another application.
 const isInApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|; wv\)/.test(navigator.userAgent);
@@ -16,8 +17,8 @@ const isInApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|; 
 let isReady = false;  // the screens can be shown
 const levels = [];  // the sheets open over the game, from below
 let onClosed = null;
-let progress = null;  // the last one told by the game, not yet brought to the account
-let isBringing = false, isBehind = false;  // behind: the account may lack something
+let progress = null, lastTold = null;  // what the game keeps; progress: not yet brought to the account
+let bringing = null, isBehind = false;  // the work under way; behind: the account may lack something
 
 export async function ouvrir() {
 	// It lists the pages before this one, so perhaps the link with its key: Google must not read it.
@@ -154,14 +155,18 @@ function hear(event) {
 	const { type, ecran } = event.data.compte;
 	if (type === "pret") tell(kept.takeAfter());
 	else if (type === "progression") bring(event.data.compte);
+	else if (type === "liste" && ["amis", "monde"].includes(event.data.compte.laquelle)) answerList(event.data.compte);
 	else if (type === "ouvrir" && SCREENS.includes(ecran) && !levels.length) open(ecran);
 }
 
 /** One at a time, and only the last one told: it holds all the others. In trouble nothing is lost, the phone keeps everything and the game tells it again. */
-async function bring(told) {
-	progress = told;
-	if (isBringing) return;
-	isBringing = isBehind = true;
+function bring(told) {
+	progress = lastTold = told;
+	return bringing ??= bringAll().finally(() => { bringing = null; });
+}
+
+async function bringAll() {
+	isBehind = true;
 	while (progress) {
 		const { id } = kept.getPlayer() ?? {}, now = progress;
 		const isMine = () => kept.getPlayer()?.id === id && kept.getMemory() === now.memoire;  // another account may have come meanwhile
@@ -175,7 +180,30 @@ async function bring(told) {
 			isBehind = !isAllSent;
 		} catch { isBehind = true; }
 	}
-	isBringing = false;
+}
+
+/** Always answers, and in time: the card shows "loading" until then. */
+async function answerList({ laquelle, niveau, parcours }) {
+	const id = kept.getPlayer()?.id;
+	let timer;
+	const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new link.Failure(link.getSilence())), LIST_WAIT_MS); });
+	let answer;
+	try { answer = await Promise.race([findList(id, laquelle === "amis", niveau, parcours), late]); }
+	catch (failure) {
+		answer = { resultat: failure.words === "no_network" ? "reseau" : "panne", lignes: [] };
+		if (failure.words === "connect_failed") verify();  // perhaps the account is gone
+	}
+	clearTimeout(timer);
+	if (kept.getPlayer()?.id !== id) answer = { resultat: "panne", lignes: [] };  // the list of another player
+	say({ type: "liste", laquelle, niveau, parcours, ...answer });
+}
+
+/** The times that wait go first: the line of the player is then the right one. */
+async function findList(id, isFriends, level, course) {
+	if (isBehind && lastTold && !bringing) bring(lastTold);
+	if (bringing) await Promise.race([bringing, new Promise(resolve => setTimeout(resolve, SENDING_WAIT_MS))]);
+	const board = await link.readBoard(id, isFriends, level, course);
+	return { resultat: board.isAlone ? "seul" : "lignes", lignes: choose(board.rows) };
 }
 
 function open(screen) {

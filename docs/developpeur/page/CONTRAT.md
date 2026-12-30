@@ -81,7 +81,7 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 
 - **Quand demander** : à `tab_opened`, qui sert aussi à réessayer ; et « amis » à l'ouverture de la carte d'un joueur sans temps, car elle s'ouvre alors sur ses amis s'ils en ont. Sur l'île seulement, jamais en partie.
 - **Invité** : le jeu ne demande rien, il montre `GUEST`. `player` vide suffit à le savoir.
-- **La page répond toujours**, en 20 s au plus : `LOADING` a une fin. Elle envoie d'abord les temps en attente, pour que ta ligne soit la bonne.
+- **La page répond toujours**, en 20 s au plus (18 s dans `compte.js`), même `panne` à un invité : `LOADING` a une fin. Elle envoie d'abord les temps en attente, pour que ta ligne soit la bonne.
 - La réponse redit `laquelle`, `niveau` et `parcours` : pour une autre carte que celle ouverte, le jeu l'oublie.
 - Des amis, mais aucun n'a de temps ici : `lignes`, avec toi seul. Ta ligne peut manquer dans « monde » si l'utilisateur t'y a caché.
 - Aucune date : celle d'un autre joueur ne sort jamais de la base.
@@ -91,7 +91,7 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 - Petites boules, ou « Ajouter un ami » (`add_friend_pressed`) : `ouvrir` `amis`. « Se connecter » dans l'onglet « Amis » : `ouvrir` `liste_amis`.
 - À `ferme`, si la carte est ouverte sur « Amis » : redemander la liste, elle a pu changer.
 
-**Où en est la page** : elle connaît `liste_amis`, mais ne répond pas encore à `liste`. La feuille des amis n'existe pas encore : connecté, `ouvrir` `amis` rend seulement `ferme`.
+**Où en est la page** : elle répond à `liste`. La feuille des amis n'existe pas encore : connecté, `ouvrir` `amis` rend seulement `ferme`.
 
 ## 5. Les fichiers de la page
 | Fichier | Rôle |

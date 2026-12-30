@@ -115,6 +115,27 @@ class Supabase:
         self.times: dict[str, list[dict]] = {}
         self.feats: dict[str, list[dict]] = {}
         self.tries_left = 1000
+        self.friendships: set[frozenset[str]] = set()
+
+    def meet(self, pseudo: str, time_cs: int | None = None, ball: str | None = "bleue") -> str:
+        """Another player, who came before."""
+        user = str(uuid.uuid5(uuid.NAMESPACE_DNS, pseudo))
+        self.players[user] = pseudo
+        if time_cs:
+            self.times[user] = [{"level": 1, "course": 1, "time_cs": time_cs, "ball": ball, "day": "2026-12-29"}]
+        return user
+
+    def get_friends(self, user: str) -> list[str]:
+        return [other for pair in self.friendships if user in pair for other in pair - {user}]
+
+    def rank(self, line: dict, user: str) -> list[dict]:
+        """board of docs/developpeur/supabase/1_tables.sql."""
+        shown = [user, *self.get_friends(user)] if line["p_friends"] else list(self.players)
+        best = [(min(times, key=lambda time_: time_["time_cs"]), who) for who in shown if (times := [time_ for time_ in self.times.get(who, []) if (time_["level"], time_["course"]) == (line["p_level"], line["p_course"])])]
+        best.sort(key=lambda pair: pair[0]["time_cs"])
+        mine = next((place for place, (_, who) in enumerate(best, 1) if who == user), -1)
+        return [{"place": place, "pseudo": self.players[who], "ball": time_["ball"], "time_cs": time_["time_cs"], "day": time_["day"] if who == user else None, "is_me": who == user}
+                for place, (time_, who) in enumerate(best, 1) if line["p_friends"] or place <= 50 or place - mine in (-1, 0)]
 
     async def answer(self, route) -> None:
         request = route.request
@@ -196,6 +217,10 @@ class Supabase:
                 return 200, "taken"
             self.players[user] = pseudo
             return 200, "ok"
+        if path == "/rest/v1/rpc/board":
+            return 200, self.rank(body, user)
+        if path == "/rest/v1/friendships?select=player_a&limit=1":
+            return 200, [{"player_a": min(user, other)} for other in self.get_friends(user)[:1]]
         if path == "/rest/v1/rpc/delete_account":
             del self.players[user]
             return 200, None
@@ -595,6 +620,68 @@ async def progress(phone: Phone) -> None:
     assert kept == json.dumps([base.times[first], base.feats[first], base.balls[first]])
 
 
+async def lists(phone: Phone) -> None:
+    """The three lines of the card, part 4 bis of CONTRAT.md."""
+    base = phone.supabase
+
+    async def ask(which: str, course: int = 1) -> tuple[str, list[tuple]]:
+        frame = await phone.game()
+        before = await frame.evaluate("heard.length")
+        await frame.evaluate("([which, course]) => say({ type: 'liste', laquelle: which, niveau: 1, parcours: course })", [which, course])
+        await frame.wait_for_function("before => heard.slice(before).some(message => message.type === 'liste')", arg=before, timeout=20000)
+        answers = [message for message in await frame.evaluate("before => heard.slice(before)", before) if message["type"] == "liste"]
+        assert len(answers) == 1 and (answers[0]["laquelle"], answers[0]["niveau"], answers[0]["parcours"]) == (which, 1, course), answers
+        assert all(set(line) == {"rang", "pseudo", "boule", "temps_cs", "moi"} for line in answers[0]["lignes"]), answers
+        return answers[0]["resultat"], [(line["rang"], line["pseudo"], line["boule"], line["temps_cs"], line["moi"]) for line in answers[0]["lignes"]]
+
+    await phone.go()
+    await phone.page.click(".jouer")
+    assert await ask("monde") == ("panne", []), "a guest still gets an answer"
+    await phone.ask("compte")
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    await phone.last_heard()
+    me = next(iter(base.players))
+    assert await ask("amis") == ("seul", []) and await ask("monde") == ("lignes", [])
+    mine = lambda rank, time_cs: (rank, "Bilou", "rouge", time_cs, True)
+    await phone.keep(boule=None, temps=[make_time(2130)], hauts_faits=[])
+    await (await phone.game()).evaluate("tellProgress()")
+    assert await ask("amis") == ("seul", [mine(1, 2130)]), "the time told just before is there"
+    zoe = base.meet("Zoé")
+    base.friendships.add(frozenset((me, zoe)))
+    assert await ask("amis") == ("lignes", [mine(1, 2130)]), "a friend without a time"
+    for place in range(60):
+        base.meet(f"Joueur{place}", 1500 + place, None if place == 59 else "jaune")
+    for pseudo, time_cs in (("Nino", 1980), ("Lou", 2050), ("Tornade", 2100), ("Sacha", 2500)):
+        base.friendships.add(frozenset((me, base.meet(pseudo, time_cs))))
+    assert await ask("amis") == ("lignes", [(1, "Nino", "bleue", 1980, False), (3, "Tornade", "bleue", 2100, False), mine(4, 2130)])
+    assert await ask("monde") == ("lignes", [(1, "Joueur0", "jaune", 1500, False), (63, "Tornade", "bleue", 2100, False), mine(64, 2130)])
+    assert await ask("monde", 2) == ("lignes", [])
+
+    await phone.cut(True)
+    await phone.keep(boule=None, temps=[make_time(2000), make_time(2130)], hauts_faits=[])
+    await (await phone.game()).evaluate("tellProgress()")
+    assert await ask("amis") == ("reseau", [])
+    # The network is back and the page does not know it yet: the time that waited goes first.
+    await phone.context.unroute(SUPABASE + "/**")
+    await phone.context.route(SUPABASE + "/**", base.answer)
+    assert await ask("amis") == ("lignes", [(1, "Nino", "bleue", 1980, False), mine(2, 2000), (3, "Lou", "bleue", 2050, False)])
+    await phone.cut(False)
+    await phone.page.wait_for_timeout(500)
+    base.status = 503
+    assert await ask("monde") == ("panne", [])
+    base.status = None
+    start = time.monotonic()
+    await phone.keep(boule=None, temps=[make_time(1990)], hauts_faits=[])
+    await (await phone.game()).evaluate("tellProgress()")  # both are silent, the sending and the list
+    assert await ask("amis") == ("panne", []) and time.monotonic() - start < 20
+    base.status = 200
+    del base.players[me]  # deleted from another phone: the game learns it too
+    assert await ask("amis") == ("panne", [])
+    await phone.page.wait_for_timeout(500)
+    assert (await phone.last_heard())[0] == {"type": "etat", "joueur": None, "memoire": "", "apres": None}
+
+
 async def with_key(phone: Phone) -> None:
     link = f"/j/{KEY}/"
     await phone.write_memory()
@@ -790,7 +877,7 @@ def export_game() -> None:
             urllib.request.urlretrieve(url.replace("index.html", name), folder / name)
 
 
-CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, progress, with_key, keyboard, turned)}
+CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, progress, lists, with_key, keyboard, turned)}
 BOTH_SIZES = ("guest", "account", "from_game", "breakdown", "google_blocked", "in_app", "with_key", "keyboard")
 
 
