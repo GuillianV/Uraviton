@@ -7,17 +7,16 @@ const SAVED_PATH := "user://memoire.json"
 const BEST_COUNT := 3
 const FIRST_BALL := "rouge"
 const FIRST_FINISH := "arrivee"
-## Each feat, in the order of PLAN.md, and the ball that it gives. How they are recognized: succes.gd.
-const FEATS := {"arrivee": "jaune", "minute": "bleue", "sans_chute": "pasteque", "mat_en_vol": "ballon", "mur": "agate", "grand_vol": "galet"}
 
-## In the order they were obtained.
+## In the order they were obtained. What each one is: hauts_faits.gd.
 var feats: Array[String] = []
 ## The first ball, then those of the feats.
 var balls: Array[String]:
 	get:
 		var owned: Array[String] = [FIRST_BALL]
 		for feat in feats:
-			owned.append(FEATS[feat])
+			if Feats.ALL[feat].ball:
+				owned.append(Feats.ALL[feat].ball)
 		return owned
 ## Change it with choose_ball.
 var ball_id := FIRST_BALL
@@ -29,6 +28,7 @@ var stage: int:
 var _path: String
 var _times := {}  # number of the level, as text -> its best times
 var _touched: Array[String] = []
+var _feat_infos := {}  # feat -> what feat_info gives
 
 
 func _init(path := SAVED_PATH) -> void:
@@ -50,11 +50,19 @@ func add_time(level: int, time_s: float) -> void:
 	_save()
 
 
-func add_feat(feat: String) -> void:
-	assert(feat in FEATS)
+## level: where it was done. 0: not known.
+func add_feat(feat: String, level := 0) -> void:
+	assert(feat in Feats.ALL)
 	if feat not in feats:
 		feats.append(feat)
+		if level:
+			_feat_infos[feat] = {"level": level, "day": Time.get_date_string_from_system()}
 		_save()
+
+
+## Where and when a feat was obtained: {level, day}, the day as in best_times. Empty when it is not known: not obtained, or before the game kept it.
+func feat_info(feat: String) -> Dictionary:
+	return _feat_infos.get(feat, {}).duplicate()
 
 
 ## Only a ball that the player has.
@@ -88,7 +96,7 @@ func _keep_best(times: Array[Dictionary]) -> Array[Dictionary]:
 func _save() -> void:
 	var file := FileAccess.open(_path, FileAccess.WRITE)
 	if file:  # else the phone refuses to keep anything: the game goes on without
-		file.store_string(JSON.stringify({"times": _times, "feats": feats, "ball": ball_id, "touched": _touched}))
+		file.store_string(JSON.stringify({"times": _times, "feats": feats, "ball": ball_id, "touched": _touched, "feat_infos": _feat_infos}))
 
 
 func _load() -> void:
@@ -99,8 +107,14 @@ func _load() -> void:
 		return
 	var kept: Dictionary = json.data
 	for feat: Variant in _get_list(kept, "feats"):
-		if feat is String and feat in FEATS and feat not in feats:
+		if feat is String and feat in Feats.ALL and feat not in feats:
 			feats.append(feat)
+	var infos: Variant = kept.get("feat_infos")  # not in the files written before the feats had a list
+	if infos is Dictionary:
+		for feat in feats:
+			var info: Variant = infos.get(feat)
+			if info is Dictionary and info.get("level") is float and info.level >= 1.0 and info.get("day") is String:
+				_feat_infos[feat] = {"level": int(info.level), "day": info.day}
 	for place: Variant in _get_list(kept, "touched"):
 		if place is String:
 			_touched.append(place)

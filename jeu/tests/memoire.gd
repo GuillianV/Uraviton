@@ -21,6 +21,7 @@ func _ready() -> void:
 	_check_new_player()
 	_check_kept()
 	_check_damaged()
+	_check_older_file()
 	_check_no_room()
 	DirAccess.remove_absolute(_path)
 	for failure in _failures:
@@ -58,9 +59,7 @@ func _check_kept() -> void:
 
 func _check_damaged() -> void:
 	for text: String in DAMAGED:
-		var file := FileAccess.open(_path, FileAccess.WRITE)
-		file.store_string(text)
-		file.close()
+		_write(text)
 		var found := _read(GameMemory.new(_path))
 		_check("abîmé « %s » : %s" % [text.left(60), found], found == DAMAGED[text])
 		var memory := GameMemory.new(_path)
@@ -68,10 +67,33 @@ func _check_damaged() -> void:
 		_check("  et il se remplit de nouveau", _read(GameMemory.new(_path))[0][0] == 10.0)
 
 
+## Written by version 13, then what the new one adds to it.
+func _check_older_file() -> void:
+	const OLDER := "{\"ball\":\"agate\",\"feats\":[\"arrivee\",\"mur\"],\"times\":{\"1\":[{\"day\":\"2026-12-29\",\"time_s\":27.13}]},\"touched\":[\"arbre\"]}"
+	_write(OLDER)
+	var memory := GameMemory.new(_path)
+	_check("ancien fichier : rien n'est perdu", _read(memory) == [[27.13], ["arrivee", "mur"], "agate", true] and memory.stage == 1)
+	_check("ancien fichier : ni niveau ni date pour ses hauts faits", memory.feat_info("mur") == {} and memory.feat_info("grand_vol") == {})
+	memory.add_feat("mur", 1)
+	memory.add_feat("grand_vol", 2)
+	var again := GameMemory.new(_path)
+	_check("un ancien refait reste sans date, le nouveau a son niveau et son jour : %s" % again.feat_info("grand_vol"), again.feat_info("mur") == {} and again.feat_info("grand_vol") == {"level": 2, "day": Time.get_date_string_from_system()})
+	_check("  et rien n'est perdu non plus", _read(again) == [[27.13], ["arrivee", "mur", "grand_vol"], "agate", true])
+	_write("{\"feats\":[\"mur\",\"minute\",\"arrivee\"],\"feat_infos\":{\"mur\":{\"level\":\"1\",\"day\":\"x\"},\"minute\":7,\"arrivee\":{\"level\":1,\"day\":\"2026-12-30\"},\"grand_vol\":{\"level\":1,\"day\":\"x\"}}}")
+	var damaged := GameMemory.new(_path)
+	_check("niveaux et jours abîmés : oubliés, les bons restent", damaged.feats == ["mur", "minute", "arrivee"] and damaged.feat_info("mur") == {} and damaged.feat_info("minute") == {} and damaged.feat_info("grand_vol") == {} and damaged.feat_info("arrivee") == {"level": 1, "day": "2026-12-30"})
+
+
 func _check_no_room() -> void:
 	var memory := GameMemory.new("user://dossier_absent/memoire.json")
 	memory.add_time(1, 10.0)
 	_check("un téléphone qui ne garde rien : le jeu continue", memory.best_times(1).size() == 1)
+
+
+func _write(text: String) -> void:
+	var file := FileAccess.open(_path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func _read(memory: GameMemory) -> Array:
