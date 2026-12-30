@@ -2,16 +2,7 @@
 # Their pictures are ready-made (image_uravi.gd).
 extends Sheet
 
-## ball -> its name
-const NAMES := {
-	"rouge": "ball_red",
-	"jaune": "ball_yellow",
-	"bleue": "ball_blue",
-	"pasteque": "ball_watermelon",
-	"ballon": "ball_beach",
-	"agate": "ball_agate",
-	"galet": "ball_pebble",
-}
+const NAMES := Balls.NAMES
 const COLUMN_COUNT := 4
 const CELL := 72.0
 const ROW_STEP := 92.0
@@ -40,7 +31,7 @@ func _ready() -> void:
 
 ## balls: GameMemory.balls. current: the one the player rolls with.
 func show_balls(balls: Array[String], current: String) -> void:
-	_balls.assign(Balls.NAMES.keys().filter(func(id: String) -> bool: return id in balls))
+	_balls.assign(NAMES.keys().filter(func(id: String) -> bool: return id in balls))
 	_current = current
 	for id in _balls:  # made once, behind the loading screen
 		if not _tiles.has_node(id):
@@ -89,7 +80,7 @@ func _mark(id: String) -> void:
 func _draw_content() -> void:
 	_paper._write(Texts.read(NAMES[_shown]), Vector2(SIDE, TITLE_Y), TITLE_SIZE)
 	if not _main.visible:
-		_paper._write(Texts.read("ball_chosen"), Vector2(_main.position.x + _main.size.x / 2.0, _main.position.y + _main.size.y / 2.0), 22, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		_paper._write(Texts.read("ball_chosen"), _main.get_rect().get_center(), _main.text_size, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 class BallTile:
