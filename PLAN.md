@@ -220,7 +220,7 @@ Oui de l'utilisateur (30/12, 11:23 UTC). Règles : `docs/artiste/charte.md` ; se
 3. « ux » pose la planche à côté des vrais écrans, « qu'est-ce qui détonne ? ». Puis je la regarde, et l'utilisateur la valide une fois.
 4. **Après la v13** (un développeur) : couleurs, tailles et arrondis des écrans dans un seul fichier, nommés par leur rôle, et un test qui échoue si l'un d'eux est écrit ailleurs dans `jeu/interface` ou `jeu/accueil`.
 
-**État (12:34 UTC)** : « ux » dit la planche **pas prête** (M146, `docs/ux/planche.md`, huit corrections). Tout est pris, plus mes trois erreurs : un seul passage de l'artiste (M148). **Décidé** : on garde la boucle de « Recommencer » et l'île de « Retour » ; la flèche va seulement du détail d'un haut fait vers la liste. Pas encore montrée à l'utilisateur.
+**État (12:42 UTC)** : planche corrigée (M148 : les huit points de « ux » et mes trois erreurs), regardée en entier, **montrée à l'utilisateur, pas encore validée**. Police : *mon choix* est B, il tranche. **Décidé** : la boucle de « Recommencer » et l'île de « Retour » restent ; la flèche va seulement du détail d'un haut fait vers la liste. Rien ne se code d'après la planche avant son oui.
 
 *Mon choix* : la planche validée passe avant tout écran nouveau de la v14. Le fichier unique se fait avant le code des écrans des hauts faits, pour ne pas les écrire deux fois ; s'il n'est pas prêt, les hauts faits ne l'attendent pas.
 
