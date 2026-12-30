@@ -6,6 +6,8 @@ extends "res://tests/conduite.gd"
 const TURN_BEGINS_DEG := 5.0
 const BEHIND_DEG := 150.0  # the ball goes away from the camera, at 30 degrees at most
 const PULLS := 14
+const SMALL_SWIPE_PX := 60.0
+const SMALL_SWIPE_S := 0.12
 
 
 func _ready() -> void:
@@ -95,6 +97,17 @@ func _keep_way_sideways() -> void:
 	_say("5 gestes de côté, sans pause : écart entre la bille et le premier geste", turned, "degrés")
 	_check(_angles_deg.max() > 70.0, "gestes de côté : la caméra vient derrière la bille")
 	_check(turned < 5.0, "gestes de côté : la bille garde la direction du premier geste")
+	await _change_after_sideways()
+
+
+## Right after them, a gesture forward: its first pixels push where the player looks too, not where the series went.
+func _change_after_sideways() -> void:
+	var before := Vector3(_ball.linear_velocity.x, 0.0, _ball.linear_velocity.z)
+	await _swipe(Vector2(0, -SMALL_SWIPE_PX), SMALL_SWIPE_S)
+	await _wait(0.3)
+	var aside := absf(before.normalized().cross(Vector3(_ball.linear_velocity.x, 0.0, _ball.linear_velocity.z)).y)
+	_say("puis un petit geste vers l'avant : vitesse donnée de côté", aside, "m/s")
+	_check(aside < 0.1, "après une série de côté : un geste vers l'avant pousse devant dès ses premiers pixels")
 
 
 ## One small gesture, then two, with rests: the ball comes back a little and the camera stays.

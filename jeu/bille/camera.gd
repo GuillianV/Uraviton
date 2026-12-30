@@ -7,6 +7,7 @@ const SAME_WAY_DEG := 35.0  # nearer than this to the first gesture of a series,
 const SAME_PULL_DEG := 60.0  # the same towards the player, during a U-turn: the thumb is less steady there
 const FORWARD_DEG := 45.0  # a gesture nearer than this to the top of the screen pushes where the camera looks
 const SMALLEST_GESTURE_PX := 20.0  # the first pixels of a gesture do not tell its way yet
+const UNCLEAR_DEG := 15.0  # the series and the view further apart than this: the ball waits to know which one a new gesture follows
 const THROWN_MPS := 5.0  # only a wall changes the speed so much in one step: the finger gives 4.3 at most
 const THROWN_DEG := 40.0  # just after that, a ball further than this from its aim goes where the wall sends it, not the finger
 const REFERENCE_SCREEN := Vector2(390.0, 844.0)  # the screen on which camera_fov_deg is measured
@@ -21,10 +22,14 @@ var _way := 0.0
 var _turn_deg_per_s := 0.0
 var _followed := Vector3.ZERO
 var _is_u_turn := false
+var _is_gesture := false  # the finger slides, and the ball already took its first pixels
+var _gesture_heading := 0.0  # of its push, from its first pixel to its last
+var _gesture_way := Vector2.ZERO  # on the screen, zero until it is known
 var _is_series := false  # gestures that ask for the same way, without a long rest
 var _series_way := Vector2.ZERO  # of its first gesture, on the screen
 var _series_heading := 0.0  # where the camera looked when its first gesture began
 var _is_series_obeyed := false  # the ball went where the series asks
+var _is_series_done := false  # it only waits for the end of the gesture
 var _behind_s := 0.0
 var _since_thrown_s := INF
 var _rolled := Vector3.ZERO  # the speed at the last step
@@ -48,6 +53,7 @@ func place_behind(new_heading: float) -> void:
 	_way = new_heading
 	_turn_deg_per_s = 0.0
 	_is_u_turn = false
+	_is_gesture = false
 	_is_series = false
 	_since_thrown_s = INF
 	_rolled = _get_rolling()
@@ -56,14 +62,17 @@ func place_behind(new_heading: float) -> void:
 	reset_physics_interpolation()
 
 
-## A gesture keeps the meaning it had when the finger came down, whatever the camera does then. So do the next ones in the same way, see _follow_finger().
+## A gesture keeps the meaning it had when the finger came down, whatever the camera or a wall does then. So do the next ones in the same way, see _follow_finger().
 func get_push_heading() -> float:
-	return _series_heading if _is_series and _is_same_way() else heading
+	if _is_gesture:
+		return heading if _is_turning_away() else _gesture_heading
+	return _series_heading if _is_series and (ball.finger_way.length() < ball.CLEAR_WAY_PX or _is_near_way(_series_way)) else heading
 
 
 func _physics_process(delta: float) -> void:
 	_since_thrown_s = 0.0 if _is_thrown() else _since_thrown_s + delta
 	_rolled = _get_rolling()
+	_follow_gesture()
 	_follow_finger(delta)
 	_choose_way()
 	var late_deg := rad_to_deg(angle_difference(heading, _way))
@@ -76,6 +85,30 @@ func _physics_process(delta: float) -> void:
 	_place()
 
 
+## The heading of the push is chosen once, with the first pixels. It changes only when the finger itself turns.
+func _follow_gesture() -> void:
+	if ball.finger_way == Vector2.ZERO:
+		_is_gesture = false
+		return
+	if not _is_gesture and not ball.is_holding:
+		_gesture_heading = get_push_heading()
+		_gesture_way = Vector2.ZERO
+		_is_gesture = true
+	if _is_gesture and _is_turning_away():
+		_gesture_heading = heading
+		_gesture_way = Vector2.ZERO
+		_is_series = false
+	if _is_gesture and not _gesture_way and ball.finger_way.length() >= SMALLEST_GESTURE_PX:
+		_gesture_way = ball.finger_way
+
+
+## From the way of its first pixels or, just when it gets long enough to tell, from that of the series it seemed to follow.
+func _is_turning_away() -> bool:
+	if ball.finger_way.length() < SMALLEST_GESTURE_PX or not (_gesture_way or _is_series):
+		return false
+	return not _is_near_way(_gesture_way if _gesture_way else _series_way)
+
+
 ## A series sideways or towards the player keeps its meaning until the finger rests with the camera behind the ball, or goes another way.
 ## A wall also ends it: with the camera behind the ball, the same pull would hold the ball against the wall.
 ## Forward, each gesture takes the view it finds: along a curve, the first one would send the ball into the wall.
@@ -85,19 +118,22 @@ func _follow_finger(delta: float) -> void:
 		var is_obeyed := _is_near(_get_rolling(), _get_asked())
 		var is_stopped := _is_series_obeyed and not is_obeyed and _behind_s > 0.0
 		_is_series_obeyed = _is_series_obeyed or is_obeyed
+		_is_series_done = _is_series_done or is_stopped
 		var is_forward := rad_to_deg(absf(_series_way.angle_to(Vector2.UP))) < FORWARD_DEG
 		var is_over: bool = ball.finger_way == Vector2.ZERO if is_forward else minf(_behind_s, ball.since_finger_s) > settings.camera_wait_after_pull_s
-		_is_series = _is_same_way() and not is_stopped and not is_over
-	if not _is_series and ball.finger_way.length() >= SMALLEST_GESTURE_PX:
+		_is_series = not is_over and not (_is_series_done and ball.finger_way == Vector2.ZERO)
+	if not _is_series and _is_gesture and _gesture_way:
 		_is_series = true
 		_is_series_obeyed = false
+		_is_series_done = false
 		_series_way = ball.finger_way
-		_series_heading = heading
+		_series_heading = _gesture_heading
+	ball.is_way_unclear = not _is_gesture and _is_series and rad_to_deg(absf(angle_difference(heading, _series_heading))) > UNCLEAR_DEG
 
 
-func _is_same_way() -> bool:
-	var is_pull := _behind_s <= 0.0 and rad_to_deg(absf(_series_way.angle_to(Vector2.DOWN))) < FORWARD_DEG
-	return ball.finger_way.length() < SMALLEST_GESTURE_PX or rad_to_deg(absf(ball.finger_way.angle_to(_series_way))) < (SAME_PULL_DEG if is_pull else SAME_WAY_DEG)
+func _is_near_way(asked_way: Vector2) -> bool:
+	var is_pull := _behind_s <= 0.0 and rad_to_deg(absf(asked_way.angle_to(Vector2.DOWN))) < FORWARD_DEG
+	return rad_to_deg(absf(ball.finger_way.angle_to(asked_way))) < (SAME_PULL_DEG if is_pull else SAME_WAY_DEG)
 
 
 ## By a wall, away from what the finger asks. A wall can also help to come back: the camera then follows at once.

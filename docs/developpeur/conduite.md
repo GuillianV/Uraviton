@@ -188,7 +188,16 @@ Elle attend dans deux cas :
 **Un geste garde le sens de la vue au moment où il commence**, même si la caméra tourne. Les suivants aussi, tant qu'ils vont du même côté de l'écran (moins de 35° d'écart ; 60° pour tirer vers soi pendant un demi-tour). Cette série finit quand :
 - le doigt va dans une autre direction ;
 - il s'est reposé 0,35 s, la caméra étant derrière la bille ;
-- la bille est arrêtée ou renvoyée par un mur, la caméra étant derrière elle : sinon, tirer la gardait collée au mur.
+- la bille est arrêtée ou renvoyée par un mur, la caméra étant derrière elle : sinon, tirer la gardait collée au mur. Le geste en cours finit d'abord dans sa direction (M093).
+
+**Un doigt qui va droit pousse dans une seule direction, du premier au dernier pixel** (M093). Elle est choisie une fois et ne change que si le doigt lui-même tourne. Quand la série et la vue sont à plus de 15° l'une de l'autre, les premiers pixels ne disent pas encore laquelle suivre : la bille les garde jusqu'à 10 px de geste, 0,05 s au plus, puis ils partent tous ensemble, sans rien perdre. Ce retard touche 82 de ses 702 gestes, d'environ 24 ms.
+
+| Ses 702 gestes, `sauts_poussee.py` | v9 | avant M093 | M093 |
+|---|---|---|---|
+| Doigt droit, sauts de plus de 30° (bille menée / libre) | 7 / 7 | 26 / 25 | 1 / 2 |
+| dont en plein geste | 1 / 1 | 7 / 5 | 0 / 0 |
+
+Sans la retenue, il reste 20 à 23 sauts. Avec elle, mais en ne choisissant qu'à 20 px, 10 ou 11.
 
 **Vers l'avant, chaque geste prend la vue qu'il trouve** : dans une courbe, garder celle du premier enverrait la bille dans le mur.
 
@@ -230,6 +239,8 @@ Chaque doigt pousse selon son propre déplacement, compté par le jeu entre deux
 `Principal/Bille.push(Vector2)` est la seule porte, celle du doigt : un déplacement en pixels du téléphone, x vers la droite, y vers le bas. `Principal/Camera.heading` donne la direction de la caméra en radians. `jeu/tests/parcours.gd` est un exemple. La physique fait 120 pas par seconde.
 
 **Un geste pousse selon `Principal/Camera.get_push_heading()`, pas selon `heading`** (M082 : pour toute série de gestes, plus seulement un demi-tour). Un robot ou un test qui vise une direction du monde doit donc tourner son geste avec `get_push_heading()`. `place_behind()` oublie aussi la série.
+
+**Les premiers pixels peuvent partir un peu après `push()`** (M093, `is_holding` dans `bille.gd`), et avec un autre cap que celui de l'appel. `essais/joueur.gd` note sa poussée avec le cap de l'appel : il se trompe alors sur ce que fait la bille.
 
 **Depuis la version 2** : la poussée arrive en partie après le geste. Une vitesse se lit donc 0,3 s plus tard. `repart_seule`, qui n'attend que 14 pas, se déclenche 1 717 fois sur 90 parties, et `essais/jointures.gd` lance la bille d'une seule grande poussée : les deux sont à adapter par le testeur.
 
