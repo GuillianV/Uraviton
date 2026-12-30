@@ -1,9 +1,11 @@
 # Exports a copy of the game that the page can watch (sondes/page.gd), and serves it. For navigateur_accueil.py, navigateur_partie.py and chrono_echanges.py.
+# LISSAGE=MSAA_4X (or NONE) before the command: the copy smooths its edges that way, see jeu/regles/ecran.gd.
 # Side effects: a temporary folder, a local server, both gone at the end.
 import contextlib
 import functools
 import http.server
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -13,6 +15,7 @@ from pathlib import Path
 from outils import jeu as tool
 
 PROBE = Path("espace/developpeur/sondes/page.gd")
+CHOICE = "const SMOOTHING := Smoothing."
 
 
 @contextlib.contextmanager
@@ -25,6 +28,10 @@ def serve_copy(*, scale: float, level: dict | None = None, game_dir: Path = tool
         shutil.copy(PROBE, copy)
         if level:
             (copy / "niveaux" / "tutoriel.json").write_text(json.dumps(level))
+        if smoothing := os.environ.get("LISSAGE"):
+            screen = copy / "regles" / "ecran.gd"
+            before, after = screen.read_text().split(CHOICE)
+            screen.write_text(before + CHOICE + smoothing + "\n" + after.split("\n", 1)[1])
         settings = copy / "project.godot"
         text = settings.read_text()
         assert "[rendering]\n" in text and "[autoload]\n" in text

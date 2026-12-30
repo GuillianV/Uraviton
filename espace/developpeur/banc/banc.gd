@@ -137,6 +137,7 @@ func _open_game() -> void:
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.make_current()
 
+	GameScreen.smoothing = GameScreen.Smoothing.MSAA_4X  # each trial is compared to 4x, and lays its own FXAA
 	_smooth = get_window().msaa_3d
 	_fxaa.hide()
 	add_child(_fxaa)

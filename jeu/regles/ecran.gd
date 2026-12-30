@@ -3,6 +3,10 @@
 # The picture: a screen wider in proportion than 390 x 665 shows the height of 390 x 665, and more on its sides.
 extends Node
 
+## How the edges of the 3D picture are smoothed. FXAA corrects the finished picture (fxaa.gdshader); MSAA_4X measures each point four times: finer on the grass, and twice as long to draw on the phones of the user.
+enum Smoothing { NONE, FXAA, MSAA_4X }
+const SMOOTHING := Smoothing.FXAA  # the only line to change
+
 const WIDTH := 390.0
 const WIDEST_HEIGHT := 665.0  # of the picture, on every screen wider in proportion than 390 x 665
 const LARGEST_SCALE := 1.2  # pixels of the phone in one of the game: beyond, the buttons are too big for a thumb. The least scale comes from project.godot: 390 x 480 always fits
@@ -21,6 +25,17 @@ var density := 1.0:
 		density = value
 		_limit_scale()
 
+## The one in use: SMOOTHING, until the game is too slow.
+var smoothing := SMOOTHING:
+	set(value):
+		smoothing = value
+		get_window().msaa_3d = Viewport.MSAA_4X if value == Smoothing.MSAA_4X else Viewport.MSAA_DISABLED
+		_fxaa.visible = value == Smoothing.FXAA
+
+## Whether a game tells its pace to watch_pace. Not here: a game that is filmed or tested is slow for other reasons.
+var is_pace_watched := OS.has_feature("web")
+
+var _fxaa: CanvasLayer = preload("fxaa.gd").new()
 var _second_began_s := 0.0
 var _last_picture_s := 0.0
 var _picture_count := 0  # in this second
@@ -28,6 +43,8 @@ var _slow_counts: Array[int] = []  # of the slow seconds that follow each other
 
 
 func _ready() -> void:
+	add_child(_fxaa)
+	smoothing = SMOOTHING
 	density = DisplayServer.screen_get_scale()
 	get_window().size_changed.connect(_limit_scale)
 	if OS.has_feature("web"):
@@ -80,7 +97,7 @@ func note_phone() -> void:
 
 ## At each picture of a game, with the time of the clock. The edges are no longer smoothed when the game cannot be played: once, and for good until the game is opened again.
 func watch_pace(is_playing: bool, now_s: float) -> void:
-	if get_window().msaa_3d == Viewport.MSAA_DISABLED:
+	if smoothing == Smoothing.NONE:
 		return
 	var is_cut := now_s - _last_picture_s > 1.0  # the page was hidden, or something was loading
 	_last_picture_s = now_s
@@ -99,7 +116,7 @@ func watch_pace(is_playing: bool, now_s: float) -> void:
 	_second_began_s = now_s
 	_picture_count = 0
 	if _slow_counts.size() >= SLOW_SECONDS:
-		get_window().msaa_3d = Viewport.MSAA_DISABLED
+		smoothing = Smoothing.NONE
 		var sum := _slow_counts.reduce(func(total: int, count: int) -> int: return total + count) as int
 		Journal.note("images", {"par_seconde": roundi(sum / float(SLOW_SECONDS)), "x": 0})
 

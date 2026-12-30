@@ -270,10 +270,11 @@ python -m espace.developpeur.navigateur_partie DOSSIER                  # la vis
 ```
 
 ## La qualité de l'image (M081)
-- **Bords lissés 4x** (`anti_aliasing/quality/msaa_3d` dans `project.godot`, un seul réglage : 0 aucun, 1 = 2x, 2 = 4x), choisi sur des images agrandies : murs, mât, bille et arbres y sont plus nets qu'à 2x.
+- **Bords lissés par FXAA** depuis la v13 (M127, choix de l'utilisateur : dessin de 15,1 à 8,0 ms sur son téléphone habituel, de 7,0 à 4,0 sur le Z Fold). **Une seule ligne choisit** : `SMOOTHING` en haut de `jeu/regles/ecran.gd`, `FXAA`, `MSAA_4X` ou `NONE`. Pendant le jeu : `GameScreen.smoothing`. Ne plus mettre `msaa_3d` dans `project.godot`.
+- Le FXAA retouche la scène 3D finie, sur une couche placée sous le chrono, les boutons, les feuilles et les menus : eux ne changent pas. L'aperçu de l'atelier garde son 4x : une petite image, dessinée une fois. Ce qu'il fait moins bien que le 4x : `lissage.md`.
 - **Filtre 16x** pour le sol vu de biais (`anisotropic_filtering_level`). Il n'agit que sur les matières qui le demandent (`filter_linear_mipmap_anisotropic`) ; celles du sol sont à l'artiste, demande D010.
 - **Pleine finesse** partout, jamais baissée.
-- **Repli** (`watch_pace`) : cinq secondes de suite sous **25 images par seconde**, pendant une partie, et les bords ne sont plus lissés, jusqu'à la prochaine ouverture du jeu. Seuil bas exprès : au-dessus, le jeu reste jouable et la beauté passe avant ; au-dessous, le geste se voit tard, et sous 15 la physique elle-même ralentit. Un arrêt de plus d'une seconde (chargement, page cachée) remet le compte à zéro : un jeu à moins d'une image par seconde ne le déclenche donc pas. Essais : `tests/repli.tscn` (lenteur simulée) et `navigateur_tourner` (lenteur réelle d'ici : coupé une fois, jamais rallumé).
+- **Repli** (`watch_pace`) : cinq secondes de suite sous **25 images par seconde**, pendant une partie, et les bords ne sont plus lissés, ni en FXAA ni en 4x, jusqu'à la prochaine ouverture du jeu. Seuil bas exprès : au-dessus, le jeu reste jouable et la beauté passe avant ; au-dessous, le geste se voit tard, et sous 15 la physique elle-même ralentit. Un arrêt de plus d'une seconde (chargement, page cachée) remet le compte à zéro : un jeu à moins d'une image par seconde ne le déclenche donc pas. Essais : `tests/repli.tscn` (lenteur simulée, puis une vraie partie ralentie exprès) et `navigateur_tourner` (lenteur réelle d'ici : coupé une fois, jamais rallumé).
 
 **Coût du dessin à 932 x 516**, pour l'optimisation d'après. Le temps qu'il prend, lissage compris, ne se mesure pas ici, sans carte graphique.
 

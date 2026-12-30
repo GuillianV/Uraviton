@@ -49,6 +49,8 @@ M106 : décor groupé par cases carrées, un seul réglage, `cell_m` dans `jeu/a
 
 M115 : lissage FXAA (`banc/fxaa.gd`, `docs/developpeur/lissage.md`), pas dans le jeu ; banc2 : dix dessins par image pour tous, 2x vérifié à l'écran, vraie bille poussée par `push()` avec les gestes de la partie. Ici le navigateur donne 4x quand on demande 2x. Un essai au navigateur avec le serveur à 45 de charge ne finit pas en 285 s : attendre sous 14 (`/proc/loadavg`).
 
+M127 (version 13) : FXAA dans le jeu, à la place du 4x. `SMOOTHING` dans `regles/ecran.gd`, une ligne ; `regles/fxaa.gd`, couche -1. Tout est dans `conduite.md` (« La qualité de l'image ») et `lissage.md`. Au navigateur : `LISSAGE=MSAA_4X` devant une commande change le réglage de la copie ; `window.lissage`, `window.fige`, `window.lent` (`sondes/page.gd`) forcent un réglage, arrêtent le temps, ralentissent assez pour le repli. `nettete.py` : chrono et boutons aux trois tailles.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 ## À savoir avant de changer
@@ -80,6 +82,8 @@ M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série »
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
+- `CanvasLayer.visible` remis à vrai ne redessine la couche qu'à l'image suivante : avec `force_draw`, le FXAA manque sans erreur. `RenderingServer.canvas_item_set_visible` sur ses enfants (`sondes/lissage_candidat.py`).
+- L'atelier et l'arbre sont fermés au premier jour (M096) : un essai au navigateur qui les ouvre met `?1` dans l'adresse.
 - Avec `--headless`, Godot ne rend pas les places des exemplaires d'un MultiMesh : tout compte de triangles passe par `xvfb-run` et `--rendering-method gl_compatibility`. Les niveaux de détail dépendent des vrais pixels : comparer les images en 1080x1842 et 2451x1357.
 - Comparer deux images : `Engine.time_scale = 0`, sinon le vent et la mer changent 5 à 14 % des pixels.
 - Un essai au navigateur : 5 min d'attente au plus (`timeout 285`), sinon plus petit ou plus court (demandé le 30/12 : un comptage de 30 min prenait 6 processeurs sur 8 et ralentissait tous les postes). Pour un seul point : une copie avec deux essais courts, 40 s.

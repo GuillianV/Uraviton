@@ -21,7 +21,7 @@ def open_game(folder: Path, given: str | None) -> Path:
     script = game / "essais/lissage.gd"
     replace_once(script, "var _drawn_s := 0.0\n", 'var _drawn_s := 0.0\nvar _fxaa: CanvasLayer = load("res://essais/fxaa.gd").new()\n')
     replace_once(script, "\tadd_child(_camera)\n", "\tadd_child(_camera)\n\tadd_child(_fxaa)\n")
-    replace_once(script, "\t\tfor i in setting.points.size():\n", '\t\t_fxaa.visible = "fxaa" in setting\n\t\tfor i in setting.points.size():\n')
+    replace_once(script, "\t\tfor i in setting.points.size():\n", '\t\tfor sheet in _fxaa.get_children():\n\t\t\tRenderingServer.canvas_item_set_visible(sheet.get_canvas_item(), "fxaa" in setting)  # a layer shown again is drawn one picture too late\n\t\tfor i in setting.points.size():\n')
     lissage.run_godot("--import", game_dir=game)
     return game
 

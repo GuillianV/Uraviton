@@ -1,5 +1,6 @@
 # Added as an autoload to a copy of the game by navigateur_accueil.py and navigateur_partie.py: the page can read window.accueil, the scene that is shown and where to touch it.
 # window.images: one line for each picture. window.au_mat: the ball is put on the mast.
+# window.lissage: NONE, FXAA or MSAA_4X, whatever the pace. window.fige: the time of the game stops. For nettete.py. window.lent: under 17 pictures per second, on any machine.
 # ?1 : the memory already has balls and times when the game opens. Otherwise the game is exactly as published.
 extends Node
 
@@ -26,10 +27,18 @@ func _enter_tree() -> void:
 
 func _process(_delta: float) -> void:
 	get_viewport().disable_3d = JavaScriptBridge.eval("!!window.sans_3d")  # without a graphics card, most of the time goes there
+	var smoothing: Variant = JavaScriptBridge.eval("window.lissage || ''")
+	if smoothing:
+		GameScreen.is_pace_watched = false
+		if GameScreen.smoothing != GameScreen.Smoothing[smoothing]:
+			GameScreen.smoothing = GameScreen.Smoothing[smoothing]
+	if JavaScriptBridge.eval("!!window.lent"):
+		OS.delay_msec(60)
+	Engine.time_scale = 0.0 if JavaScriptBridge.eval("!!window.fige") else 1.0
 	var scene := get_tree().current_scene
 	if not scene:
 		return
-	var told := {"is_home": scene is Home, "zones": {}, "is_mute": AudioServer.is_bus_mute(0), "msaa": get_window().msaa_3d}
+	var told := {"is_home": scene is Home, "zones": {}, "is_mute": AudioServer.is_bus_mute(0), "msaa": get_window().msaa_3d, "smoothing": GameScreen.Smoothing.find_key(GameScreen.smoothing)}
 	if scene is Home:
 		var ball: Vector3 = scene.get_node("Boule").global_position
 		told.merge({

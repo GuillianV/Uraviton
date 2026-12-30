@@ -1,5 +1,5 @@
 # Turns, folds and unfolds the phone in the middle of a game, then with a sheet open, on the level and on the island: the game goes on, its clock too, and fills the page.
-# Also looks at what is told to the site: the rate of the screen, and the smooth edges that are cut when the game is too slow, which it is here without a graphics card.
+# Also looks at what is told to the site: the rate of the screen, and the smooth edges that are cut when the game is too slow, which it is made to be for a moment.
 # Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_tourner DOSSIER
 import sys
 import time
@@ -12,7 +12,7 @@ from espace.developpeur.navigateur_partie import LEVEL
 from outils import jeu as tool
 
 UPRIGHT, TURNED, UNFOLDED, FOLDED = (390, 844), (844, 390), (932, 516), (344, 882)
-WAIT_MS = 60_000
+WAIT_MS = 120_000
 
 
 def main() -> None:
@@ -32,7 +32,7 @@ def main() -> None:
         page = context.new_page()
         page.on("pageerror", lambda error: problems.append(f"page : {error}"))
         page.on("console", lambda line: problems.append(f"console : {line.text[:200]}") if line.type == "error" else None)
-        page.goto(url)
+        page.goto(url + "?1")  # the first day, the workshop is closed
         cdp = context.new_cdp_session(page)
         page.wait_for_function("window.accueil && accueil.is_home && accueil.is_ready", timeout=tool.READY_TIMEOUT_MS)
 
@@ -74,6 +74,7 @@ def main() -> None:
         try:
             wait("recus.filter(e => e.kind === 'pret').length >= 2")
             print("second « pret » :", page.evaluate("recus.filter(e => e.kind === 'pret')[1]"))
+            print("lissage :", read("smoothing"), "; msaa_3d :", read("msaa"))
             tap("atelier")
             wait("accueil.has_sheet && accueil.is_still")
             for size in (UNFOLDED, FOLDED, UPRIGHT):
@@ -95,12 +96,14 @@ def main() -> None:
                 time_s = read("time_s")
                 check(count("debut") == 1 and count("abandon") == 0 and time_s > before, f"la partie et le chrono continuent ({before:.2f} puis {time_s:.2f} s)")
                 before = time_s
+            page.evaluate("window.lent = true")
             limit_s = time.monotonic() + 60
-            while read("msaa") and time.monotonic() < limit_s:
+            while read("smoothing") != "NONE" and time.monotonic() < limit_s:
                 page.wait_for_timeout(500)
             gaps = page.evaluate("images.slice(-40).map((image, i, all) => i ? Math.round(image[0] - all[i - 1][0]) : 0)")
             print("ms entre les dernières images :", gaps[1:])
-            check(read("msaa") == 0, "trop lent : les bords ne sont plus lissés")
+            check(read("smoothing") == "NONE" and read("msaa") == 0, "trop lent : les bords ne sont plus lissés")
+            page.evaluate("window.lent = false")
             print("dit au site :", page.evaluate("recus.filter(e => e.kind === 'images' && 'x' in e)"))
             page.evaluate("window.sans_3d = true")
             push(40)
@@ -115,7 +118,7 @@ def main() -> None:
                 check(read("has_sheet"), "la feuille de fin reste")
             tap("fin_recommencer")
             wait("recus.filter(e => e.kind === 'debut').length >= 2")
-            check(page.evaluate("recus.filter(e => e.kind === 'images' && 'x' in e).length") == 1 and read("msaa") == 0, "coupé une seule fois, jamais rallumé")
+            check(page.evaluate("recus.filter(e => e.kind === 'images' && 'x' in e).length") == 1 and read("smoothing") == "NONE", "coupé une seule fois, jamais rallumé")
         except Exception as error:  # the pictures tell the rest
             page.screenshot(path=folder / "echec.png")
             problems.append(f"{type(error).__name__} : {error} ; {page.evaluate('JSON.stringify(window.accueil)')}")

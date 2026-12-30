@@ -1,8 +1,8 @@
 # Un lissage moins cher que 4x
 
-**Candidat : FXAA**, une retouche de l'image finie. Il marche dans une page exportée. **Pas dans le jeu** : rien ne change sans que l'utilisateur l'ait vu. Son prix sur les téléphones n'est pas connu : c'est `banc2` qui le dira.
+**FXAA**, une retouche de l'image finie. **Dans le jeu depuis M127, à la place du 4x**, choisi par l'utilisateur après `banc2` : un dessin passe de 15,1 à 8,0 ms sur son téléphone habituel, de 7,0 à 4,0 ms sur le Z Fold.
 
-Fichiers : `espace/developpeur/banc/fxaa.gdshader` et `fxaa.gd` (le pose sur l'écran, sous le chrono et les boutons, qui restent nets).
+Fichiers : `jeu/regles/fxaa.gdshader` et `fxaa.gd` (le pose sur l'écran, sous le chrono et les boutons, qui restent nets). Le choix : `SMOOTHING`, une ligne de `jeu/regles/ecran.gd`. Le banc garde sa propre copie dans `espace/developpeur/banc/`.
 
 ## Pourquoi 4x coûte tant sur ses téléphones
 - **Mesuré chez lui** (`/avis/bancs.jsonl`, un dessin) : 21,3 ms avec, 9,5 sans sur l'habituel ; 7,6 et 3,1 sur le Z Fold.
@@ -14,7 +14,7 @@ Fichiers : `espace/developpeur/banc/fxaa.gdshader` et `fxaa.gd` (le pose sur l'�
 - **Le FXAA et le SMAA de Godot** : refusés en Compatibility, avec un simple avertissement (`renderer_viewport.cpp`, `viewport_set_screen_space_aa`).
 - **2x** : moins de mémoire, même chemin. Et la carte peut donner 4x quand on demande 2x : c'est ce qui se passe ici (« demande 2, donne 4 »). `banc2` montre ce que le téléphone donne vraiment.
 
-## Ce que fait le candidat
+## Ce que fait le FXAA
 Il cherche les marches d'un bord penché, mesure leur longueur, et mélange chaque point avec son voisin. Deux passages plein écran de plus par dessin (une copie faite par Godot, puis la retouche), et aucune surface à 4 mesures.
 
 Points qui changent de plus de 25 niveaux sur 255 face au vrai 4x, images entières, comptés par l'outil du testeur :
@@ -23,6 +23,8 @@ Points qui changent de plus de 25 niveaux sur 255 face au vrai 4x, images entiè
 |---|---|---|---|
 | Habituel | 0,5 à 0,8 % | **0,7 à 1,0 %** | 0,9 à 1,4 % |
 | Z Fold | 0,9 à 1,3 % | **1,0 à 1,6 %** | 1,5 à 2,3 % |
+
+Refait pendant M127 avec l'outil corrigé du piège ci-dessous : mêmes chiffres.
 
 Vu sur les morceaux agrandis 4 fois :
 - **Aussi doux que 4x** sur les longs bords : murs, barres de clôture, bordures.
@@ -41,12 +43,22 @@ Dans `open_game`, copier aussi `fxaa.gd` et `fxaa.gdshader` depuis `espace/devel
 ```gdscript
 var _fxaa: CanvasLayer = load("res://essais/fxaa.gd").new()   # avec les autres variables
 add_child(_fxaa)                                              # dans _ready, après add_child(_camera)
-_fxaa.visible = "fxaa" in setting                             # dans _draw_all, avant la boucle sur setting.points
+for sheet in _fxaa.get_children():                            # dans _draw_all, avant la boucle sur setting.points
+	RenderingServer.canvas_item_set_visible(sheet.get_canvas_item(), "fxaa" in setting)
 ```
+**Ne pas y écrire `_fxaa.visible = ...`** (trouvé par le testeur) : une couche rallumée ne se redessine qu'à l'image suivante. Un outil qui force ses dessins sans laisser passer d'image photographie alors le jeu sans lissage, sans aucune erreur.
+
+**Le jeu n'est pas touché** : il allume le FXAA à l'ouverture et ne l'éteint qu'une fois, au repli. Vérifié sur le départ du niveau en 390x844 (`sondes/fxaa_feuille.gd`, mode d'emploi en tête) : jamais éteint, il corrige l'image ; après une feuille ouverte puis fermée, 66 128 points changés face à « sans lissage » ; éteint puis rallumé, autant dès la première image.
+
 Tout cela est déjà fait, sans toucher à ses fichiers, par `sondes/lissage_candidat.py`, qui prend les mêmes mots que son outil, vidéo comprise. Le film à 60 images par seconde est ce qui manque pour juger les brins d'herbe.
+
+## Le chrono et les boutons
+`docs/developpeur/lissage/` : 4x en haut, FXAA en bas, agrandis 3 fois, dans le niveau et sur l'île, aux trois tailles prises à la suite dans la même ouverture. Sans la scène 3D, l'essai exige la même image au point près dans les trois réglages.
 
 ## Refaire
 ```
+python -m espace.developpeur.nettete DOSSIER ile|niveau                           # chrono et boutons, 4x et FXAA
+LISSAGE=MSAA_4X python -m espace.developpeur.navigateur_tourner DOSSIER          # un essai au navigateur avec l'autre réglage
 python espace/developpeur/sondes/lissage_candidat.py sortie=DOSSIER sans=video   # 1 min : planches et chiffres sur les deux écrans
 python espace/developpeur/sondes/lissage_page.py DOSSIER                         # 15 s : la mire dans une page exportée, les appels et les mesures données
 ```
