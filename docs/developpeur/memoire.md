@@ -26,7 +26,7 @@ Donnés au mât, jamais pendant la course ni pour une partie abandonnée : tous 
 
 **La table** : `Feats.ALL` dans `jeu/regles/hauts_faits.gd`, la seule. Un haut fait = une ligne : clé du texte, dessin (`FeatIcons`, un par haut fait), niveau ou `ANY_LEVEL`, Uravi gagné, rareté.
 
-**La carte de fin** : `jeu/interface/carte_haut_fait.gd`, posée dans `feuille_fin.tscn`. Elle montre le plus rare des nouveaux (`Feats.find_rarest`) : `show_result(temps, record, haut_fait)`, `""` pour aucune carte. Simple dessin, sans doigt. Elle descend en 0,3 s à la fin de la fête (1,6 s, lu dans `art/arrivee.gd`) ; « Recommencer » répond dès 0,6 s, comme avant, et l'emporte. Qui recommence avant 1,6 s ne la voit pas : le haut fait est gardé quand même.
+**Les cartes de fin** (M165, mesures de `docs/ux/cartes_fin.md`) : une `FeatCard` (`jeu/interface/carte_haut_fait.gd`) par nouveau haut fait, de la plus rare à la plus courante (`Feats.sort_by_rarity`), créées et placées par `feuille_fin.gd` dans son nœud `HautsFaits` : `show_result(temps, record, hauts_faits)`, `[]` pour aucune. Tailles et places : `CARD_*` de `style.gd`. Simples dessins, sans doigt. Elles descendent en un seul bloc, en 0,3 s, à la fin de la fête (1,6 s, lu dans `art/arrivee.gd`) ; « Recommencer » répond dès 0,6 s, comme avant, et les emporte. Qui recommence avant 1,6 s ne les voit pas : les hauts faits sont gardés quand même.
 
 ## Ce qui compte pour chaque succès
 | Succès | Réussi | Pas réussi |

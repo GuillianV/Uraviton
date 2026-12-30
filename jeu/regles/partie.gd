@@ -133,7 +133,7 @@ func _end() -> void:
 	$EcranJeu.hide()
 	if has_panel:
 		$Panneau.hide()
-	$Resultat.show_result(_time_s, record_s, Feats.find_rarest(new_feats))
+	$Resultat.show_result(_time_s, record_s, Feats.sort_by_rarity(new_feats))
 
 
 ## The home island takes the place of this game.

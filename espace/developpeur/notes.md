@@ -51,7 +51,9 @@ M115 : lissage FXAA (`banc/fxaa.gd`, `docs/developpeur/lissage.md`), pas dans le
 
 M127 (version 13) : FXAA dans le jeu, à la place du 4x. `SMOOTHING` dans `regles/ecran.gd`, une ligne ; `regles/fxaa.gd`, couche -1. Tout est dans `conduite.md` (« La qualité de l'image ») et `lissage.md`. Au navigateur : `LISSAGE=MSAA_4X` devant une commande change le réglage de la copie ; `window.lissage`, `window.fige`, `window.lent` (`sondes/page.gd`) forcent un réglage, arrêtent le temps, ralentissent assez pour le repli. `nettete.py` : chrono et boutons aux trois tailles. Jamais finis d'un trait (serveur chargé, capture d'image trop longue) : `navigateur_partie`, et `navigateur_tourner`, arrêté au quatrième pli du niveau (932x516), donc sans son repli ni la feuille de fin tournée. Pas joués : ces deux essais en 4x, `navigateur_banc` après le changement de `banc.gd`.
 
-M152 : hauts faits. `Feats.ALL` (`regles/hauts_faits.gd`) est la seule table ; `finish` rend tous les nouveaux ; carte de fin dans `interface/carte_haut_fait.gd`. Tout est dans `memoire.md`. Six dessins, un par haut fait (M155, qui annule D016). `style.gd` a aussi `CARD_BALL_*` (Uravi gagné sur la carte) : pas demandé, pas employé.
+M152 : hauts faits. `Feats.ALL` (`regles/hauts_faits.gd`) est la seule table ; `finish` rend tous les nouveaux ; carte de fin dans `interface/carte_haut_fait.gd`. Tout est dans `memoire.md`. Six dessins, un par haut fait (M155, qui annule D016).
+
+M165 : une carte de fin par haut fait gagné, avec l'Uravi. Tout est dans `memoire.md`. Images 1, 3, 6 et pendant la descente : `python -m outils.pc sh espace/developpeur/sondes/cartes.sh /tmp/m165` (40 s). Pas mesuré : l'à-coup possible de six petites vues 3D dessinées à l'arrivée.
 
 M159 : les gestes de côté poussent selon la vue, en continu (`_is_sideways` dans `camera.gd`) ; seul le geste vers soi garde son cap (« Comment la caméra choisit » dans `conduite.md`). Le robot n'a pas été rejoué en lots.
 

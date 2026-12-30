@@ -78,22 +78,18 @@ const ARROW_WIDTH := 4.0
 const ARROW_SHAFT: Array[Vector2] = [Vector2(-11.0, 0.0), Vector2(13.0, 0.0)]
 const ARROW_HEAD: Array[Vector2] = [Vector2(-2.0, -10.0), Vector2(-12.0, 0.0), Vector2(-2.0, 10.0)]
 
-# The card at the end of a game. PAPER, with a line of INK
+# The cards at the end of a game, one for each feat (docs/ux/cartes_fin.md). PAPER, with a line of INK
 const CARD_MARGIN := 18.0  # to the right side of the screen; its width is GameScreen.WIDTH - 2 * CARD_MARGIN
-const CARD_TOP := 26.0
-const CARD_HEIGHT := 78.0
+const CARD_TOP := 26.0  # of the first one
+const CARD_COLUMN_GAP := 12.0
+const CARD_ROWS_LYING := 3  # GameScreen.is_lying(): the next ones are in a second column, on the left
+const CARD_NORMAL_MOST := 4  # on an upright screen: with more, all are small
 const CARD_CORNER := 20.0
-const CARD_ICON_AT := Vector2(42.0, 39.0)  # its middle, from the corner of the card
-const CARD_ICON_RADIUS := 26.0
-const CARD_TEXT_X := 80.0
-const CARD_TEXT_END := 14.0  # to the right side of the card
-const CARD_TEXT_SIZE := 22
-const CARD_TEXT_STEP := 26.0  # from one line to the next
-# Its second part, when an Uravi is won
-const CARD_BALL_HEIGHT := 66.0
-const CARD_BALL_WIDTH := 52.0
-const CARD_BALL_Y := 32.0  # its middle, from the top of this part
-const CARD_BALL_TEXT_Y := 33.0  # the same for its words
-const CARD_BALL_TEXT_SIZE := 19
-const CARD_BALL_SIDE := 16.0  # to the sides of the card: the line, the words, the Uravi
 const CARD_LINE_WIDTH := 2.0
+const CARD_WORD_SIZE := 17
+const CARD_WORD_HEIGHT := 11.2  # of its capitals: the word and the title are one block, in the middle of the card
+const CARD_BALL_SIDE := 14.0  # from the Uravi, or the title without one, to the right side of the card
+const CARD_BALL_GAP := 8.0  # from the title to the Uravi
+# height, gap: of a card, and to the next. icon_x: its middle. title_step: from one line to the next. ball: the side of its picture
+const CARD_NORMAL := {"height": 72.0, "gap": 8.0, "icon_x": 36.0, "icon_radius": 22.0, "text_x": 70.0, "title_size": 20, "title_step": 21.0, "ball": 46.0}
+const CARD_SMALL := {"height": 64.0, "gap": 6.0, "icon_x": 34.0, "icon_radius": 20.0, "text_x": 65.0, "title_size": 17, "title_step": 18.0, "ball": 44.0}

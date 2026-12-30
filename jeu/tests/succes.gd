@@ -136,28 +136,28 @@ func _check_gifts() -> void:
 	_check("ni pour une partie abandonnée", _game._feats.done.is_empty() and _game.memory.feats.is_empty())
 	await _throw(Vector3(0, FLAT_M, -58), FLIGHT, 4.6)
 	await _finish(70.0)
-	_expect_gift("toute première arrivée, avec un grand vol et sans tomber : les trois", ["arrivee", "sans_chute", "grand_vol"], "grand_vol")
+	_expect_gift("toute première arrivée, avec un grand vol et sans tomber : les trois", ["arrivee", "sans_chute", "grand_vol"], ["grand_vol", "sans_chute", "arrivee"])
 	var today := {"level": 1, "day": Time.get_date_string_from_system()}
 	_check("  chacun avec son niveau et son jour", _game.memory.feats.all(func(feat: String) -> bool: return _game.memory.feat_info(feat) == today))
 	_check("  et encore là à la prochaine visite", GameMemory.new(_path + "_memoire.json").feats == _game.memory.feats)
 	_game.get_node("Resultat").restart_pressed.emit()
 	await _wait(0.1)
 	await _finish(30.0)
-	_expect_gift("la partie d'après, en 30 s : un seul nouveau", ["arrivee", "sans_chute", "grand_vol", "minute"], "minute")
+	_expect_gift("la partie d'après, en 30 s : un seul nouveau", ["arrivee", "sans_chute", "grand_vol", "minute"], ["minute"])
 	_game.get_node("Resultat").restart_pressed.emit()
 	await _wait(0.1)
 	await _finish(30.0)
-	_expect_gift("plus rien de nouveau", ["arrivee", "sans_chute", "grand_vol", "minute"], "")
+	_expect_gift("plus rien de nouveau", ["arrivee", "sans_chute", "grand_vol", "minute"], [])
 	await _start()
 	await _throw(Vector3(-6.5, 2.5, -20), Vector3(6, 1, 0))
 	await _throw(Vector3(0, FLAT_M, -58), FLIGHT, 4.6)
 	await _throw(Vector3(0, 3.0, -141), Vector3(0, 5, -14))
-	_expect_gift("tout réussi dans la même partie", Feats.ALL.keys(), "grand_vol")
+	_expect_gift("tout réussi dans la même partie", Feats.ALL.keys(), ["grand_vol", "mat_en_vol", "mur", "sans_chute", "minute", "arrivee"])
 	await _start(["arrivee"])
 	await _throw(Vector3(0, FLAT_M, -58), FLIGHT, 4.6)
 	await _fall()
 	await _finish(70.0)
-	_expect_gift("un grand vol, puis une chute ailleurs : il compte encore", ["arrivee", "grand_vol"], "grand_vol")
+	_expect_gift("un grand vol, puis une chute ailleurs : il compte encore", ["arrivee", "grand_vol"], ["grand_vol"])
 
 
 func _throw(place: Vector3, speed: Vector3, duration_s := 2.0) -> void:
@@ -230,10 +230,10 @@ func _expect(what: String, feats: Array) -> void:
 	_check("%s : %s" % [what, ", ".join(found) if found else "rien"], found == feats)
 
 
-func _expect_gift(what: String, feats: Array, shown: String) -> void:
-	var card: FeatCard = _game.get_node("Resultat/HautFait")
+func _expect_gift(what: String, feats: Array, shown: Array) -> void:
+	var cards := _game.get_node("Resultat/HautsFaits").get_children().map(func(card: FeatCard) -> String: return card.feat)
 	_check("%s : %s" % [what, ", ".join(_game.memory.feats)], _game.memory.feats == feats)
-	_check("  la carte : %s" % (shown if shown else "aucune"), card.visible == (shown != "") and card._feat == shown)
+	_check("  les cartes : %s" % (", ".join(shown) if shown else "aucune"), cards == shown)
 
 
 func _wait(duration_s: float) -> void:

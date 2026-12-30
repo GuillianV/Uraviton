@@ -1,30 +1,36 @@
-# The card of a feat, at the top of the end of a game: its medal and its sentence, as in the list. A simple drawing: it never takes the finger.
+# The card of a feat, at the end of a game: its medal, « Déverrouillé », its sentence as in the list, and the Uravi that it gives. A simple drawing: it never takes the finger.
 class_name FeatCard
 extends Control
 
-const RISE_S := 0.3
+var feat := ""
 
-var _feat := ""
+var _look := {}
 var _lines := PackedStringArray()
+var _picture: UraviPicture  # null when the feat gives no Uravi
 
 
-func _init() -> void:
+func _init(won: String) -> void:
+	feat = won
 	mouse_filter = MOUSE_FILTER_IGNORE
+	if Feats.ALL[feat].ball:
+		_picture = UraviPicture.new()
+		add_child(_picture)
 
 
-## Above the screen, ready for slide(). "": no card.
-func set_feat(feat: String) -> void:
-	_feat = feat
-	visible = feat != ""
-	if feat:
-		_lines = cut(Texts.read(Feats.ALL[feat].text), Style.CARD_TEXT_SIZE, GameScreen.WIDTH - 2.0 * Style.CARD_MARGIN - Style.CARD_TEXT_X - Style.CARD_TEXT_END)
-	_place(-Style.CARD_HEIGHT)
+## Style.CARD_NORMAL or CARD_SMALL. In the tree, once the card has its size.
+func set_look(look: Dictionary) -> void:
+	_look = look
+	_lines = cut(Texts.read(Feats.ALL[feat].text), look.title_size, get_title_width())
+	if _picture:
+		_picture.size = Vector2.ONE * look.ball
+		_picture.position = Vector2(size.x - Style.CARD_BALL_SIDE - look.ball, (size.y - look.ball) / 2.0)
+		_picture.show_ball(Feats.ALL[feat].ball)
 	queue_redraw()
 
 
-## Adds its way down to this tween.
-func slide(move: Tween) -> void:
-	move.tween_method(_place, -Style.CARD_HEIGHT, Style.CARD_TOP, RISE_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+## The room for the title.
+func get_title_width() -> float:
+	return size.x - _look.text_x - Style.CARD_BALL_SIDE - (_look.ball + Style.CARD_BALL_GAP if _picture else 0.0)
 
 
 ## In two lines when one is too long, as equal as can be.
@@ -47,11 +53,6 @@ static func _measure(text: String, text_size: int) -> float:
 	return TouchZone.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size).x
 
 
-func _place(top: float) -> void:
-	offset_top = top
-	offset_bottom = top + Style.CARD_HEIGHT
-
-
 func _draw() -> void:
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = Style.PAPER
@@ -60,8 +61,13 @@ func _draw() -> void:
 	plate.set_corner_radius_all(roundi(Style.CARD_CORNER))
 	plate.corner_detail = 12
 	draw_style_box(plate, Rect2(Vector2.ZERO, size))
-	FeatIcons.draw(self, Feats.ALL[_feat].icon, Style.CARD_ICON_AT, Style.CARD_ICON_RADIUS)
-	var font := TouchZone.FONT
-	var first_y := (size.y - (_lines.size() - 1) * Style.CARD_TEXT_STEP + font.get_ascent(Style.CARD_TEXT_SIZE) - font.get_descent(Style.CARD_TEXT_SIZE)) / 2.0
-	for i in _lines.size():
-		draw_string(font, Vector2(Style.CARD_TEXT_X, first_y + i * Style.CARD_TEXT_STEP), _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, Style.CARD_TEXT_SIZE, Style.INK)
+	FeatIcons.draw(self, Feats.ALL[feat].icon, Vector2(_look.icon_x, size.y / 2.0), _look.icon_radius)
+	var y: float = (size.y - Style.CARD_WORD_HEIGHT - _lines.size() * _look.title_step) / 2.0 + Style.CARD_WORD_HEIGHT
+	_write(Texts.read("card_unlocked"), y, Style.CARD_WORD_SIZE)
+	for line in _lines:
+		y += _look.title_step
+		_write(line, y, _look.title_size)
+
+
+func _write(text: String, y: float, text_size: int) -> void:
+	draw_string(TouchZone.FONT, Vector2(_look.text_x, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, Style.INK)

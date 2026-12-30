@@ -1,18 +1,22 @@
-# The end of a game: the time, what it is worth next to the record, and « Recommencer ». Low, so that the finish stays in view. A new feat has its card at the top.
+# The end of a game: the time, what it is worth next to the record, and « Recommencer ». Low, so that the finish stays in view. Each new feat has its card at the top.
 extends Sheet
 
 const NOTE_SIZE := 19
 const TIME_HEIGHT := 60.0
 const BUTTON_WAIT_S := 0.6  # the thumb that was still driving touches nothing by mistake
 
-## The card hides the flag: it comes when the feast is over, and « Recommencer » does not wait for it.
+## The cards hide the flag: they come when the feast is over, and « Recommencer » does not wait for them.
 const FEAST := preload("res://art/arrivee.gd")
+const CARDS_S := 0.3  # their way down
 
 signal restart_pressed
 
 var _note: Array[String] = []
 
-@onready var _card: FeatCard = $HautFait
+var _cards_bottom := 0.0  # of the lowest one, once they are down
+var _cards_shown := 0.0  # 0: above the screen, 1: down
+
+@onready var _cards: Control = $HautsFaits
 
 
 func _ready() -> void:
@@ -21,8 +25,8 @@ func _ready() -> void:
 	_main.tapped.connect(_answer.bind(restart_pressed))
 
 
-## record_s: the best time BEFORE this game, 0 when there was none. feat: the one to show, "" for none.
-func show_result(time_s: float, record_s := 0.0, feat := "") -> void:
+## record_s: the best time BEFORE this game, 0 when there was none. feats: the new ones, a card for each, from the top.
+func show_result(time_s: float, record_s := 0.0, feats: Array[String] = []) -> void:
 	time_s = snappedf(time_s, 0.01)  # as the memory keeps it: the same time here and in the records
 	_note = compare(time_s, record_s)
 	$Papier/Temps.show_time(time_s)
@@ -32,10 +36,10 @@ func show_result(time_s: float, record_s := 0.0, feat := "") -> void:
 	_is_deaf = true
 	_move.tween_interval(BUTTON_WAIT_S - RISE_S)
 	_move.tween_callback(func() -> void: _is_deaf = false)
-	_card.set_feat(feat)
-	if feat:
+	_set_cards(feats)
+	if feats:
 		_move.tween_interval(FEAST.DURATION_S - BUTTON_WAIT_S)
-		_card.slide(_move)
+		_move.tween_method(_slide_cards, 0.0, 1.0, CARDS_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 ## At once: the next game starts under it.
@@ -44,11 +48,45 @@ func close() -> void:
 	if _move:
 		_move.kill()
 	hide()
+	_set_cards([])
 
 
 func _lay_out() -> void:
 	super()
-	GameScreen.lay_bar(_card, Style.CARD_MARGIN)
+	_lay_cards()
+
+
+## Above the screen.
+func _set_cards(feats: Array[String]) -> void:
+	for card in _cards.get_children():
+		card.free()
+	for feat in feats:
+		_cards.add_child(FeatCard.new(feat))
+	_cards_shown = 0.0
+	_lay_cards()
+
+
+func _lay_cards() -> void:
+	var rows := Style.CARD_ROWS_LYING if GameScreen.is_lying() else _cards.get_child_count()
+	var is_small := not GameScreen.is_lying() and _cards.get_child_count() > Style.CARD_NORMAL_MOST
+	var look := Style.CARD_SMALL if is_small else Style.CARD_NORMAL
+	_cards_bottom = 0.0
+	for card: FeatCard in _cards.get_children():
+		GameScreen.lay_bar(card, Style.CARD_MARGIN)
+		var to_left := card.get_index() / rows * (card.offset_right - card.offset_left + Style.CARD_COLUMN_GAP)
+		card.offset_left -= to_left
+		card.offset_right -= to_left
+		card.offset_top = Style.CARD_TOP + card.get_index() % rows * (look.height + look.gap)
+		card.offset_bottom = card.offset_top + look.height
+		card.set_look(look)
+		_cards_bottom = maxf(_cards_bottom, card.offset_bottom)
+	_slide_cards(_cards_shown)
+
+
+## All together, as one block.
+func _slide_cards(shown: float) -> void:
+	_cards_shown = shown
+	_cards.position.y = (shown - 1.0) * _cards_bottom
 
 
 ## What is written beside the time: nothing the first time. Only what is true, counted on the tenths that the player sees.

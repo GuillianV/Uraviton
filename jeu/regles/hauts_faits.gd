@@ -4,7 +4,7 @@ class_name Feats
 const ANY_LEVEL := 0
 ## In the order of PLAN.md.
 ## text: its key in textes.json. icon: its drawing in icones_hauts_faits.gd, one for each feat. level: the number of the only level where it can be done, or ANY_LEVEL.
-## ball: the one that it gives, "" for none. rarity: 1 is the easiest. Each has its own: the end of a game shows only the rarest.
+## ball: the one that it gives, "" for none. rarity: 1 is the easiest. Each has its own: the end of a game shows the rarest first.
 const ALL := {
 	"arrivee": {"text": "feat_first_finish", "icon": "arrivee", "level": ANY_LEVEL, "ball": "jaune", "rarity": 1},
 	"minute": {"text": "feat_garden_minute", "icon": "minute", "level": 1, "ball": "bleue", "rarity": 2},
@@ -15,10 +15,8 @@ const ALL := {
 }
 
 
-## "" when there is none.
-static func find_rarest(feats: Array[String]) -> String:
-	var rarest := ""
-	for feat in feats:
-		if not rarest or ALL[feat].rarity > ALL[rarest].rarity:
-			rarest = feat
-	return rarest
+## From the rarest to the easiest.
+static func sort_by_rarity(feats: Array[String]) -> Array[String]:
+	var sorted := feats.duplicate()
+	sorted.sort_custom(func(one: String, other: String) -> bool: return ALL[one].rarity > ALL[other].rarity)
+	return sorted
