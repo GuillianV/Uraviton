@@ -30,6 +30,7 @@ En gris, herbe, terre battue et dalles se ressemblent : un danger se montre par 
 ## Sol, bords, vide
 - Tout se fait dans Godot (`jeu/art/matieres/sol.gdshader`). Dessin fin et peint, dégradés doux ; aucune photo.
 - Le dessin est en mètres dans le monde, donc seulement pour ce qui ne bouge pas. Les bandes, les brins et les dalles font sentir la vitesse.
+- **Net au loin** (M086) : une image de sol se lit avec `filter_linear_mipmap_anisotropic`, sinon elle devient une bouillie à dix mètres. Avant et après : `textures/net_au_loin.jpg`.
 - **Terre** (M072) : ni tache à bord net, ni rayure, ni caillou dessiné ; l'utilisateur les a trouvés laids. Son bord avec l'herbe est irrégulier et des brins en débordent (`bord.webp`, dans l'île vivante seulement). Contre la pierre, le bord reste droit : c'est lui qui annonce le trou.
 - Le ciel (`ciel.gdshader`) : deux rangs de nuages ronds et plats sur l'horizon, le vide dessous.
 

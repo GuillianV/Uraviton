@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
 
-uniform sampler2D picture : source_color, repeat_enable, filter_linear_mipmap, hint_default_white;
+uniform sampler2D picture : source_color, repeat_enable, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float picture_m = 4.0;
 uniform float gloss : hint_range(0.0, 1.0) = 0.0;

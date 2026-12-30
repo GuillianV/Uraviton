@@ -90,3 +90,6 @@
 - Pointillés entre un bloc de quartz et le mur : deux faces à la même profondeur. Une bande 3 mm **au-dessus** les cache ; dessous, rien ne change.
 - Ajouter des plantes : à la fin des tirages (`COASTS`), et tourner les fleurs après coup, sans tirage : ce qui est déjà posé ne bouge pas.
 - Commande coupée par `timeout` pendant que Godot tourne : il continue seul, puis s'arrête sans écrire. Lancer `vivant.py objets` en arrière-plan.
+- 30/12/2026, M086 : chargement couché et sol net au loin (`filter_linear_mipmap_anisotropic`, 16x dans `project.godot`). Tout est dans `docs/artiste/menu.md`.
+- Élargir une vue sans changer ce qui y est déjà : `Camera3D.set_frustum` avec la même caméra, tailles et décalages entiers en pixels. `unproject_position` y est faux.
+- Depuis M081 le jeu montre lui-même les écrans larges : mes vitrines n'élargissent plus la caméra. Essayer avant l'envoi avec le travail des autres : `git archive origin/main` dans un dossier à part, mes fichiers par-dessus, `JEU=`.

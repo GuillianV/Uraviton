@@ -4,10 +4,13 @@ extends CanvasLayer
 
 const FADE_S := 0.25
 const FRAMES_TO_SHOW := 3  # asked, drawn, then really on the glass
-const ISLAND := preload("res://art/chargement/ile.webp")
-const BALL_PART := Rect2(0.12040, 0.44638, 0.45039, 0.19517)  # of the island picture: written by espace/artiste/affiche.py
+const STANDING := "res://art/chargement/ile.webp"
+const LYING := "res://art/chargement/ile_large.webp"
+const STANDING_BALL := Rect2(0.12040, 0.44638, 0.45039, 0.19517)  # of the island picture: written by espace/artiste/affiche.py
+const LYING_BALL := Rect2(0.19908, 0.45584, 0.15408, 0.27446)
 const TOP_SHARE := 0.35  # of what a short screen cuts, how much is sky
-const LYING_BALL_Y := 0.54  # of a screen that lies, where the middle of the ball is: the picture is drawn for an upright one
+const LYING_LEFT_SHARE := 0.2  # of what a narrow lying screen cuts, how much is on the side of the ball
+const LYING_TITLE := Vector2(0.71, 0.13)  # middle of the title, in shares of the screen: the free sky
 const TITLE_Y := 78.0
 const TITLE_SIZE := 46
 const NOTE_Y := 121.0
@@ -19,6 +22,8 @@ signal shown
 
 var _title := ""
 var _ball: Texture2D
+var _island: Texture2D  # only the one in use: the wide one takes 15 MB
+var _is_lying := false
 var _fingers: Array[int] = []
 var _turn := 0  # one more at each open and close: what waited for the turn before stops
 
@@ -30,6 +35,7 @@ func _ready() -> void:
 	set_process_input(false)
 	_picture.set_process_input(false)  # it only draws: the fingers are taken here
 	_picture.draw.connect(_draw_picture)
+	_choose_island()  # read before the first "Jouer", which must answer at once
 
 
 ## ball_id: the ball of the player, in front.
@@ -78,23 +84,29 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _choose_island() -> void:
+	if _island and _is_lying == GameScreen.is_lying():
+		return
+	_is_lying = GameScreen.is_lying()
+	_island = load(LYING if _is_lying else STANDING)
+
+
 func _draw_picture() -> void:
+	_choose_island()  # the phone may have turned
 	var screen := _picture.size
-	var whole := ISLAND.get_size()
+	var whole := _island.get_size()
 	whole *= maxf(screen.x / whole.x, screen.y / whole.y)
-	var place := Rect2(Vector2((screen.x - whole.x) / 2.0, (screen.y - whole.y) * TOP_SHARE), whole)
-	var middle_x := screen.x / 2.0
-	if GameScreen.is_lying():  # the whole ball on the left, the title on its right
-		place.position.y = clampf(screen.y * LYING_BALL_Y - BALL_PART.get_center().y * whole.y, screen.y - whole.y, 0.0)
-		middle_x = (place.position.x + BALL_PART.end.x * whole.x + screen.x) / 2.0
-	_picture.draw_texture_rect(ISLAND, place, false)
-	_picture.draw_texture_rect(_ball, Rect2(place.position + BALL_PART.position * whole, BALL_PART.size * whole), false)
-	_write_outlined(_title, middle_x, TITLE_Y, TITLE_SIZE, OUTLINE)
-	_write_outlined("Un instant…", middle_x, NOTE_Y, NOTE_SIZE, roundi(OUTLINE * 0.6))
+	var ball_part := LYING_BALL if _is_lying else STANDING_BALL
+	var place := Rect2((screen - whole) * Vector2(LYING_LEFT_SHARE if _is_lying else 0.5, TOP_SHARE), whole)
+	_picture.draw_texture_rect(_island, place, false)
+	_picture.draw_texture_rect(_ball, Rect2(place.position + ball_part.position * whole, ball_part.size * whole), false)
+	var title_at := screen * LYING_TITLE if _is_lying else Vector2(screen.x / 2.0, TITLE_Y)
+	_write_outlined(_title, title_at, TITLE_SIZE, OUTLINE)
+	_write_outlined("Un instant…", title_at + Vector2(0.0, NOTE_Y - TITLE_Y), NOTE_SIZE, roundi(OUTLINE * 0.6))
 
 
-func _write_outlined(text: String, middle_x: float, y: float, text_size: int, outline: int) -> void:
+func _write_outlined(text: String, middle: Vector2, text_size: int, outline: int) -> void:
 	var font := TouchZone.FONT
-	var at := Vector2(middle_x - _picture._measure(text, text_size) / 2.0, y + (font.get_ascent(text_size) - font.get_descent(text_size)) / 2.0)
+	var at := middle + Vector2(-_picture._measure(text, text_size) / 2.0, (font.get_ascent(text_size) - font.get_descent(text_size)) / 2.0)
 	_picture.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, outline, TouchZone.NIGHT)
 	_picture.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, TouchZone.CREAM)

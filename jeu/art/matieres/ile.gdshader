@@ -4,7 +4,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 
-uniform sampler2D picture : source_color, repeat_enable, filter_linear_mipmap, hint_default_white;
+uniform sampler2D picture : source_color, repeat_enable, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform vec3 tint : source_color = vec3(0.62, 0.84, 0.86);
 uniform float picture_m = 6.0;
 uniform vec3 earth_light : source_color = vec3(0.70, 0.47, 0.30);

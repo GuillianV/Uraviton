@@ -1,5 +1,5 @@
 # Takes the picture of the loading screen: the home island of the first day, seen from beside the ball. Run by espace/artiste/affiche.py, which cuts it.
-# Arguments: sortie=DOSSIER [taille=390x900] [fois=1.0] [de=x,y,z] [vers=x,y,z] [champ=DEG, over the width] [seule=BALL]. Writes one picture for each ball, and vide.png without its ball but with its shadow.
+# Arguments: sortie=DOSSIER [taille=390x900] [fois=1.0] [de=x,y,z] [vers=x,y,z] [champ=DEG, over the width] [seule=BALL] [fenetre=x,y,width,height]. Writes one picture for each ball, and vide.png without its ball but with its shadow.
 extends Node
 
 const FEW_FRAMES := 4
@@ -11,7 +11,7 @@ const FRONT: Array[Array] = [
 
 
 func _ready() -> void:
-	var options := {"sortie": "/tmp", "taille": "390x900", "fois": "1.0", "de": "1.7,3.8,6.0", "vers": "-0.35,1.45,-4.0", "champ": "39", "seule": ""}
+	var options := {"sortie": "/tmp", "taille": "390x900", "fois": "1.0", "de": "1.7,3.8,6.0", "vers": "-0.35,1.45,-4.0", "champ": "39", "seule": "", "fenetre": ""}
 	for argument in OS.get_cmdline_user_args():
 		options[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
 	var view := SubViewport.new()
@@ -40,6 +40,8 @@ func _ready() -> void:
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.look_at_from_position(_read(options.de), _read(options.vers))
 	camera.fov = float(options.champ)
+	if options.fenetre:
+		_open_window(camera, view, options)
 	var middle := camera.unproject_position(ball.position) / Vector2(view.size)
 	var side := camera.unproject_position(ball.position + camera.global_basis.x * HomePlaces.BALL_RADIUS_M) / Vector2(view.size)
 	print("AFFICHE %f %f %f" % [middle.x, middle.y, absf(side.x - middle.x)])
@@ -54,6 +56,16 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 		view.get_texture().get_image().save_png("%s/%s.png" % [options.sortie, id])
 	get_tree().quit()
+
+
+## The same eye through a wider window, in units of the standing picture: the ball keeps every pixel, so its cut-outs serve twice.
+func _open_window(camera: Camera3D, view: SubViewport, options: Dictionary) -> void:
+	var window: PackedFloat64Array = options.fenetre.split_floats(",")
+	var standing := Vector2(int(options.taille.get_slice("x", 0)), int(options.taille.get_slice("x", 1)))
+	var unit_m := camera.near * tan(deg_to_rad(camera.fov / 2.0)) / (standing.x / 2.0)
+	var from_middle := Vector2(window[0] + window[2] / 2.0, window[1] + window[3] / 2.0) - standing / 2.0
+	view.size = Vector2i((Vector2(window[2], window[3]) * float(options.fois)).round())
+	camera.set_frustum(window[2] * unit_m, Vector2(from_middle.x, -from_middle.y) * unit_m, camera.near, camera.far)
 
 
 func _read(text: String) -> Vector3:

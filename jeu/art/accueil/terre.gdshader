@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 
-uniform sampler2D picture : repeat_enable, filter_linear_mipmap, hint_default_white;
+uniform sampler2D picture : repeat_enable, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform float picture_m = 4.5;
 uniform vec3 lawn : source_color = vec3(0.33, 0.63, 0.20);
 uniform vec3 lawn_light : source_color = vec3(0.42, 0.70, 0.25);

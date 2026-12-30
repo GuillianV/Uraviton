@@ -4,7 +4,6 @@
 # compte=/tmp/a.txt: adds a line there, what is drawn in this view.
 extends Node3D
 
-const Wide := preload("res://vitrines/ile.gd")
 const SHELF: Array[String] = ["jaune", "bleue", "galet", "pasteque", "ballon", "agate"]
 
 
@@ -14,8 +13,6 @@ func _ready() -> void:
 		options[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
 	var photo: Node3D = load("res://accueil/photo.tscn").instantiate()
 	add_child(photo)
-	if get_viewport().get_visible_rect().size.aspect() > Wide.WIDE_FROM.aspect():
-		_widen(photo, options.vue)
 	var home: Node3D = photo.get_children().filter(func(child: Node) -> bool: return child.has_method("show_feats"))[0]
 	home.show_feats(int(options.hauts))
 	home.show_balls(SHELF.slice(0, int(options.boules)), options.montree)
@@ -26,15 +23,3 @@ func _ready() -> void:
 		file.seek_end()
 		file.store_line("etape %s, %s, %s : %d triangles, %d appels de dessin" % [options.etape, options.vue, get_viewport().get_visible_rect().size,
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
-
-
-## On a wide screen: the view of a phone of 665, wider on the sides.
-func _widen(photo: Node3D, view: String) -> void:
-	var camera: HomeCamera = photo.get_node("Camera")
-	var island: Node3D = photo.get_children().filter(func(child: Node) -> bool: return child.has_method("set_stage"))[0]
-	var height_px := Wide.WIDE_FROM.y
-	match view:
-		"ile": camera.use(camera.get_island_view(height_px))
-		"roule": camera.use(camera.get_roll_view(HomePlaces.find_in(island), "ilot", height_px))
-		_: camera.use(camera.get_place_view(HomePlaces.find_in(island), view, height_px, photo.SHEET_PX[view]))
-	Wide.widen(camera)

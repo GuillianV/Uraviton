@@ -42,7 +42,8 @@ loading.close()                             # le doigt joue tout de suite ; l'im
 - Appeler `close()` quand la scène suivante est prête. Il attend deux images avant de s'effacer, sinon le temps figé compterait dans le fondu.
 - Tant qu'il est ouvert, aucun doigt ne passe. Un doigt déjà posé peut se lever.
 - `open(title)` seul montre la bille rouge.
-- Images : `jeu/art/chargement/`, 225 Ko. `python espace/artiste/affiche.py` les refait si l'île d'accueil ou une bille change (40 s), et donne `BALL_PART` à recopier dans `chargement.gd`.
+- **Deux images** (M086) : `ile.webp` debout, `ile_large.webp` dès que `GameScreen.is_lying()`. Même œil, fenêtre plus large : la bille y a les mêmes pixels, les sept découpes servent aux deux. Seule l'image utile est lue. Couché, Uravi est à gauche et le titre dans le ciel, à 71 % de la largeur ; net jusqu'à 2,2 fois plus large que haut. Vu en 932x516, 844x390 et 1024x768 : `menu/chargement_large.jpg`.
+- Images : `jeu/art/chargement/`, 414 Ko. `python espace/artiste/affiche.py` les refait si l'île d'accueil ou une bille change (40 s), et donne les deux places de la bille, `STANDING_BALL` et `LYING_BALL`, à recopier dans `chargement.gd`.
 
 ## Le mot « Uravi »
 Il est à un seul endroit, `WORD` dans `interface/mot.gd` : singulier, pluriel, féminin ou non. **Le changer = cette ligne.** Tout texte affiché qui le contient passe par `BallWord.fill` : `fill("Choisir {ce} {mot}")` donne « Choisir cet Uravi ». Les petits mots s'accordent seuls : `{ce}`, `{ton}`, `{un}`, et `{e}` pour un adjectif (« Bleu{e} »). Fichiers, code et docs gardent « boule » ou « ball ». Aucun haut fait ne contenait le mot.

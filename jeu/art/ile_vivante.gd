@@ -79,8 +79,8 @@ const FRINGE_CODE := """
 	}
 	ALBEDO = colour;"""
 const FRINGE_VALUES := """
-uniform sampler2D grass : repeat_enable, filter_linear_mipmap;
-uniform sampler2D fringe : repeat_enable, filter_linear_mipmap;
+uniform sampler2D grass : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D fringe : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float grass_m = 5.0;
 uniform float grass_stripe_m = 2.0;
 uniform float grass_stripe_strength = 0.17;
