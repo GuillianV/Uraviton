@@ -24,11 +24,8 @@ func _init(won: String) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if Feats.ALL[feat].ball:
-		_picture = TextureRect.new()
+		_picture = UraviPicture.new()
 		_picture.texture = PICTURES[Feats.ALL[feat].ball]
-		_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_picture.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		_picture.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(_picture)
 
 

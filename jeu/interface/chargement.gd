@@ -30,7 +30,6 @@ signal shown
 ## Kept from one loading to the next, so that « Jouer » and « Retour » answer at once. Only the one in use: the wide one takes 15 MB.
 static var _island: Texture2D
 
-var _title := ""
 var _ball: Texture2D
 var _is_lying := false
 var _fingers: Array[int] = []
@@ -48,10 +47,9 @@ func _ready() -> void:
 
 
 ## ball_id: the ball of the player, in front.
-func open(title: String, ball_id := "rouge") -> void:
+func open(_title: String, ball_id := "rouge") -> void:
 	_turn += 1
 	var turn := _turn
-	_title = title
 	_ball = BALLS[ball_id if ball_id in BALLS else "rouge"]
 	_fingers.clear()
 	_picture.modulate.a = 1.0
@@ -110,11 +108,11 @@ func _draw_picture() -> void:
 	_picture.draw_texture_rect(_island, place, false)
 	_picture.draw_texture_rect(_ball, Rect2(place.position + ball_part.position * whole, ball_part.size * whole), false)
 	var title_at := screen * LYING_TITLE if _is_lying else Vector2(screen.x / 2.0, TITLE_Y)
-	_write_outlined(Texts.read("loading"), title_at, TITLE_SIZE, OUTLINE)
+	_write_title(Texts.read("loading"), title_at)
 
 
-func _write_outlined(text: String, middle: Vector2, text_size: int, outline: int) -> void:
+func _write_title(text: String, middle: Vector2) -> void:
 	var font := TouchZone.FONT
-	var at := middle + Vector2(-_picture._measure(text, text_size) / 2.0, (font.get_ascent(text_size) - font.get_descent(text_size)) / 2.0)
-	_picture.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, outline, TouchZone.NIGHT)
-	_picture.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, TouchZone.CREAM)
+	var at := middle + Vector2(-_picture._measure(text, TITLE_SIZE) / 2.0, (font.get_ascent(TITLE_SIZE) - font.get_descent(TITLE_SIZE)) / 2.0)
+	_picture.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, OUTLINE, TouchZone.NIGHT)
+	_picture.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE, TouchZone.CREAM)

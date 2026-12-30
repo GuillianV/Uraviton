@@ -2,7 +2,7 @@
 extends Sheet
 
 const NOTE_SIZE := 19
-const TIME_HEIGHT := 60.0
+const SHORT_SCREEN := 760.0  # below, the picture above the sheet needs the room
 const BUTTON_WAIT_S := 0.6  # the thumb that was still driving touches nothing by mistake
 
 ## The cards hide the flag: they come when the feast is over, and « Recommencer » does not wait for them.
@@ -36,8 +36,9 @@ func show_result(time_s: float, record_s := 0.0, feats: Array[String] = []) -> v
 	_note = compare(time_s, record_s)
 	$Papier/Temps.show_time(time_s)
 	# On a short screen, a lower sheet: the ball is just above it.
-	$Papier/Temps.position.y = 14.0 if _is_screen_short() else 26.0
-	_open(78.0 if _is_screen_short() else 101.0, 22.0 if _is_screen_short() else BUTTONS_GAP)
+	var is_short := _get_screen_height() < SHORT_SCREEN
+	$Papier/Temps.position.y = 14.0 if is_short else 26.0
+	_open(78.0 if is_short else 101.0, 22.0 if is_short else BUTTONS_GAP)
 	_is_deaf = true
 	_drawing = create_tween()
 	for button: TouchButton in [_back, _main]:
@@ -132,4 +133,4 @@ static func compare(time_s: float, record_s: float) -> Array[String]:
 
 func _draw_content() -> void:
 	for i in _note.size():
-		_paper._write(_note[i], Vector2(_paper.size.x - SIDE, $Papier/Temps.position.y + TIME_HEIGHT / 2.0 + (i - (_note.size() - 1) / 2.0) * 24.0), NOTE_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
+		_paper._write(_note[i], Vector2(_paper.size.x - SIDE, $Papier/Temps.get_rect().get_center().y + (i - (_note.size() - 1) / 2.0) * 24.0), NOTE_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_RIGHT)

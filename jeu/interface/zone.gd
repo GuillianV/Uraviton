@@ -50,8 +50,9 @@ func _follow(_place: Vector2) -> void:
 
 
 func _hold(is_inside: bool) -> void:
-	is_held = is_inside
-	queue_redraw()
+	if is_inside != is_held:
+		is_held = is_inside
+		queue_redraw()
 
 
 func _has(event: InputEvent) -> bool:

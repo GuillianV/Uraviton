@@ -9,8 +9,6 @@ signal account_pressed
 
 const PLAY_SIDE_GAP := 24.0
 
-var _is_muted := false
-
 @onready var _play: TouchButton = $Jouer
 @onready var _wheel: TouchButton = $Roue
 @onready var _sound: TouchButton = $Son
@@ -32,7 +30,7 @@ func _ready() -> void:
 	_account.tapped.connect(func() -> void:
 		_open_sound(false)
 		account_pressed.emit())
-	_sound.tapped.connect(func() -> void: _mute(not _is_muted, true))
+	_sound.tapped.connect(func() -> void: _mute(not _sound.is_off, true))
 
 
 ## The buttons of the island.
@@ -78,7 +76,6 @@ func _open_sound(is_open: bool) -> void:
 
 
 func _mute(is_muted: bool, is_kept := false) -> void:
-	_is_muted = is_muted
 	_sound.is_off = is_muted
 	AudioServer.set_bus_mute(0, is_muted)
 	if is_kept:
