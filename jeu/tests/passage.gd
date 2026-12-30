@@ -81,6 +81,8 @@ func _check_way(title: String) -> void:
 	print("%s : écran parti après %d ms" % [title, Time.get_ticks_msec() - began_ms])
 	_check("%s : l'écran s'en va" % title, not _has_screen())
 	var game := _find_scene()
+	var parts := game.find_children("*", "GeometryInstance3D", true, false)
+	_check("%s : le premier dessin ne laisse rien de changé" % title, parts.all(func(part: GeometryInstance3D) -> bool: return part.get_parent().name == &"Choc" or part.extra_cull_margin < FirstDrawing.EVERYWHERE_M))  # the hit has it for good
 	_drag(Vector2(200.0, 600.0), Vector2(0.0, -20.0))
 	await _wait(4)
 	_check("%s : le jeu entend de nouveau" % title, game.get_node("Bille").since_finger_s < INF)

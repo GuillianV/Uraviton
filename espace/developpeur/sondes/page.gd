@@ -1,6 +1,7 @@
 # Added as an autoload to a copy of the game by navigateur_accueil.py and navigateur_partie.py: the page can read window.accueil, the scene that is shown and where to touch it.
 # window.images: one line for each picture. window.au_mat: the ball is put on the mast.
 # window.lissage: NONE, FXAA or MSAA_4X, whatever the pace. window.fige: the time of the game stops. For nettete.py. window.lent: under 17 pictures per second, on any machine.
+# window.visite: share of the way to the mast where the ball is put; window.choc: one hit; both for depart.py.
 # ?1 : the memory already has balls and times when the game opens. Otherwise the game is exactly as published.
 extends Node
 
@@ -65,7 +66,21 @@ func _process(_delta: float) -> void:
 	told.is_loading = _is_loading()
 	if scene is not Home and JavaScriptBridge.eval("!!window.au_mat"):  # the return is timed without playing the whole level
 		scene.get_node("Bille").go_to(scene.level.finish.place)
+	if scene is not Home:
+		_visit(scene)
 	JavaScriptBridge.eval("window.accueil = %s" % JSON.stringify(told), true)
+
+
+func _visit(game: Node) -> void:
+	var share: Variant = JavaScriptBridge.eval("var asked = window.visite ?? -1; window.visite = -1; asked")
+	if share >= 0.0:
+		var points: Array[Vector3] = game.level.get_points()
+		var i := mini(int(share * points.size()), points.size() - 2)
+		var way := points[i + 1] - points[i]
+		game.get_node("Bille").go_to(points[i])
+		game.get_node("Camera").place_behind(atan2(-way.x, -way.z))
+	if JavaScriptBridge.eval("var hit = !!window.choc; window.choc = false; hit"):
+		game.get_node("Choc").play(game.get_node("Bille").global_position, Vector3.BACK, 12.0)
 
 
 ## Once it is drawn.

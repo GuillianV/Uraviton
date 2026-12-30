@@ -45,7 +45,7 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 ## L'écran de chargement (M074)
 `jeu/regles/passage.gd` (`LoadingPassage`) le montre et le retire. L'image est `jeu/interface/chargement.tscn`, à l'artiste, avec son mode d'emploi dans `docs/artiste/menu.md`. Il est sous la racine, après la nouvelle scène et avant le journal : c'est lui qui prend les doigts.
 
-Quand : au premier « Jouer » de chaque ouverture du jeu. Il vient à l'image qui suit l'appui, reste pendant la fin de la construction et la première image du niveau, et part après deux images de suite de moins de 50 ms, ou au bout de 1 s si le téléphone reste lent. Le jeu n'entend aucun doigt pendant ce temps ; ensuite le doigt joue tout de suite et l'image s'efface en 0,25 s.
+Quand : au premier « Jouer » de chaque ouverture du jeu. Il vient à l'image qui suit l'appui, reste pendant la fin de la construction et la première image du niveau, et part après que la carte graphique a tout dessiné (`depart.md`), puis deux images de suite de moins de 50 ms, ou au bout de 1 s si le téléphone reste lent. Le jeu n'entend aucun doigt pendant ce temps ; ensuite le doigt joue tout de suite et l'image s'efface en 0,25 s.
 
 **Le niveau n'est construit qu'une fois.** `GameLoader` passe de l'île à la partie et revient avec le niveau et les scènes. Au retour et aux « Jouer » suivants, plus rien n'est à attendre : l'échange est direct, sans écran, pour ne pas faire d'éclair.
 
