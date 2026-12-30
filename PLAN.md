@@ -138,21 +138,26 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 
 Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage sur ses téléphones.
 
+**Le banc sur son Z Fold ouvert** (30/12, 08:36 UTC, 932x568 ; un dessin, en ms, à 1 ms près) : tout 7,6 ; sans ombre 7,2 ; mer unie 7,6 ; ciel uni 7,7 ; sans herbe 7,6 ; sans objets 7,7 ; **sans lissage 3,1** ; résolution 0,75 6,1 ; presque rien 1,8 ; tout encore 9,6 (2 ms de dérive).
+- **Sûr** : le lissage 4x prend plus de la moitié du dessin. Probable : la résolution compte. Le reste est sous le bruit, objets compris : les cases et les modèles de loin n'amèneront pas les 120 images par seconde sur le Z Fold.
+- **Vérifié** : le repli qui coupe le lissage quand le jeu rame ne s'est jamais déclenché, dans aucune partie notée (0 ligne `images` avec `x`). Son seuil est de 25 images par seconde, il est à 60 ou plus : ses parties ont toutes gardé le 4x. Aucune partie notée en v10 et v11.
+- **Supposé** : sa partie fait 60 à 85 images par seconde, soit 12 à 16 ms, pour 7,6 de dessin. Une partie du temps serait donc ailleurs que dans le dessin (calculs du jeu, navigateur) : couper le lissage pourrait ne pas suffire.
+- **Inconnu** : le téléphone habituel, pas encore essayé.
+
 | Quoi | Qui | Quand |
 |---|---|---|
-| Banc d'essai, une page qui coupe une chose à la fois, 2 min, 40 Mo ; l'utilisateur la met en ligne à part (`docs/developpeur/banc.md`) | développeur, M098 | fait, en ligne chez l'utilisateur depuis 08:27 UTC ; il y joue quand il peut |
-| Décor par cases carrées, et le banc compare 48, 24 et 16 m ; à la remise, le lui dire : il met en ligne ce second banc (« banc2 ») | développeur, M106 | en cours |
-| Vrais modèles de loin (chêne, sapins, fougère, fleurs, buisson), compteur corrigé | artiste, M110 | après M101 |
-| Distance de disparition selon la taille, avec marge, pour tout | artiste | après M110 |
-| Soleil sans carte d'ombre : sol, murs et mer calculent leur lumière et l'ombre de la bille. Même image, aux 19 endroits et deux tailles que j'ai regardés. **Le second passage qu'on croyait économiser n'existait pas** : gain peut-être faible, à lire au banc | artiste, M101 | fait |
-| Raccords, puis textes branchés | développeur, M107, M108 | après le banc |
-| Matières dessinées derrière le chargement ; chemin en morceaux, peu utile (19 000 triangles) | développeur, M109 | ensuite |
-| Mer, ciel, ne pas dessiner ce qui est caché, images compressées, filtre du sol, herbe | à voir | selon le banc ; ce qui ne rapporte rien ne se garde pas |
-| Résolution et lissage | personne | dernier recours |
+| Banc d'essai (`docs/developpeur/banc.md`) | développeur, M098 | fait ; Z Fold essayé, l'habituel à venir |
+| Décor par cases carrées, au banc : 48, 24 et 16 m | développeur, M106 | en cours, finit sans prolonger |
+| Modèles de loin, compteur corrigé | artiste, M110 | en cours, finit sans prolonger |
+| **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer | testeur, M116 | maintenant |
+| **Un lissage moins cher, vérifié dans Godot 4.8 sur le web**, puis banc2 : 2x, ce candidat, « Tout » trois fois | développeur, M115 | après M106 |
+| Soleil sans carte d'ombre, même image | artiste, M101 | fait ; gain au plus 0,4 ms sur le Z Fold, sous le bruit |
+| Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M117, M118, M119 | après le lissage |
+| Distance de disparition selon la taille | artiste | attend le téléphone habituel ; redonnée seulement s'il montre que les objets coûtent |
+| Chemin en morceaux ; mer, ciel et herbe allégés | personne | **coupé** : rien à gagner d'après le banc, à revoir si l'habituel dit autre chose |
+| Résolution | personne | dernier recours |
 
-**Lire le banc** : premier banc = jeu d'avant M101, donc « sans ombre » dit à peu près ce que M101 rapporte. Le chrono de la carte graphique a été peu crédible sur un vrai ordinateur (« sans objets » plus lent que « tout ») : regarder d'abord les temps d'image tant qu'ils dépassent 8,3 ou 16,7 ms, et l'écart « Tout » / « Tout, encore ».
-
-Tout ceci est supposé tant que le banc n'a pas parlé. Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
+Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
 
 **Hauts faits** (sa réponse, 07:28 UTC ; images seulement, rien à coder, après les performances). Photo et trophées un par un écartés : « quand il y en aura 600, comment est-ce que tu vas gérer ? » ; « le problème de la photo, c'est que c'est un peu touchy ». Voulu : « quelque chose qui rappelle les hauts faits et quand on clique dessus, on a une liste. Avec peut-être plus de détails quand on clique sur un haut fait ».
 1. **Un seul objet sur l'île**, le même avec 1 ou 600 : trois propositions ; celles que le juge comprend mal ne partent pas.
