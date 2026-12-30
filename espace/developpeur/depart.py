@@ -16,7 +16,7 @@ from espace.developpeur.copie_page import serve_copy
 from outils import jeu as tool
 
 SIZE = (360, 614)  # his phone
-WAIT_MS = 120_000
+WAIT_MS = 60_000
 FIRST_MS = 5000
 PLACES = 14
 PARTS = ("image", "processeur", "visite")
@@ -77,7 +77,7 @@ def play_once(page: Page, url: str, folder: Path, name: str, part: str) -> dict:
     page.wait_for_timeout(500)
     tapped_ms = page.evaluate("performance.now()")
     tap("ilot_jouer")
-    wait("accueil.is_loading")
+    wait("images.some(image => image[3])")  # the screen may leave between two looks
     wait("!accueil.is_home && !accueil.is_loading")
     opened_ms = page.evaluate("images.findLast(image => image[3])[0]")  # the last picture where the screen takes the fingers
     if part == "visite":

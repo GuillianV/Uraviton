@@ -1,7 +1,7 @@
 # Plays a whole first visit in a phone browser with real touches, at three sizes: the island, the level, a fall, the mast, once more in one tap, back to the island,
 # another ball, the level with it; then the page is closed and opened again, and everything must still be there.
 # On a copy of the game that the page can watch (copie_page.py), whose first level is the first straight line of the real one, on its island, so that slides are enough; with "vrai", only opens the real first level from the island.
-# Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_partie DOSSIER [vrai]
+# Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_partie DOSSIER [vrai] [932x516]
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -91,7 +91,7 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
             page.wait_for_timeout(300)
             tap("ilot_jouer")
             if begun == 1:
-                wait("accueil.is_loading")
+                wait("images.some(image => image[3])")  # the screen may leave between two looks
                 page.screenshot(path=folder / f"{title}_chargement.png")
             wait_count("debut", begun)
             wait("!accueil.is_home && !accueil.is_loading")
@@ -184,6 +184,7 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
         except Exception as error:  # the pictures tell the rest
             picture("echec")
             problems.append(f"{type(error).__name__} : {error} ; {page.evaluate('JSON.stringify(window.accueil)')}")
+            print(f"{title} | {problems[-1]}", flush=True)
         finally:
             browser.close()
             images = [Image.open(path).convert("RGB") for path in pictures]
@@ -197,8 +198,9 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
 def main() -> None:
     folder, is_real = Path(sys.argv[1]).resolve(), "vrai" in sys.argv[2:]
     folder.mkdir(parents=True, exist_ok=True)
+    sizes = [size for size in SIZES if f"{size[0]}x{size[1]}" in sys.argv[2:]] or SIZES
     with serve_copy(scale=0.4, level=None if is_real else LEVEL) as url, ThreadPoolExecutor() as pool:
-        problems = [problem for found in pool.map(lambda size: play(url, folder, size, is_real=is_real), SIZES) for problem in found]
+        problems = [problem for found in pool.map(lambda size: play(url, folder, size, is_real=is_real), sizes) for problem in found]
     if problems:
         raise SystemExit("\n".join(problems))
 

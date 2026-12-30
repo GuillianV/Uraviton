@@ -53,6 +53,8 @@ M127 (version 13) : FXAA dans le jeu, à la place du 4x. `SMOOTHING` dans `regle
 
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
+M130 : `regles/premier_dessin.gd` (une chose de chaque sorte dessinée derrière l'écran de chargement) et `wait_for_card` (relire un point bloque jusqu'à ce que la carte ait fini). Tout, avec la commande de mesure `depart.py` et les chiffres : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique (demande D015 au chef). `navigateur_partie DOSSIER 932x516` : une seule taille.
+
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
 - Attendre après chaque choc rend la caméra aussi lente qu'avant : ses demi-tours passent par les murs. N'attendre que si le mur écarte la bille de `aim`.
@@ -117,3 +119,5 @@ M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série »
 - `user://` au navigateur passe dans IndexedDB (`/userfs`, `FILE_DATA`) quelques images après l'écriture : plusieurs secondes ici pendant l'ouverture. Un essai qui ferme la page doit lire la base, pas attendre une durée.
 - Playwright : `wait_for_function` avec `polling=` prend une promesse pour un oui. Boucler sur `evaluate`.
 - `FeatWatcher` compte les places : une bille déplacée par un test ou une sonde passe pour un vol. Appeler `begin()` ou `fall()` au déplacement, comme `partie.gd`.
+- Au navigateur, ne pas attendre `accueil.is_loading` : l'écran peut passer entre deux regards, et l'essai attend pour rien (M130, 932x516). Lire `images.some(image => image[3])`, le journal de chaque image.
+- `choc.tscn` a déjà la plus grande marge de dessin (`extra_cull_margin`), pour de bon.

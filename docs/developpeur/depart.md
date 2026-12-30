@@ -19,3 +19,18 @@ Elle rend le temps de chargement, la pire image des 5 premières secondes, et ce
 **Bon : 0 programme neuf, 0 état neuf, 0 programme construit, écran parti.** Ces comptes ne dépendent pas de la machine. Les durées, si : pas de carte graphique ici, elles ne servent qu'à comparer deux versions.
 
 L'image reste la même : `espace/developpeur/sondes/premier_dessin.gd` (mode d'emploi dans le fichier) compare six endroits avant et après le premier dessin, point par point.
+
+## Mesuré le 30/12, tutoriel (serveur chargé, sans carte graphique, image réduite à 0,1)
+| | avant | après |
+|---|---|---|
+| programmes neufs, états neufs, programmes construits, écran parti, tout le long du chemin | 0, 0, 0 | 0, 0, 0 |
+| chargement, 3D dessinée | 25,0 s | 27,8 s |
+| pire image des 5 s, 3D dessinée | 3,4 s | 2,0 s |
+| chargement, processeur seul | 7,5 s | 8,7 s |
+| pire image des 5 s, processeur seul | 292 ms | 184 ms |
+
+Les durées viennent d'une seule paire, lancée en même temps, avec 2 et 3 images en 5 s quand la 3D est dessinée : un indice, pas une preuve. Sur l'exemple de `niveaux.md`, les comptes sont aussi à 0 avant et après.
+**Dans ces deux niveaux, tout était donc déjà dessiné derrière l'écran avant ce changement** : la garantie sert aux niveaux où le mât ou un objet est loin du départ. Ses 12 images par seconde en v12 sont la tranche 0 à 10 s, où la partie ne commence qu'à 9,17 s : surtout l'ouverture et le chargement.
+Restent neuves après l'écran : 2 textures, à la fin de la visite, quand la bille est au mât (sans doute la feuille de fin, pas vérifié).
+
+Image, six endroits, avant (en haut) et après (en bas) le premier dessin, 0 point changé : `depart.jpg`.
