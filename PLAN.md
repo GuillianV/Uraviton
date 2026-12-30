@@ -230,6 +230,9 @@ Pour chacune, une photo de ce qui a changé, puis publication. Pas de testeur : 
 
 **Son avis sur la v14** (30/12, 14:15 UTC, session 7771b3e21d98d882, « pénible » à 152 et 166 s) : « si je continue de tourner sur la droite, la bille ne tourne plus sur la droite, elle continue d'aller tout droit. » *Vu dans sa partie* (relevé de l'administrateur) : la bille tourne d'environ 80 à 90 degrés, puis son cap se bloque alors que le doigt continue. *Cause lue dans le code, à confirmer* : depuis la v12, un geste de côté garde le cap du début. **Retouche donnée tout de suite**, sa propre version : tant que le doigt va d'un côté, la bille tourne de ce côté. La conduite n'est rouverte que pour ce défaut ; ses réglages ne bougent pas.
 
+*Lu dans la même partie, pliant ouvert (932 de large)* : **pas plus fluide qu'en v12**, 71 images par seconde en moyenne en jeu contre 73, de 59 à 87 dans les deux. Le banc donnait pourtant un dessin presque deux fois moins long avec le nouveau lissage. *Déduit* : ce qui limite est ailleurs que dans le dessin (calculs du jeu, navigateur) ; *cause inconnue*, à chercher à l'étape 3, pas avant. Le téléphone habituel n'a pas encore joué la v13 ni la v14. Une seule partie, dit peu.
+Aussi : neuf chutes, dont sept entre 96 et 129 s au même endroit, vers (-17 ; -56), avant ses deux « pénible ». *Supposé* : le même défaut de virage. À revoir après la retouche, le tracé ne bouge pas.
+
 **v15, la liste et le détail** : « ux » les dit prêts (M157). Peut attendre : dans la liste, le haut du livre touche le bord de l'écran.
 
 ## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
