@@ -17,6 +17,8 @@ Inspection sur images et dans le code : aucun joueur observé. Les vrais écrans
 2. **Rond crème = le reste.** Une chose, une icône, une place : le son en haut à gauche, sur l'île et en jeu ; « Recommencer » seul en haut à droite ; « Retour » en bas à gauche.
 3. **Cinq tailles de lettres** au lieu de 14 : 56, 36, 28, 20 et 17 (en 390 de large). La plus petite fait 16 px sur son téléphone, au lieu de 12.
 
+**La carte d'îlot ne doit pas retenir le doigt** (il l'a refusé une fois). Vu dans le code : aujourd'hui tout son papier le prend (`feuille.gd`, `_paper`). La mienne est plus haute, environ 157 px au lieu de 96 : seul « Jouer » doit le prendre, un geste sur le papier pousse l'Uravi. À essayer dans le jeu.
+
 Écran large : même règle, dans les coins ; pas dessiné ici. **La police** : Aileron, de dotcolon (l'auteur de l'actuelle), CC0 1.0, [paquet 6.0.0](https://registry.npmjs.org/@fontsource/aileron/-/aileron-6.0.0.tgz). A : graisse 800. B : graisse 600 et contour de la même encre, 3 % de la taille, qui arrondit les coins ; en dessous de 28, graisse 700 sans contour, sinon les « e » se bouchent (essayé). **A et B se ressemblent** : l'écart se voit surtout sur le chrono et le temps de fin.
 
 ## Ce qui gêne, du plus au moins
