@@ -187,17 +187,18 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 3. **Le détail** : phrase, niveau, date, meilleur chiffre, Uravi débloqué. Rien d'autre.
 4. **La fin de niveau**, qu'il aime : même icône, même phrase.
 
-**Sa réponse sur le livre (10:30 UTC)** : « pas mal, j'aime bien l'idée », et il aime que les couleurs reprennent celles du jeu. **Le livre est choisi** : forme et couleurs gardées, plus d'autre objet. La montre lui va ; la cloche et la quille, non : elles n'existent pas dans le jeu. **Règle : aucun dessin d'une chose qui n'est pas dans le jeu**, ni sur le livre, ni dans la liste, ni dans le détail. À essayer en image : la page de droite montre ses derniers hauts faits gagnés, trois au plus, donc moins s'il en a moins. Exemples refaits par « textes » (M131), puis les images par l'artiste.
+**Sa réponse sur le livre (10:30 UTC)** : « pas mal, j'aime bien l'idée », et il aime que les couleurs reprennent celles du jeu. **Le livre est choisi** : forme et couleurs gardées, plus d'autre objet. La montre lui va ; la cloche et la quille, non : elles n'existent pas dans le jeu. **Règle : aucun dessin d'une chose qui n'est pas dans le jeu**, ni sur le livre, ni dans la liste, ni dans le détail. La page de droite avec ses derniers hauts faits, essayée puis refusée (voir plus bas). Exemples refaits par « textes » (M131), puis les images par l'artiste.
 
-2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. Images refaites (M126, M132, M133), seulement avec des choses du jeu, regardées par moi : `docs/artiste/hauts_faits/a_montrer.jpg`. Signalée dans la conversation à 11:02 UTC, avant l'arrivée du poste « ux » : **vérifiée par lui (M137, `docs/ux/hauts_faits.md`) : prête**, sauf les temps en désordre dans la liste de 600 ; corrigés (« textes », M139, puis artiste), puis elle est montrée pour de bon. Rien à coder avant la réponse de l'utilisateur. Seuls les noms des autres niveaux, dans la liste de 600, sont inventés.
+2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. Images refaites (M126, M132, M133), seulement avec des choses du jeu, regardées par moi : `docs/artiste/hauts_faits/a_montrer.jpg`. Signalée dans la conversation à 11:02 UTC, avant l'arrivée du poste « ux » : vérifiée par lui (M137, `docs/ux/hauts_faits.md`). **Réponse de l'utilisateur (30/12, 11:14 UTC)** : la liste, les titres, la barre de droite, le détail et la fin de niveau sont **validés**. Le livre : page de droite **blanche**, toujours, la couronne en relief à gauche (« ça n'a pas de sens », « c'est juste remplir pour remplir »). **Règle pour tout le jeu : « des fois, le vide, ça fait du bien »** ; on ne remplit pas une surface parce qu'elle est vide, et pas de dessin plat sur un objet en relief. Seuls les noms des autres niveaux, dans la liste de 600, sont inventés.
 
 Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de mettre une description en dessous, c'est que c'est nul ».
 
-**Quand les hauts faits seront codés** (*mes choix*, d'après l'ux, rien avant l'accord de l'utilisateur) :
-- Pas de livre avant le premier haut fait : il arrive avec lui. `livre_0.jpg` est close. Son nom est au-dessus jusqu'au premier appui, comme les autres lieux.
+**Le code des hauts faits part juste après la v13**, pas avant (sa décision, 11:14 UTC) :
+- Pas de livre avant le premier haut fait : il arrive avec lui, puis ne change plus. Son nom est au-dessus jusqu'au premier appui, comme les autres lieux.
 - Tous les hauts faits réussis dans une partie entrent dans le livre ; la fin n'en montre qu'un, le plus rare. Aujourd'hui le second est perdu (`jeu/regles/succes.gd`).
 - La liste s'ouvre au niveau du dernier gagné ; au retour du détail, elle est à la même ligne ; toute la bande de droite prend le doigt.
 - La carte de fin est un simple dessin : elle ne prend pas le doigt et ne retarde jamais « Recommencer ».
+- Même sorte ensemble, temps du plus long au plus court.
 - Aucun haut fait ne punit un jour manqué.
 
 ## Version 14 : la police et les boutons
