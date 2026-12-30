@@ -245,6 +245,8 @@ Aussi : neuf chutes, dont sept entre 96 et 129 s au même endroit, vers (-17 ; -
 1. **Feuilles de l'île** (atelier, hauts faits, détail) sur toute la hauteur de l'écran : deuxième développeur, qui publie lui-même. La carte d'îlot reste petite : elle ne doit pas bloquer la boule.
 2. **Cartes de fin** : une pour chaque haut fait gagné, toutes visibles, avec médaille, « Déverrouillé », titre et image de l'Uravi gagné, sans son nom. « ux » décide la disposition (un, trois, six) et « textes » pose le mot, puis le développeur code et publie.
 Il joue en écran large : 932x476 dans sa dernière partie. C'est la taille à regarder, avec 360x614.
+**v19, les feuilles sur toute la hauteur : publiée le 30/12, vers 14:55 UTC** par le deuxième développeur (M162) : atelier, hauts faits et détail ; « Retour » en bas ; l'Uravi touché se voit en grand sur la feuille, car debout elle cache le présentoir. *Regardé par lui* en 360x614 et 932x476. *Pas vérifié* : un vrai téléphone, le geste retour sous un vrai doigt, plier l'écran feuille ouverte. Question posée : les feuilles lui vont-elles à cette hauteur ? *En réserve* : en 932x476, son écran, la liste s'arrête pile entre deux lignes, rien ne montre que « Finir sans tomber » est plus bas (déjà ainsi avant).
+**Cartes de fin** : disposition d'« ux » acceptée (`docs/ux/cartes_fin.md`), chez le développeur (M165), pour la v20.
 **Pour après, sans mission** : une caméra qui s'adapte à un virage sans fin. « Pour l'instant fixe le bug, la caméra on verra après. »
 
 ## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
