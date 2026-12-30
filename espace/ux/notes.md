@@ -11,3 +11,4 @@
 - `python espace/artiste/m114.py` avec un nom d'image réécrit `docs/artiste/` : n'utiliser que `gestes`.
 - Image annotée : `python espace/ux/hauts_faits.py docs/artiste/hauts_faits docs/ux/hauts_faits.jpg`.
 - `base recevoir` refuse s'il y a des fichiers pas envoyés : le lancer tout au début d'une mission.
+- **M146, 30/12** : planche de la charte, `docs/ux/planche.md`, « pas prête ». Avis donné : garder la boucle de « Recommencer » ; « Retour » avec l'île quand on va à l'île, la flèche du détail vers la liste ; police B. À la version suivante : regarder d'abord la feuille du bas séparée, la vraie fin, la liste comme validée. Comparer côte à côte avec `docs/artiste/hauts_faits/a_montrer.jpg`.
