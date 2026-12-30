@@ -156,7 +156,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | Banc d'essai (`docs/developpeur/banc.md`) | développeur, M098 | fait, essayé sur ses deux téléphones |
 | Décor par cases carrées, au banc : 48, 24 et 16 m | développeur, M106 | en cours, finit sans prolonger |
 | Modèles de loin, compteur corrigé | artiste, M110 | en cours, finit sans prolonger |
-| **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer | testeur, M116 | maintenant |
+| **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer (`docs/testeur/lissage/`). 2x : pas de différence vue à taille réelle ; sans : herbe hachée, marches sur les murs et les clôtures. Mouvement non jugé | testeur, M116 | fait ; **il choisit** |
 | **Un lissage moins cher, vérifié dans Godot 4.8 sur le web**, puis banc2 : 2x, ce candidat, « Tout » trois fois | développeur, M115 | après M106 |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
 | Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M117, M118, M119 | après le lissage |
