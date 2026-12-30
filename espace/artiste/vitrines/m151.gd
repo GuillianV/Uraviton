@@ -17,4 +17,4 @@ func _draw() -> void:
 		FeatIcons.draw(self, FEATS[i], Vector2(90.0, y), Style.DETAIL_ICON_RADIUS)
 		FeatIcons.draw(self, FEATS[i], Vector2(180.0, y), 46.0)
 		draw_rect(Rect2(250.0, y - 26.0, 140.0, 52.0), Style.HELD)
-		FeatIcons.draw(self, FEATS[i], Vector2(290.0, y), Style.ROW_ICON_RADIUS, Style.PAPER, Style.HELD)
+		FeatIcons.draw(self, FEATS[i], Vector2(290.0, y), Style.ROW_ICON_RADIUS, true)

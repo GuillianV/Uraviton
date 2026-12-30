@@ -22,17 +22,30 @@ const PICTURES := {
 	"mur": preload("res://interface/medailles/mur.png"),
 	"grand_vol": preload("res://interface/medailles/grand_vol.png"),
 }
+## The same on the row under the finger: a medal of PAPER on HELD. Made by espace/artiste/medailles_tenues.sh, again when a drawing changes.
+const HELD_PICTURES := {
+	"arrivee": preload("res://interface/medailles/tenues/arrivee.png"),
+	"minute": preload("res://interface/medailles/tenues/minute.png"),
+	"sans_chute": preload("res://interface/medailles/tenues/sans_chute.png"),
+	"mat_en_vol": preload("res://interface/medailles/tenues/mat_en_vol.png"),
+	"mur": preload("res://interface/medailles/tenues/mur.png"),
+	"grand_vol": preload("res://interface/medailles/tenues/grand_vol.png"),
+}
 const PICTURE_HALF := 1.3  # from the middle to its edge, in radius of the medal: the tick goes past it
 
 
-## feat: its name in GameMemory.feats. behind: the colour under the medal, seen round the tick.
-static func draw(on: CanvasItem, feat: String, middle: Vector2, radius: float, medal := Style.MEDAL, behind := Style.PAPER) -> void:
-	if medal == Style.MEDAL and behind == Style.PAPER and feat in PICTURES:
-		on.draw_texture_rect(PICTURES[feat], Rect2(middle - Vector2.ONE * PICTURE_HALF * radius, 2.0 * Vector2.ONE * PICTURE_HALF * radius), false)
+## feat: its name in GameMemory.feats. is_held: on a row under the finger.
+static func draw(on: CanvasItem, feat: String, middle: Vector2, radius: float, is_held := false) -> void:
+	var pictures := HELD_PICTURES if is_held else PICTURES
+	if feat in pictures:
+		on.draw_texture_rect(pictures[feat], Rect2(middle - Vector2.ONE * PICTURE_HALF * radius, 2.0 * Vector2.ONE * PICTURE_HALF * radius), false)
+	elif is_held:
+		draw_shapes(on, feat, middle, radius, Style.PAPER, Style.HELD)
 	else:
-		draw_shapes(on, feat, middle, radius, medal, behind)
+		draw_shapes(on, feat, middle, radius)
 
 
+## behind: the colour under the medal, seen round the tick.
 static func draw_shapes(on: CanvasItem, feat: String, middle: Vector2, radius: float, medal := Style.MEDAL, behind := Style.PAPER) -> void:
 	var share := radius / RADIUS
 	on.draw_circle(middle, radius, medal, true, -1.0, true)

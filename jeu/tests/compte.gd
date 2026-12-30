@@ -42,6 +42,8 @@ func _check_silence() -> void:
 	var memory := _get_older()
 	var home := _open(memory)
 	await home.prepare()
+	var unready := _find_unready_letters()
+	_check("chaque lettre d'un pseudo, et « … », est prête derrière l'écran de chargement %s" % unready, unready == "")
 	await _wait(30)
 	_check("sans réponse : l'île dit « pret » et rien d'autre", _told == ([{"type": "pret"}] as Array[Dictionary]))
 	_check("sans réponse : aucune feuille de la page ne s'ouvre", not home.open_account("amis") and _told.size() == 1)
@@ -52,6 +54,19 @@ func _check_silence() -> void:
 	AccountPage.tell_progress(memory)
 	_check("sans réponse : la progression ne part pas", _told.size() == 1)
 	home.free()
+
+
+## Among those the font has.
+func _find_unready_letters() -> String:
+	var server := TextServerManager.get_primary_interface()
+	var font := TouchZone.FONT.get_rids()[0]
+	var size := LevelCard.TIME_SIZE
+	var ready := Array(server.font_get_glyph_list(font, Vector2i(size, 0))).map(func(glyph: int) -> int: return glyph & 0xffffff)  # without its place between two pixels
+	var unready := ""
+	for code: int in range("À".unicode_at(0), "ÿ".unicode_at(0) + 1) + ["…".unicode_at(0)]:
+		if char(code) not in "×÷" and TouchZone.FONT.has_char(code) and server.font_get_glyph_index(font, size, code, 0) not in ready:
+			unready += char(code)
+	return unready
 
 
 ## The page answers late, to a guest, while the ball is where the friends stand.
