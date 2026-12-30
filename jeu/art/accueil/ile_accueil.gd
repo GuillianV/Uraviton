@@ -110,32 +110,37 @@ func show_feats(count: int) -> void:
 func show_balls(shelf: Array[String], shown: String) -> void:
 	_shelf = shelf
 	_shown = shown
-	if _balls:
-		_balls.free()
-		_balls = null
 	if _places.stage == 0:
 		return
-	_balls = Node3D.new()
-	_balls.transform = $Reperes/Atelier.transform
-	_shapes.add_child(_balls)
+	if not _balls:
+		_balls = Node3D.new()
+		_balls.transform = $Reperes/Atelier.transform
+		_shapes.add_child(_balls)
+	for ball in _balls.get_children():
+		ball.hide()
 	for i in mini(shelf.size(), SHELF.size()):
 		if shelf[i] != shown:
-			_add_ball(shelf[i], SHELF[i], SHELF_BALL_M)
+			_place_ball(shelf[i], SHELF[i], SHELF_BALL_M)
 	if shown:
-		_add_ball(shown, PEDESTAL, SHOWN_BALL_M)
+		_place_ball(shown, PEDESTAL, SHOWN_BALL_M)
 
 
-func _add_ball(id: String, place: Vector3, radius_m: float) -> void:
-	var ball := MeshInstance3D.new()
-	var shape := SphereMesh.new()
-	shape.radius = 0.5
-	shape.height = 1.0
-	shape.radial_segments = 32
-	shape.rings = 16
-	ball.mesh = shape
-	ball.material_override = Balls.get_look(id)
+## Made once for each ball, with the island. Then it only moves.
+func _place_ball(id: String, place: Vector3, radius_m: float) -> void:
+	if not _balls.has_node(id):
+		var made := MeshInstance3D.new()
+		var shape := SphereMesh.new()
+		shape.radius = 0.5
+		shape.height = 1.0
+		shape.radial_segments = 32
+		shape.rings = 16
+		made.name = id
+		made.mesh = shape
+		made.material_override = Balls.get_look(id)
+		_balls.add_child(made)
+	var ball: MeshInstance3D = _balls.get_node(id)
+	ball.show()
 	ball.transform = Transform3D(Basis.from_euler(Vector3(0.5, 0.5, 0.25)).scaled(Vector3.ONE * radius_m * 2.0), place)
-	_balls.add_child(ball)
 
 
 func _add_ground(at: Dictionary, islet: Vector3) -> void:

@@ -150,6 +150,45 @@ Relevé en lisant le code. **Aucun de ces endroits n'a été mesuré.**
 - En v19, le même téléphone a eu une tranche à 4 et une à 23 images par seconde. Cause pas cherchée.
 - **Déjà bon** : l'éclat du choc, le drapeau, les confettis, les sons et l'entrée dans le niveau derrière l'écran de chargement.
 
+## Ce qui se crée encore en jeu
+**Plus rien, depuis M170**, aux moments ci-dessous. La liste « Où elle n'est pas encore respectée », plus haut, est d'avant : ses cinq endroits sont corrigés.
+
+Pire image de chaque moment, la première fois, en millisecondes. Une image normale en prend 17.
+
+| Moment | v21 | après |
+|---|---|---|
+| Île montrée, pendant que le niveau se construit | 195 | 16 (il est déjà construit) |
+| Atelier ouvert | 137 | 31 |
+| Uravi touché | 38 | 27 |
+| Livre ouvert | 181 | 30 |
+| Détail d'un haut fait | 78 | 20 |
+| Livre fermé | 68 | 26 |
+| Carte d'îlot | 32 | 22 |
+| « Jouer », avant que l'écran de chargement vienne | 86 | 24 |
+| Premier choc | 21 | 29 |
+| Premier relais | 19 | 22 |
+| Première chute | 22 | 34 |
+| « Recommencer » en jeu | 22 | 21 |
+| Mât, six hauts faits d'un coup | 50 | 25 |
+| « Recommencer » après l'arrivée | 21 | 21 |
+| Mât, seconde arrivée | 85 | 24 |
+| Retour sur l'île | **1331**, sans écran | 31, derrière un écran de chargement de 1,3 s |
+| Atelier après un retour | **552** | 35 |
+| Livre après un retour | 288 | 27 |
+| Détail après un retour | 109 | 23 |
+| Second « Jouer » | **448**, sans écran | 20, derrière un écran de chargement de 0,2 s |
+
+Programmes (matières) construits hors de l'écran de chargement : jusqu'à 18 d'un coup avant, 0 après.
+
+**Temps de chargement.** L'île se montre à 5,4-5,9 s avant, à 6,6-7,4 s après : environ 1,5 s de plus. Le niveau, lui, est prêt au même moment (7,1-7,5 s avant, 6,6-7,2 s après). L'écran du premier « Jouer » dure pareil : 8,4-8,6 s avant, 8,7 s après.
+
+`python -m outils.pc python -u -m espace.developpeur2.lourd /tmp/lourd jeu` (1 min par version ; `sans=habitué` ou `sans=neuf` pour un seul joueur)
+
+- **Ce que ça vaut** : un passage par case, 360x614, image 3D réduite, dans un navigateur sans carte graphique : **pas le téléphone de l'utilisateur**. Un moment non touché (choc, chute) varie de 19 à 34 ms d'un passage à l'autre. Les deux versions n'ont pas été mesurées dans la même minute : lancées ensemble, le PC s'est chargé pendant la seconde (tout y montait à 45-60 ms, même les moments non touchés), et je l'ai refaite seule. Chargé, il a aussi montré l'île à 11,3 s et gardé l'écran de « Jouer » 9,9 à 16,5 s.
+- **Corrigé** : écran de chargement à l'ouverture, à chaque « Jouer » et à chaque retour ; feuilles et cartes de fin dessinées une fois derrière lui (`prepare()`) ; Uravi et médailles en images toutes faites ; boules de l'île créées une fois, puis montrées ou cachées.
+- **Le plus caché** : les médailles. Leur dessin, des dizaines de petites formes, était refait à chaque ouverture du livre et coûtait environ 200 ms, même préparé d'avance.
+- **Pour la suite** : `accueil.md`, « L'écran de chargement », dit où ajouter une feuille, une carte, un Uravi ou un dessin.
+
 ## L'arrivée qui se figeait (v20, M168)
 Pire image au moment où l'on touche le mât, en millisecondes. Une image normale en prend 17.
 

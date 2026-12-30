@@ -1,4 +1,5 @@
 # From one scene to the other behind the loading screen: it is there at the picture that follows the tap, and leaves as soon as the new scene is drawn without a stop.
+# Before it leaves, the new scene gets everything ready that it will show later: its prepare(), if it has one. Nothing heavy is left for the game.
 # The picture is interface/chargement.tscn. It takes the fingers until close(), then fades while the game already plays.
 class_name LoadingPassage
 extends Node
@@ -22,6 +23,11 @@ static func cross(old: Node, title: String, ball_id: String, loader: GameLoader,
 	passage._cross(old, title, ball_id, loader, make)
 
 
+## Over a scene that is already in the tree, until the game is ready behind it: the opening of the game.
+static func cover(scene: Node, title: String, ball_id: String, loader: GameLoader) -> void:
+	cross(scene, title, ball_id, loader, func() -> Node: return scene)
+
+
 func _cross(old: Node, title: String, ball_id: String, loader: GameLoader, make: Callable) -> void:
 	var tree := get_tree()
 	var screen := SCREEN.instantiate()
@@ -34,9 +40,12 @@ func _cross(old: Node, title: String, ball_id: String, loader: GameLoader, make:
 			loader.do_step()
 		await tree.process_frame
 	var scene: Node = make.call()
-	SceneSwap.replace(old, scene)
+	if scene != old:
+		SceneSwap.replace(old, scene)
 	tree.root.move_child(self, -1)  # after the new scene, or else it would hear the fingers first
 	await tree.process_frame  # the first picture of the new scene, the longest
+	if scene.has_method("prepare"):
+		await scene.prepare()
 	_wait_for_card()
 	await _wait_smooth()
 	screen.close()

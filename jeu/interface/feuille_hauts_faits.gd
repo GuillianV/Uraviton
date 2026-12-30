@@ -36,6 +36,7 @@ var _last_scroll := 0.0
 
 func _ready() -> void:
 	super()
+	_paper.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_rows.pressed.connect(_press_rows)
 	_rows.slid.connect(_slide_rows)
 	_rows.tapped.connect(_tap_row)
@@ -66,6 +67,16 @@ func show_groups(groups: Array, first: int) -> void:
 	_measure_rows()
 	_set_list()
 	_go_to_group(first)
+
+
+## The list, then the detail of each feat.
+func draw_ahead() -> void:
+	await super()
+	for group: Dictionary in _groups:
+		for row: Dictionary in group.rows:
+			_show_detail(row.feat)
+			await get_tree().process_frame
+	_set_list()
 
 
 func go_back() -> void:

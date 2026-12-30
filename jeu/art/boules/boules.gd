@@ -13,6 +13,18 @@ const NAMES := {
 }
 
 
+## Read with the game, never while it is played.
+const LOOKS := {
+	"rouge": preload("res://art/boules/rouge.tres"),
+	"jaune": preload("res://art/boules/jaune.tres"),
+	"bleue": preload("res://art/boules/bleue.tres"),
+	"pasteque": preload("res://art/boules/pasteque.tres"),
+	"ballon": preload("res://art/boules/ballon.tres"),
+	"agate": preload("res://art/boules/agate.tres"),
+	"galet": preload("res://art/boules/galet.tres"),
+}
+
+
 ## A ball that does not exist looks like the red one.
 static func get_look(id: String) -> Material:
-	return load("res://art/boules/%s.tres" % (id if id in NAMES else "rouge"))
+	return LOOKS[id if id in NAMES else "rouge"]

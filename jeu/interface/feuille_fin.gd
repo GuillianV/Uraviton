@@ -16,6 +16,7 @@ const CARD_STEP_S := 0.1
 signal restart_pressed
 
 var _note: Array[String] = []
+var _drawing: Tween  # the buttons, one by one
 
 var _cards_bottom := 0.0  # of the lowest one, once they are down
 var _cards_shown := 0.0  # 0: above the screen, 1: down
@@ -38,11 +39,11 @@ func show_result(time_s: float, record_s := 0.0, feats: Array[String] = []) -> v
 	$Papier/Temps.position.y = 14.0 if _is_screen_short() else 26.0
 	_open(78.0 if _is_screen_short() else 101.0, 22.0 if _is_screen_short() else BUTTONS_GAP)
 	_is_deaf = true
-	var drawing := create_tween()
+	_drawing = create_tween()
 	for button: TouchButton in [_back, _main]:
 		button.hide()
-		drawing.tween_interval(BUTTON_STEP_S)
-		drawing.tween_callback(button.show)
+		_drawing.tween_interval(BUTTON_STEP_S)
+		_drawing.tween_callback(button.show)
 	_move.tween_interval(BUTTON_WAIT_S - RISE_S)
 	_move.tween_callback(func() -> void: _is_deaf = false)
 	_set_cards(feats)
@@ -57,11 +58,25 @@ func show_result(time_s: float, record_s := 0.0, feats: Array[String] = []) -> v
 
 ## At once: the next game starts under it.
 func close() -> void:
-	_is_deaf = true
-	if _move:
-		_move.kill()
-	hide()
+	put_away()
+	if _drawing:
+		_drawing.kill()
 	_set_cards([])
+
+
+## Behind the loading screen: all it can write, the cards in both sizes, one record beaten and one not.
+func prepare() -> void:
+	var all: Array[String] = []
+	all.assign(Feats.ALL.keys())
+	var shown := [[all, 83.4, 95.6], [all.slice(0, Style.CARD_NORMAL_MOST), 95.6, 83.4], [all.slice(-Style.CARD_NORMAL_MOST), 47.0, 82.9]]
+	for one: Array in shown:
+		show_result(one[1], one[2], one[0])
+		_drawing.kill()
+		for node: Control in [_back, _main] + _cards.get_children():
+			node.show()
+		_slide_cards(1.0)
+		await draw_ahead()
+	close()
 
 
 func _lay_out() -> void:

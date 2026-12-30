@@ -530,6 +530,8 @@ func _check_back(title: String, game: Node3D) -> void:
 		await _wait(0.1)
 		if button == "Principal":
 			_check("%s : un appui recommence" % title, is_instance_valid(game) and not sheet.visible and game.get_node("EcranJeu").visible and not game._is_finished)
+	while get_tree().root.has_node(LoadingPassage.NAME):
+		await get_tree().process_frame
 	_check("%s : la partie est partie" % title, not is_instance_valid(game))
 	var home: Home = get_child(get_child_count() - 1)
 	_check("%s : l'île est revenue, avec la même mémoire" % title, home.memory == memory and home.place == "" and memory.best_times(Home.LEVELS.ilot.number).size() == 2)

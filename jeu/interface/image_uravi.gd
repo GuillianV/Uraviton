@@ -1,32 +1,31 @@
-# The picture of one Uravi on a sheet, with the light and the side of the workshop. Taken once for each Uravi shown, at its size: set it first.
+# The picture of one Uravi on a sheet, with the light and the side of the workshop. Ready-made: nothing in 3D is drawn while the game is played.
+# Made by espace/developpeur2/images.sh boules, again when a ball changes.
 class_name UraviPicture
 extends TextureRect
 
-const WORKSHOP := preload("res://interface/feuille_atelier.tscn")
-const TURN := preload("res://interface/feuille_atelier.gd").TURN
+const PICTURES := {
+	"rouge": preload("res://art/boules/images/grand/rouge.png"),
+	"jaune": preload("res://art/boules/images/grand/jaune.png"),
+	"bleue": preload("res://art/boules/images/grand/bleue.png"),
+	"pasteque": preload("res://art/boules/images/grand/pasteque.png"),
+	"ballon": preload("res://art/boules/images/grand/ballon.png"),
+	"agate": preload("res://art/boules/images/grand/agate.png"),
+	"galet": preload("res://art/boules/images/grand/galet.png"),
+}
 const BALL_SHARE := 0.98  # of the picture
-
-var _view: SubViewport
-var _ball := MeshInstance3D.new()
 
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	expand_mode = EXPAND_IGNORE_SIZE
-	var workshop := WORKSHOP.instantiate()
-	_view = workshop.get_node("Vue")
-	_view.owner = null
-	workshop.remove_child(_view)
-	workshop.free()
-	_ball.mesh = SphereMesh.new()
-	_ball.rotation = TURN
-	_ball.scale = Vector3.ONE * BALL_SHARE
-	_view.get_node("Rangees").add_child(_ball)
-	add_child(_view)
-	texture = _view.get_texture()
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func show_ball(id: String) -> void:
-	_view.size = Vector2i.ONE * ceili(size.x * get_viewport().get_final_transform().get_scale().x)
-	_ball.material_override = Balls.get_look(id)
-	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	texture = PICTURES[id if id in PICTURES else "rouge"]
+
+
+## ball_size: the ball alone, without the edge of its picture.
+func put(middle: Vector2, ball_size: float) -> void:
+	size = Vector2.ONE * ball_size / BALL_SHARE
+	position = middle - size / 2.0

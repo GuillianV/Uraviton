@@ -6,6 +6,15 @@ const FADE_S := 0.25
 const FRAMES_TO_SHOW := 3  # asked, drawn, then really on the glass
 const STANDING := "res://art/chargement/ile.webp"
 const LYING := "res://art/chargement/ile_large.webp"
+const BALLS := {
+	"rouge": preload("res://art/chargement/rouge.webp"),
+	"jaune": preload("res://art/chargement/jaune.webp"),
+	"bleue": preload("res://art/chargement/bleue.webp"),
+	"pasteque": preload("res://art/chargement/pasteque.webp"),
+	"ballon": preload("res://art/chargement/ballon.webp"),
+	"agate": preload("res://art/chargement/agate.webp"),
+	"galet": preload("res://art/chargement/galet.webp"),
+}
 const STANDING_BALL := Rect2(0.12040, 0.44638, 0.45039, 0.19517)  # of the island picture: written by espace/artiste/affiche.py
 const LYING_BALL := Rect2(0.19908, 0.45584, 0.15408, 0.27446)
 const TOP_SHARE := 0.35  # of what a short screen cuts, how much is sky
@@ -18,9 +27,11 @@ const OUTLINE := 10
 ## The screen is on the glass: the long work can start.
 signal shown
 
+## Kept from one loading to the next, so that « Jouer » and « Retour » answer at once. Only the one in use: the wide one takes 15 MB.
+static var _island: Texture2D
+
 var _title := ""
 var _ball: Texture2D
-var _island: Texture2D  # only the one in use: the wide one takes 15 MB
 var _is_lying := false
 var _fingers: Array[int] = []
 var _turn := 0  # one more at each open and close: what waited for the turn before stops
@@ -41,7 +52,7 @@ func open(title: String, ball_id := "rouge") -> void:
 	_turn += 1
 	var turn := _turn
 	_title = title
-	_ball = load("res://art/chargement/%s.webp" % (ball_id if ball_id in Balls.NAMES else "rouge"))
+	_ball = BALLS[ball_id if ball_id in BALLS else "rouge"]
 	_fingers.clear()
 	_picture.modulate.a = 1.0
 	_picture.queue_redraw()
@@ -83,10 +94,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _choose_island() -> void:
-	if _island and _is_lying == GameScreen.is_lying():
-		return
 	_is_lying = GameScreen.is_lying()
-	_island = load(LYING if _is_lying else STANDING)
+	var path := LYING if _is_lying else STANDING
+	if not _island or _island.resource_path != path:
+		_island = load(path)
 
 
 func _draw_picture() -> void:

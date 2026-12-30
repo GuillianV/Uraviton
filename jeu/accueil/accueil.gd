@@ -73,6 +73,18 @@ func _ready() -> void:
 	_since_s = MOVE_S
 	_show_home()
 	_move_camera()
+	if get_tree().current_scene == self:  # the opening of the game. Not in a test, nor when it comes back: the loading screen is already there
+		LoadingPassage.cover.call_deferred(self, Texts.read(LEVELS[_islet].name), memory.ball_id, loader)
+
+
+## Behind the loading screen: each sheet is filled and drawn once, so that none is when it opens.
+func prepare() -> void:
+	for name in PLACES:
+		if _is_unlocked(name):
+			var sheet: Sheet = _sheets[name]
+			_fill_sheet(name)
+			await sheet.draw_ahead()
+			sheet.put_away()
 
 
 func _process(delta: float) -> void:
@@ -277,15 +289,20 @@ func _close_sheet() -> void:
 
 func _open_sheet() -> void:
 	_sheet = _sheets[place]
-	match place:
-		_islet:
-			_show_home()
-			$AccueilBoutons/Jouer.hide()  # the one of the card takes its place
-			_sheet.show_level(Texts.read(LEVELS[_islet].name), memory.best_times(LEVELS[_islet].number))
+	if place == _islet:
+		_show_home()
+		$AccueilBoutons/Jouer.hide()  # the one of the card takes its place
+	_fill_sheet(place)
+
+
+func _fill_sheet(name: String) -> void:
+	match name:
 		"atelier":
-			_sheet.show_balls(memory.balls, memory.ball_id)
+			$FeuilleAtelier.show_balls(memory.balls, memory.ball_id)
 		"arbre":
-			_sheet.show_feats(memory, _get_level_names())
+			$FeuilleArbre.show_feats(memory, _get_level_names())
+		_:
+			_sheets[name].show_level(Texts.read(LEVELS[name].name), memory.best_times(LEVELS[name].number))
 
 
 ## By number, as in the memory.
@@ -302,13 +319,9 @@ func _show_ball(id: String) -> void:
 	_island.show_balls(memory.balls, id)
 
 
-## The game takes the place of this scene. The loading screen only when there is something to wait for: the level, or its first picture.
+## The game takes the place of this scene, always behind the loading screen: its first picture is long, even the second time.
 func _open_level() -> void:
-	var make := loader.take_game.bind(memory)
-	if loader.was_shown:
-		SceneSwap.replace(self, make.call())
-	else:
-		LoadingPassage.cross(self, Texts.read(LEVELS[_islet].name), memory.ball_id, loader, make)
+	LoadingPassage.cross(self, Texts.read(LEVELS[_islet].name), memory.ball_id, loader, loader.take_game.bind(memory))
 
 
 # --- The camera

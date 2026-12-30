@@ -1,4 +1,5 @@
 # The icon of each feat: its drawing on a yellow disc, with the tick of what is won. Drawn for a radius of 16, then scaled: any size is sharp.
+# The one who draws needs texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS.
 # In the _draw() of any Control: FeatIcons.draw(self, "minute", middle, Style.ROW_ICON_RADIUS). It never takes the finger.
 # Only things of the game. The tick hides the bottom right: what matters is at the top left.
 class_name FeatIcons
@@ -12,10 +13,27 @@ const TICK_ROOM := 1.7  # cut out of the medal, round the tick
 const DRAWING_AT := Vector2(-1.6, -1.6)  # the drawing makes room for the tick
 const DRAWING_SCALE := 0.88
 const RIM := 16.6  # of 18.2: a thin line of the medal stays round the ground
+## Their dozens of small shapes, sent again to the card at each drawing, stop the picture: ready-made in the usual colours. Made by espace/developpeur2/images.sh medailles, again when a drawing changes.
+const PICTURES := {
+	"arrivee": preload("res://interface/medailles/arrivee.png"),
+	"minute": preload("res://interface/medailles/minute.png"),
+	"sans_chute": preload("res://interface/medailles/sans_chute.png"),
+	"mat_en_vol": preload("res://interface/medailles/mat_en_vol.png"),
+	"mur": preload("res://interface/medailles/mur.png"),
+	"grand_vol": preload("res://interface/medailles/grand_vol.png"),
+}
+const PICTURE_HALF := 1.3  # from the middle to its edge, in radius of the medal: the tick goes past it
 
 
 ## feat: its name in GameMemory.feats. behind: the colour under the medal, seen round the tick.
 static func draw(on: CanvasItem, feat: String, middle: Vector2, radius: float, medal := Style.MEDAL, behind := Style.PAPER) -> void:
+	if medal == Style.MEDAL and behind == Style.PAPER and feat in PICTURES:
+		on.draw_texture_rect(PICTURES[feat], Rect2(middle - Vector2.ONE * PICTURE_HALF * radius, 2.0 * Vector2.ONE * PICTURE_HALF * radius), false)
+	else:
+		draw_shapes(on, feat, middle, radius, medal, behind)
+
+
+static func draw_shapes(on: CanvasItem, feat: String, middle: Vector2, radius: float, medal := Style.MEDAL, behind := Style.PAPER) -> void:
 	var share := radius / RADIUS
 	on.draw_circle(middle, radius, medal, true, -1.0, true)
 	_draw_thing(_take_pen(on, middle + DRAWING_AT * share, share * DRAWING_SCALE), feat, medal)

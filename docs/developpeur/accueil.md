@@ -40,7 +40,7 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 - **Repousser la boule** referme la carte ; si elle s'arrête encore sur l'îlot, la carte revient. Pour rentrer, on la pousse vers le pont : il n'y a plus de « Retour » sur cette carte.
 - **« Jouer » de l'île, ou un appui sur un îlot** : la boule y roule seule en 0,5 à 1,9 s, d'où qu'elle soit, puis la carte s'ouvre. Un appui pendant qu'elle roule : tout finit en 0,4 s. Un glissé : le doigt reprend la boule, rien ne s'ouvre.
 - **Une carte ouverte n'empêche rien** : l'atelier, le livre ou un autre îlot répondent à un appui.
-- **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait derrière l'écran de chargement.
+- **Le niveau se construit derrière l'écran de chargement de l'ouverture** (M170), une étape par image. Quand l'île se montre, tout est prêt : le niveau, et chaque feuille déjà remplie et dessinée une fois.
 
 ## Le geste retour du téléphone (M153)
 `jeu/accueil/retour.gd` (`BackGesture`), dans un navigateur seulement. Le geste ferme la feuille de l'atelier ou du livre, l'île reste. Rien d'ouvert, carte d'un îlot, partie, fin : il fait ce qu'il a toujours fait, il quitte la page du jeu.
@@ -65,11 +65,15 @@ Test : `jeu/tests/hauts_faits.tscn`, avec 1, 6 et 620 lignes ; les 620 n'existen
 ## L'écran de chargement (M074)
 `jeu/regles/passage.gd` (`LoadingPassage`) le montre et le retire. L'image est `jeu/interface/chargement.tscn`, à l'artiste, avec son mode d'emploi dans `docs/artiste/menu.md`. Il est sous la racine, après la nouvelle scène et avant le journal : c'est lui qui prend les doigts.
 
-Quand : au premier « Jouer » de chaque ouverture du jeu. Il vient à l'image qui suit l'appui, reste pendant la fin de la construction et la première image du niveau, et part après que la carte graphique a tout dessiné (`depart.md`), puis deux images de suite de moins de 50 ms, ou au bout de 1 s si le téléphone reste lent. Le jeu n'entend aucun doigt pendant ce temps ; ensuite le doigt joue tout de suite et l'image s'efface en 0,25 s.
+Quand (M170) : à l'ouverture du jeu, à chaque « Jouer » et à chaque retour sur l'île. « Recommencer » n'en a pas besoin. Il vient à l'image qui suit l'appui, reste pendant la fin de la construction et la première image du niveau, et part après que la carte graphique a tout dessiné (`depart.md`), puis deux images de suite de moins de 50 ms, ou au bout de 1 s si le téléphone reste lent. Le jeu n'entend aucun doigt pendant ce temps ; ensuite le doigt joue tout de suite et l'image s'efface en 0,25 s.
 
-**Le niveau n'est construit qu'une fois.** `GameLoader` passe de l'île à la partie et revient avec le niveau et les scènes. Au retour et aux « Jouer » suivants, plus rien n'est à attendre : l'échange est direct, sans écran, pour ne pas faire d'éclair.
+**Le niveau n'est construit qu'une fois.** `GameLoader` passe de l'île à la partie et revient avec le niveau et les scènes. Au retour et aux « Jouer » suivants, il ne reste que la première image de la scène, longue elle aussi : l'écran la cache, moins longtemps.
 
-Mesures (avant : le 29/12 ; après : le 30/12), 3 essais, au milieu, en ms après l'appui, sans dessin 3D (`python -m espace.developpeur.chrono_echanges essais=3 sans_3d=1 DOSSIER_AVANT jeu`) :
+**Une scène prépare ce qu'elle montrera plus tard** dans sa fonction `prepare()`, appelée derrière l'écran : l'accueil y dessine ses feuilles (`draw_ahead()` puis `put_away()`, dans `feuille.gd`), la partie ses cartes de fin. **Une feuille ou une carte de plus s'y ajoute**, sinon son premier dessin arrête l'image en jeu.
+
+**Images toutes faites** : les Uravi des feuilles et des cartes, et les médailles. Un Uravi ou un dessin de haut fait change ou s'ajoute : `sh espace/developpeur2/images.sh boules` ou `medailles`, puis le mettre dans la table (`PICTURES`, `LOOKS`, `BALLS`).
+
+Mesures de la version 10 (avant M170 ; avant : le 29/12 ; après : le 30/12), 3 essais, au milieu, en ms après l'appui, sans dessin 3D (`python -m espace.developpeur.chrono_echanges essais=3 sans_3d=1 DOSSIER_AVANT jeu`) :
 
 | | Avant (version 9) | Après, île vivante |
 |---|---|---|

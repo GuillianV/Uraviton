@@ -14,6 +14,7 @@ const SMALL_SIZE := 16
 const BUTTONS_HEIGHT := 101.0  # from the top of the buttons to the bottom of the screen
 const BUTTONS_GAP := 34.0
 const SHORT_SCREEN := 760.0  # below, the picture above the sheet needs the room
+const PICTURES_AHEAD := 2  # one to lay out, one that is drawn for sure
 const LARGEST_COVERED := 0.8  # of the screen: the camera keeps the place in the rest, even under a full sheet
 
 signal back_pressed
@@ -52,6 +53,22 @@ func close() -> void:
 	if visible:
 		_start_move(0.0, FALL_S, Tween.EASE_IN)
 		_move.tween_callback(hide)
+
+
+## Behind the loading screen, once the sheet has been given what it shows: what is drawn for the first time stops the picture, so it is drawn there. Then put_away().
+func draw_ahead() -> void:
+	_move.kill()
+	_place(height)
+	for i in PICTURES_AHEAD:
+		await get_tree().process_frame
+
+
+## At once, without the way down.
+func put_away() -> void:
+	_is_deaf = true
+	if _move:
+		_move.kill()
+	hide()
 
 
 ## « Retour », or the back gesture of the phone: closes one level, here the sheet. A sheet with a detail goes back to its list first.

@@ -57,6 +57,11 @@ func _ready() -> void:
 	_begin()
 
 
+## Behind the loading screen: what this scene shows later is drawn once.
+func prepare() -> void:
+	await $Resultat.prepare()
+
+
 func _process(_delta: float) -> void:
 	if GameScreen.is_pace_watched:
 		GameScreen.watch_pace(_is_running and not _is_finished, Time.get_ticks_usec() / 1e6)
@@ -136,13 +141,14 @@ func _end() -> void:
 	$Resultat.show_result(_time_s, record_s, Feats.sort_by_rarity(new_feats))
 
 
-## The home island takes the place of this game.
+## The home island takes the place of this game, behind the loading screen.
 func _open_home() -> void:
 	if not loader:
 		loader = GameLoader.new(level_path)
-	if level:
-		remove_child(level)
-	SceneSwap.replace(self, loader.take_home(memory, level))
+	LoadingPassage.cross(self, Texts.read("loading"), memory.ball_id if memory else "rouge", loader, func() -> Node:
+		if level:
+			remove_child(level)
+		return loader.take_home(memory, level))
 
 
 func _go_back() -> void:

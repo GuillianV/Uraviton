@@ -2,7 +2,7 @@
 class_name FeatCard
 extends Control
 
-## Ready before the game begins: nothing heavy is made while it is played. Made by espace/developpeur/sondes/images_uravis.sh, again when a ball changes.
+## Ready before the game begins: nothing heavy is made while it is played. Made by espace/developpeur2/images.sh boules, again when a ball changes (its head tells how).
 const PICTURES := {
 	"jaune": preload("res://art/boules/images/jaune.png"),
 	"bleue": preload("res://art/boules/images/bleue.png"),
@@ -22,6 +22,7 @@ var _picture: TextureRect  # null when the feat gives no Uravi
 func _init(won: String) -> void:
 	feat = won
 	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if Feats.ALL[feat].ball:
 		_picture = TextureRect.new()
 		_picture.texture = PICTURES[Feats.ALL[feat].ball]

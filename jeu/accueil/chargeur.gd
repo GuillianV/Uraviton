@@ -8,7 +8,6 @@ const FIRST_LEVEL: String = preload("res://regles/partie.gd").FIRST_LEVEL
 
 var level_path := ""
 var is_ready := false
-var was_shown := false  # the game has already been on the screen: nothing is left to wait for
 
 var _game: PackedScene  # both are kept, and what they draw with
 var _home: PackedScene
@@ -35,7 +34,6 @@ func do_step() -> void:
 func take_game(memory: GameMemory) -> Node3D:
 	while not is_ready:
 		do_step()
-	was_shown = true
 	var game := _game.instantiate()  # not before: it reads the choice of the sound when it is made
 	game.memory = memory
 	game.loader = self

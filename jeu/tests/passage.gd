@@ -1,9 +1,10 @@
 # The loading screen: there at the picture that follows « Jouer », deaf, gone as soon as the pictures are smooth, never stuck on a slow phone.
-# The level is built once: the return to the island and « Jouer » again keep it, without the screen.
+# The level is built once: the return to the island and « Jouer » again keep it, behind the same screen. Behind it too, every sheet has been drawn once and put away.
 extends Node
 
 const HOME := preload("res://accueil/accueil.tscn")
 const SLOW_MS := 70  # a picture of a slow phone
+const PREPARING := 8  # pictures that the sheet of the end takes
 const LIMIT_MS := 20000  # a busy server takes up to 5 s
 
 var _failures := 0
@@ -63,6 +64,16 @@ func _find_scene() -> Node:
 	return get_child(get_child_count() - 1)
 
 
+## The whole loading screen, there at the picture that follows the tap.
+func _pass(title: String) -> void:
+	await _wait(2)
+	_check("%s : l'écran est là" % title, _has_screen())
+	var began_ms := Time.get_ticks_msec()
+	while _has_screen() and Time.get_ticks_msec() - began_ms < LIMIT_MS:
+		await _wait(1)
+	_check("%s : l'écran s'en va" % title, not _has_screen())
+
+
 func _check_way(title: String) -> void:
 	var home: Home = HOME.instantiate()
 	home.memory = GameMemory.new(_memory_path)
@@ -92,7 +103,7 @@ func _check_way(title: String) -> void:
 	if _is_slow:  # never a smooth picture: only the limit lets the level begin. Counted in pictures, a busy server changes nothing
 		print("%s : niveau caché %d ms, %d images" % [title, hidden_ms, hidden_count])
 		_check("%s : l'écran attend jusqu'à la limite" % title, hidden_ms >= LoadingPassage.LONGEST_MS - SLOW_MS)
-		_check("%s : images toujours lentes, le niveau part quand même" % title, hidden_count <= LoadingPassage.LONGEST_MS / SLOW_MS + 3)
+		_check("%s : images toujours lentes, le niveau part quand même" % title, hidden_count <= LoadingPassage.LONGEST_MS / SLOW_MS + 3 + PREPARING)
 	print("%s : écran parti après %d ms" % [title, Time.get_ticks_msec() - began_ms])
 	_check("%s : l'écran s'en va" % title, not _has_screen())
 	var game := _find_scene()
@@ -104,14 +115,16 @@ func _check_way(title: String) -> void:
 	var level: Level = game.level
 	var start: Vector3 = level.start.place
 	for i in 2:
+		_check("%s : la feuille de fin est rangée %d" % [title, i], not game.get_node("Resultat").visible)
 		game.get_node("Resultat").back_pressed.emit()
-		await _wait(2)
+		await _pass("%s : retour %d" % [title, i])
 		var island := _find_scene()
-		_check("%s : retour %d, sans écran, le niveau est gardé" % [title, i], island is Home and not _has_screen() and island.loader.is_ready and is_instance_valid(level) and not level.is_inside_tree())
+		_check("%s : retour %d, le niveau est gardé" % [title, i], island is Home and island.loader.is_ready and is_instance_valid(level) and not level.is_inside_tree())
+		_check("%s : retour %d, l'île est nue" % [title, i], not island.place and island._sheets.values().all(func(sheet: Sheet) -> bool: return not sheet.visible))
 		island.get_node("FeuilleNiveau").play_pressed.emit()
-		await _wait(2)
+		await _pass("%s : jouer encore %d" % [title, i])
 		game = _find_scene()
-		_check("%s : jouer encore %d, sans écran, le même niveau" % [title, i], not _has_screen() and game.level == level and level.is_inside_tree())
+		_check("%s : jouer encore %d, le même niveau" % [title, i], game.level == level and level.is_inside_tree())
 		await _wait(60)
 		_check("%s : la bille tient sur le niveau gardé %d" % [title, i], game.get_node("Bille").global_position.distance_to(start) < 0.1)
 	game.free()

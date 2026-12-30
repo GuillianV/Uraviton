@@ -49,5 +49,13 @@ Rendue : `docs/developpeur/multijoueur.md`. Rien de codé, tout attend l'utilisa
 - Pour coder : le relais, la route et le lien invité sont dans `serveur/`, hors de nos droits. Python d'ici n'a pas de bibliothèque WebSocket.
 - Chez un joueur qui change d'application, le jeu s'arrête : le compter absent.
 
+## M170, rien de lourd en jeu (30/12)
+Fait : tableau dans `docs/developpeur/performance.md`, « Ce qui se crée encore en jeu » ; mode d'emploi dans `accueil.md`, « L'écran de chargement ».
+- `lourd.py` d'ici : la pire image de chaque moment, au navigateur, 1 min par version. Lire d'abord « rien » et « choc » : au-dessus de 40 ms, le PC est chargé, refaire. `sans=rejouer` enlève aussi la seconde arrivée.
+- `images.sh boules` ou `medailles` : refait les images toutes faites. Remplace `espace/developpeur/sondes/images_uravis.sh`.
+- `FeatIcons.draw` montre l'image pour les couleurs ordinaires ; la ligne sous le doigt (couleurs inversées) dessine encore les formes, une médaille à la fois.
+- Cherche encore l'ancien nœud `Vue` : `espace/artiste/vitrines/m114/uravi.gd`.
+- `outils.jeu photo` coupe les bords des écrans (roue, « Jouer ») : ce n'est pas le jeu, regarder au navigateur.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.
