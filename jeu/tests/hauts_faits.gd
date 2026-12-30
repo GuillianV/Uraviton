@@ -16,6 +16,7 @@ var _sheet: Sheet
 func _ready() -> void:
 	get_window().size = UPRIGHT
 	_check_days()
+	_check_held_medals()
 	await _check_first()
 	await _check_six()
 	await _check_many()
@@ -63,6 +64,12 @@ func _check_days() -> void:
 	_check("hier, au premier de l'an", DayWords.write("2025-12-31", "2026-01-01") == "Hier")
 
 
+## Drawn shape by shape, a medal stops the picture when the finger comes down on its row.
+func _check_held_medals() -> void:
+	var pictures: Dictionary = (load("res://interface/icones_hauts_faits.gd") as Script).get_script_constant_map().get("HELD_PICTURES", {})
+	_check("chaque médaille a son image toute faite pour la ligne tenue", pictures.has_all(Feats.ALL.values().map(func(feat: Dictionary) -> String: return feat.icon)))
+
+
 ## An old memory: neither the level nor the day is known.
 func _check_first() -> void:
 	var memory := _make_memory()
@@ -70,6 +77,17 @@ func _check_first() -> void:
 	await _open_home(memory)
 	_check("un haut fait : une ligne, sous « N’importe quel niveau »", _is_list() and _sheet._groups.size() == 1 and _sheet._groups[0].rows.size() == 1 and _sheet._groups[0].name == Texts.read("group_anywhere"))
 	_check("un haut fait : pas de barre", not _sheet._rail.visible)
+	await _wait(Sheet.RISE_S + 0.1)
+	var held: Array[bool] = []  # at each drawing of the sheet
+	var note := func() -> void: held.append(_sheet._rows.is_held)
+	_sheet._paper.draw.connect(note)
+	var row := _get_row_place(Vector2i(0, 0))
+	await _touch(row, true)
+	await _drag(_get_back_place())
+	await _wait(0.1)
+	_check("le doigt sort de la ligne tenue : elle n'est plus jaune", held.size() >= 2 and held[0] and not held.back())
+	await _touch(_get_back_place(), false)
+	_sheet._paper.draw.disconnect(note)
 	await _tap(_get_row_place(Vector2i(0, 0)))
 	_check("une ligne touchée ouvre son détail", _sheet.depth == 2 and not _sheet._rows.visible)
 	_check("ni niveau, ni jour, ni record inconnus", _sheet._detail.level == "" and _sheet._detail.day == "" and _sheet._detail.best == "")

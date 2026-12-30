@@ -241,6 +241,8 @@ func _slide_rows(place: Vector2) -> void:
 		_chosen = -1
 	if _is_scrolling:
 		_set_scroll(_pressed_scroll + _pressed_y - place.y)
+	elif _held_row != NO_ROW:
+		_paper.queue_redraw()  # the row is yellow only while the finger is on the list
 
 
 func _tap_row() -> void:
@@ -334,7 +336,7 @@ func _draw_rows(group: int, top: float, bottom: float) -> void:
 			_paper.draw_rect(Rect2(0.0, y, right, _row_height), Style.HELD)
 		elif i > 0:
 			_paper.draw_rect(Rect2(Style.ROW_TEXT_X, y, line_end - Style.ROW_TEXT_X, Style.ROW_LINE_WIDTH), Style.LINE)
-		FeatIcons.draw(_paper, rows[i].icon, Vector2(Style.ROW_ICON_X, middle), Style.ROW_ICON_RADIUS, Style.PAPER if is_held else Style.MEDAL, Style.HELD if is_held else Style.PAPER)
+		FeatIcons.draw(_paper, rows[i].icon, Vector2(Style.ROW_ICON_X, middle), Style.ROW_ICON_RADIUS, is_held)
 		_paper._write(rows[i].text, Vector2(Style.ROW_TEXT_X, middle), Style.ROW_TEXT_SIZE)
 
 
