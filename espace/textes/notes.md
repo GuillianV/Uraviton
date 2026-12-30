@@ -46,3 +46,8 @@ Pas encore vu par l'utilisateur. Raisons dans `docs/textes/hauts_faits.md`.
 - « Jouer 7 jours différents » (`any_20`). Rien qui punit un jour manqué : jamais « de suite » pour des jours.
 - Livre : « Tes hauts faits », clé `place_book` dans `hauts_faits.json`, pas encore dans `textes.json`.
 - Voir les listes sans toucher aux images de l'artiste : `MOTS=$PWD/docs/textes/hauts_faits.json TAILLES=360x640 python espace/artiste/regarder.py DOSSIER res://vitrines/m114.tscn 0.9 vue=600 pas=3` (`pas=3` : Les ruines).
+
+## M144 (30/12/2026) : relecture de la v13 à l'écran
+- Textes branchés (M134), rien de coupé aux trois tailles, json inchangé.
+- Encore en dur : `panneau.tscn` et `reglages_joueur.gd` (panneau de réglages), et les noms dans `art/boules/boules.gd`, que plus rien n'affiche.
+- Largeur d'une phrase sans rendu : `ImageFont.truetype('jeu/interface/vegur_gras.otf', 17).getlength(texte)`, 304 au plus pour un haut fait.

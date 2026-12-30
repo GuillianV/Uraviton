@@ -1,6 +1,6 @@
 # Tous les textes du jeu
 
-Les textes sont dans `jeu/textes/textes.json` : une clé, un texte. Le code ne le lit pas encore ; tant que ce n'est pas branché, le jeu montre les anciens. Relevé sur la base 738a6eb, puis relu après M096 (95f7f60).
+Les textes sont dans `jeu/textes/textes.json` : une clé, un texte. Le code le lit depuis M134 (669d9df).
 
 ## À enlever de l'écran
 Aucune clé dans le fichier : le texte s'en va du code.
@@ -60,10 +60,7 @@ Les trois versions de la première :
 2. « Ne lève pas le doigt pendant 2 minutes. » Plus courte, mais on essaie de piloter.
 3. « Test de 2 minutes : un doigt sur l’écran, sans bouger. » On ne sait pas pourquoi le jeu avance.
 
-## Pour brancher
-- Les textes sont écrits en entier : plus besoin de `mot.gd`, sauf si on veut garder le mot changeable.
-- Essais qui attendent « Ton premier temps » : `jeu/tests/accueil.gd`, `jeu/essais/menu.py`, `espace/developpeur/navigateur_partie.py`, `espace/artiste/vitrines/menu.gd` (aussi « de justesse »).
-
 ## Regardé
-Copie du jeu d'avant M096 avec les nouveaux textes, 360x640 et 932x516 : île, carte, atelier, hauts faits, chargement, arrivée. Rien de coupé. Pas regardés à leur place : `finish_record`, inchangé, et les deux phrases du banc, dont la page n'existe pas encore.
-Défaut déjà là avant : « Tes hauts faits » se pose à côté du petit arbre de l'îlot, pas du grand arbre qu'il nomme.
+M144, sur `docs/developpeur/textes/` (360x614, 390x844, 932x516) : île, carte, atelier, hauts faits, chargement, arrivée. Rien de coupé, « Tes hauts faits » est sur le grand arbre.
+Pas sur ces images : `sound`, `ball_choose`, quatre hauts faits et les noms des six autres Uravis. Largeur calculée avec la police : le haut fait le plus long fait 285 sur 304.
+Pas encore lues par le jeu : `bench_hold` et `bench_done`.
