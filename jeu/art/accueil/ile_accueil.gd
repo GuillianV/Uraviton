@@ -1,5 +1,5 @@
 # The home island, dressed. All places come from Reperes (accueil/reperes.gd): move one there, everything here follows.
-# set_stage(0): the first day. set_stage(1): the workshop is built, the tree has grown. How to use it: docs/artiste/accueil.md.
+# set_stage(0): the first day. set_stage(1): the workshop is built, and the book of the feats is there as soon as one is won. How to use it: docs/artiste/accueil.md.
 extends Node3D
 
 const MAST := preload("res://art/arrivee.tscn")
@@ -14,10 +14,8 @@ const STONE_M := Vector3(0.29, 0.25, 0.5)
 const STONE_STEP_M := 0.62
 const CLOUD_HEIGHT_M := 2.2
 const CLOUD_SHADOW_SHIFT := Vector2(0.4, -0.57)  # metres on the sea for one metre of height, as the sun turns
-const FEATS_MAX := 6
-const MEDAL_OUT_M := 0.12
-## On the leaves of the tree, seen from its camera: share of its half width, share of its height.
-const MEDALS: Array[Vector2] = [Vector2(0.0, 0.69), Vector2(-0.34, 0.48), Vector2(0.38, 0.5), Vector2(0.02, 0.43), Vector2(-0.36, 0.67), Vector2(0.36, 0.67)]
+const BOOK_SIZE := 1.07
+const BOOK_TURNED_DEG := -9.0
 const SHELF_BALL_M := 0.37
 const SHOWN_BALL_M := 0.66
 ## From the marker of the workshop.
@@ -39,16 +37,15 @@ const DECOR: Array[Array] = [
 		["objets/touffe", -2.6, -0.2, 0.6, 0.0], ["objets/touffe", 1.3, -4.0, 0.55, 70.0],
 	],
 	[
-		# Behind the workshop and the tree, where the ball never goes.
+		# Behind the workshop, where the ball never goes. Nothing near the book: it would look like a part of it.
 		["accueil/sapin_vert", -3.45, -5.5, 0.6, 0.0], ["accueil/sapin_vert", -2.05, -6.6, 0.5, 80.0], ["ile/fougere", -2.75, -4.9, 0.5, 30.0],
-		["ile/souche_creuse", 2.75, -6.2, 0.42, 200.0], ["ile/fougere", 3.55, -5.6, 0.5, 0.0], ["objets/touffe", 2.0, -6.9, 0.55, 0.0],
 		# Along the edge.
 		["ile/rocher_mousse", 4.4, -0.6, 0.42, 30.0], ["objets/rocher", 4.0, 0.65, 0.17, 80.0], ["objets/buisson", 4.35, -2.0, 0.42, 100.0],
 		["objets/buisson", -4.35, 0.6, 0.48, 0.0], ["objets/rocher", -3.9, 1.75, 0.18, 200.0],
 		# Low, on the lawn: the ball rolls through them.
 		["accueil/fleurs_blanches", -2.6, 2.1, 1.1, 0.0], ["accueil/fleurs_bleues", 2.6, 1.0, 1.0, 40.0], ["accueil/fleurs_blanches", 3.3, 1.7, 0.95, 90.0],
-		["accueil/fleurs_bleues", -3.3, 1.35, 0.8, 200.0], ["accueil/fleurs_blanches", 1.75, -2.0, 0.75, 30.0], ["accueil/fleurs_blanches", 1.6, -5.6, 0.75, 30.0],
-		["ile/herbes_hautes", -2.1, 3.2, 0.42, 0.0], ["objets/touffe", 3.4, -0.3, 0.5, 0.0], ["objets/touffe", 1.9, 3.1, 0.5, 50.0], ["ile/fougere", 1.65, -3.2, 0.36, 0.0],
+		["accueil/fleurs_bleues", -3.3, 1.35, 0.8, 200.0], ["accueil/fleurs_blanches", 1.75, -2.0, 0.75, 30.0],
+		["ile/herbes_hautes", -2.1, 3.2, 0.42, 0.0], ["objets/touffe", 3.4, -0.3, 0.5, 0.0], ["objets/touffe", 1.9, 3.1, 0.5, 50.0],
 		# On the beach.
 		["objets/rocher", 5.7, 1.0, 0.24, 60.0], ["objets/rocher", -5.6, -1.4, 0.26, 10.0], ["objets/rocher", -3.1, 4.95, 0.2, 150.0],
 	],
@@ -57,16 +54,12 @@ const DECOR: Array[Array] = [
 const BEACH_M := 0.22
 ## The same at both stages, from the marker of the islet.
 const ISLET_DECOR: Array[Array] = [["objets/chene", 1.4, -0.55, 0.44, 30.0], ["objets/rocher", -1.6, 0.45, 0.24, 200.0], ["accueil/fleurs_blanches", 1.55, 0.75, 0.6, 0.0]]
-const TREE := ["objets/chene", Vector3(0.72, 0.74, 0.72), 35.0]
 const ISLET_WAY_M := 1.15
 const MAST_ROOM_M := 0.55  # no stone nearer to the mast
 
 var _shapes: Node3D
-var _medals: MultiMeshInstance3D
+var _book: MeshInstance3D
 var _balls: Node3D
-var _tree: TriangleMesh
-var _tree_place: Transform3D
-var _tree_box: AABB
 var _feats := 0
 var _shelf: Array[String] = []
 var _shown := ""
@@ -90,26 +83,26 @@ func set_stage(stage: int) -> void:
 	var mast := MAST.instantiate()
 	mast.transform = ($Reperes/Ilot1.transform * $Reperes/Ilot1/Mat.transform).scaled_local(Vector3.ONE * HomePlaces.MAST_SIZE)
 	_shapes.add_child(mast)
-	_medals = null
+	_book = null
 	_balls = null
 	show_feats(_feats)
 	show_balls(_shelf, _shown)
 
 
-## Hangs one medal in the tree for each feat obtained, 0 to 6. Nothing at the first day: there is no tree yet.
+## The book is there from the first feat on, the same for one or for all. Never at the first day.
 func show_feats(count: int) -> void:
-	_feats = clampi(count, 0, FEATS_MAX)
-	if _medals:
-		_medals.free()
-		_medals = null
-	if _places.stage == 0 or _feats == 0:
+	_feats = count
+	if _book:
+		_book.free()
+		_book = null
+	if _places.stage == 0 or count == 0:
 		return
-	var places: Array[Transform3D] = []
-	var look: Dictionary = HomeCamera.LOOKS.arbre[_places.stage]
-	var eye: Vector3 = _places.get_marker("arbre").position + look.from
-	for spot in MEDALS.slice(0, _feats):
-		places.append(_find_medal(spot, eye))
-	_medals = _add_many(_open("accueil/medaille").mesh, places, PAINT)
+	var model := _open("accueil/livre")
+	_book = MeshInstance3D.new()
+	_book.mesh = model.mesh
+	_book.material_override = PAINT
+	_book.transform = _stand($Reperes/Arbre.position, BOOK_SIZE, BOOK_TURNED_DEG) * model.place
+	_shapes.add_child(_book)
 
 
 ## The balls won, on the shelf, and the one shown on the round stand. Names of art/boules/boules.gd; "" shows none.
@@ -228,14 +221,6 @@ func _add_objects(stage: int, islet: Vector3) -> void:
 	for row in ISLET_DECOR:
 		_append(tool, row[0], _stand(islet + Vector3(row[1], 0.0, row[2]), row[3], row[4]))
 	_append(tool, "accueil/planches" if stage == 0 else "accueil/atelier", $Reperes/Atelier.transform)
-	if stage == 0:
-		_append(tool, "accueil/pousse", $Reperes/Arbre.transform)
-	else:
-		_tree_place = Transform3D(Basis(Vector3.UP, deg_to_rad(TREE[2])).scaled(TREE[1]), $Reperes/Arbre.position)
-		_append(tool, TREE[0], _tree_place)
-		var mesh: Mesh = _open(TREE[0]).mesh
-		_tree = mesh.generate_triangle_mesh()
-		_tree_box = _tree_place * mesh.get_aabb()
 	tool.set_material(PAINT)
 	_add_shape(tool.commit())
 
@@ -292,21 +277,6 @@ func _add_many(mesh: Mesh, places: Array[Transform3D], paint: Material) -> Multi
 	look.material_override = paint
 	_shapes.add_child(look)
 	return look
-
-
-## In front of the leaves, turned to the eye. If there are no leaves there, a little lower each time.
-func _find_medal(spot: Vector2, eye: Vector3) -> Transform3D:
-	var foot := _tree_place.origin
-	var right := (foot - eye).cross(Vector3.UP).normalized()
-	var back := _tree_place.affine_inverse()
-	for down in 6:
-		var target := foot + right * spot.x * _tree_box.size.x / 2.0 * (1.0 - 0.1 * down) + Vector3.UP * lerpf(spot.y, 0.55, down / 6.0) * _tree_box.size.y
-		var way := (target - eye).normalized()
-		var hit := _tree.intersect_ray(back * eye, (back.basis * way).normalized())
-		if hit:
-			var place: Vector3 = _tree_place * hit.position - way * MEDAL_OUT_M
-			return Transform3D(Basis.looking_at(place - eye, Vector3.UP), place)
-	return Transform3D(Basis.from_scale(Vector3.ZERO), foot)
 
 
 ## Where the road passes this z, in metres from its start.

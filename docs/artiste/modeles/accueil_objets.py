@@ -71,31 +71,6 @@ def make_planks() -> bpy.types.Object:
     return close(parts, "planches")
 
 
-def make_sprout() -> bpy.types.Object:
-    """The tree on the first day: a stem, four balls of leaves, freshly dug earth."""
-    parts = [tint(kk.lathe([(0.86, -0.1), (0.84, 0.04), (0.6, 0.13), (0.0, 0.16)], 18, swatch="wood", bevel=0, shading="smooth"), BETWEEN + 0.98)]
-    for i in range(7):
-        angle = 0.5 + i * math.tau / 7
-        parts.append(bar((0.2, 0.26, 0.26), (0.9 * math.cos(angle), 0.9 * math.sin(angle), 0.06), "stone_light", 0.25, (0, 0, math.degrees(angle)), 0.045))
-    parts.append(tint(kk.cylinder(0.085, 1.1, 8, loc=(0, 0, 0.6), rot=(0, 3, 0), swatch="wood_dark", radius_top=0.055, bevel=0, shading="smooth"), 0.2))
-    for i, (x, y, z, radius, swatch, light) in enumerate(((0, 0, 1.4, 0.42, "leaf", 0.3), (0.33, -0.1, 1.13, 0.28, "emerald", 0.3), (-0.31, 0.05, 1.08, 0.31, "emerald", 0.36), (0.05, -0.24, 1.04, 0.24, "leaf", 0.42))):
-        ball = kk.sphere(radius, 2, loc=(x, y, z), scale=(1.0, 1.0, 0.92), swatch=swatch, shading="smooth", bevel=0)
-        shift = Vector((i * 9.0, 3.0, 1.0))
-        for vertex in ball.data.vertices:
-            vertex.co *= 1.0 + 0.025 * noise.noise(vertex.co * 5 + shift)
-        parts.append(tint(ball, light))
-    return close(parts, "pousse")
-
-
-def make_medal() -> bpy.types.Object:
-    """A yellow disc, a cream star. It faces +z of the game (-y here); its middle is at the origin."""
-    parts = [tint(kk.cylinder(0.32, 0.12, 20, rot=(90, 0, 0), swatch="gold", bevel=0.025), 0.28)]
-    parts.append(tint(kk.cylinder(0.25, 0.14, 20, rot=(90, 0, 0), swatch="gold", bevel=0.01), 0.08))
-    star = [(math.sin(i * math.pi / 5) * (0.21 if i % 2 == 0 else 0.095), math.cos(i * math.pi / 5) * (0.21 if i % 2 == 0 else 0.095)) for i in range(10)]
-    parts.append(tint(kk.extrude(star, 0.2, swatch="cream", bevel=0), 0.02))
-    return close(parts, "medaille")
-
-
 def make_cloud(name: str, seed: int, count: int) -> bpy.types.Object:
     """Round lumps on one flat base, a cloud of a toy box. One metre is its size: 1.45 to each side."""
     rnd = random.Random(seed)
@@ -133,7 +108,7 @@ objects = [
     # The pine of the island without its yellow top, which shows too much from above.
     pine("sapin_vert", 0, seed=11, tiers=[(1.05, 1.55, 1.9), (1.95, 1.4, 1.5), (2.8, 1.3, 1.12), (3.65, 1.5, 0.84)],
          ramp=[("leaf", 0.14), ("leaf", 0.08), ("leaf", 0.02), ("leaf", -0.05)], trunk_h=1.6, trunk_r=0.36, dead_from=3, mush=[], lean=(0.14, 0.06)),
-    make_workshop(), make_planks(), make_sprout(), make_medal(), make_cloud("nuage_long", 3, 6), make_cloud("nuage_court", 8, 4),
+    make_workshop(), make_planks(), make_cloud("nuage_long", 3, 6), make_cloud("nuage_court", 8, 4),
     make_posy("fleurs_blanches", (("cream", 0.0), ("cream", 0.05), ("gold", 0.02)), 11, 4), make_posy("fleurs_bleues", (("sky", 0.3), ("blue", 0.05)), 8, 6),
 ]
 TARGET_DIR.mkdir(exist_ok=True)

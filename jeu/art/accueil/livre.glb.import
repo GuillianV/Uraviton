@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://7bpiy7do87sn"
-path="res://.godot/imported/medaille.glb-48e29e38a5fe9f6a775e71d18b8a8479.scn"
+uid="uid://difat5b2tyt40"
+path="res://.godot/imported/livre.glb-8df1613d5905dfb49b193a502594978d.scn"
 
 [deps]
 
-source_file="res://art/accueil/medaille.glb"
-dest_files=["res://.godot/imported/medaille.glb-48e29e38a5fe9f6a775e71d18b8a8479.scn"]
+source_file="res://art/accueil/livre.glb"
+dest_files=["res://.godot/imported/livre.glb-8df1613d5905dfb49b193a502594978d.scn"]
 
 [params]
 
