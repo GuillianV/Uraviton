@@ -1,4 +1,4 @@
-# M171, a sketch: accounts, friends, and the records of a level in three lists, over the real island. Nothing here goes in the game. The numbers are those of docs/ux/comptes_amis.md.
+# M171 and M175, a sketch: accounts, friends, and the records of a level in three lists, over the real island. Nothing here goes in the game. The numbers are those of docs/ux/comptes_amis.md.
 extends Node3D
 
 const HOME := preload("res://accueil/accueil.tscn")
@@ -6,7 +6,7 @@ const SHEET := preload("res://interface/feuille.tscn")
 const CARD := preload("res://interface/carte_niveau.tscn")
 const GROUP := Vector2(2.95, 1.2)  # the place of the small Uravis, x and z of the island
 const SMALL_ONES := [["bleue", Vector2(-0.45, -0.1), 0.5], ["jaune", Vector2(0.47, -0.28), 0.42], ["ballon", Vector2(0.17, 0.56), 0.36]]
-const FRIENDS := [["Anouk", "jaune"], ["Kiwi", "pasteque"], ["Lou", "galet"], ["Max64", "bleue"], ["Nino", "agate"], ["Petite Tornade", "ballon"], ["Sacha", "rouge"], ["Zoé", "bleue"]]
+const FRIENDS := [["Anouk", "jaune"], ["Kiwi", "pasteque"], ["Lou", "galet"], ["Max64", "bleue"], ["Nino", "agate"], ["Sacha", "rouge"], ["Tornade", "ballon"], ["Zoé", "bleue"]]
 const KEYBOARD_UPRIGHT := 0.44  # of the screen, supposed
 const KEYBOARD_LYING := 0.48
 
@@ -42,6 +42,8 @@ class Paper extends "res://interface/feuille.gd":
 				picture.show_ball(friends[i][1])
 
 	const TOP := 146.0
+	const CODE := "WDJ 4HT"  # six signs, as docs/developpeur/multijoueur.md says
+	const REMOVE := Vector2(96.0, 40.0)
 
 	func _get_step() -> float:
 		return Style.ROW_HEIGHT
@@ -52,8 +54,7 @@ class Paper extends "res://interface/feuille.gd":
 	func _draw_content() -> void:
 		var middle := _paper.size.x / 2.0
 		if kind == "amis":
-			_paper._write("Ton code", Vector2(middle, 32.0), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
-			_paper._write("WDJB MJHT", Vector2(middle, 70.0), 36, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			_draw_code(value == "copie")
 			_paper.draw_rect(Rect2(0.0, TOP - 36.0, _paper.size.x, 36.0), Style.LINE)
 			_paper._write("Tes amis", Vector2(SIDE, TOP - 18.0), 20)
 			if friends:
@@ -64,9 +65,14 @@ class Paper extends "res://interface/feuille.gd":
 				var y := TOP + i * _get_step()
 				if i:
 					_paper.draw_rect(Rect2(70.0, y, _paper.size.x - 70.0, 1.0), Style.LINE)
+				if value == friends[i][0]:  # its name was tapped
+					_paper.draw_rect(Rect2(0.0, y, _paper.size.x, _get_step() + 1.0), Style.LINE)
+					var remove := Rect2(Vector2(_paper.size.x - SIDE - REMOVE.x, y + (_get_step() - REMOVE.y) / 2.0), REMOVE)
+					_paper._draw_plate(remove, TouchZone.CREAM, REMOVE.y / 2.0, TouchZone.NIGHT)
+					_paper._write("Retirer", remove.get_center(), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
 				_paper._write(friends[i][0], Vector2(70.0, y + _get_step() / 2.0), 17)
 			return
-		_paper._write("Le code de ton ami" if kind == "code" else "Ton nom", Vector2(middle, 24.0 if GameScreen.is_lying() else TITLE_Y), TITLE_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		_paper._write("Le code de ton ami" if kind == "code" else "Ton pseudo", Vector2(middle, 24.0 if GameScreen.is_lying() else TITLE_Y), TITLE_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
 		var field := Rect2(20.0, 46.0 if GameScreen.is_lying() else 68.0, _paper.size.x - 40.0, 56.0 if GameScreen.is_lying() else 64.0)
 		var plate := StyleBoxFlat.new()
 		plate.bg_color = Color.WHITE.lerp(TouchZone.CREAM, 0.35)
@@ -85,6 +91,27 @@ class Paper extends "res://interface/feuille.gd":
 			for way: Vector2 in [Vector2(4, 4), Vector2(4, -4)]:
 				_paper.draw_line(at - way, at + way, TouchZone.CREAM, 2.5, true)
 			_paper._write(mistake, at + Vector2(18.0, 0.0), 17)
+
+	## All of the plate is the button: a tap copies the code.
+	func _draw_code(is_copied: bool) -> void:
+		var middle := _paper.size.x / 2.0
+		_paper._write("Copié" if is_copied else "Ton code", Vector2(middle, 23.0), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		var wide := _paper._measure(CODE, 36)
+		var plate := Rect2(middle - (wide + 86.0) / 2.0, 42.0, wide + 86.0, 56.0)
+		_paper._draw_plate(plate, TouchZone.CREAM, 28.0, TouchZone.NIGHT)
+		_paper._write(CODE, Vector2(plate.position.x + 24.0, plate.get_center().y), 36)
+		var icon := Vector2(plate.end.x - 34.0, plate.get_center().y)
+		if is_copied:
+			_paper.draw_polyline(PackedVector2Array([icon + Vector2(-10, 0), icon + Vector2(-3, 8), icon + Vector2(11, -8)]), TouchZone.NIGHT, TouchButton.STROKE, true)
+			return
+		for corner: Vector2 in [Vector2(-4, -12), Vector2(-11, -6)]:  # two sheets, the front one hides the other
+			var sheet := StyleBoxFlat.new()
+			sheet.bg_color = TouchZone.CREAM
+			sheet.border_color = TouchZone.NIGHT
+			sheet.set_border_width_all(3)
+			sheet.set_corner_radius_all(5)
+			sheet.corner_detail = 8
+			_paper.draw_style_box(sheet, Rect2(icon + corner, Vector2(16, 19)))
 
 
 class Card extends "res://interface/carte_niveau.gd":
@@ -115,7 +142,10 @@ class Card extends "res://interface/carte_niveau.gd":
 			_paper.add_child(picture)
 			picture.size = Vector2.ONE * 26.0
 			picture.position = Vector2(_get_picture_x(), ROWS_TOP + i * ROW + 2.5)
-			picture.show_ball(rows[i][1])
+			if rows[i][1]:
+				picture.show_ball(rows[i][1])
+			else:
+				picture.hide()
 			_pictures.append(picture)
 		_paper.queue_redraw()
 
@@ -144,6 +174,8 @@ class Card extends "res://interface/carte_niveau.gd":
 			var width := _get_rank_width(row[0])
 			_paper._draw_plate(Rect2(LEFT, y - 10.0, width, 20.0), TouchZone.YELLOW if row[0] == "1" else TouchZone.SAND, 10.0)
 			_paper._write(row[0], Vector2(LEFT + width / 2.0, y), RANK_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			if not row[1]:  # an old record: the game did not keep its Uravi
+				_paper.draw_circle(Vector2(_get_picture_x() + 13.0, y), 11.5, Style.RAIL_DOT, false, 2.0, true)
 			_paper._write(row[2], Vector2(_get_picture_x() + 34.0, y), 17)
 			_paper._write(row[3], Vector2(_paper.size.x - LEFT, y), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
 		if alone:
@@ -183,18 +215,39 @@ class Keyboard extends Control:
 		draw_string(font, room.get_center() + Vector2(-room.size.x / 2.0, 7.0), letter, HORIZONTAL_ALIGNMENT_CENTER, room.size.x, 20, Color("30343b"))
 
 
-# The main button, with the coloured G that Google asks for, on white.
-class GoogleButton extends TouchButton:
+# The first screen: the box to tick and the button of Google on one paper, « Confidentialité » in the corner.
+# google.png is the dark pill of Google at 4.8 times its size of 40: its own G (signin-assets.zip), Google Sans Medium 14, 12 before the G, 10 after it, 12 at the end.
+class SignIn extends TouchZone:
+	const GOOGLE_HEIGHT := 64.0
+	const BOX := 28.0
+	var button: Texture2D
+
 	func _draw() -> void:
-		_draw_plate(Rect2(Vector2(2, 2), size - Vector2(4, 4)), NIGHT, size.y / 2.0, CREAM)
-		var words := "Continuer avec Google"
-		var left := (size.x - _measure(words, 22) - 46.0) / 2.0
-		var g := Vector2(left + 17.0, size.y / 2.0)
-		draw_circle(g, 17.0, Color.WHITE, true, -1.0, true)
-		for part: Array in [[-165, -40, "ea4335"], [150, 197, "fbbc05"], [45, 152, "34a853"], [0, 47, "4285f4"]]:
-			draw_arc(g, 8.5, deg_to_rad(part[0]), deg_to_rad(part[1]), 24, Color(part[2]), 4.0, true)
-		draw_rect(Rect2(g.x, g.y - 2.0, 10.4, 4.0), Color("4285f4"))
-		_write(words, Vector2(left + 46.0, size.y / 2.0), 22, CREAM)
+		_draw_plate(Rect2(Vector2.ZERO, size), CREAM, 26.0, NIGHT)
+		var wide := GOOGLE_HEIGHT * button.get_width() / button.get_height()
+		var google := Rect2((size.x - wide) / 2.0, size.y - 12.0 - GOOGLE_HEIGHT, wide, GOOGLE_HEIGHT)
+		draw_texture_rect(button, google, false)
+		var middle := (google.position.y + 2.0) / 2.0
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color.WHITE.lerp(CREAM, 0.35)
+		box.border_color = NIGHT
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(7)
+		box.corner_detail = 8
+		var left := google.position.x + 14.0
+		draw_style_box(box, Rect2(left, middle - BOX / 2.0, BOX, BOX))
+		_write("15 ans ou plus,", Vector2(left + BOX + 14.0, middle - 11.0), 17)
+		_write("ou un parent est d'accord", Vector2(left + BOX + 14.0, middle + 11.0), 17)
+		print("connexion ", get_global_rect(), " google ", google)
+
+
+class Privacy extends PlaceNames:
+	func _draw() -> void:
+		var wide := _measure("Confidentialité", NAME_SIZE)
+		var at := Vector2(size.x - 16.0 - wide / 2.0, 46.0)
+		draw_line(at + Vector2(-wide / 2.0 - 1.5, 2.0), at + Vector2(wide / 2.0 + 1.5, 2.0), TouchZone.NIGHT, 5.0)
+		_draw_name("Confidentialité", at)
+		draw_line(at + Vector2(-wide / 2.0, 2.0), at + Vector2(wide / 2.0, 2.0), TouchZone.CREAM, 2.0)
 
 
 var _folder := ""
@@ -210,16 +263,27 @@ func _ready() -> void:
 	await _open_home(false)
 	var play: Control = _home.get_node("AccueilBoutons/Jouer")
 	play.hide()
-	var google := GoogleButton.new()
-	_home.get_node("AccueilBoutons").add_child(google)
-	google.anchor_top = 1.0
-	google.anchor_bottom = 1.0
-	google.offset_top = play.offset_top
-	google.offset_bottom = play.offset_bottom
-	GameScreen.lay_bar(google, 24.0)
+	var over: CanvasLayer = _home.get_node("AccueilBoutons")
+	var hidden: Array = over.get_children().filter(func(one: Node) -> bool: return one is TouchButton and one.visible)
+	for one: Control in hidden:  # this page comes before the game: nothing to set yet
+		one.hide()
+	var sign_in := SignIn.new()
+	sign_in.button = ImageTexture.create_from_image(Image.load_from_file("res://ux/google.png"))
+	over.add_child(sign_in)
+	sign_in.anchor_top = 1.0
+	sign_in.anchor_bottom = 1.0
+	sign_in.offset_top = -14.0 - 138.0
+	sign_in.offset_bottom = -14.0
+	GameScreen.lay_bar(sign_in, 12.0)
+	var privacy := Privacy.new()
+	privacy.set_anchors_preset(Control.PRESET_FULL_RECT)
+	over.add_child(privacy)
 	await _take("connexion")
-	google.free()
-	await _show_paper("nom", "Petite Bille")
+	sign_in.free()
+	privacy.free()
+	await _show_paper("nom", "Bilou")
+	for one: Control in hidden:
+		one.show()
 	play.show()
 	_home._roll_to("ilot")
 	await _wait(4.0)
@@ -236,8 +300,10 @@ func _ready() -> void:
 	_look_at_friends()
 	await _show_paper("amis", "", "", FRIENDS)
 	await _show_paper("amis", "", "", [], "amis_vide")
-	await _show_paper("code", "KRTZ PLNV")
-	await _show_paper("code", "KRTZ PLNW", "Aucun joueur avec ce code", [], "code_inconnu")
+	await _show_paper("amis", "copie", "", FRIENDS, "copie")
+	await _show_paper("amis", "Lou", "", FRIENDS, "retirer")
+	await _show_paper("code", "KRT 7PN")
+	await _show_paper("code", "KRT 7PM", "Aucun joueur avec ce code", [], "code_inconnu")
 	await _open_home(true)
 	_put_friends().hide()
 	var card := CARD.instantiate()
@@ -246,12 +312,12 @@ func _ready() -> void:
 	_home._sheets.ilot = card
 	_home._roll_to("ilot")
 	await _wait(4.0)
-	card.show_tab(0, [["1", "rouge", "Aujourd'hui", TimeDigits.write(21.34), false], ["2", "jaune", "Hier", TimeDigits.write(22.8), false], ["3", "rouge", "28 décembre", TimeDigits.write(25.12), false]])
+	card.show_tab(0, [["1", "rouge", "Aujourd'hui", TimeDigits.write(21.34), false], ["2", "jaune", "Hier", TimeDigits.write(22.8), false], ["3", "", "28 décembre", TimeDigits.write(25.12), false]])
 	print("carte ", card._paper.get_global_rect(), " jouer ", card._main.get_global_rect())
 	await _take("carte_toi")
-	card.show_tab(1, [["1", "agate", "Nino", TimeDigits.write(19.87), false], ["4", "ballon", "Petite Tornade", TimeDigits.write(21.02), false], ["5", "rouge", "Toi", TimeDigits.write(21.34), true]])
+	card.show_tab(1, [["1", "agate", "Nino", TimeDigits.write(19.87), false], ["4", "ballon", "Tornade", TimeDigits.write(21.02), false], ["5", "rouge", "Toi", TimeDigits.write(21.34), true]])
 	await _take("carte_amis")
-	card.show_tab(2, [["1", "galet", "Filou", TimeDigits.write(16.02), false], ["1 203", "bleue", "Capitaine Comète", TimeDigits.write(21.25), false], ["1 204", "rouge", "Toi", TimeDigits.write(21.34), true]])
+	card.show_tab(2, [["1", "galet", "Filou", TimeDigits.write(16.02), false], ["1 203", "bleue", "Comète", TimeDigits.write(21.25), false], ["1 204", "rouge", "Toi", TimeDigits.write(21.34), true]])
 	await _take("carte_monde")
 	card.show_tab(1, [["1", "rouge", "Toi", TimeDigits.write(21.34), true]], true)
 	await _take("carte_seul")
