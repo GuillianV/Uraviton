@@ -28,7 +28,7 @@
 
 **Pour l'artiste, ce qui change :**
 - Identifiants enlevés : `level_4`, `level_6` à `level_29`, `any_1`, `any_2`, `any_3`, `any_8`, `any_10`, `any_11`. Un identifiant gardé garde sa phrase ; les phrases nouvelles vont de `level_30` à `level_57` et de `any_15` à `any_19`.
-- `level_2`, `level_15` et `level_19`, utilisés dans `m114.gd` et `m114_fin.gd`, sont à remplacer : `level_53` (avec l'Uravi **jaune**) et `level_38`, tous les deux du jardin.
+- Dans `m114_fin.gd`, `level_2` et `level_19` deviennent `level_53` (avec l'Uravi **jaune**) et `level_38`, tous les deux du jardin. Dans `m114.gd`, `TARGET` devient `level_39`, qui est bien dans « Les ruines ».
 - `icones.gd` : les dessins « cloche » et « quille » ne servent plus.
 
 ---
