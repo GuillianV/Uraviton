@@ -35,6 +35,14 @@ def restart(p) -> None:
     p.wait(600)
 
 
+def open_places(p) -> None:
+    """The workshop and the tree open nothing before a first finish."""
+    p.open_level()
+    p.end_game()
+    p.until("etat.feuille && !etat.sourde")
+    p.go_home()
+
+
 def told(p) -> dict:
     return p.page.evaluate("({pousse: etat.pousse.px, chrono: etat.chrono, vitesse: etat.vitesse, bille: etat.bille, part: etat.part, departs: recus.filter(e => e.kind === 'debut').length, abandons: recus.filter(e => e.kind === 'abandon').length, chutes: recus.filter(e => e.kind === 'chute').length})")
 
@@ -220,6 +228,7 @@ BUTTONS = {"ilot": ["ilot_jouer"], "atelier": ["atelier_retour"], "arbre": ["arb
 
 def sheets(p) -> None:
     """Folded while a sheet comes up, then with the sheet open."""
+    open_places(p)
     for place in ("ilot", "atelier", "arbre"):
         fold(p, UNFOLDED)
         p.until("!etat.lieu && etat.calme")
@@ -274,9 +283,10 @@ def held_button(p) -> None:
 
 def smoothing(p) -> None:
     """The edges stay smooth after a loading, after stops of the page, and after folds, while the game is fast enough. 3D cut: here the drawing itself is too slow."""
-    p.check(p.read("msaa") == 2, f"bords lissés à l'ouverture ({p.read('msaa')})")
+    chosen = p.read("lissage")  # GameScreen.smoothing: SMOOTHING until the game is too slow, then 0
+    p.check(chosen != 0, f"bords lissés à l'ouverture ({chosen})")
     p.open_level()
-    p.check(p.read("msaa") == 2, "toujours lissés après le chargement")
+    p.check(p.read("lissage") == chosen, "toujours lissés après le chargement")
     p.slide(FINGER, (FINGER[0], FINGER[1] - 40))
     p.until("etat.part")
     p.cdp.send("Debugger.enable")
@@ -285,10 +295,10 @@ def smoothing(p) -> None:
         time.sleep(stop_s)
         p.cdp.send("Debugger.resume")
         p.wait(1500)
-        p.check(p.read("msaa") == 2, f"arrière-plan de {stop_s} s en partie : lissage {p.read('msaa')}, {p.read('par_seconde')} images par seconde, chrono {p.read('chrono'):.1f}")
+        p.check(p.read("lissage") == chosen, f"arrière-plan de {stop_s} s en partie : lissage {p.read('lissage')}, {p.read('par_seconde')} images par seconde, chrono {p.read('chrono'):.1f}")
     for size in (FOLDED, UNFOLDED) * 4:
         fold(p, size, 50)
-    p.check(p.read("msaa") == 2, f"huit plis de suite : lissage {p.read('msaa')}")
+    p.check(p.read("lissage") == chosen, f"huit plis de suite : lissage {p.read('lissage')}")
     brake = "window.frein = setInterval(() => { const end = performance.now() + 90; while (performance.now() < end); }, 95)"
     for _again in range(3):  # what a phone does when the game comes back: slow for a moment
         p.page.evaluate(brake)
@@ -296,13 +306,13 @@ def smoothing(p) -> None:
         slow = p.read("par_seconde")
         p.page.evaluate("clearInterval(frein)")
         p.wait(2500)
-        p.check(p.read("msaa") == 2, f"lent 3 s ({slow} images par seconde), puis rapide ({p.read('par_seconde')}) : lissage {p.read('msaa')}")
+        p.check(p.read("lissage") == chosen, f"lent 3 s ({slow} images par seconde), puis rapide ({p.read('par_seconde')}) : lissage {p.read('lissage')}")
     p.check(p.page.evaluate("recus.filter(e => e.kind === 'images' && 'x' in e).length") == 0, "rien dit au site")
     p.check(p.read("part"), "la partie court toujours")
     p.page.evaluate(brake)
     p.wait(12000)
     p.page.evaluate("clearInterval(frein)")
-    p.check(p.read("msaa") == 0, f"témoin, lent 12 s ({p.read('par_seconde')} images par seconde) : lissage {p.read('msaa')}, dit au site {p.page.evaluate('''recus.filter(e => e.kind === 'images' && 'x' in e)''')}")
+    p.check(p.read("lissage") == 0, f"témoin, lent 12 s ({p.read('par_seconde')} images par seconde) : lissage {p.read('lissage')}, dit au site {p.page.evaluate('''recus.filter(e => e.kind === 'images' && 'x' in e)''')}")
 
 
 def buttons(p) -> None:
@@ -313,6 +323,7 @@ def buttons(p) -> None:
     look(p, ["son"], "île, réglages ouverts")
     p.tap("roue")
     p.wait(500)
+    open_places(p)
     for place in ("ilot", "atelier", "arbre"):
         p.tap(place)
         p.until(f"etat.lieu === '{place}' && etat.feuille && etat.calme")
@@ -375,7 +386,9 @@ def main() -> None:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=web))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with ThreadPoolExecutor(5) as pool:
-        problems = [problem for found in pool.map(lambda name: run(name, f"http://127.0.0.1:{server.server_port}/index.html", folder), names) for problem in found]
+        play = functools.partial(run, url=f"http://127.0.0.1:{server.server_port}/index.html", folder=folder)
+        problems = [problem for found in pool.map(play, [name for name in names if name != "repli"]) for problem in found]
+    problems += play("repli") if "repli" in names else []  # alone: beside other browsers the game is slow, and right to cut
     print("\n".join(problems) or "aucun problème vu")
     sys.exit(1 if problems else 0)
 

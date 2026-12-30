@@ -34,6 +34,7 @@ func _process(_delta: float) -> void:
 	var told: Variant = JavaScriptBridge.eval("JSON.stringify(window.ordre || {})")
 	_order = JSON.parse_string(told) if told else {}
 	get_viewport().disable_3d = _order.get("sans_3d", false)
+	GameScreen._fxaa.visible = GameScreen.smoothing == GameScreen.Smoothing.FXAA and not get_viewport().disable_3d  # else it still corrects a whole empty screen, too slow here
 	var scene := get_tree().current_scene
 	if not scene:
 		return
@@ -60,7 +61,7 @@ func _process(_delta: float) -> void:
 			"bille": [ball.global_position.x, ball.global_position.y, ball.global_position.z], "vitesse": ball.linear_velocity.length(), "look": _find_look(ball.get_node("Dessin").get_active_material(0))})
 	_count()
 	var push := {"px": _pushed_px, "x": _pushed.x, "y": _pushed.y}
-	state.merge({"msaa": get_window().msaa_3d, "toile": [get_window().size.x, get_window().size.y], "pousse": push, "plus": _most, "noeuds": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "objets": Performance.get_monitor(Performance.OBJECT_COUNT),
+	state.merge({"lissage": GameScreen.smoothing, "toile": [get_window().size.x, get_window().size.y], "pousse": push, "plus": _most, "noeuds": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "objets": Performance.get_monitor(Performance.OBJECT_COUNT),
 		"ressources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), "video_mo": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, "par_seconde": Engine.get_frames_per_second()})
 	JavaScriptBridge.eval("window.etat = %s" % JSON.stringify(state), true)
 

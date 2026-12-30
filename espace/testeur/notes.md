@@ -38,7 +38,11 @@ M094 : poussée de M093 (2e71f79) : rien n'empêche, en haut de `docs/testeur/v1
 M116 : lissage 4x, 2x, sans, montrés aux vrais points de ses écrans : page `docs/testeur/lissage/LISEZ-MOI.md`. Ici « 2x demandé » donne du 4x : le 2x est la moyenne de deux dessins décalés dans le point, prouvé sur la mire. Si un lissage moins cher sort de M115 : l'ajouter dans `SETTINGS` et relancer (7 min, charge basse).
 
 M136 : contrôle de la v13 prêt, page `docs/testeur/v13.md`. Au signal du chef : `base recevoir`, `python jeu/essais/v13.py sortie=DOSSIER` (8 à 9 min), regarder `ombres.png`, `apparitions_apres.png` et `herbe.mp4`, rendre. Le NON des murs (977 accrochées) doit disparaître avec M135 ; s'il en reste vers la planche (z = -69 et -87), c'est sans doute le rétrécissement du chemin, pas un raccord. Si les triangles changent, un NON du point 2 peut être normal : regarder où commence l'écart.
-Suite : M143, mes autres outils avec le FXAA. `pliant.py` attend msaa = 2 (lignes 277 à 299) : lire `GameScreen.smoothing`. `lissage.py` règle `msaa_3d` dans la fenêtre, que `GameScreen` remplace.
+
+M143 : mes outils avec le FXAA, finie. `pliant.py` lit `etat.lissage` (`GameScreen.smoothing`) et passe à 932x516 pour `repli`, `charge`, `boutons`, `feuille` ; les autres cas n'ont pas été relancés. `lissage.gd` coupe le FXAA du jeu au départ, sinon il se pose sur tous les réglages comparés.
+- La sonde (`menu_sonde.gd`) coupe aussi le FXAA quand elle coupe la 3D : sinon la page tombe à 11 à 18 images par seconde ici, et le repli part à raison.
+- `repli` tourne seul, après les autres cas.
+- L'atelier et l'arbre n'ouvrent rien avant une première arrivée (M096) : `open_places` (`pliant.py`) en fait une. Dans `menu.py`, le cas « Retour aussitôt, 8 fois » les touche encore vides : il n'essaie plus rien, à corriger.
 
 ## Outils (`jeu/essais/`)
 - `v13.py` : une version entière contre la v12, `seul=murs,gestes,parties,vues`, `panne=1`. Pour la version suivante : changer le 12 de `find_commit(12)`, les moments restent bons si le tracé ne change pas.

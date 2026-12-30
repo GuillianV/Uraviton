@@ -26,6 +26,7 @@ func _ready() -> void:
 			_parts = int(words[1])
 	RenderingServer.render_loop_enabled = false
 	GameScreen.density = _plan.densite
+	GameScreen.set("smoothing", 0)  # NONE: the game lays its own FXAA over every setting. « set »: the version 12 does not have it
 	Journal.set_process(false)
 	add_child(_camera)
 	add_child(_fxaa)
