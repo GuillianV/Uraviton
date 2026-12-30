@@ -43,7 +43,7 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 - **Le niveau se construit derrière l'écran de chargement de l'ouverture** (M170), une étape par image. Quand l'île se montre, tout est prêt : le niveau, et chaque feuille déjà remplie et dessinée une fois.
 
 ## Les amis (M191)
-Trois petites boules à (2,95 ; 1,20), à l'étape 1 seulement, et seulement quand la page du compte a répondu (`AccountPage.is_there`) et que le réglage `AccountPage.has_friends_sheet` est allumé ; il est éteint pour l'instant (`memoire.md`, « Le compte »). Sans l'un des deux, l'île est celle de la v24 : ni image, ni nom, ni zone, ni rien qui arrête la boule.
+Trois petites boules à (2,95 ; 1,20), à l'étape 1 seulement, et seulement quand la page du compte a répondu (`AccountPage.is_there`) et que le réglage `AccountPage.has_friends_sheet` est allumé, ce qu'il est depuis M199 (`memoire.md`, « Le compte »). Sans l'un des deux, l'île est celle de la v24 : ni image, ni nom, ni zone, ni rien qui arrête la boule.
 - `_show_friends` (`accueil.gd`) met tout ensemble : l'image de l'artiste (`show_friends`), le nom, la zone et le solide (`has_friends` dans `reperes.gd`).
 - Leur premier dessin se fait dans `prepare()`, derrière l'écran de chargement, même sans réponse. Si la page répond plus tard, elles viennent sur l'île au repos. Si la boule est à leur place, elles attendent qu'elle soit partie.
 - Un appui appelle `open_account("amis")`, pour l'invité aussi. La caméra et la carte ouverte ne bougent pas. Le nom part au premier appui (`amis` dans la mémoire).

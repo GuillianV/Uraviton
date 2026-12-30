@@ -23,7 +23,7 @@ const PAGE_CODE := """window.uraviton_account ??= (() => {
 const SEND_CODE := "window.parent.postMessage({compte: %s}, window.location.origin)"
 
 ## THE SWITCH of the friends: the page has their sheet online. Off: their three balls, their name and « Ajouter un ami » stay hidden even when the page answers, for they would open nothing.
-var has_friends_sheet := false
+var has_friends_sheet := true
 
 ## The name of the player. Empty for a guest.
 var player := ""

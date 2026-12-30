@@ -34,10 +34,10 @@ Ce que le jeu et la page se disent : `docs/developpeur/page/CONTRAT.md`, parties
 AccountPage.is_there                  # la page a répondu : montrer « Amis », « Monde », « Compte ». Faux : ne rien montrer
 AccountPage.player                    # le pseudo, "" pour un invité
 home.open_account("amis")             # ou "liste_amis", "monde", "compte" : demande à la page d'ouvrir sa feuille ; faux si elle n'est pas là
-AccountPage.has_friends_sheet         # le réglage des amis, éteint : voir dessous
+AccountPage.has_friends_sheet         # le réglage des amis, allumé : voir dessous
 ```
 
-**Le réglage des amis (M195)** : `var has_friends_sheet := false` dans `jeu/regles/page_compte.gd`. Éteint, les trois boules, « Tes amis » et « Ajouter un ami » restent cachés même quand la page répond. Mettre `true` quand la feuille des amis est en ligne. L'onglet « Amis » n'en dépend pas : sans ami, il montre la seule ligne du joueur.
+**Le réglage des amis** : `has_friends_sheet` dans `jeu/regles/page_compte.gd`, allumé depuis M199 (v26). Image : `amis_ile.png`. À `false`, les trois boules, « Tes amis » et « Ajouter un ami » restent cachés même quand la page répond : à remettre si la feuille des amis tombe en panne. L'onglet « Amis » n'en dépend pas : sans ami, il montre alors la seule ligne du joueur.
 
 **Les listes de la carte (M195)**, dans `accueil.gd`. Image : `onglets.png`, faux joueurs.
 - Les onglets et « Compte » viennent dès que la page a répondu, même carte ouverte. Sans réponse, la petite carte de la v24.

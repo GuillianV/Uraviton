@@ -79,6 +79,8 @@ M191 : les amis sur l'île, cachés tant que la page ne répond pas (« Les amis
 
 M195 : la carte à trois onglets et « Compte », branchés (`memoire.md`, « Le compte »). `accueil.gd` lit `_card._tab`, privé : la carte n'offre rien d'autre. `AccountPage` garde son état d'un essai à l'autre : `_forget_page` dans `tests/compte.gd`. Après `_free_ball`, l'île ne lit les messages que 0,4 s plus tard : attendre `has_news`. Pas essayé avec la vraie page, qui répond aux listes en M194. Photo avec `outils.pc` : seuls les dossiers écrits dans la commande partent, pas ceux nommés dans un script.
 
+M199 (part avec la v26) : `has_friends_sheet` allumé. Images de l'île et de l'onglet « Amis » : `python -m outils.pc sh espace/developpeur/sondes/amis.sh /tmp/m199` (15 s). Pas essayé avec la vraie page.
+
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
 - Attendre après chaque choc rend la caméra aussi lente qu'avant : ses demi-tours passent par les murs. N'attendre que si le mur écarte la bille de `aim`.

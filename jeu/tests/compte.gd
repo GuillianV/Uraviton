@@ -67,6 +67,7 @@ func _check_friends() -> void:
 	_say(GUEST)
 	await _wait(10)
 	_check("amis : la boule est à leur place, ils attendent", AccountPage.is_there and not _has_friends(home) and _keeps_friends_place(home))
+	AccountPage.has_friends_sheet = false
 	ball._place = Vector2.ZERO
 	await _wait(3)
 	_check("amis : réglage éteint, rien ne vient", not _has_friends(home) and not _has_friends_name(home))
@@ -83,7 +84,6 @@ func _check_friends() -> void:
 	await _wait(3)
 	_check("amis : rien le premier jour", not _has_friends_name(first_day) and _keeps_friends_place(first_day) and first_day.find_place(first_day.get_zone("amis").get_center()) == "")
 	first_day.free()
-	AccountPage.has_friends_sheet = false
 
 
 ## Open before the page answers, then in each of its states. « Jouer » stays where it is.
@@ -124,6 +124,7 @@ func _check_card() -> void:
 	_say({"type": "ferme"})
 	await _wait(3)
 	_check("la feuille de la page partie : « Amis » redemandé une fois, la liste reste en attendant", _get_asked() == (["amis"] as Array[String]) and _has_state(card, LevelCard.Tab.FRIENDS, LevelCard.State.LIST))
+	AccountPage.has_friends_sheet = false
 	_say(_get_list("amis", "seul", [ME]))
 	await _wait(3)
 	_check("aucun ami, réglage éteint : ma ligne, pas « Ajouter un ami »", card._get_rows().size() == 1 and not card._side_button.visible)
@@ -133,7 +134,6 @@ func _check_card() -> void:
 	_check("aucun ami, réglage allumé : ma ligne et « Ajouter un ami »", _has_state(card, LevelCard.Tab.FRIENDS, LevelCard.State.NO_FRIEND) and card._get_rows().size() == 1 and card._side_button.visible)
 	await _tap(card._side_button.get_global_rect())
 	_check("« Ajouter un ami » demande la feuille des amis", _told.pop_back() == {"type": "ouvrir", "ecran": "amis"})
-	AccountPage.has_friends_sheet = false
 	for result: String in ["reseau", "panne"]:
 		_told.clear()
 		await _tap(card._tabs[LevelCard.Tab.WORLD].get_global_rect())
