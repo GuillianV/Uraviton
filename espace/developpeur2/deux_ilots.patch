@@ -1,0 +1,19 @@
+--- a/espace/developpeur/deux_ilots.py
++++ b/espace/developpeur/deux_ilots.py
+@@ -8,6 +8,7 @@
+ from outils import jeu as tool
+ 
+ CHANGES = {
++    "textes/textes.json": [('"level_garden": "Le jardin",', '"level_garden": "Le jardin",\n\t"level_cliff": "La falaise",')],
+     "accueil/reperes.gd": [
+         ('ISLETS: Array[String] = ["ilot"]', 'ISLETS: Array[String] = ["ilot", "ilot2"]'),
+         ('"arbre": Vector2(2.4, -2.5), "ilot": Vector2(-1.0, -9.2),', '"arbre": Vector2(3.1, -0.9), "ilot": Vector2(-2.0, -9.2), "ilot2": Vector2(0.6, -12.4),'),
+@@ -18,7 +19,7 @@
+     ],
+     "accueil/reperes.tscn": [('[node name="Chemin"', '[node name="Ilot2" type="Marker3D" parent="."]\n\n[node name="Chemin"')],
+     "accueil/accueil.gd": [
+-        ('GameLoader.FIRST_LEVEL}}', 'GameLoader.FIRST_LEVEL}, "ilot2": {"number": 2, "name": "La falaise", "path": GameLoader.FIRST_LEVEL}}'),
++        ('GameLoader.FIRST_LEVEL}}', 'GameLoader.FIRST_LEVEL}, "ilot2": {"number": 2, "name": "level_cliff", "path": GameLoader.FIRST_LEVEL}}'),
+         ('["ilot", "atelier", "arbre"]', '["ilot", "ilot2", "atelier", "arbre"]'),
+         ('{"ilot": $FeuilleNiveau, ', '{"ilot": $FeuilleNiveau, "ilot2": $FeuilleNiveau, '),
+         ('\t_places = HomePlaces.find_in(_island)\n', '\t_places = HomePlaces.find_in(_island)\n\t_draw_second()\n'),
