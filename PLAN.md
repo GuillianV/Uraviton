@@ -121,13 +121,26 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 
 **Son avis sur la v12** (30/12, 06:46 UTC) : le niveau, « j'aime bien » : on n'y change rien de visible.
 
-## Version 13 : l'île sans textes, puis les performances
+## Version 13 : les textes, les raccords des murs, les performances
 1. **Île au premier jour** (M096) : « on va rien mettre du tout, on va juste laisser le bouton jouer ». Une chose qui n'existe pas encore ne s'annonce pas. *Mon choix* : la roue du son reste, ce n'est pas un texte ; les noms reviennent quand la chose est débloquée.
-2. **Performances** : la demande arrive dans un second message de l'utilisateur. Développeur et artiste gardés disponibles. Mesuré chez lui en v12, par tranches de 10 s : téléphone habituel 46 et 47 au début du niveau puis 55 à 60 ; pliant ouvert 60 à 84, pour 120 voulues.
+2. **Textes revus** (M102, poste « textes ») : « soit concis, soit précis ». Enlever d'abord, réécrire ensuite, tout ranger dans `jeu/textes/textes.json` ; le développeur branche.
+3. **Raccords des murs** (M099) : « c'est pas bien, à tous les endroits où les murs n'ont pas des jonctions qui sont propres ». Tous les raccords, en corrigeant la règle qui construit les murs. Planche avant/après à lui montrer. Le tracé et la conduite ne changent pas : ses deux moments pénibles venaient de là, pas de la conduite.
+4. **Performances** : 120 images par seconde sur le pliant ouvert, 60 tenues sur le téléphone habituel, **sans enlaidir** : images avant/après aux mêmes endroits, aucune différence visible à taille réelle. Mesuré en v12 : 46 et 47 au début du niveau puis 55 à 60 ; pliant 60 à 85.
 
-**Hauts faits : premier panneau refusé** (îles côte à côte, bourgeons, médailles sur l'arbre). Gardé : montrer le haut fait gagné à la fin du niveau. Les îles se suivent en **une seule chaîne**, où le joueur choisit son niveau. Sa règle : « si t'as besoin de mettre une description en dessous, c'est que c'est nul ». Nouveau panneau de 2 ou 3 idées sans un mot (M097) ; le juge dit ce qu'il comprend sans explication, les idées mal comprises ne partent pas, puis l'utilisateur choisit. Rien à coder.
+| Quoi | Qui | Quand |
+|---|---|---|
+| Banc d'essai, une page qui coupe une chose à la fois ; l'utilisateur la met en ligne à part | développeur, M098 | d'abord |
+| Sol, murs et mer dessinés une seule fois, ombre de la bille calculée dans le sol | artiste, M101 | sans attendre le banc |
+| Chemin coupé en morceaux ; matières dessinées derrière le chargement | développeur, M100 | après les raccords |
+| Mer et ciel moins chers | artiste | après M101 |
+| Ne pas dessiner ce qui est caché, objets allégés, images compressées, filtre du sol, herbe | à voir | selon les chiffres du banc ; ce qui ne rapporte rien ne se garde pas |
+| Résolution et lissage | personne | dernier recours |
 
-**Textes** : « soit concis, soit précis ». Un poste « textes » arrive ; d'ici là, personne n'ajoute de texte affiché. **Police et dessin des boutons : v14**, on n'y touche pas.
+Tout ceci est supposé tant que le banc n'a pas parlé. Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
+
+**Hauts faits : premier panneau refusé** (îles côte à côte, bourgeons, médailles sur l'arbre). Gardé : montrer le haut fait gagné à la fin du niveau. Les îles se suivent en **une seule chaîne**, où le joueur choisit son niveau. Sa règle : « si t'as besoin de mettre une description en dessous, c'est que c'est nul ». Nouveau panneau de 2 ou 3 idées sans un mot (M097) ; le juge dit ce qu'il comprend sans explication, les idées mal comprises ne partent pas, « textes » relit, puis l'utilisateur choisit. Rien à coder.
+
+**Police et dessin des boutons : v14**, on n'y touche pas.
 
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
