@@ -12,7 +12,7 @@ Les versions passées, les avis en entier et les mesures : `docs/chef/histoire.m
 Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_amis.md` (écrans).
 1. L'Uravi gardé avec chaque temps : **fait, v23**. *Pas vérifié sur son téléphone.*
 2. **Google ou invité, pseudo, suppression du compte** : contrat et page (M181, developpeur2), croquis complétés (M182, ux), mots et page de confidentialité (M183, textes) ; puis les écrans dans le jeu.
-3. **Progression réunie**, temps envoyés, temps en attente sans réseau (M186, developpeur, côté jeu ; contrat : `docs/developpeur/page/CONTRAT.md`).
+3. **Progression réunie**, temps envoyés, temps en attente sans réseau. Côté jeu : fait (M186), essayé avec une fausse page seulement ; invisible seul, il part en ligne avec la page. Contrat : `docs/developpeur/page/CONTRAT.md`.
 4. **Carte du niveau à trois listes** : toi, amis, monde.
 5. **Amis sur l'île** : les trois petites boules (M184, artiste, cachées jusque-là), code, ajouter, retirer.
 6. **Ouvrir à ses amis** : seulement après que l'administrateur a sorti l'application Google du mode « en test », que l'utilisateur a validé la page de confidentialité, et que la copie de la base a été remise en place une fois.
