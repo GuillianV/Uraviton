@@ -1,5 +1,6 @@
 """The whole way of the account, with a false Google and a false Supabase: python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte [names of cases]
-Side effects: writes pictures in the folder. The site is the real one (serveur/site/site.py), on another port and with other folders. VERSION=/tmp/v023 also plays the real game."""
+Side effects: writes pictures in the folder. The site is the real one (serveur/site/site.py), on another port and with other folders. VERSION=/tmp/v023 also plays the real game.
+real_progress, only when named: the game of this copy of the base, exported here with the watch of espace/developpeur/copie_page.py."""
 import asyncio
 import base64
 import hashlib
@@ -11,12 +12,17 @@ import re
 import sys
 import threading
 import time
+import urllib.request
 import uuid
 from pathlib import Path
 
 from playwright.async_api import async_playwright
 
 BASE = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(BASE))
+from espace.developpeur.copie_page import serve_copy  # noqa: E402
+from outils import jeu as tool  # noqa: E402
+
 OUT = Path(sys.argv[1])
 KEY = "cleSecreteDuLien42"
 SUPABASE, GOOGLE_ID = "https://faux.supabase.co", "faux.apps.googleusercontent.com"
@@ -689,6 +695,101 @@ async def real_game(phone: Phone) -> None:
     assert await phone.read_memory() is None
 
 
+async def real_progress(phone: Phone) -> None:
+    """The real game: a time made without network, sent when it is back; a second phone that gets everything; a second account apart."""
+    base, before_day = phone.supabase, MEMORY["times"]["1"][0]
+
+    async def start(player: Phone):
+        await player.context.route("**/derniere.json", lambda route: route.fulfill(json={"version": 900}))
+        await player.page.evaluate("window.events = []; addEventListener('message', event => event.data?.uraviton && events.push(event.data.uraviton.kind))")
+        frame = await (await player.page.wait_for_selector("iframe")).content_frame()
+        await frame.wait_for_function("window.accueil?.is_home && accueil.is_ready && !accueil.is_loading", timeout=60000)
+        await player.page.wait_for_timeout(4000)  # the news of the page may show the loading screen once more
+        await frame.wait_for_function("accueil.is_ready && !accueil.is_loading", timeout=60000)
+        return frame
+
+    async def open_site(player: Phone, *, has_memory: bool) -> None:
+        await player.context.route("**/derniere.json", lambda route: route.fulfill(json={"version": 900}))
+        if has_memory:
+            await player.write_memory()
+        await player.go()
+
+    async def tap(frame, name: str) -> None:
+        box, (x, y) = await (await phone.page.query_selector("iframe")).bounding_box(), await frame.evaluate(f"accueil.zones.{name}")
+        await phone.page.touchscreen.tap(box["x"] + x * box["width"], box["y"] + y * box["height"])
+
+    def get_times(account: str) -> list[int]:
+        return [time_["time_cs"] for time_ in base.times.get(account, [])]
+
+    await open_site(phone, has_memory=True)
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    frame = await start(phone)
+    first = next(iter(base.players))
+    assert get_times(first) == [1532] and [feat["feat"] for feat in base.feats[first]] == ["arrivee"], base.times
+    print("1. le compte a reçu le temps d'avant :", get_times(first), flush=True)
+
+    await phone.cut(True)
+    await tap(frame, "jouer")
+    await frame.wait_for_function("accueil.has_sheet && accueil.is_still", timeout=60000)
+    await phone.page.wait_for_timeout(500)
+    await tap(frame, "ilot_jouer")
+    await frame.wait_for_function("!accueil.is_home && !accueil.is_loading", timeout=60000)
+    cdp = await phone.context.new_cdp_session(phone.page)
+    for kind, y in (("Start", 450), ("Move", 440), ("Move", 430), ("End", None)):  # a short push starts the clock
+        await cdp.send("Input.dispatchTouchEvent", {"type": f"touch{kind}", "touchPoints": [{"x": 180, "y": y}] if y else []})
+        await phone.page.wait_for_timeout(60)
+    await frame.wait_for_function("accueil.time_s > 8", timeout=90000)
+    calls = len(base.calls)
+    await frame.evaluate("window.au_mat = true")
+    await phone.page.wait_for_function("events.includes('reussite')", timeout=60000)
+    await frame.evaluate("window.au_mat = false")
+    await phone.page.wait_for_timeout(5000)
+    kept = await phone.read_memory()
+    assert len(kept["times"]["1"]) == 2 and get_times(first) == [1532] and len(base.calls) == calls, (kept, base.times)
+    await phone.photo("22_arrivee_hors_reseau")
+    print("2. fini sans réseau : dans le téléphone", [time_["time_s"] for time_ in kept["times"]["1"]], ", dans le compte", get_times(first), flush=True)
+
+    await tap(frame, "fin_retour")
+    await frame.wait_for_function("accueil.is_home && accueil.is_ready && !accueil.is_loading", timeout=60000)
+    await phone.cut(False)
+    await phone.page.wait_for_timeout(6000)
+    in_phone = sorted(round(time_["time_s"] * 100) for time_ in kept["times"]["1"])
+    assert get_times(first) == in_phone and sorted(feat["feat"] for feat in base.feats[first]) == sorted(kept["feats"]), (base.times, base.feats, kept)
+    after = await phone.read_memory()
+    assert after["times"] == kept["times"] and after["feats"] == kept["feats"] and before_day in after["times"]["1"], (kept, after)
+    print("3. réseau revenu : dans le compte", get_times(first), [feat["feat"] for feat in base.feats[first]], flush=True)
+
+    other = await phone.join()
+    await open_site(other, has_memory=False)
+    await other.sign_in()
+    frame = await start(other)
+    await other.page.wait_for_timeout(5000)
+    got, seen = await other.read_memory(), await frame.evaluate("accueil")
+    assert got and sorted(round(time_["time_s"] * 100) for time_ in got["times"]["1"]) == in_phone and sorted(got["feats"]) == sorted(kept["feats"]) and seen["stage"] == 1, (got, seen)
+    await other.photo("23_second_telephone")
+    print("4. second téléphone :", got["times"], got["feats"], flush=True)
+
+    await other.page.evaluate("for (const name of ['choix', 'joueur', 'memoire', 'session']) localStorage.removeItem('uraviton.' + name); window.name = 'deux'")
+    await other.page.reload()
+    await other.sign_in()
+    await other.choose_name("Second")
+    frame = await start(other)
+    seen, second = await frame.evaluate("accueil"), next(name for name in base.players if name != first)
+    assert seen["times"] == [] and seen["stage"] == 0 and not base.times.get(second) and not base.feats.get(second), (seen, base.times)
+    assert (await other.read_memory())["times"] == got["times"] and get_times(first) == in_phone
+    await other.photo("24_second_compte")
+    print("5. second compte : île neuve, le premier garde", get_times(first), flush=True)
+
+
+def export_game() -> None:
+    folder = OUT / "site/publie/v900"
+    folder.mkdir(parents=True, exist_ok=True)
+    with serve_copy(scale=.4) as url:
+        for name in ("index.html", "index.js", "index.wasm", "index.pck", "index.png", "index.audio.worklet.js", "index.audio.position.worklet.js"):
+            urllib.request.urlretrieve(url.replace("index.html", name), folder / name)
+
+
 CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, progress, with_key, keyboard, turned)}
 BOTH_SIZES = ("guest", "account", "from_game", "breakdown", "google_blocked", "in_app", "with_key", "keyboard")
 
@@ -720,8 +821,11 @@ async def main() -> None:
     if "VERSION" in os.environ:
         CASES["real_game"] = real_game
     names = sys.argv[2:] or list(CASES)
+    if "real_progress" in names:
+        CASES["real_progress"] = real_progress
+        export_game()
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
+        browser = await playwright.chromium.launch(executable_path="/usr/bin/chromium", args=tool.BROWSER_ARGUMENTS)
         room = asyncio.Semaphore(6)
         results = await asyncio.gather(*(play(browser, origin, name, size, room) for name in names for size in SIZES if size == "debout" or name in BOTH_SIZES))
         await browser.close()

@@ -107,4 +107,4 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 
 « Confidentialité » est **caché** : sa page, `/compte/confidentialite.html`, n'existe pas encore. Une fois validée par l'utilisateur et posée, avant le premier ami : `HAS_PRIVACY = true` dans `ecrans.js`.
 
-**L'essai entier** (30 s), faux Google, faux Supabase, vrai serveur : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte`.
+**L'essai entier** (30 s), faux Google, faux Supabase, vrai serveur : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte`. La progression avec le vrai jeu (85 s) : la même commande, suivie de `real_progress`.

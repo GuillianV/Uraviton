@@ -69,5 +69,12 @@ Contrat et liste des fichiers : `docs/developpeur/page/CONTRAT.md`. Essai : `com
 ## M185, la suite (30/12)
 Mots, croquis, lien avec clé et images avec l'atelier étaient déjà dans M181. Ajouté : `no_settings` de `essai.py` joue dix réglages absents, illisibles ou faux ; `boule: null` dans le contrat. `1_tables.sql` : seul l'en-tête a changé.
 
+## M193, la progression dans la page (30/12)
+Fait : `docs/developpeur/page/progression.js`, contrat en parties 4, 4 bis (listes) et 4 ter (amis). La réponse à « liste » est au début de M194.
+- `essai.py` : cas `progress` (faux jeu, 13 s), dans l'essai entier (23 passages). Cas `real_progress` (vrai jeu exporté de `jeu/`, 85 s), seulement si on le nomme : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/x real_progress`.
+- Dans `real_progress`, la boule est posée au mât par la sonde (`window.au_mat`) : le trajet n'est pas joué, le temps et l'arrivée sont ceux du jeu.
+- `Phone.join()` : un autre téléphone, même faux Supabase. `Phone.cut(True)` : Supabase ne répond plus.
+- Un temps sous 7 s est refusé par la base (`too_fast`) : attendre avant de poser la boule au mât.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.
