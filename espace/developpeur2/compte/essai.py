@@ -116,6 +116,7 @@ class Supabase:
         self.feats: dict[str, list[dict]] = {}
         self.tries_left = 1000
         self.friendships: set[frozenset[str]] = set()
+        self.code_tries_left = 1000
 
     def meet(self, pseudo: str, time_cs: int | None = None, ball: str | None = "bleue") -> str:
         """Another player, who came before."""
@@ -127,6 +128,28 @@ class Supabase:
 
     def get_friends(self, user: str) -> list[str]:
         return [other for pair in self.friendships if user in pair for other in pair - {user}]
+
+    @staticmethod
+    def get_code(user: str) -> str:
+        signs = "23456789BCDFGHJKMNPQRSTVWXZ"
+        return "".join(signs[byte % len(signs)] for byte in hashlib.sha256(user.encode()).digest()[:6])
+
+    def add_friend(self, user: str, code: str) -> str:
+        """add_friend of docs/developpeur/supabase/1_tables.sql."""
+        if self.code_tries_left <= 0:
+            return "too_many"
+        self.code_tries_left -= 1
+        friend = next((other for other, pseudo in self.players.items() if pseudo and self.get_code(other) == code), None)
+        if friend is None:
+            return "unknown"
+        if friend == user:
+            return "self"
+        if friend in self.get_friends(user):
+            return "already"
+        if max(len(self.get_friends(one)) for one in (user, friend)) >= 100:
+            return "full"
+        self.friendships.add(frozenset((user, friend)))
+        return "added"
 
     def rank(self, line: dict, user: str) -> list[dict]:
         """board of docs/developpeur/supabase/1_tables.sql."""
@@ -200,6 +223,18 @@ class Supabase:
         user = decode(bearer.split(".")[1])["sub"] if bearer.count(".") == 2 else None
         if user not in self.players:
             return (200, []) if path.startswith("/rest/v1/players") else (401, {"message": "no"})
+        if path.startswith("/rest/v1/players?select=pseudo%2Cball"):
+            assert f"id=neq.{user}" in path
+            return 200, [{"pseudo": self.players[other], "ball": self.balls.get(other, "rouge")} for other in self.get_friends(user)]
+        if path.startswith("/rest/v1/friend_codes"):
+            assert f"player_id=eq.{user}" in path
+            return 200, [{"code": self.get_code(user)}] if self.players[user] else []
+        if path == "/rest/v1/rpc/add_friend":
+            return 200, self.add_friend(user, body["p_code"])
+        if path == "/rest/v1/rpc/remove_friend":
+            friend = next((other for other in self.get_friends(user) if self.players[other] == body["p_pseudo"]), None)
+            self.friendships.discard(frozenset((user, friend)))
+            return 200, "removed" if friend else "unknown"
         if path.startswith("/rest/v1/players"):
             assert f"id=eq.{user}" in path
             return 200, [{"pseudo": self.players[user]} if "select=pseudo" in path else {"ball": self.balls.get(user, "rouge")}] if self.players[user] else []
@@ -272,7 +307,7 @@ class Phone:
     async def go(self, path: str = "/") -> None:
         await self.page.goto(self.origin + path)
 
-    async def write_memory(self, name: str = "memoire.json") -> None:
+    async def write_memory(self, name: str = "memoire.json", **changes) -> None:
         """As Godot does it, from an address without the page."""
         await self.go("/derniere.json")
         await self.page.evaluate("""([folder, name, text]) => new Promise(resolve => {
@@ -285,7 +320,7 @@ class Phone:
                 files.put({ timestamp: new Date(), mode: 33206, contents: new TextEncoder().encode(text) }, folder + name);
                 work.oncomplete = () => { opening.result.close(); resolve(); };
             };
-        })""", [FOLDER, name, json.dumps(MEMORY)])
+        })""", [FOLDER, name, json.dumps(MEMORY | changes)])
 
     async def read_memory(self, name: str = "memoire.json") -> dict | None:
         text = await self.page.evaluate("""path => new Promise(resolve => {
@@ -321,6 +356,21 @@ class Phone:
     async def choose_name(self, pseudo: str) -> None:
         await self.page.fill(".champ", pseudo)
         await self.page.click(".haute .plein")
+
+    async def show_keyboard(self) -> None:
+        """The room left by a keyboard, supposed as in docs/ux/comptes_amis.md. On a phone the page keeps its size: only what is seen gets smaller. The grey is where the keyboard is."""
+        await self.page.evaluate("""part => {
+            const height = innerHeight * part;
+            Object.defineProperty(visualViewport, "height", { get: () => height, configurable: true });
+            visualViewport.dispatchEvent(new Event("resize"));
+            const keys = document.createElement("div");
+            keys.id = "clavier";
+            keys.style.cssText = `position:fixed;z-index:99;left:0;right:0;bottom:0;top:${height}px;background:#888`;
+            document.body.append(keys);
+        }""", .56 if self.size == "debout" else .52)
+
+    async def hide_keyboard(self) -> None:
+        await self.page.evaluate("() => { delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); document.querySelector('#clavier').remove(); }")
 
     async def words(self, selector: str) -> str:
         await self.page.wait_for_selector(selector + ":visible")
@@ -425,6 +475,8 @@ async def from_game(phone: Phone) -> None:
         await phone.ask(screen)
         assert (await phone.last_heard())[0]["apres"] == screen
     await phone.ask("amis")
+    await phone.page.wait_for_function("document.querySelector('.liste p')?.innerText === 'Donne ton code à un ami'")
+    await phone.page.evaluate("history.back()")
     assert (await phone.last_heard())[0] == {"type": "ferme"}
     assert await phone.page.evaluate("history.state?.compte ?? 0") == 0
 
@@ -497,7 +549,7 @@ async def nothing_loads(phone: Phone) -> None:
 async def google_blocked(phone: Phone) -> None:
     phone.google = "blocked"
     await phone.go()
-    assert await phone.words(".place")
+    assert await phone.words(".place .erreur") == "Pas de réponse. Réessaie plus tard." and not await phone.is_shown(".age")
     await phone.photo("13_google_bloque")
     phone.google = "silent"
     await phone.page.reload()
@@ -682,6 +734,145 @@ async def lists(phone: Phone) -> None:
     assert (await phone.last_heard())[0] == {"type": "etat", "joueur": None, "memoire": "", "apres": None}
 
 
+async def friends(phone: Phone) -> None:
+    """Two players: codes good and bad, removed and undone, without network; then a long list, and the keyboard."""
+    base, page = phone.supabase, phone.page
+
+    async def type_code(code: str) -> str:
+        await page.fill(".champ", "")
+        await page.type(".champ", code)
+        await page.click(".haute:not(.amis) .plein")
+        return await phone.words(".haute:not(.amis) .erreur")
+
+    async def get_names() -> list[str]:
+        return [name.strip() for name in await page.locator(".ami .nom span").all_inner_texts()]
+
+    async def close() -> None:
+        await page.click(".amis .retour")
+        await page.wait_for_timeout(600)
+        assert not await phone.is_shown("#compte .feuille:not(.part)")
+
+    await page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    await phone.go()
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    await phone.last_heard()
+    me = next(iter(base.players))
+    other = await phone.join()
+    await other.context.add_init_script("window.name = 'deux'")
+    await other.go()
+    await other.sign_in()
+    await other.choose_name("Zoé")
+    await other.last_heard()
+    zoe = next(user for user in base.players if user != me)
+    base.balls[zoe] = "pasteque"
+    mine, hers = base.get_code(me), base.get_code(zoe)
+
+    base.waits_s = .4
+    await phone.ask("amis")
+    assert await phone.words(".liste p") == "Chargement"
+    base.waits_s = 0
+    await page.wait_for_function("document.querySelector('.liste p')?.innerText === 'Donne ton code à un ami'")
+    assert await phone.words(".mien .pseudo") == f"{mine[:3]} {mine[3:]}" and await page.inner_text(".bande span") == ""
+    await page.click(".mien .pseudo")
+    await page.wait_for_function("document.querySelector('.mien h2').innerText === 'Copié'")
+    assert await page.evaluate("navigator.clipboard.readText()") == f"{mine[:3]} {mine[3:]}"
+    await phone.photo("25_amis_vide_copie")
+    await page.wait_for_function("document.querySelector('.mien h2').innerText === 'Ton code'")
+
+    await page.click(".amis .plein")
+    await phone.show_keyboard()
+    calls = len(base.calls)
+    assert await type_code("ab1") == "Le code a 6 lettres ou chiffres" and len(base.calls) == calls
+    for part in (".champ", ".erreur", ".retour", ".plein"):
+        box = await page.locator(f".haute:not(.amis) {part}").bounding_box()
+        limit = await page.evaluate("visualViewport.height")
+        assert box["y"] >= 0 and box["y"] + box["height"] <= limit, (part, box, limit)
+    await phone.photo("26_code_clavier")
+    assert await type_code("222222") == "Aucun joueur n’a ce code"
+    assert await type_code(mine.lower()) == "C’est ton code" and await page.input_value(".champ") == f"{mine[:3]} {mine[3:]}"
+    await page.evaluate("const field = document.querySelector('.champ'); field.focus(); field.setSelectionRange(1, 1)")
+    await page.keyboard.press("Backspace")
+    await page.keyboard.type("w")
+    assert await page.input_value(".champ") == f"W{mine[1:3]} {mine[3:]}" and await page.evaluate("document.querySelector('.champ').selectionStart") == 1
+    base.code_tries_left = 0
+    assert await type_code(hers) == "Trop d’essais. Réessaie dans une heure."
+    base.code_tries_left = 1000
+    await phone.cut(True)
+    assert await type_code(hers) == "Pas de réseau"
+    await phone.cut(False)
+    await page.fill(".champ", hers)
+    await page.click(".haute:not(.amis) .plein")
+    await page.wait_for_selector(".ami")
+    await phone.hide_keyboard()
+    await page.wait_for_timeout(600)
+    assert await get_names() == ["Zoé"] and await page.inner_text(".bande span") == "1"
+    assert await page.evaluate("document.querySelector('.ami img').src.endsWith('uravi_pasteque.webp')")
+    await page.click(".amis .plein")
+    assert await type_code(hers) == "Vous êtes déjà amis"
+    await page.click(".haute:not(.amis) .retour")
+    await page.wait_for_timeout(600)
+
+    await other.ask("amis")  # on both sides, without asking
+    assert await other.words(".ami .nom span") == "Bilou"
+    await other.page.click(".amis .retour")
+
+    async def remove() -> None:
+        await page.click(".ami .nom")
+        await page.click(".ami .retirer")
+
+    await remove()
+    assert await phone.words(".ami .retirer") == "Annuler" and await page.inner_text(".bande span") == "" and base.friendships
+    await page.click(".ami .retirer")
+    await close()
+    assert base.friendships, "undone: nothing was sent"
+    await phone.ask("amis")
+    await page.wait_for_selector(".ami")
+    await remove()
+    await page.click(".amis .plein")  # the one who was just removed comes back with their code
+    await page.fill(".champ", hers)
+    await page.click(".haute:not(.amis) .plein")
+    await page.wait_for_timeout(1000)
+    assert await get_names() == ["Zoé"] and not await phone.is_shown(".retirer") and base.friendships
+    await phone.cut(True)
+    await remove()
+    await close()
+    assert base.friendships
+    await phone.ask("amis")
+    await page.wait_for_function("document.querySelector('.liste p')?.innerText === 'Pas de réseau'")
+    assert await phone.words(".mien .pseudo") == f"{mine[:3]} {mine[3:]}", "the code stays without network"
+    await phone.photo("27_amis_sans_reseau")
+    await close()
+    await phone.cut(False)
+    await page.wait_for_timeout(500)
+    assert not base.friendships, "sent once the network is back"
+    await other.ask("amis")
+    await other.page.wait_for_function("document.querySelector('.liste p')?.innerText === 'Donne ton code à un ami'")
+
+    for place, pseudo in enumerate(("Nino", "Lou", "Élodie", "Tornade", "Sacha", "Maximilien12", "Ana", "Bob", "Chloé", "Yanis", "Hugo", "Iris")):
+        user = base.meet(pseudo)
+        base.balls[user] = [*FEATS.values(), "rouge", "inconnue"][place % 8]
+        base.friendships.add(frozenset((me, user)))
+    await phone.ask("amis")
+    await page.wait_for_selector(".ami")
+    names = await get_names()
+    assert len(names) == 12 and names[:5] == ["Ana", "Bob", "Chloé", "Élodie", "Hugo"], names
+    await page.locator(".ami .nom").nth(1).click()
+    await phone.photo("28_amis_longue_liste")
+    await page.click(".ami.touche .retirer")
+    await phone.photo("28_amis_annuler")
+    await page.locator(".ami .nom").nth(11).click()
+    await page.wait_for_timeout(600)
+    row, foot = await page.locator(".ami").nth(11).bounding_box(), await page.locator(".amis .pied").bounding_box()
+    assert row["y"] + row["height"] <= foot["y"] + 1, (row, foot)
+    assert await page.inner_text(".bande span") == "11"
+    await phone.photo("29_amis_bas_de_liste")
+    await page.evaluate("history.back()")
+    await page.wait_for_timeout(600)
+    assert (await phone.last_heard())[0] == {"type": "ferme"} and len(base.get_friends(me)) == 11
+    await other.context.close()
+
+
 async def with_key(phone: Phone) -> None:
     link = f"/j/{KEY}/"
     await phone.write_memory()
@@ -720,19 +911,10 @@ async def with_key(phone: Phone) -> None:
 
 
 async def keyboard(phone: Phone) -> None:
-    """The room left by a keyboard, supposed as in docs/ux/comptes_amis.md."""
     await phone.go()
     await phone.sign_in()
     await phone.page.wait_for_selector(".champ")
-    # On a phone the page keeps its size: only what is seen gets smaller. The grey is where the keyboard is.
-    await phone.page.evaluate("""part => {
-        const height = innerHeight * part;
-        Object.defineProperty(visualViewport, "height", { get: () => height });
-        visualViewport.dispatchEvent(new Event("resize"));
-        const keys = document.createElement("div");
-        keys.style.cssText = `position:fixed;z-index:99;left:0;right:0;bottom:0;top:${height}px;background:#888`;
-        document.body.append(keys);
-    }""", .56 if phone.size == "debout" else .52)
+    await phone.show_keyboard()
     await phone.choose_name("x")
     await phone.words(".haute .erreur")
     await phone.photo("18_clavier")
@@ -798,7 +980,7 @@ async def real_progress(phone: Phone) -> None:
     async def open_site(player: Phone, *, has_memory: bool) -> None:
         await player.context.route("**/derniere.json", lambda route: route.fulfill(json={"version": 900}))
         if has_memory:
-            await player.write_memory()
+            await player.write_memory(ball="jaune")
         await player.go()
 
     async def tap(frame, name: str) -> None:
@@ -855,7 +1037,8 @@ async def real_progress(phone: Phone) -> None:
     got, seen = await other.read_memory(), await frame.evaluate("accueil")
     assert got and sorted(round(time_["time_s"] * 100) for time_ in got["times"]["1"]) == in_phone and sorted(got["feats"]) == sorted(kept["feats"]) and seen["stage"] == 1, (got, seen)
     await other.photo("23_second_telephone")
-    print("4. second téléphone :", got["times"], got["feats"], flush=True)
+    print("4. second téléphone :", got["times"], got["feats"], "; Uravi : compte", base.balls.get(first), ", second téléphone", got["ball"], flush=True)
+    assert base.balls.get(first) == got["ball"] == "jaune", (base.balls, got)
 
     await other.page.evaluate("for (const name of ['choix', 'joueur', 'memoire', 'session']) localStorage.removeItem('uraviton.' + name); window.name = 'deux'")
     await other.page.reload()
@@ -877,8 +1060,8 @@ def export_game() -> None:
             urllib.request.urlretrieve(url.replace("index.html", name), folder / name)
 
 
-CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, progress, lists, with_key, keyboard, turned)}
-BOTH_SIZES = ("guest", "account", "from_game", "breakdown", "google_blocked", "in_app", "with_key", "keyboard")
+CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, progress, lists, friends, with_key, keyboard, turned)}
+BOTH_SIZES = ("guest", "account", "from_game", "breakdown", "google_blocked", "in_app", "friends", "with_key", "keyboard")
 
 
 async def play(browser, origin: str, name: str, size: str, room: asyncio.Semaphore) -> bool:

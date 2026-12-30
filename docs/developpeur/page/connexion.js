@@ -5,6 +5,7 @@ import { dropSession, makeName, sessionPlace } from "./garde.js";
 const GOOGLE = "https://accounts.google.com/gsi/client";
 const SETTINGS_WAIT_MS = 4000, ANSWER_WAIT_MS = 15000, BUTTON_WAIT_MS = 5000;
 const NAME_WORDS = { invalid: "name_invalid", taken: "name_taken", too_many: "name_too_many" };
+const CODE_WORDS = { unknown: "code_unknown", self: "code_self", already: "code_already", full: "code_full", too_many: "code_too_many" };
 
 export class Failure extends Error {
 	constructor(words) { super(words); this.words = words; }
@@ -123,8 +124,7 @@ export async function readProgress(id) {
 
 /** The best time of each, in order, as the function board of the base gives them. isAlone: no friend at all, not only friends without a time. */
 export async function readBoard(id, isFriends, level, course) {
-	const base = await getClient();
-	if (!id || await getUserId(base) !== id) throw new Failure("connect_failed");
+	const base = await getClientOf(id);
 	const answer = await base.rpc("board", { p_level: level, p_course: course, p_friends: isFriends });
 	check(answer);
 	const rows = answer.data;
@@ -132,6 +132,37 @@ export async function readBoard(id, isFriends, level, course) {
 	const friends = await base.from("friendships").select("player_a").limit(1);
 	check(friends);
 	return { rows, isAlone: !friends.data.length };
+}
+
+async function getClientOf(id) {
+	const base = await getClient();
+	if (!id || await getUserId(base) !== id) throw new Failure("connect_failed");
+	return base;
+}
+
+/** The code of the player, and their friends in the order of the alphabet: {pseudo, ball}. */
+export async function readFriends(id) {
+	const base = await getClientOf(id);
+	const answers = await Promise.all([
+		base.from("friend_codes").select("code").eq("player_id", id).maybeSingle(),
+		base.from("players").select("pseudo,ball").neq("id", id),  // the base shows only the player and their friends
+	]);
+	answers.forEach(answer => check(answer));
+	const [mine, friends] = answers.map(answer => answer.data);
+	if (!mine) throw new Failure("connect_failed");
+	return { code: mine.code, friends: friends.sort((one, other) => one.pseudo.localeCompare(other.pseudo, "fr")) };
+}
+
+/** Friends at once, on both sides. Gives the name of an error, or null. */
+export async function addFriend(id, code) {
+	const answer = await (await getClientOf(id)).rpc("add_friend", { p_code: code });
+	check(answer);
+	return answer.data === "added" ? null : CODE_WORDS[answer.data] ?? "connect_failed";
+}
+
+/** "unknown" is fine too: they are no longer friends. */
+export async function removeFriend(id, pseudo) {
+	check(await (await getClientOf(id)).rpc("remove_friend", { p_pseudo: pseudo }));
 }
 
 /** One line of the progress, by add_record, add_feat or choose_ball. Gives the word of the base; "refused" too for a line that it cannot read. */

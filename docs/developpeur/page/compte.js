@@ -8,6 +8,7 @@ import { bringTogether, choose } from "./progression.js";
 const SCREENS = ["amis", "liste_amis", "monde", "compte"];
 const getTitle = screen => "sheet_" + screen.replace("liste_", "");  // the names of the words
 const NAME = /^[A-Za-z0-9À-ÖØ-öø-ÿ]{3,12}$/;  // the base checks it too
+const CODE_LENGTH = 6;
 const RETURN_WAIT_MS = 1500;
 const LIST_WAIT_MS = 18000, SENDING_WAIT_MS = 5000;  // the game waits 20 s for a list; the times on their way may take the first five
 const isPublic = location.pathname === "/";  // the only address where the script of Google may be: it could read the key in the other
@@ -19,13 +20,14 @@ const levels = [];  // the sheets open over the game, from below
 let onClosed = null;
 let progress = null, lastTold = null;  // what the game keeps; progress: not yet brought to the account
 let bringing = null, isBehind = false;  // the work under way; behind: the account may lack something
+let removing = Promise.resolve();
 
 export async function ouvrir() {
 	// It lists the pages before this one, so perhaps the link with its key: Google must not read it.
 	if (isPublic && window.navigation) Object.defineProperty(window, "navigation", { value: undefined });
 	addEventListener("message", hear);
 	addEventListener("popstate", followHistory);
-	addEventListener("online", () => { if (isBehind) tell(null); });  // the game answers with its progress once on the island: nothing is sent while the ball rolls
+	addEventListener("online", () => { if (!levels.length) sendRemovals(); if (isBehind) tell(null); });  // the game answers with its progress once on the island: nothing is sent while the ball rolls
 	addEventListener("pageshow", event => { if (event.persisted) comeBack(); });
 	if (history.state?.compte) history.replaceState({ ...history.state, compte: 0 }, "");
 	const [, hasSettings] = await Promise.all([kept.eraseForgotten(), link.loadSettings(), screens.loadScreens()]);
@@ -37,7 +39,7 @@ export async function ouvrir() {
 		if (!kept.getPlayer()) await signInAway(visit);
 		return goBack();
 	}
-	if (kept.hasChosen()) verify();
+	if (kept.hasChosen()) { verify(); sendRemovals(); }
 	else if (isPublic && hasSettings && kept.canKeep) await meet();  // under the link with a key, no opening: the island at once
 }
 
@@ -202,6 +204,7 @@ async function answerList({ laquelle, niveau, parcours }) {
 async function findList(id, isFriends, level, course) {
 	if (isBehind && lastTold && !bringing) bring(lastTold);
 	if (bringing) await Promise.race([bringing, new Promise(resolve => setTimeout(resolve, SENDING_WAIT_MS))]);
+	if (isFriends && !levels.length) await sendRemovals();
 	const board = await link.readBoard(id, isFriends, level, course);
 	return { resultat: board.isAlone ? "seul" : "lignes", lignes: choose(board.rows) };
 }
@@ -210,7 +213,7 @@ function open(screen) {
 	if (!isReady) return say({ type: "ferme" });
 	if (kept.getPlayer()) {
 		if (screen === "compte") return openAccount();
-		return screen === "amis" ? say({ type: "ferme" }) : tell(screen);  // no sheet of the friends yet; "after" would make the game ask again
+		return screen === "amis" ? openFriends() : tell(screen);
 	}
 	if (!isPublic) return leave(screen);
 	const sheet = screens.openSignIn(getTitle(screen), () => closeLevels(1));
@@ -230,6 +233,58 @@ function openAccount() {
 		}), back));
 	}, () => openLevel(screens.openDelete(erase, back)), back);
 	openLevel(account);
+}
+
+function openFriends() {
+	const { id, code } = kept.getPlayer(), back = () => closeLevels(1);
+	const load = async () => {
+		try {
+			const found = await link.readFriends(id);
+			kept.keepCode(id, found.code);
+			friends.show(found.code, found.friends, kept.getRemovals(id));
+		} catch (failure) {
+			friends.showMessage(failure.words ?? "no_answer");
+			if (failure.words === "connect_failed") verify();
+		}
+	};
+	const openCode = () => {
+		const sheet = screens.openCode(async typed => {
+			const error = await addFriend(id, typed);
+			if (error) return error;
+			await load();
+			if (levels.at(-1)?.sheet === sheet) await back();
+			return null;
+		}, back);
+		openLevel(sheet);
+	};
+	const friends = screens.openFriends(code, openCode, (pseudo, isRemoved) => kept.keepRemoval(id, pseudo, isRemoved), back);
+	openLevel(friends, sendRemovals);
+	sendRemovals().then(load);  // first those of a page that was closed too early
+}
+
+/** The name of an error, or null. */
+async function addFriend(id, typed) {
+	const code = typed.replace(/[^a-z0-9]/gi, "").toUpperCase();
+	if (code.length !== CODE_LENGTH) return "code_invalid";
+	try {
+		const error = await link.addFriend(id, code);
+		if (error !== "code_already" || !kept.getRemovals(id).length) return error;
+		await sendRemovals();  // perhaps the one who was just taken away
+		return await link.addFriend(id, code);
+	} catch (failure) { return failure.words ?? "no_answer"; }
+}
+
+/** A friend taken away goes when the sheet is closed: until then « Annuler » has nothing to undo in the base, which would ask for their code. In trouble the phone keeps it for the next time. */
+function sendRemovals() {
+	return removing = removing.then(async () => {
+		const { id } = kept.getPlayer() ?? {};
+		try {
+			for (const pseudo of kept.getRemovals(id)) {
+				await link.removeFriend(id, pseudo);
+				kept.keepRemoval(id, pseudo, false);
+			}
+		} catch {}
+	});
 }
 
 async function erase() {

@@ -76,5 +76,11 @@ Fait : `docs/developpeur/page/progression.js`, contrat en parties 4, 4 bis (list
 - `Phone.join()` : un autre téléphone, même faux Supabase. `Phone.cut(True)` : Supabase ne répond plus.
 - Un temps sous 7 s est refusé par la base (`too_fast`) : attendre avant de poser la boule au mât.
 
+## M194, les listes et la feuille des amis (30/12)
+Fait : réponse à « liste » (`findList`), puis la feuille (`openFriends` dans `compte.js` et `ecrans.js`), contrat en partie 4 ter. Au premier pseudo, « Retour » a la flèche ; Google bloqué : plus de case, une croix devant « Pas de réponse ».
+- `essai.py` : cas `lists` et `friends` (deux joueurs, clavier supposé), 26 passages en 50 s. `real_progress` part maintenant avec un Uravi jaune : le compte et le second téléphone le prennent.
+- Un nouvel Uravi dans le jeu : relancer `compte/uravis.py` et ajouter son nom à `BALLS` (`ecrans.js`). Sans cela, un rond vide.
+- Pas essayés : le vrai Supabase, un vrai clavier, « copier » sur un vrai téléphone.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.

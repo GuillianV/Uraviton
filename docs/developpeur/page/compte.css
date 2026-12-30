@@ -1,7 +1,7 @@
 /* The screens of the account: flat, as in docs/artiste/charte.md. Everything is under #compte, the page around keeps its own style. */
 @font-face { font-family: Vegur; src: url(vegur_gras.woff2) format("woff2"); font-weight: 700; font-display: block; }
 #compte {
-	--nuit: #0d1f38; --creme: #f7edd6; --jaune: #f2b71f; --u: 1px;
+	--nuit: #0d1f38; --creme: #f7edd6; --jaune: #f2b71f; --sable: #d9c9a3; --clair: #e6d8b6; --u: 1px;
 	position: fixed; z-index: 10; overflow: hidden; color: var(--nuit); font: 700 calc(17 * var(--u))/1.35 Vegur, system-ui, sans-serif;
 	user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
 }
@@ -78,6 +78,30 @@
 #compte .plein[aria-busy] { opacity: .6; }
 #compte.bas-de-place .haute { padding-top: calc(6 * var(--u)); }
 #compte.bas-de-place .champ { height: calc(56 * var(--u)); margin-top: calc(4 * var(--u)); }
+
+/* The friends: 146 above the list, 101 under it. --bord: the sides of a sheet, for what goes from one edge to the other. */
+#compte .feuille.amis, #compte.couche .feuille.amis { --bord: max(20 * var(--u), 50% - 195 * var(--u)); display: flex; flex-direction: column; height: 100%; padding: calc(9 * var(--u)) 0 env(safe-area-inset-bottom); }
+#compte .amis h2 { margin: 0; }
+#compte .mien { flex: none; padding: 0 var(--bord); }
+#compte .mien.vide { visibility: hidden; }
+#compte .mien .ligne { margin-top: calc(7 * var(--u)); }
+#compte .mien:not(.copie) svg:last-child, #compte .mien.copie svg:nth-last-child(2) { display: none; }
+#compte .bande { flex: none; height: calc(36 * var(--u)); margin-top: calc(12 * var(--u)); padding: 0 var(--bord); display: flex; align-items: center; justify-content: space-between; background: var(--clair); font-size: calc(20 * var(--u)); }
+#compte .liste { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+#compte .liste p { height: 100%; display: grid; place-items: center; }
+#compte .ami { position: relative; height: calc(var(--rang) * var(--u)); display: flex; padding: 0 var(--bord); }
+#compte .ami + .ami::before { content: ""; position: absolute; top: 0; right: 0; left: calc(var(--bord) + 50 * var(--u)); height: calc(1 * var(--u)); background: var(--clair); }
+#compte .ami:is(.touche, .parti) { background: var(--clair); }
+#compte .nom { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(14 * var(--u)); }
+#compte .nom > :first-child { flex: none; width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
+#compte .nom > i { transform: scale(.88); border: calc(2 * var(--u)) solid #91876d; border-radius: 50%; }
+#compte .retirer { flex: none; width: calc(96 * var(--u)); display: grid; align-items: center; }
+#compte .ami:not(.touche, .parti) .retirer { display: none; }
+#compte .retirer span { height: calc(40 * var(--u)); display: grid; place-items: center; background: var(--creme); border: calc(2 * var(--u)) solid var(--nuit); border-radius: calc(20 * var(--u)); }
+#compte .retirer:active span { background: var(--jaune); }
+#compte .amis .pied { flex: none; height: calc(101 * var(--u)); margin: 0; padding: calc(3 * var(--u)) var(--bord) 0; }
+#compte .longue + .pied { box-shadow: 0 calc(-1 * var(--u)) var(--sable); }
+#compte .signes { text-transform: uppercase; }
 
 #compte .connue { background-image: url(atelier_haute.webp); }
 #compte.couche .ouverture { background-image: url(ile_large.webp); }

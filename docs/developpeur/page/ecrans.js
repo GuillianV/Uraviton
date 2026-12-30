@@ -8,19 +8,22 @@ const DRAWINGS = {
 	arrow: `<path class="trait" stroke-width="4" d="M-11 0H13M-2 -10L-12 0L-2 10"/>`,
 	pencil: `<path class="trait" stroke-width="3" transform="rotate(45)" d="M-4.5 8V-13H4.5V8L0 15L-4.5 8H4.5"/>`,
 	cross: `<circle r="9"/><path class="trait creme" stroke-width="2.5" d="M-4 -4L4 4M4 -4L-4 4"/>`,
+	copy: `<path class="trait" stroke-width="3" d="M-4.5 5.5H-6.5Q-9.5 5.5 -9.5 2.5V-7.5Q-9.5 -10.5 -6.5 -10.5H1Q4 -10.5 4 -7.5V-5.5"/><rect class="trait" stroke-width="3" x="-4.5" y="-5.5" width="14" height="16.5" rx="3.5"/>`,
 	check: `<path class="trait" stroke-width="4" d="M-8 0L-2.5 6L8 -6"/>`,
 };
+const BALLS = ["rouge", "jaune", "bleue", "pasteque", "ballon", "agate", "galet"];
+const ROW = 52, COPIED_MS = 2000;
 const draw = (name, size) => `<svg viewBox="${-size / 2} ${-size / 2} ${size} ${size}" style="--cote:${size}" aria-hidden="true">${DRAWINGS[name]}</svg>`;
 const ERROR = `<p class="erreur" role="alert" hidden>${draw("cross", 18)}<span></span></p>`;
 const HAS_PRIVACY = false;  // true once /compte/confidentialite.html is there: before the first friend
 const PRIVACY = HAS_PRIVACY ? `<a class="souligne" href="/compte/confidentialite.html" target="_blank" rel="noopener" data-mot="privacy"></a>` : "";
 const GOOGLE = `<div class="google">${ERROR}
 	<label class="age"><input type="checkbox"><i>${draw("check", 24)}</i><span data-mot="age_line"></span></label>
-	<div class="place"><div class="bouton"></div><p hidden></p></div>
+	<div class="place"><div class="bouton"></div>${ERROR}</div>
 	<p class="message" role="status" hidden></p></div>`;
 const makeBack = (drawing, words = "back") => `<button type="button" class="retour"><i>${draw(drawing, 40)}</i><span data-mot="${words}"></span></button>`;
 
-let words = {}, root = null, frame = null;
+let words = {}, root = null, frame = null, pictures = null;
 
 export async function loadScreens() {
 	const style = Object.assign(document.createElement("link"), { rel: "stylesheet", href: "/compte/compte.css" });
@@ -28,6 +31,7 @@ export async function loadScreens() {
 	document.head.append(style);
 	const [answer] = await Promise.all([fetch("/compte/mots.json"), styled]);
 	words = await answer.json();
+	pictures = BALLS.map(ball => Object.assign(new Image(), { src: `/compte/uravi_${ball}.webp` }));  // kept, so that the list shows them at once
 	root = document.createElement("div");
 	root.id = "compte";
 	root.hidden = true;
@@ -88,7 +92,7 @@ function showError(screen, name) {
 
 /** The age, the button of Google, and what replaces them. The button answers only once the box is checked. */
 function wireGoogle(screen) {
-	const block = screen.querySelector(".google"), [box, missing] = block.querySelector(".place").children, message = block.querySelector(".message");
+	const block = screen.querySelector(".google"), place = block.querySelector(".place"), box = place.firstElementChild, message = block.querySelector(".message");
 	const check = block.querySelector("input");
 	box.inert = true;
 	check.onchange = () => {
@@ -96,18 +100,18 @@ function wireGoogle(screen) {
 		block.classList.remove("oubli");
 		showError(block, null);
 	};
-	block.querySelector(".place").onclick = () => block.classList.toggle("oubli", !check.checked);
+	place.onclick = () => block.classList.toggle("oubli", !check.checked);
 	const fit = new ResizeObserver(() => {
 		const button = box.firstElementChild;
 		if (!button?.offsetWidth || !button.offsetHeight) return;
 		const unit = parseFloat(root.style.getPropertyValue("--u"));
 		box.style.transform = `translate(-50%, -50%) scale(${Math.min(BUTTON_BOX[0] * unit / button.offsetWidth, BUTTON_BOX[1] * unit / button.offsetHeight)})`;
 	});
-	for (const place of [box, box.parentElement]) fit.observe(place);  // the button comes late, and the screen may turn
+	for (const part of [box, place]) fit.observe(part);  // the button comes late, and the screen may turn
 	return {
 		box,
 		showError: name => showError(block, name),
-		showMissing: name => { missing.hidden = !name; box.hidden = !!name; missing.textContent = words[name] ?? ""; },
+		showMissing: name => { block.querySelector(".age").hidden = box.hidden = true; showError(place, name); },
 		showOnly: name => { message.hidden = !name; message.textContent = words[name] ?? ""; block.classList.toggle("vide", !!name); },
 	};
 }
@@ -145,14 +149,39 @@ function addSheet(titleName, html, kind = "") {
 
 /** isFirst: the pseudo is chosen, not changed. onSend(pseudo) gives the name of an error, or null. */
 export function openName(isFirst, pseudo, onSend, onBack) {
-	const titleName = isFirst ? "name_first" : "name_label";
+	return openField(isFirst ? "name_first" : "name_label", isFirst ? "name_first_ok" : "name_change", pseudo, onSend, onBack).sheet;
+}
+
+/** The code of a friend, shown three signs at a time. onSend as above. */
+export function openCode(onSend, onBack) {
+	const { sheet, field } = openField("code_title", "code_add", "", onSend, onBack);
+	field.autocapitalize = "characters";
+	field.classList.add("signes");
+	const space = () => {
+		const before = field.value, after = showCode(before);
+		if (after === before) return;
+		const rest = before.slice(field.selectionEnd).replace(/[^a-z0-9]/gi, "").length;  // the signs after the caret stay after it
+		field.value = after;
+		let caret = after.length;
+		for (let left = rest; left > 0; caret--) if (after[caret - 1] !== " ") left--;
+		field.setSelectionRange(caret, caret);
+	};
+	field.addEventListener("input", event => { if (!event.isComposing) space(); });  // a keyboard that is still composing would write the letters twice
+	field.addEventListener("compositionend", space);
+	return sheet;
+}
+
+const showCode = code => code.replace(/[^a-z0-9]/gi, "").toUpperCase().replace(/(.{3})(?=.)/g, "$1 ");
+
+/** One field, its error, and two buttons, above the keyboard. */
+function openField(titleName, sendName, value, onSend, onBack) {
 	const screen = addSheet(titleName, `<h1 data-mot="${titleName}"></h1><form novalidate>
 		<input class="champ" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">${ERROR}
-		<div class="pied">${makeBack(isFirst ? "island" : "arrow")}<button class="plein" data-mot="${isFirst ? "name_first_ok" : "name_change"}"></button></div></form>`, "haute");
+		<div class="pied">${makeBack("arrow")}<button class="plein" data-mot="${sendName}"></button></div></form>`, "haute");
 	const field = screen.querySelector(".champ"), send = screen.querySelector(".plein");
 	const tell = name => { showError(screen, name); field.classList.toggle("faux", !!name); };
 	let isSending = false;
-	field.value = pseudo;
+	field.value = value;
 	field.setAttribute("aria-label", words[titleName]);
 	field.oninput = () => tell(null);
 	screen.querySelector(".retour").onclick = onBack;
@@ -166,7 +195,97 @@ export function openName(isFirst, pseudo, onSend, onBack) {
 		isSending = false;
 	};
 	field.focus({ preventScroll: true });
-	return { close: () => { field.blur(); remove(screen, true); } };
+	return { field, sheet: { close: () => { field.blur(); remove(screen, true); } } };
+}
+
+/** code: undefined until it was read once. onRemove(pseudo, isRemoved): nothing has left yet, « Annuler » stays as long as the sheet. */
+export function openFriends(code, onAdd, onRemove, onBack) {
+	const screen = addSheet("friends_title", `<div class="mien"><h2 role="status" data-mot="friends_code"></h2>
+		<div class="ligne"><button type="button" class="pseudo"><span></span>${draw("copy", 34)}${draw("check", 34)}</button></div></div>
+		<div class="bande"><h2 data-mot="friends_title"></h2><span></span></div>
+		<ul class="liste"></ul>
+		<div class="pied">${makeBack("island")}<button type="button" class="plein" data-mot="friend_add"></button></div>`, "haute amis");
+	const mine = screen.querySelector(".mien"), title = mine.querySelector("h2"), button = mine.querySelector("button");
+	const list = screen.querySelector(".liste"), count = screen.querySelector(".bande span");
+	let timer, known = null;
+
+	const showMine = text => { mine.classList.toggle("vide", !text); button.firstElementChild.textContent = showCode(text ?? ""); };
+	const showCopied = isCopied => { mine.classList.toggle("copie", isCopied); title.textContent = words[isCopied ? "friends_code_copied" : "friends_code"]; };
+	button.onclick = async () => {
+		if (!await copy(button.innerText.trim())) return;
+		showCopied(true);
+		clearTimeout(timer);
+		timer = setTimeout(showCopied, COPIED_MS, false);
+	};
+
+	/** When they do not all hold, the last one is cut in the middle: one sees that there are more. */
+	const fit = () => {
+		const room = list.clientHeight / parseFloat(root.style.getPropertyValue("--u")), isLong = list.querySelectorAll(".ami").length * ROW > room + 1;
+		list.classList.toggle("longue", isLong);
+		list.style.setProperty("--rang", isLong ? room / (Math.max(Math.round(room / ROW - .5), 1) + .5) : ROW);
+	};
+	const showCount = () => { count.textContent = list.querySelectorAll(".ami:not(.parti)").length || ""; };
+	const showMessage = name => {
+		const line = Object.assign(document.createElement("p"), { textContent: words[name] });
+		line.setAttribute("role", "status");
+		list.replaceChildren(line);
+		known = null;
+		showCount();
+		fit();
+	};
+	const makeRow = ({ pseudo, ball }, isRemoved) => {
+		const row = document.createElement("li");
+		row.className = "ami";
+		row.innerHTML = `<button type="button" class="nom"><i></i><span></span></button><button type="button" class="retirer"><span></span></button>`;
+		const [name, remove] = row.children, picture = pictures[BALLS.indexOf(ball)];
+		if (picture) name.firstElementChild.replaceWith(Object.assign(picture.cloneNode(), { alt: "" }));
+		name.lastElementChild.textContent = pseudo;
+		const show = () => {
+			row.classList.toggle("parti", isRemoved);
+			remove.firstElementChild.textContent = words[isRemoved ? "friend_undo" : "friend_remove"];
+		};
+		name.onclick = () => {
+			const isMarked = !row.classList.contains("touche");
+			for (const other of list.children) other.classList.toggle("touche", isMarked && other === row);
+			row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+		};
+		remove.onclick = () => {
+			isRemoved = !isRemoved;
+			row.classList.remove("touche");
+			show();
+			showCount();
+			onRemove(pseudo, isRemoved);
+		};
+		show();
+		return row;
+	};
+	const show = (text, friends, removed) => {
+		showMine(text);
+		if (!friends.length) return showMessage("friends_none");
+		const before = known;
+		known = friends.map(friend => friend.pseudo);
+		list.replaceChildren(...friends.map(friend => makeRow(friend, removed.includes(friend.pseudo))));
+		showCount();
+		fit();
+		if (before) list.children[known.findIndex(pseudo => !before.includes(pseudo))]?.scrollIntoView({ block: "nearest" });
+	};
+	new ResizeObserver(fit).observe(list);
+	screen.querySelector(".plein").onclick = onAdd;
+	screen.querySelector(".retour").onclick = onBack;
+	showMine(code);
+	showMessage("loading");
+	return { show, showMessage, close: () => remove(screen, true) };
+}
+
+async function copy(text) {
+	try { await navigator.clipboard.writeText(text); return true; } catch {}
+	const field = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
+	field.style.cssText = "position:fixed;top:0;opacity:0";
+	document.body.append(field);
+	field.select();
+	const isCopied = document.execCommand("copy");
+	field.remove();
+	return isCopied;
 }
 
 export function openAccount(pseudo, onName, onDelete, onBack) {

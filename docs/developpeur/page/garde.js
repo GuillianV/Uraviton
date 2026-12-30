@@ -2,6 +2,7 @@
 // The browser may refuse to keep anything (private window): then it lasts as long as the page.
 const FOLDER = "/userfs/godot/app_userdata/Uraviton/", FILES = "FILE_DATA";  // where Godot puts user:// in IndexedDB; the last name is config/name of project.godot
 const CHOICE = "uraviton.choix", PLAYER = "uraviton.joueur", MEMORY = "uraviton.memoire", MEMORIES = "uraviton.memoires", ERASE = "uraviton.effacer";
+const REMOVALS = "uraviton.retraits";
 const SESSION = "uraviton.session";  // written by Supabase
 const RETURN = "uraviton.retour", AFTER = "uraviton.apres";  // for this tab only
 
@@ -29,7 +30,7 @@ function write(name, value, store = phone) {
 }
 
 export const hasChosen = () => read(CHOICE) !== null;
-export const getPlayer = () => read(PLAYER);  // {id, pseudo}, or null for a guest
+export const getPlayer = () => read(PLAYER);  // {id, pseudo, code}, or null for a guest; code: their own, once it was read
 export const getMemory = () => read(MEMORY) ?? "";  // the end of the name of the file of the game, see CONTRAT.md
 export const hasSession = () => read(SESSION) !== null;
 
@@ -49,8 +50,20 @@ export function keepPlayer(id, pseudo) {
 	memories[id] ??= Object.values(memories).includes("") ? "_" + makeName(4) : "";
 	write(MEMORIES, memories);
 	write(MEMORY, memories[id]);
-	write(PLAYER, { id, pseudo });
+	write(PLAYER, { id, pseudo, code: getPlayer()?.id === id ? getPlayer().code : undefined });
 	write(CHOICE, "google");
+}
+
+export function keepCode(id, code) {
+	if (getPlayer()?.id === id) write(PLAYER, { ...getPlayer(), code });
+}
+
+/** The pseudos of the friends taken away that the base does not know yet. */
+export const getRemovals = id => read(REMOVALS)?.[id] ?? [];
+
+export function keepRemoval(id, pseudo, isRemoved) {
+	const others = getRemovals(id).filter(other => other !== pseudo);
+	write(REMOVALS, { ...read(REMOVALS), [id]: isRemoved ? [...others, pseudo] : others });
 }
 
 /** Supabase no longer knows this session: the player goes on with the same file, and may sign in again. */
@@ -67,7 +80,7 @@ export function forgetPlayer() {
 	write(MEMORIES, memories);
 	write(ERASE, "memoire" + getMemory() + ".json");
 	dropSession();
-	for (const name of [CHOICE, PLAYER, MEMORY]) write(name, null);
+	for (const name of [CHOICE, PLAYER, MEMORY, REMOVALS]) write(name, null);
 }
 
 export async function eraseForgotten() {

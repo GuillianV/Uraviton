@@ -91,7 +91,9 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 - Petites boules, ou « Ajouter un ami » (`add_friend_pressed`) : `ouvrir` `amis`. « Se connecter » dans l'onglet « Amis » : `ouvrir` `liste_amis`.
 - À `ferme`, si la carte est ouverte sur « Amis » : redemander la liste, elle a pu changer.
 
-**Où en est la page** : elle répond à `liste`. La feuille des amis n'existe pas encore : connecté, `ouvrir` `amis` rend seulement `ferme`.
+**La feuille** (M194) : connecté, `ouvrir` `amis` l'ouvre ; `ferme` quand le joueur la quitte.
+- « Retirer » n'est envoyé qu'à la fermeture de la feuille : jusque-là, « Annuler » ne coûte rien. Sans réseau, le retrait reste dans le téléphone et part quand le réseau revient, avant la prochaine liste « amis ».
+- Le code de l'ami : espaces et minuscules acceptés, trois signes par trois. S'il n'a pas 6 signes, rien n'est envoyé.
 
 ## 5. Les fichiers de la page
 | Fichier | Rôle |
@@ -101,10 +103,11 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 | `ecrans.js`, `compte.css` | ce qui se voit, d'après `docs/ux/comptes_amis.md` |
 | `connexion.js` | Google, Supabase, les réglages |
 | `progression.js` | ce qui manque au compte, ce qu'il rend au jeu (partie 4) |
-| `garde.js` | ce qui est gardé dans le téléphone |
+| `garde.js` | ce qui est gardé dans le téléphone, dont le code du joueur et les retraits pas encore envoyés |
 | `supabase.js` | supabase-js 2.121.0, licence MIT, tel quel, pris sur registry.npmjs.org |
 | `ile_*`, `atelier_*` | images du jeu, refaites par `espace/developpeur2/ouverture/ouverture.sh` |
+| `uravi_*` | les sept Uravis de la liste d'amis, refaits par `espace/developpeur2/compte/uravis.py` |
 
 « Confidentialité » est **caché** : sa page, `/compte/confidentialite.html`, n'existe pas encore. Une fois validée par l'utilisateur et posée, avant le premier ami : `HAS_PRIVACY = true` dans `ecrans.js`.
 
-**L'essai entier** (30 s), faux Google, faux Supabase, vrai serveur : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte`. La progression avec le vrai jeu (85 s) : la même commande, suivie de `real_progress`.
+**L'essai entier** (50 s), faux Google, faux Supabase, vrai serveur : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte`. La progression avec le vrai jeu (85 s) : la même commande, suivie de `real_progress`.
