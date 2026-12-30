@@ -113,7 +113,7 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 2. **Carte d'îlot** (M083 ; carte de l'artiste faite) : elle monte quand la bille s'arrête une demi-seconde, la bille reste poussable. Essayée à deux îlots, un seul dans le jeu. **Rendue, essayée** (`docs/testeur/v12_carte.md`) : jamais bloqué, 0 ouverture à tort. Peut attendre : en rentrant, elle passe parfois en moins de 0,3 s.
 3. **Retouche** (M088) : un doigt posé pendant le pli ne pousse plus la bille. Rendue, île comprise.
 
-**Sa première partie** (30/12, 06:37 UTC, téléphone habituel, pas encore d'avis) : arrivé en 28,36 s, 0 chute, un seul mur touché ; dans les virages refaits en images, la vue revient devant la bille sans demi-tour. 46 puis 60 images par seconde, son écran en fait 60. *Une seule partie : ne dit pas s'il aime.*
+**Sa première partie** (30/12, 06:37 UTC, téléphone habituel, pas encore d'avis) : arrivé en 28,36 s, 0 chute, un seul mur touché ; dans les virages refaits en images, la vue revient devant la bille sans demi-tour. **Moins fluide au début** : 46 et 47 images par seconde sur les 20 premières secondes ou presque, puis 55 à 60 ; en v9, ce téléphone tenait presque toujours 59. Son écran en fait 60. Cause pas cherchée (décor, lissage, premier affichage : suppositions) ; à prendre en premier à l'étape 3, ou plus tôt s'il s'en plaint. *Une seule partie : ne dit pas s'il aime.*
 
 **Question posée** : dans les virages, la caméra et l'Uravi vont-ils enfin où il veut ? Mes essais : visite entière au navigateur en 390x844, 360x614 et 932x516, sans erreur. **Les trois versions de l'étape 1 sont en ligne** : on attend son avis, lui seul dit que le MVP est bon. Rien de nouveau dans `jeu/` d'ici là, sauf une retouche qu'il demande.
 
