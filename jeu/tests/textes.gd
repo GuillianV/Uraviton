@@ -1,4 +1,4 @@
-# Every key that the code reads is in textes.json, and every place, feat, ball and level has its text.
+# Every key that the code reads is in textes.json, and every place, feat, ball, level and month has its text.
 extends Node
 
 const WORKSHOP := preload("res://interface/feuille_atelier.gd")
@@ -11,7 +11,7 @@ func _ready() -> void:
 	var keys: Array = Texts.FILE.data.keys()
 	var used := _find_keys("res://")
 	_check("le code lit des textes (%d)" % used.size(), used.size() > 5)
-	used.append_array(PlaceNames.NAMES.values() + WORKSHOP.NAMES.values())
+	used.append_array(PlaceNames.NAMES.values() + WORKSHOP.NAMES.values() + DayWords.MONTHS)
 	used.append_array(Feats.ALL.values().map(func(feat: Dictionary) -> String: return feat.text))
 	used.append_array(Home.LEVELS.values().map(func(level: Dictionary) -> String: return level.name))
 	for key: String in used:

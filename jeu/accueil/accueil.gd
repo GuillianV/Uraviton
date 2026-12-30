@@ -285,7 +285,15 @@ func _open_sheet() -> void:
 		"atelier":
 			_sheet.show_balls(memory.balls, memory.ball_id)
 		"arbre":
-			_sheet.show_feats(memory.feats)
+			_sheet.show_feats(memory, _get_level_names())
+
+
+## By number, as in the memory.
+func _get_level_names() -> Dictionary:
+	var names := {}
+	for level: Dictionary in LEVELS.values():
+		names[level.number] = Texts.read(level.name)
+	return names
 
 
 ## On the grass and on the stand of the workshop; the others are on its shelf.

@@ -1,7 +1,7 @@
 # Shows the home island as the game does, for our pictures only: -- etape=0|1 vue=ile|atelier|arbre [boule=x,z] (docs/developpeur/accueil.md).
 extends Node3D
 
-const SHEET_PX := {"atelier": 420.0, "arbre": 458.0}
+const SHEET_PX := {"atelier": 420.0, "arbre": 551.0}
 
 
 func _ready() -> void:

@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://interface/accueil_boutons.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://interface/carte_niveau.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://interface/feuille_atelier.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://interface/feuille_arbre.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://interface/feuille_hauts_faits.tscn" id="9"]
 [ext_resource type="Script" path="res://accueil/retour.gd" id="10"]
 
 [sub_resource type="SphereMesh" id="boule"]

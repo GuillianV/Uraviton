@@ -27,8 +27,14 @@ Règle dans `jeu/parcours/niveau.gd`, mode d'emploi dans `docs/developpeur/nivea
 Fait : le livre est le lieu « arbre » (le nom de code reste), `jeu/accueil/retour.gd` pour le geste. Tout est dans `docs/developpeur/accueil.md` (« Le geste retour du téléphone », `SOLIDS`, `HIDDEN`).
 - Pour la liste et le détail (M154) : `depth` et `go_back()` de `jeu/interface/feuille.gd`.
 - Place du livre : (2,85 ; -3,9), celle de l'arbre. À (3,0 ; -2,9), son buisson le touchait. Entre l'atelier et le livre, le milieu de la boule n'a qu'environ 25 cm : `envoi` et `accueil` passent. Si cela gêne en jouant, écarter le livre à x = 3,0 et remettre d'accord `espace/developpeur/deux_ilots.py`.
-- Images : `ile.*` d'ici (premier jour, île, livre ouvert) ; la boule contre le livre : `res://accueil/photo.tscn` avec `boule=2.9,-1.72`, `0.17,-3.6` et `0.97,-5.6`.
+- Images : la boule contre le livre : `res://accueil/photo.tscn` avec `boule=2.9,-1.72`, `0.17,-3.6` et `0.97,-5.6`.
 - Au navigateur, le geste se joue par `Page.navigateToHistoryEntry` ; `page.go_back()` attend une nouvelle page. `sans_3d`, sinon c'est trop lent.
+
+## M154, la liste et le détail (30/12)
+Fait : `jeu/interface/feuille_hauts_faits.*`, avec `zone_glissee.gd`, `jour.gd`, `image_uravi.gd`. Tout est dans `docs/developpeur/accueil.md`, « Les hauts faits ». Test : `tests/hauts_faits` (3 s).
+- Images : `ile.*` d'ici (liste, détail, barre avec 31 niveaux), à copier dans `prises/` d'une copie du jeu, puis `JEU=... TAILLES=360x614,932x516 python espace/artiste/regarder.py DOSSIER res://prises/ile.tscn 2.7,4.7,6.6`.
+- Le nœud s'appelle encore `FeuilleArbre` dans `accueil.tscn`, et le lieu « arbre » : les sondes les cherchent sous ces noms.
+- Nomment encore l'ancienne feuille, chez d'autres postes : `docs/artiste/menu.md`, `docs/ux/inventaire.md`, `docs/textes/textes.md`, `espace/ux/parcours/parcours.gd`, `espace/artiste/vitrines/menu.*`.
 
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.

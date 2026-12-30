@@ -47,7 +47,19 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 
 Un navigateur ne sait que reculer dans son historique. Le jeu y met donc une ligne par feuille ouverte. « Retour » retire la ligne en même temps qu'il ferme : aucun geste ne tombe dans le vide. Page rechargée feuille ouverte : la ligne qui reste est retirée à l'ouverture. Sur le site, le jeu est dans un cadre : il écrit dans l'historique de la page autour, car un cadre oublie sa ligne au rechargement.
 
-**Un niveau de plus** (du détail à la liste) : la feuille met `depth` à 2 quand le détail est ouvert, à 1 pour la liste, et sa fonction `go_back()` montre alors la liste (`jeu/interface/feuille.gd`). Le reste suit. Les deux niveaux sont essayés dans l'historique ; le vrai détail n'existe pas encore.
+**Un niveau de plus** (du détail à la liste) : la feuille met `depth` à 2 quand le détail est ouvert, à 1 pour la liste, et sa fonction `go_back()` montre alors la liste (`jeu/interface/feuille.gd`). Le reste suit. Essai : `python -m espace.developpeur2.navigateur_retour DOSSIER seul`.
+
+## Les hauts faits : la liste, la barre et le détail (M154)
+`jeu/interface/feuille_hauts_faits.gd`, ouverte par le livre. Couleurs et tailles : `style.gd`, rien dans la feuille.
+- **Un haut fait de plus** : une ligne dans `Feats.ALL` et son texte. La liste se range seule : « N'importe quel niveau », puis les niveaux par numéro. Dans un groupe, l'ordre est celui de la table : y mettre la même sorte ensemble, les temps du plus long au plus court.
+- **« Ton record »** n'est écrit que pour les hauts faits de `TIMED`, avec le meilleur temps du niveau.
+- **Une ligne inconnue ne s'écrit pas** : niveau, jour, record ou Uravi. Le détail est alors moins haut.
+- **Elle s'ouvre** au niveau du dernier gagné. Le détail s'ouvre sur le même papier ; « Retour » rend la liste à la même ligne.
+- **La barre** n'existe qu'à partir de cinq groupes (`RAIL_LEVELS_MIN`). La liste suit le doigt, la bulle dit le nom, le doigt qui part choisit. Un doigt repris par le téléphone rend la place d'avant.
+- **Les jours** : `DayWords` (`jour.gd`), avec les mots `day_...` et `month_...` de `textes.json`.
+- **Le livre reste visible** : la feuille ne compte que pour 80 % de l'écran au plus (`LARGEST_COVERED`) dans le cadrage de la caméra, même si elle le couvre.
+
+Test : `jeu/tests/hauts_faits.tscn`, avec 1, 6 et 620 lignes ; les 620 n'existent que là.
 
 ## L'écran de chargement (M074)
 `jeu/regles/passage.gd` (`LoadingPassage`) le montre et le retire. L'image est `jeu/interface/chargement.tscn`, à l'artiste, avec son mode d'emploi dans `docs/artiste/menu.md`. Il est sous la racine, après la nouvelle scène et avant le journal : c'est lui qui prend les doigts.

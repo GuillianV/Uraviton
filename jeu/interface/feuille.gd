@@ -21,7 +21,7 @@ var height := 0.0
 ## What it covers once it is up, on the right side of a screen that lies, or at the bottom: the camera shows its place in the rest.
 var covered: Vector2:
 	get:
-		return Vector2(GameScreen.WIDTH, 0.0) if GameScreen.is_lying() else Vector2(0.0, height)
+		return Vector2(GameScreen.WIDTH, 0.0) if GameScreen.is_lying() else Vector2(0.0, _get_covered_height())
 
 ## How many times the back gesture of the phone has something to close: 1, or 2 when the sheet shows the detail of one of its lines.
 var depth := 1
@@ -38,7 +38,7 @@ func _ready() -> void:
 	hide()
 	_back.caption = Texts.read("back")
 	_paper.draw.connect(_draw_paper)
-	_back.tapped.connect(_answer.bind(back_pressed))
+	_back.tapped.connect(go_back)
 	get_window().size_changed.connect(_lay_out)
 	_lay_out()
 
@@ -51,7 +51,7 @@ func close() -> void:
 		_move.tween_callback(hide)
 
 
-## The back gesture of the phone closes one level: here the sheet, as « Retour » does. A sheet with a detail goes back to its list first.
+## « Retour », or the back gesture of the phone: closes one level, here the sheet. A sheet with a detail goes back to its list first.
 func go_back() -> void:
 	_answer(back_pressed)
 
@@ -64,6 +64,10 @@ func _open(content_height: float, gap := BUTTONS_GAP) -> void:
 	_is_deaf = false
 	_paper.queue_redraw()
 	_start_move(height, RISE_S, Tween.EASE_OUT)
+
+
+func _get_covered_height() -> float:
+	return height
 
 
 func _start_move(top: float, duration_s: float, easing: Tween.EaseType) -> void:

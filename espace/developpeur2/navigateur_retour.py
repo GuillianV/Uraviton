@@ -11,6 +11,7 @@ from outils import jeu as tool
 
 WIDTH, HEIGHT = 390, 844
 WAIT_MS = 60_000
+FIRST_ROW = (150, HEIGHT - 101 - 8 - 26)  # of a list with one feat: above the buttons and the gap (jeu/interface/style.gd)
 SETTLED_MS = 600  # the browser goes back a little later than it is asked to
 HOLDER = '<!doctype html><meta name="viewport" content="width=device-width"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style><iframe src="index.html?1"></iframe>'
 BEFORE = "<!doctype html><title>avant</title>la page d'avant"
@@ -60,11 +61,14 @@ def play(url: str, folder: Path, case: str) -> list[str]:
             entries = cdp.send("Page.getNavigationHistory")
             cdp.send("Page.navigateToHistoryEntry", {"entryId": entries["entries"][entries["currentIndex"] + steps]["id"]})
 
-        def tap(name: str) -> None:
-            x, y = get_frame().evaluate(f"accueil.zones.{name}")
-            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x * WIDTH, "y": y * HEIGHT}]})
+        def touch(at: tuple[float, float]) -> None:
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": at[0], "y": at[1]}]})
             page.wait_for_timeout(60)
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+        def tap(name: str) -> None:
+            x, y = get_frame().evaluate(f"accueil.zones.{name}")
+            touch((x * WIDTH, y * HEIGHT))
 
         def open_sheet(place: str) -> None:
             tap(place)
@@ -125,21 +129,29 @@ def play(url: str, folder: Path, case: str) -> list[str]:
         page.wait_for_timeout(SETTLED_MS)
         check(is_island(first), "geste vers l'avant : rien ne s'ouvre, rien ne reste")
 
-        # The list and the detail are not there yet: the page alone plays both levels.
-        open_sheet("arbre")
-        get_frame().evaluate("window.heard = []; window.kept = uraviton_back.tell; uraviton_back.tell = depth => heard.push(depth); uraviton_back.follow(2)")
+        # The list, then the detail of its only row.
+        def open_detail() -> None:
+            open_sheet("arbre")
+            touch(FIRST_ROW)
+            wait("uraviton_back.depth === 2")
+            page.wait_for_timeout(SETTLED_MS)
+
+        open_detail()
+        check(get_entry() == first + 2, "détail ouvert : deux choses à fermer")
+        picture("3_detail")
         travel(-1)
         page.wait_for_timeout(SETTLED_MS)
-        heard, entry = get_frame().evaluate("heard"), get_entry()
-        check(heard == [1] and entry == first + 1, f"deux niveaux ouverts : le premier geste rend le détail {heard}")
-        get_frame().evaluate("uraviton_back.tell = kept")
+        check(get_entry() == first + 1 and get_frame().evaluate("uraviton_back.depth === 1 && accueil.place === 'arbre' && accueil.has_sheet"), "le geste rend la liste")
+        picture("4_liste")
         travel(-1)
-        check(is_island(first), "le deuxième rend l'île")
-        open_sheet("arbre")
-        get_frame().evaluate("uraviton_back.follow(2)")
-        page.wait_for_timeout(SETTLED_MS)
+        check(is_island(first), "un deuxième geste rend l'île")
+        open_detail()
         tap("arbre_retour")
-        check(is_island(first), "deux niveaux fermés d'un coup par un bouton : plus rien pour le geste")
+        wait("uraviton_back.depth === 1")
+        page.wait_for_timeout(SETTLED_MS)
+        check(get_entry() == first + 1 and get_frame().evaluate("accueil.place === 'arbre'"), "« Retour » du détail : la liste, une seule chose à fermer")
+        tap("arbre_retour")
+        check(is_island(first), "« Retour » de la liste : l'île, plus rien pour le geste")
 
         open_sheet("atelier")
         open_game(page.reload)

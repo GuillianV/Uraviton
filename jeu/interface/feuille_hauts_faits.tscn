@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://interface/feuille.tscn" id="feuille"]
+[ext_resource type="Script" path="res://interface/feuille_hauts_faits.gd" id="script"]
+[ext_resource type="Script" path="res://interface/zone_glissee.gd" id="zone"]
+[ext_resource type="Script" path="res://interface/image_uravi.gd" id="uravi"]
+
+[node name="FeuilleHautsFaits" instance=ExtResource("feuille")]
+script = ExtResource("script")
+
+[node name="Principal" parent="Papier"]
+visible = false
+
+[node name="Lignes" type="Control" parent="Papier"]
+script = ExtResource("zone")
+
+[node name="Barre" type="Control" parent="Papier"]
+script = ExtResource("zone")
+
+[node name="Uravi" type="TextureRect" parent="Papier"]
+visible = false
+script = ExtResource("uravi")
