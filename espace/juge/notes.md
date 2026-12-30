@@ -26,3 +26,7 @@ Aucun étage n'échoue. Il n'y aura pas de troisième passage. Les prévisions 1
 - Une trace du robot : 11 nombres par pose (temps, bille x y z, caméra x y z, 4 pour l'angle).
 - `film.sh` : le robot en mouvement, au vrai format, une image toutes les 0,5 s. `annonce.sh` : temps avant les trous, temps de passage, chocs contre les murs.
 - Juste avant de rendre, regarder si un autre poste a envoyé quelque chose sur le même endroit (l'artiste avait bougé les clôtures pendant mon passage).
+
+## Hauts faits, deux images (M103, 30 décembre 2026)
+Page : `docs/juge/hauts_faits.md`. Photos : comprises. Trophées : à moitié. Je garde les photos. Prévision (supposée) : l'utilisateur ne dira pas ce qu'il faut faire pour la photo de la forêt.
+Méthode : pour un regard neuf, la liste des derniers envois affichée au départ et le nom du dossier en disent déjà trop. Le signaler au chef.
