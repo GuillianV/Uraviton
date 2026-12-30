@@ -1,0 +1,35 @@
+{
+	"game_name": "Uraviton",
+	"game_line": "Pousse ta boule jusqu’au drapeau,\nle plus vite possible.",
+	"age_line": "15 ans ou plus,\nou un parent est d’accord",
+	"guest_play": "Jouer en invité",
+	"privacy": "Confidentialité",
+	"keep_progress": "Avec un compte, tu gardes ta progression",
+
+	"sheet_amis": "Ajoute tes amis",
+	"sheet_monde": "Classement mondial",
+	"sheet_compte": "Tu joues en invité",
+	"back": "Retour",
+
+	"name_first": "Choisis ton pseudo",
+	"name_first_ok": "Valider",
+	"name_label": "Ton pseudo",
+	"name_change": "Changer",
+	"account_delete": "Supprimer mon compte",
+	"delete_title": "Supprimer ton compte ?",
+	"delete_lines": "Tu perds pour toujours ton pseudo,\nton code, tes amis, tes temps,\ntes hauts faits et tes Uravis.",
+	"delete_keep": "Garder",
+	"delete_ok": "Supprimer",
+
+	"connecting": "Connexion en cours",
+	"connect_failed": "La connexion a échoué. Réessaie.",
+	"open_in_browser": "Pour te connecter, ouvre le jeu\ndans Chrome ou Safari.",
+	"name_invalid": "Il faut 3 à 12 lettres ou chiffres",
+	"name_taken": "Ce pseudo est déjà pris",
+	"name_too_many": "Trop d’essais. Réessaie dans une heure.",
+	"deleting": "Suppression en cours",
+	"delete_offline": "Pas de réseau. Rien n’est supprimé.",
+	"delete_failed": "Ton compte n’est pas supprimé. Réessaie.",
+	"no_network": "Pas de réseau",
+	"no_answer": "Pas de réponse. Réessaie plus tard."
+}

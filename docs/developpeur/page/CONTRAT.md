@@ -44,6 +44,7 @@ Même site des deux côtés : `postMessage({compte: {type, …}}, location.origi
 - `joueur: null` : un invité. `apres` : l'écran demandé avant de se connecter, à ouvrir maintenant ; donné une fois.
 - `ouvrir` : la page pose sa feuille sur le jeu. Invité : se connecter. Connecté : `compte` montre pseudo et suppression ; `amis` et `monde` rendent un `etat` avec `apres`.
 - `memoire` : la fin du nom du fichier gardé, `user://memoire` + `memoire` + `.json`. Vide pour l'invité et le premier compte du téléphone. Un second compte a la sienne, par exemple `_3fa9c1d2` : il ne reçoit pas les records du premier.
+- **Où est ce fichier** : la page le lit pour montrer la bonne île, et l'efface avec le compte, dans la base `/userfs` du navigateur, sous `/userfs/godot/app_userdata/Uraviton/`. `Uraviton` est `config/name` dans `project.godot` : **le changer ferait perdre leur progression à tous.**
 - **Suppression** : la page efface le compte, ferme le jeu, efface ce fichier, revient à l'ouverture. Le jeu n'a rien à faire.
 
 ## 4. Étape 5 : la progression et les temps envoyés
@@ -58,4 +59,21 @@ Un seul message, le même dans les deux sens :
 - La page n'envoie à Supabase que ce que le compte n'a pas. **Pas de file d'attente** : la mémoire du téléphone en tient lieu, un temps pas parti repart au `pret` suivant ou au retour du réseau. Le même temps envoyé deux fois compte une fois.
 - `parcours` vaut 1 et monte avec `private.courses`. Boule jamais notée : `null`.
 
+**Pas encore dans la page** : elle ignore `progression` pour l'instant.
+
 Étapes 6 et 7 (listes, amis) : même enveloppe, à écrire à ce moment-là.
+
+## 5. Les fichiers de la page
+| Fichier | Rôle |
+|---|---|
+| `mots.json` | **tous les mots de la page**, d'après `docs/textes/page_connexion.md` |
+| `compte.js` | l'ordre des écrans, les messages du jeu, l'aller-retour depuis le lien avec clé |
+| `ecrans.js`, `compte.css` | ce qui se voit, d'après `docs/ux/comptes_amis.md` |
+| `connexion.js` | Google, Supabase, les réglages |
+| `garde.js` | ce qui est gardé dans le téléphone |
+| `supabase.js` | supabase-js 2.121.0, licence MIT, tel quel, pris sur registry.npmjs.org |
+| `ile_*`, `atelier_*` | images du jeu, refaites par `espace/developpeur2/ouverture/ouverture.sh` |
+
+« Confidentialité » mène à `/compte/confidentialite.html`, **qui n'existe pas encore**.
+
+**L'essai entier** (30 s), faux Google, faux Supabase, vrai serveur : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte`.

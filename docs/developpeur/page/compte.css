@@ -1,0 +1,85 @@
+/* The screens of the account: flat, as in docs/artiste/charte.md. Everything is under #compte, the page around keeps its own style. */
+@font-face { font-family: Vegur; src: url(vegur_gras.woff2) format("woff2"); font-weight: 700; font-display: block; }
+#compte {
+	--nuit: #0d1f38; --creme: #f7edd6; --jaune: #f2b71f; --u: 1px;
+	position: fixed; z-index: 10; overflow: hidden; color: var(--nuit); font: 700 calc(17 * var(--u))/1.35 Vegur, system-ui, sans-serif;
+	user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
+}
+#compte *, #compte *::before, #compte *::after { box-sizing: border-box; }
+#compte [hidden] { display: none !important; }
+#compte :is(h1, h2, p, form, a, button, input, label, i) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; min-height: 0; border-radius: 0; text-align: center; white-space: pre-line; }
+#compte :is(a, button, label) { cursor: pointer; touch-action: manipulation; }
+#compte :focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+#compte svg { width: calc(var(--cote) * var(--u)); height: calc(var(--cote) * var(--u)); fill: currentColor; flex: none; display: block; overflow: visible; }
+#compte .trait { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+#compte .creme { stroke: var(--creme); }
+
+#compte .ouverture { position: absolute; inset: 0; isolation: isolate; background: #2374c6 url(ile_haute.webp) center / cover; }
+#compte .bas { position: absolute; left: 0; right: 0; bottom: calc(22 * var(--u) + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: calc(12 * var(--u)); }
+#compte .phrase { position: absolute; left: 0; right: 0; top: calc(46 * var(--u)); line-height: calc(24 * var(--u)); }
+#compte .phrase h1 { margin-bottom: calc(2 * var(--u)); }
+#compte .ouverture > :is(.phrase, .souligne) { color: var(--creme); -webkit-text-stroke: calc(4 * var(--u)) var(--nuit); paint-order: stroke fill; }
+#compte .ouverture > .souligne { position: absolute; z-index: 1; right: calc(16 * var(--u)); top: calc(12 * var(--u)); }
+#compte .papier { width: calc(366 * var(--u)); padding-bottom: calc(10 * var(--u)); background: var(--creme); border: calc(2 * var(--u)) solid var(--nuit); border-radius: calc(26 * var(--u)); }
+
+#compte .plein, #compte .creux { height: calc(64 * var(--u)); border-radius: calc(34 * var(--u)); font-size: calc(20 * var(--u)); }
+#compte .plein { background: var(--nuit); color: var(--creme); }
+#compte .creux { border: calc(2 * var(--u)) solid var(--nuit); }
+#compte .jouer { width: calc(342 * var(--u)); height: calc(68 * var(--u)); border: calc(2 * var(--u)) solid var(--creme); font-size: calc(28 * var(--u)); }
+#compte :is(.plein, .creux):active { background: var(--jaune); color: var(--nuit); }
+#compte .souligne { height: calc(48 * var(--u)); display: inline-flex; align-items: center; text-decoration: underline; text-decoration-thickness: calc(2 * var(--u)); text-underline-offset: calc(4 * var(--u)); }
+#compte .ouverture > .souligne { text-decoration-color: var(--creme); }
+
+#compte .google { position: relative; width: calc(342 * var(--u)); margin: 0 auto; }
+#compte .age { height: calc(60 * var(--u)); padding-left: calc(14 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); line-height: 1.3; }
+#compte .age span { text-align: left; }
+#compte .age input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#compte .age i { width: calc(28 * var(--u)); height: calc(28 * var(--u)); display: grid; place-items: center; flex: none; background: #faf3e4; border-radius: calc(7 * var(--u)); box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--nuit); }
+#compte .age input:not(:checked) + i svg { visibility: hidden; }
+#compte .age input:focus-visible + i { outline: 3px solid var(--jaune); outline-offset: 2px; }
+#compte .oubli .age i { box-shadow: inset 0 0 0 calc(4 * var(--u)) var(--nuit); }
+#compte .place { position: relative; height: calc(64 * var(--u)); display: grid; place-items: center; }
+#compte .bouton { position: absolute; left: 50%; top: 50%; width: max-content; transform: translate(-50%, -50%); }
+#compte .bouton[inert] { pointer-events: none; }
+#compte .vide > :is(.age, .place) { visibility: hidden; }
+#compte .google .message { position: absolute; inset: 0; display: grid; place-items: center; }
+#compte .erreur { display: flex; align-items: center; justify-content: center; gap: calc(9 * var(--u)); padding: calc(8 * var(--u)) 0; }
+
+#compte .feuille { position: absolute; left: 0; right: 0; bottom: 0; background: var(--creme); border-top: calc(2 * var(--u)) solid var(--nuit); padding: calc(18 * var(--u)) max(calc(20 * var(--u)), 50% - 195 * var(--u)) env(safe-area-inset-bottom); text-align: center; animation: monte .4s cubic-bezier(.2, .8, .3, 1); }
+#compte .part { transform: translateY(100%); transition: transform .2s ease-in; }
+@keyframes monte { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { #compte .feuille { animation: none; } #compte .part { transition: none; } }
+#compte h1 { font-size: calc(28 * var(--u)); line-height: calc(36 * var(--u)); }
+#compte h2 { font-size: calc(20 * var(--u)); line-height: calc(24 * var(--u)); margin-top: calc(-8 * var(--u)); }
+#compte .feuille .promesse { height: calc(31 * var(--u)); }
+#compte .pied { position: relative; height: calc(98 * var(--u)); margin-top: calc(18 * var(--u)); display: flex; align-items: flex-start; justify-content: space-between; }
+#compte .pied .souligne { margin-top: calc(7 * var(--u)); }
+#compte .retour { width: calc(62 * var(--u)); font-size: calc(15 * var(--u)); display: block; flex: none; }
+#compte .retour i { width: 100%; height: calc(62 * var(--u)); margin-bottom: calc(5 * var(--u)); display: grid; place-items: center; border: calc(2 * var(--u)) solid var(--nuit); border-radius: 50%; }
+#compte .retour:active i { background: var(--jaune); }
+
+#compte .ligne { display: grid; justify-items: center; margin-top: calc(6 * var(--u)); }
+#compte .pseudo { height: calc(56 * var(--u)); width: max-content; padding: 0 calc(17 * var(--u)) 0 calc(24 * var(--u)); display: flex; align-items: center; gap: calc(11 * var(--u)); border: calc(2 * var(--u)) solid var(--nuit); border-radius: calc(28 * var(--u)); font-size: calc(var(--lettres, 36) * var(--u)); line-height: 1; }
+#compte .pseudo:active { background: var(--jaune); }
+#compte .feuille > .souligne { margin-top: calc(14 * var(--u)); padding: 0 calc(12 * var(--u)); }
+#compte .feuille > .souligne + .pied { margin-top: calc(34 * var(--u)); }
+#compte .perdu { margin-top: calc(12 * var(--u)); line-height: calc(24 * var(--u)); }
+#compte .feuille > .message { padding: calc(8 * var(--u)) 0; }
+#compte .deux { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12 * var(--u)); padding: calc(20 * var(--u)) 0 calc(35 * var(--u)); }
+
+#compte .haute { top: 0; bottom: auto; height: var(--vu); }
+#compte .haute form { display: flex; flex-direction: column; height: calc(100% - 36 * var(--u)); }
+#compte .champ { flex: none; width: 100%; height: calc(64 * var(--u)); margin-top: calc(12 * var(--u)); background: #fdf9ee; border: calc(2 * var(--u)) solid var(--nuit); border-radius: calc(16 * var(--u)); font-size: calc(36 * var(--u)); outline: none; user-select: text; -webkit-user-select: text; }
+#compte .champ.faux { border-width: calc(4 * var(--u)); }
+#compte .haute .pied { margin-top: auto; gap: calc(26 * var(--u)); }
+#compte .haute .plein { flex: 1; height: calc(56 * var(--u)); margin-top: calc(3 * var(--u)); }
+#compte .plein[aria-busy] { opacity: .6; }
+#compte.bas-de-place .haute { padding-top: calc(6 * var(--u)); }
+#compte.bas-de-place .champ { height: calc(56 * var(--u)); margin-top: calc(4 * var(--u)); }
+
+#compte .connue { background-image: url(atelier_haute.webp); }
+#compte.couche .ouverture { background-image: url(ile_large.webp); }
+#compte.couche .connue { background-image: url(atelier_large.webp); }
+#compte.couche .phrase { top: calc(82 * var(--u)); }
+#compte.couche .bas, #compte.couche .phrase { left: auto; width: calc(390 * var(--u)); }
+#compte.couche .feuille { left: auto; width: calc(390 * var(--u)); padding-left: calc(20 * var(--u)); padding-right: calc(20 * var(--u)); border-left: calc(2 * var(--u)) solid var(--nuit); }

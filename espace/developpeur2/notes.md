@@ -57,5 +57,13 @@ Fait : tableau dans `docs/developpeur/performance.md`, « Ce qui se crée encore
 - Cherche encore l'ancien nœud `Vue` : `espace/artiste/vitrines/m114/uravi.gd`.
 - `outils.jeu photo` coupe les bords des écrans (roue, « Jouer ») : ce n'est pas le jeu, regarder au navigateur.
 
+## M181, la page de connexion (30/12)
+Contrat et liste des fichiers : `docs/developpeur/page/CONTRAT.md`. Essai : `compte/essai.py` d'ici, 14 parcours, 22 passages en tout ; un seul cas : ajouter son nom. Avec un vrai jeu : `outils.pc bash -c "VERSION=/tmp/x/v023 python3 espace/developpeur2/compte/essai.py /tmp/y real_game"` (70 s, copier la version de `/publie` avant).
+- Le fichier de la mémoire est sous `/userfs/godot/app_userdata/Uraviton/`, pas `/userfs/`.
+- La clé de son lien : `navigation.entries()` de Chrome la montre à `/` si on y arrive par `replace`. `location.assign`, et `window.navigation` retiré avant de charger Google.
+- `navigator.onLine` est faux sur le PC d'essai : ne décide que des mots.
+- Le clavier d'un téléphone ne change que `visualViewport`, pas la page. Sa taille reste supposée.
+- Le vrai Google et le vrai Supabase ne sont pas essayés.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.

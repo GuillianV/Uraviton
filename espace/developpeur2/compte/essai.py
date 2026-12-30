@@ -1,0 +1,562 @@
+"""The whole way of the account, with a false Google and a false Supabase: python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte [names of cases]
+Side effects: writes pictures in the folder. The site is the real one (serveur/site/site.py), on another port and with other folders. VERSION=/tmp/v023 also plays the real game."""
+import asyncio
+import base64
+import hashlib
+import http.server
+import importlib.util
+import json
+import os
+import re
+import sys
+import threading
+import time
+import uuid
+from pathlib import Path
+
+from playwright.async_api import async_playwright
+
+BASE = Path(__file__).resolve().parents[3]
+OUT = Path(sys.argv[1])
+KEY = "cleSecreteDuLien42"
+SUPABASE, GOOGLE_ID = "https://faux.supabase.co", "faux.apps.googleusercontent.com"
+SIZES = {"debout": (360, 614), "couche": (932, 476)}
+FOLDER = "/userfs/godot/app_userdata/Uraviton/"  # where Godot 4.8 puts user:// (os.cpp, os_web.cpp); real_game proves it
+OLD_LINE = 'fetch("derniere.json").then(answer => answer.json()).then(latest => {'
+NEW_LINE = 'import("/compte/compte.js").then(compte => compte.ouvrir()).catch(() => {}).then(() => fetch("derniere.json")).then(answer => answer.json()).then(latest => {'
+MEMORY = {"times": {"1": [{"time_s": 15.32, "day": "2026-12-29", "ball": "rouge"}]}, "feats": ["arrivee"], "ball": "rouge", "touched": [], "feat_infos": {}}
+
+FALSE_GAME = """<!doctype html><body style="margin:0;background:#4a9a3c"><script>
+window.heard = [];
+const say = message => parent.postMessage({ compte: message }, location.origin);
+addEventListener("message", event => { if (event.data.compte) heard.push(event.data.compte); });
+window.open_ = ecran => say({ type: "ouvrir", ecran });
+say({ type: "pret" });
+</script>"""
+
+# What Google sees of the page is kept in window.seen.
+FALSE_GOOGLE = """
+window.seen = [document.referrer, location.href, JSON.stringify(history.state), JSON.stringify({...localStorage}), JSON.stringify({...sessionStorage}),
+  ...performance.getEntries().map(entry => entry.name), ...(window.navigation?.entries() ?? []).map(entry => entry.url)].join("\\n");
+let asked, encode = value => btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+window.asked = [];
+window.google = { accounts: { id: {
+  initialize: options => { asked = options; window.asked.push(options.nonce); },
+  renderButton: (box, options) => {
+    const button = document.createElement("div");
+    button.style.cssText = "width:217px;height:40px;border-radius:20px;background:#131314;color:#e3e3e3;font:14px/40px Arial;text-align:center";
+    button.textContent = "Continuer avec Google";
+    button.id = "faux-google";
+    const mine = asked;
+    button.onclick = () => setTimeout(() => mine.callback({ credential: encode({ alg: "RS256" }) + "." + encode({ aud: mine.client_id, nonce: mine.nonce, sub: window.name || "un" }) + ".faux" }), 50);
+    box.append(button);
+  } } } };
+"""
+
+
+def make_site() -> int:
+    spec = importlib.util.spec_from_file_location("site_du_jeu", BASE / "serveur/site/site.py")
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    os.environ["CLE_DU_LIEN"] = KEY
+    work = OUT / "site"
+    (work / "compte").mkdir(parents=True, exist_ok=True)
+    (work / "publie/v001").mkdir(parents=True, exist_ok=True)
+    (work / "avis").mkdir(exist_ok=True)
+    for path in (BASE / "docs/developpeur/page").iterdir():
+        if path.suffix != ".md":
+            (work / "compte" / path.name).write_bytes(path.read_bytes())
+    (work / "compte/reglages.json").write_text(json.dumps({"supabase": SUPABASE, "cle": "sb_publishable_faux", "google": GOOGLE_ID}))
+    (work / "publie/v001/index.html").write_text(FALSE_GAME)
+    (work / "publie/derniere.json").write_text('{"version": 1}')
+    page = (BASE / "serveur/site/page.html").read_text()
+    assert page.count(OLD_LINE) == 1 or page.count(NEW_LINE) == 1
+    (work / "page.html").write_text(page.replace(OLD_LINE, NEW_LINE))
+    site.PUBLIC_DIR, site.RELEASES_DIR, site.REVIEWS_DIR, site.PAGES = work / "compte", work / "publie", work / "avis", {"": work / "page.html"}
+    site.mimetypes.add_type("application/wasm", ".wasm")
+    site.mimetypes.add_type("text/javascript", ".js")
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), site.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server.server_port
+
+
+def decode(part: str) -> dict[str, object]:
+    return json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+
+
+class Supabase:
+    """Answers as the real one for what the page asks. status: makes it break down; None: it never answers."""
+
+    def __init__(self) -> None:
+        self.players: dict[str, str | None] = {}
+        self.taken = {"pris"}
+        self.used_nonces: set[str] = set()
+        self.calls: list[str] = []
+        self.status: int | None = 200
+        self.waits_s = 0.0
+
+    async def answer(self, route) -> None:
+        request = route.request
+        heads = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*, authorization, apikey, content-type, x-client-info, x-supabase-api-version, accept-profile, content-profile, prefer", "Access-Control-Allow-Methods": "*"}
+        if request.method == "OPTIONS":
+            return await route.fulfill(status=200, headers=heads)
+        path = request.url.removeprefix(SUPABASE)
+        self.calls.append(path)
+        if self.status is None:
+            return
+        await asyncio.sleep(self.waits_s)
+        status, body = (self.status, {"message": "down"}) if self.status != 200 else self.find(path, request)
+        await route.fulfill(status=status, headers=heads, content_type="application/json", body=json.dumps(body))
+
+    def find(self, path: str, request) -> tuple[int, object]:
+        body = json.loads(request.post_data) if request.post_data else {}
+        if path.startswith("/auth/v1/token?grant_type=id_token"):
+            proof = decode(body["id_token"].split(".")[1])
+            assert body["provider"] == "google" and proof["aud"] == GOOGLE_ID
+            assert proof["nonce"] == hashlib.sha256(body["nonce"].encode()).hexdigest(), "the nonces do not agree"
+            assert body["nonce"] not in self.used_nonces
+            self.used_nonces.add(body["nonce"])
+            user = str(uuid.uuid5(uuid.NAMESPACE_DNS, proof["sub"]))
+            self.players.setdefault(user, None)
+            head = base64.urlsafe_b64encode(b'{"alg":"HS256","typ":"JWT"}').decode().rstrip("=")
+            claims = base64.urlsafe_b64encode(json.dumps({"sub": user, "exp": int(time.time()) + 3600}).encode()).decode().rstrip("=")
+            return 200, {"access_token": f"{head}.{claims}.c2lnbg", "token_type": "bearer", "expires_in": 3600, "expires_at": int(time.time()) + 3600, "refresh_token": "r", "user": {"id": user, "aud": "authenticated", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-12-30T00:00:00Z"}}
+        bearer = request.headers.get("authorization", "").removeprefix("Bearer ")
+        user = decode(bearer.split(".")[1])["sub"] if bearer.count(".") == 2 else None
+        if user not in self.players:
+            return (200, []) if path.startswith("/rest/v1/players") else (401, {"message": "no"})
+        if path.startswith("/rest/v1/players"):
+            assert f"id=eq.{user}" in path
+            return 200, [{"pseudo": self.players[user]}] if self.players[user] else []
+        if path == "/rest/v1/rpc/set_pseudo":
+            pseudo = body["p_pseudo"]
+            if not re.fullmatch(r"\w{3,12}", pseudo):
+                return 200, "invalid"
+            if pseudo.lower() in self.taken:
+                return 200, "taken"
+            self.players[user] = pseudo
+            return 200, "ok"
+        if path == "/rest/v1/rpc/delete_account":
+            del self.players[user]
+            return 200, None
+        return 404, {"message": path}
+
+
+class Phone:
+    """One player, in their own browser."""
+
+    def __init__(self, name: str, size: str, context, origin: str) -> None:
+        self.name, self.size, self.context, self.origin = name, size, context, origin
+        self.supabase, self.google, self.sent, self.errors = Supabase(), "yes", [], []
+
+    async def open(self) -> None:
+        # The computer of the tests may have no Internet: a page would then believe it is offline.
+        await self.context.add_init_script("Object.defineProperty(Navigator.prototype, 'onLine', { get: () => sessionStorage.getItem('coupe') === null })")
+        await self.context.route(SUPABASE + "/**", self.supabase.answer)
+        await self.context.route("https://accounts.google.com/**", self.answer_google)
+        self.context.on("request", lambda request: self.sent.append((request.url, json.dumps(request.headers), request.post_data or "")))
+        self.page = await self.context.new_page()
+        self.page.set_default_timeout(12000)
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+
+    async def answer_google(self, route) -> None:
+        if self.google == "yes":
+            await route.fulfill(content_type="text/javascript", body=FALSE_GOOGLE)
+        elif self.google == "blocked":
+            await route.abort()
+
+    async def go(self, path: str = "/") -> None:
+        await self.page.goto(self.origin + path)
+
+    async def write_memory(self, name: str = "memoire.json") -> None:
+        """As Godot does it, from an address without the page."""
+        await self.go("/derniere.json")
+        await self.page.evaluate("""([folder, name, text]) => new Promise(resolve => {
+            const opening = indexedDB.open("/userfs", 21);
+            opening.onupgradeneeded = () => opening.result.createObjectStore("FILE_DATA").createIndex("timestamp", "timestamp");
+            opening.onsuccess = () => {
+                const work = opening.result.transaction("FILE_DATA", "readwrite");
+                const files = work.objectStore("FILE_DATA"), parts = folder.split("/").slice(1, -1);
+                for (let count = 2; count <= parts.length; count++) files.put({ timestamp: new Date(), mode: 16895 }, "/" + parts.slice(0, count).join("/"));
+                files.put({ timestamp: new Date(), mode: 33206, contents: new TextEncoder().encode(text) }, folder + name);
+                work.oncomplete = () => { opening.result.close(); resolve(); };
+            };
+        })""", [FOLDER, name, json.dumps(MEMORY)])
+
+    async def read_memory(self, name: str = "memoire.json") -> dict | None:
+        text = await self.page.evaluate("""path => new Promise(resolve => {
+            const opening = indexedDB.open("/userfs");
+            opening.onsuccess = () => {
+                const asked = opening.result.transaction("FILE_DATA").objectStore("FILE_DATA").get(path);
+                asked.onsuccess = () => { opening.result.close(); resolve(asked.result ? new TextDecoder().decode(asked.result.contents) : null); };
+            };
+        })""", FOLDER + name)
+        return text and json.loads(text)
+
+    async def photo(self, name: str) -> None:
+        await self.page.wait_for_timeout(500)
+        await self.page.screenshot(path=OUT / f"{name}_{self.size}.png")
+
+    async def game(self):
+        await self.page.wait_for_selector("iframe")
+        frame = await (await self.page.query_selector("iframe")).content_frame()
+        await frame.wait_for_function("window.heard?.length")
+        return frame
+
+    async def last_heard(self, count: int = 1) -> list[dict]:
+        await self.page.wait_for_timeout(300)
+        return (await (await self.game()).evaluate("heard"))[-count:]
+
+    async def ask(self, screen: str) -> None:
+        await (await self.game()).evaluate("screen => open_(screen)", screen)
+
+    async def sign_in(self) -> None:
+        await self.page.click(".age")
+        await self.page.click("#faux-google")
+
+    async def choose_name(self, pseudo: str) -> None:
+        await self.page.fill(".champ", pseudo)
+        await self.page.click(".haute .plein")
+
+    async def words(self, selector: str) -> str:
+        await self.page.wait_for_selector(selector + ":visible")
+        return (await self.page.inner_text(selector + ":visible")).strip()
+
+    async def is_shown(self, selector: str) -> bool:
+        return await self.page.is_visible(selector)
+
+
+async def guest(phone: Phone) -> None:
+    await phone.go()
+    await phone.page.wait_for_selector("#faux-google")
+    await phone.photo("1_ouverture")
+    box = await (await phone.page.query_selector(".place")).bounding_box()
+    await phone.page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    assert await phone.is_shown(".oubli"), "the box should ask to be checked"
+    await phone.photo("2_ouverture_oubli")
+    assert not phone.supabase.calls
+    await phone.page.click(".jouer")
+    assert (await phone.last_heard())[0] == {"type": "etat", "joueur": None, "memoire": "", "apres": None}
+    await phone.page.reload()
+    await phone.game()
+    assert not await phone.is_shown(".ouverture") and not phone.supabase.calls
+
+
+async def account(phone: Phone) -> None:
+    await phone.write_memory()
+    await phone.go()
+    await phone.page.wait_for_selector("#faux-google")
+    await phone.photo("3_ouverture_connue")
+    phone.supabase.waits_s = 1
+    await phone.sign_in()
+    await phone.page.wait_for_selector(".google .message:visible")
+    await phone.photo("4_connexion_en_cours")
+    phone.supabase.waits_s = 0
+    await phone.page.wait_for_selector(".champ")
+    await phone.photo("5_pseudo")
+    await phone.choose_name("a!")
+    assert "3 à 12" in await phone.words(".haute .erreur")
+    await phone.choose_name("Pris")
+    await phone.page.wait_for_function("document.querySelector('.haute .erreur').innerText.includes('déjà pris')")
+    await phone.photo("6_pseudo_pris")
+    await phone.page.type(".champ", "e")
+    assert not await phone.is_shown(".haute .erreur")
+    await phone.choose_name("Bilou")
+    assert (await phone.last_heard())[0] == {"type": "etat", "joueur": {"pseudo": "Bilou"}, "memoire": "", "apres": None}
+    assert not await phone.is_shown("#compte")
+    await phone.page.reload()
+    assert (await phone.last_heard())[0]["joueur"] == {"pseudo": "Bilou"}
+    await phone.ask("compte")
+    await phone.page.wait_for_selector(".pseudo")
+    await phone.photo("7_compte")
+    await phone.page.click(".pseudo")
+    await phone.page.wait_for_timeout(500)
+    await phone.photo("8_pseudo_changer")
+    await phone.choose_name("WWWWWWWWWWWW")
+    assert (await phone.last_heard())[0]["joueur"] == {"pseudo": "WWWWWWWWWWWW"}
+    assert not await phone.is_shown(".haute")
+    await phone.photo("9_compte_large")
+    await phone.page.click(".feuille > .souligne")
+    await phone.page.wait_for_selector(".creux")
+    phone.supabase.status = 503
+    await phone.page.click(".creux")
+    assert "Pas de réponse" in await phone.words(".erreur")
+    assert await phone.read_memory() and len(phone.supabase.players) == 1
+    await phone.photo("10_supprimer_en_panne")
+    phone.supabase.status = 200
+    await phone.page.click(".creux")
+    await phone.page.wait_for_selector(".ouverture")
+    assert not phone.supabase.players and await phone.read_memory() is None
+    kept = await phone.page.evaluate("JSON.stringify({...localStorage})")
+    assert "WWWW" not in kept and "session" not in kept, kept
+
+
+async def from_game(phone: Phone) -> None:
+    await phone.go()
+    await phone.page.click(".jouer")
+    await phone.ask("amis")
+    await phone.page.wait_for_selector("#faux-google")
+    await phone.photo("11_se_connecter")
+    await phone.page.evaluate("history.back()")
+    assert (await phone.last_heard())[0] == {"type": "ferme"}
+    await phone.ask("monde")
+    await phone.page.click(".feuille .retour")
+    assert (await phone.last_heard())[0] == {"type": "ferme"} and not await phone.is_shown("#compte .feuille:not(.part)")
+    await phone.ask("amis")
+    await phone.page.wait_for_timeout(300)
+    await phone.sign_in()
+    await phone.page.wait_for_selector(".champ")
+    await phone.page.click(".haute .retour")  # gives up at the pseudo: nothing is left at Supabase
+    await phone.page.wait_for_timeout(600)
+    assert not phone.supabase.players and await phone.is_shown(".feuille .google")
+    await phone.page.click("#faux-google")
+    await phone.choose_name("Zoé")
+    ended = await phone.last_heard(2)
+    assert ended == [{"type": "ferme"}, {"type": "etat", "joueur": {"pseudo": "Zoé"}, "memoire": "", "apres": "amis"}], ended
+    await phone.ask("monde")
+    assert (await phone.last_heard())[0]["apres"] == "monde"
+    assert await phone.page.evaluate("history.state?.compte ?? 0") == 0
+
+
+async def breakdown(phone: Phone) -> None:
+    phone.supabase.status = 503
+    await phone.go()
+    await phone.sign_in()
+    assert "Pas de réponse" in await phone.words(".erreur")
+    await phone.photo("12_supabase_en_panne")
+    await phone.page.click(".jouer")
+    assert (await phone.last_heard())[0]["joueur"] is None
+    phone.supabase.status = 200
+    await phone.ask("compte")
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    await phone.last_heard()
+    phone.supabase.status = None  # silent, with a player who is already known
+    start = time.monotonic()
+    await phone.page.reload()
+    assert (await phone.last_heard())[0]["joueur"] == {"pseudo": "Bilou"} and time.monotonic() - start < 4
+    phone.supabase.status = 200
+    phone.supabase.players.clear()  # deleted from another phone
+    await phone.page.reload()
+    await phone.page.wait_for_timeout(800)
+    assert (await phone.last_heard())[0]["joueur"] is None
+
+
+async def no_network(phone: Phone) -> None:
+    await phone.go()
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    await phone.ask("compte")
+    await phone.page.click(".feuille > .souligne")
+    await phone.page.evaluate("sessionStorage.setItem('coupe', '1')")
+    await phone.context.unroute(SUPABASE + "/**")
+    await phone.context.route(SUPABASE + "/**", lambda route: route.abort())
+    await phone.page.click(".creux")
+    assert "Rien n’est supprimé" in await phone.words(".erreur")
+    await phone.page.evaluate("history.go(-2)")
+    await phone.page.wait_for_timeout(400)
+    assert not await phone.is_shown("#compte")
+    await phone.page.reload()
+    assert (await phone.last_heard())[0]["joueur"] == {"pseudo": "Bilou"}
+
+
+async def no_settings(phone: Phone) -> None:
+    await phone.context.route("**/compte/reglages.json", lambda route: route.fulfill(status=404))
+    await phone.go()
+    assert (await phone.last_heard())[0]["joueur"] is None
+    await phone.ask("monde")
+    assert await phone.words(".place")
+    await phone.page.click(".feuille .retour")
+    assert (await phone.last_heard())[0] == {"type": "ferme"}
+
+
+async def nothing_loads(phone: Phone) -> None:
+    await phone.context.route("**/compte/compte.js", lambda route: route.fulfill(status=404))
+    for path in ("/", f"/j/{KEY}/"):
+        await phone.go(path)
+        await phone.page.wait_for_selector("iframe")
+
+
+async def google_blocked(phone: Phone) -> None:
+    phone.google = "blocked"
+    await phone.go()
+    assert await phone.words(".place")
+    await phone.photo("13_google_bloque")
+    phone.google = "silent"
+    await phone.page.reload()
+    await phone.page.wait_for_function("document.querySelector('.place')?.innerText.trim()", timeout=8000)
+    await phone.page.click(".jouer")
+    await phone.game()
+
+
+async def in_app(phone: Phone) -> None:
+    await phone.go()
+    assert "Chrome ou Safari" in await phone.words(".google .message")
+    await phone.photo("14_dans_une_application")
+    await phone.page.click(".jouer")
+    await phone.game()
+
+
+async def late(phone: Phone) -> None:
+    """The guest goes on while Google answers: they stay a guest, and the account without a pseudo goes away."""
+    phone.supabase.waits_s = 0.5
+    await phone.go()
+    await phone.sign_in()
+    await phone.page.wait_for_timeout(200)
+    await phone.page.click(".jouer")
+    await phone.page.wait_for_timeout(3000)
+    assert (await phone.last_heard())[0]["joueur"] is None and not phone.supabase.players
+    assert "session" not in await phone.page.evaluate("JSON.stringify({...localStorage})")
+
+
+async def two_accounts(phone: Phone) -> None:
+    await phone.write_memory()
+    await phone.go()
+    await phone.sign_in()
+    await phone.choose_name("Premier")
+    await phone.last_heard()
+    await phone.page.evaluate("for (const name of ['choix', 'joueur', 'memoire', 'session']) localStorage.removeItem('uraviton.' + name)")
+    await phone.page.evaluate("window.name = 'deux'")
+    await phone.page.reload()
+    await phone.sign_in()
+    await phone.choose_name("Second")
+    heard = (await phone.last_heard())[0]
+    assert heard["joueur"] == {"pseudo": "Second"} and re.fullmatch(r"_[0-9a-f]{8}", heard["memoire"]), heard
+    assert await phone.read_memory() == MEMORY
+
+
+async def with_key(phone: Phone) -> None:
+    link = f"/j/{KEY}/"
+    await phone.write_memory()
+    await phone.go(link)
+    assert (await phone.last_heard())[0]["joueur"] is None and not await phone.is_shown("#compte")
+    await phone.photo("15_lien_avec_cle")
+    await phone.ask("amis")
+    await phone.page.wait_for_selector("#faux-google")
+    assert phone.page.url == phone.origin + "/"
+    seen = await phone.page.evaluate("seen")
+    assert KEY not in seen, "Google sees the key: " + seen
+    assert await phone.page.evaluate("window.navigation === undefined")
+    await phone.photo("16_se_connecter_depuis_le_lien")
+    await phone.page.click(".feuille .retour")
+    await phone.page.wait_for_url("**" + link)
+    assert (await phone.last_heard())[0]["apres"] is None
+    await phone.ask("compte")
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    await phone.page.wait_for_url("**" + link)
+    assert (await phone.last_heard())[0] == {"type": "etat", "joueur": {"pseudo": "Bilou"}, "memoire": "", "apres": "compte"}
+    assert await phone.read_memory() == MEMORY
+    await phone.ask("compte")
+    await phone.page.wait_for_selector(".pseudo")
+    await phone.photo("17_compte_sous_le_lien")
+    await phone.page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))")
+    assert [message["type"] for message in await phone.last_heard(2)] == ["ferme", "etat"]
+    # The back gesture on / itself: no loop.
+    await phone.page.evaluate("localStorage.removeItem('uraviton.joueur')")
+    await phone.page.reload()
+    await phone.ask("monde")
+    await phone.page.wait_for_selector("#faux-google")
+    await phone.page.evaluate("history.back()")
+    await phone.page.wait_for_url("**" + link)
+    await phone.game()
+
+
+async def keyboard(phone: Phone) -> None:
+    """The room left by a keyboard, supposed as in docs/ux/comptes_amis.md."""
+    await phone.go()
+    await phone.sign_in()
+    await phone.page.wait_for_selector(".champ")
+    # On a phone the page keeps its size: only what is seen gets smaller. The grey is where the keyboard is.
+    await phone.page.evaluate("""part => {
+        const height = innerHeight * part;
+        Object.defineProperty(visualViewport, "height", { get: () => height });
+        visualViewport.dispatchEvent(new Event("resize"));
+        const keys = document.createElement("div");
+        keys.style.cssText = `position:fixed;z-index:99;left:0;right:0;bottom:0;top:${height}px;background:#888`;
+        document.body.append(keys);
+    }""", .56 if phone.size == "debout" else .52)
+    await phone.choose_name("x")
+    await phone.words(".haute .erreur")
+    await phone.photo("18_clavier")
+
+
+async def turned(phone: Phone) -> None:
+    await phone.go()
+    await phone.page.wait_for_selector("#faux-google")
+    for size in ("couche", "debout"):
+        await phone.page.set_viewport_size(dict(zip(("width", "height"), SIZES[size])))
+        await phone.page.wait_for_timeout(300)
+        place, button = [await (await phone.page.query_selector(name)).bounding_box() for name in (".place", "#faux-google")]
+        assert all(abs(place[side] - button[side]) < 3 for side in ("y", "height")), (place, button)
+
+
+async def real_game(phone: Phone) -> None:
+    """The real game reads the file the page knows, then the page deletes it for good."""
+    source = Path(os.environ["VERSION"])
+    target = OUT / "site/publie" / source.name
+    if not target.exists():
+        target.symlink_to(source)
+    await phone.context.route("**/derniere.json", lambda route: route.fulfill(json={"version": int(source.name[1:])}))
+    await phone.write_memory()
+    await phone.go()
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    frame = await (await phone.page.wait_for_selector("iframe")).content_frame()
+    await frame.wait_for_selector("canvas")
+    await phone.page.wait_for_timeout(28000)
+    await phone.photo("19_vrai_jeu")
+    kept = await phone.read_memory()
+    assert kept["times"] == MEMORY["times"] and kept["feats"] == MEMORY["feats"], kept
+    await frame.evaluate("parent.postMessage({ compte: { type: 'ouvrir', ecran: 'compte' } }, location.origin)")
+    await phone.page.click(".feuille > .souligne", timeout=30000)
+    await phone.photo("20_vrai_jeu_supprimer")
+    await phone.page.click(".creux")
+    await phone.page.wait_for_selector(".jouer", timeout=30000)
+    assert await phone.read_memory() is None
+    await phone.page.click(".jouer")
+    await phone.page.wait_for_timeout(28000)
+    await phone.photo("21_vrai_jeu_neuf")
+    assert await phone.read_memory() is None
+
+
+CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, with_key, keyboard, turned)}
+BOTH_SIZES = ("guest", "account", "from_game", "breakdown", "google_blocked", "in_app", "with_key", "keyboard")
+
+
+async def play(browser, origin: str, name: str, size: str, room: asyncio.Semaphore) -> bool:
+    async with room:
+        width, height = SIZES[size]
+        agent = {"user_agent": "Mozilla/5.0 (Linux; Android 16; wv) Instagram 400.0"} if name == "in_app" else {}
+        context = await browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=2, has_touch=True, locale="fr-FR", **agent)
+        phone, start = Phone(name, size, context, origin), time.monotonic()
+        problem = ""
+        try:
+            await phone.open()
+            await CASES[name](phone)
+            leaks = [url for url, heads, body in phone.sent if not url.startswith(origin) and KEY in url + heads + body]
+            assert not leaks, leaks
+            assert not phone.errors, phone.errors
+        except Exception as error:  # one case must not hide the others
+            problem = f"{type(error).__name__}: {str(error)[:600]} at line {error.__traceback__.tb_next.tb_lineno if error.__traceback__.tb_next else '?'} errors={phone.errors}"
+            await phone.page.screenshot(path=OUT / f"ECHEC_{name}_{size}.png")
+        print("BON  " if not problem else "ECHEC", name, size, f"{time.monotonic() - start:.0f} s", problem, flush=True)
+        await context.close()
+        return not problem
+
+
+async def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    origin = f"http://127.0.0.1:{make_site()}"
+    if "VERSION" in os.environ:
+        CASES["real_game"] = real_game
+    names = sys.argv[2:] or list(CASES)
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
+        room = asyncio.Semaphore(6)
+        results = await asyncio.gather(*(play(browser, origin, name, size, room) for name in names for size in SIZES if size == "debout" or name in BOTH_SIZES))
+        await browser.close()
+    print(f"{sum(results)} sur {len(results)}")
+    sys.exit(not all(results))
+
+asyncio.run(main())

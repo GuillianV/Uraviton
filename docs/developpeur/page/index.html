@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Uraviton</title>
+<style>
+	html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #2374c6; }
+	iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+	#vide { height: 100%; display: grid; place-items: center; color: #f7edd6; font: 17px/1.4 system-ui, sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<div id="vide"></div>
+<script type="module">
+// The page of everyone: the account, then the game. Nothing is sent about how one plays.
+const LONG_AWAY_MS = 10 * 60 * 1000;
+const findLatest = () => fetch("/derniere.json", { cache: "no-store" }).then(answer => answer.json());
+const place = document.getElementById("vide");
+try {
+	await import("/compte/compte.js").then(account => account.ouvrir()).catch(() => {});
+	const { version } = await findLatest();
+	const frame = Object.assign(document.createElement("iframe"), { src: `/v${String(version).padStart(3, "0")}/index.html`, title: "Le jeu", allow: "autoplay; fullscreen; gyroscope; accelerometer" });
+	place.replaceWith(frame);
+	// A phone brings back a page left open for days, with an old version.
+	let leftAt = Date.now();
+	document.addEventListener("visibilitychange", async () => {
+		if (document.visibilityState === "hidden") leftAt = Date.now();
+		else if (Date.now() - leftAt >= LONG_AWAY_MS && (await findLatest().catch(() => ({ version }))).version > version) location.reload();
+	});
+} catch {
+	place.textContent = await fetch("/compte/mots.json").then(answer => answer.json()).then(words => words.no_answer).catch(() => "");
+}
+</script>
+</body>
+</html>

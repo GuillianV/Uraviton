@@ -125,13 +125,13 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 **La copie contient les mails des joueurs** : elle va dans un dossier fermé, que nos postes d'IA ne peuvent pas lire, jamais dans la base du jeu, qui est publique. Il faut essayer une fois de la remettre, avant le premier joueur.
 
 ## 6. Jouer en invité, ou se connecter
-**À la première ouverture.** Une page courte : une image, une phrase sur le jeu, « Continuer avec Google » avec la case « 15 ans ou plus, ou un parent est d'accord », jouer en invité, un lien « Confidentialité ». Avec Google : retour, pseudo, puis le jeu se charge, une seule fois. En invité : il se charge tout de suite. C'est un appui de plus qu'aujourd'hui, la première fois.
+**À la première ouverture.** Une page courte : une image, une phrase sur le jeu, « Continuer avec Google » avec la case « 15 ans ou plus, ou un parent est d'accord », jouer en invité, un lien « Confidentialité ». Avec Google : une petite fenêtre, le pseudo, puis le jeu se charge, une seule fois. En invité : il se charge tout de suite. C'est un appui de plus qu'aujourd'hui, la première fois.
 
-**Plus tard, depuis l'île.** L'invité touche les petites boules, « amis » ou « monde » : une invitation courte, la case, le bouton Google. **Google fait quitter la page : le jeu se ferme, puis se recharge au retour**, environ 7 s jusqu'à l'île (mesuré ici, pas sur un téléphone). Donc :
+**Plus tard, depuis l'île.** L'invité touche les petites boules, « amis » ou « monde » : une invitation courte, la case, le bouton Google. **Depuis l'adresse publique, Google s'ouvre dans une petite fenêtre et le jeu reste là** (M181, essayé avec un faux Google). Depuis ton lien avec clé, la page passe par `/` et le jeu se recharge au retour, environ 7 s jusqu'à l'île (mesuré ici, pas sur un téléphone). Donc :
 - jamais pendant une partie : elle serait perdue ;
 - avant de partir, le jeu attend que la progression soit bien écrite dans le téléphone ;
 - au retour, le pseudo d'abord, puis l'île s'ouvre sur ce qu'il voulait voir ;
-- s'il renonce chez Google, il revient en invité et n'a rien perdu, sauf ces secondes.
+- s'il renonce chez Google, il reste invité et n'a rien perdu.
 
 | Ce qui arrive | Ce que voit le joueur |
 |---|---|
@@ -151,8 +151,8 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 ## 8. L'adresse sans ta clé
 - `https://uraviton.guillian.net/` : la page de connexion et le jeu, sans barre d'avis et sans enregistrement. Ton lien avec clé reste pour toi et nous. **Ne l'envoie à personne.**
 - **Pourquoi la même adresse** : le navigateur range la progression par site, pas par page. Essayé : écrite sous `/j/clé/`, elle se relit depuis `/` ; depuis un autre sous-domaine, il n'y a rien.
-- Google et Supabase ne connaîtront que l'adresse publique, jamais ta clé. Depuis ton lien, la connexion revient sur `/`, qui te ramène chez toi.
-- Aujourd'hui, `/` ne répond rien : il faut changer `serveur/`, que nous n'avons pas le droit de toucher. **C'est à l'administrateur.**
+- Google et Supabase ne connaîtront que l'adresse publique, jamais ta clé. Depuis ton lien, la connexion se fait sur `/`, puis la page revient en arrière, chez toi. Comment : `docs/developpeur/page/CONTRAT.md`.
+- `/` est dans `serveur/`, tenu par l'administrateur.
 
 ## 9. Confidentialité et moins de 15 ans
 Je ne suis pas juriste : voici ce que disent les pages lues.
@@ -174,7 +174,7 @@ Les noms de boutons peuvent avoir un peu changé. **Rien de payant : si on te de
 | 3 | Sur console.cloud.google.com, avec le compte du jeu : un projet `Uraviton`, puis « Google Auth Platform ». Nom : Uraviton. Mail d'aide : celui du jeu. Public : **External** |
 | 4 | Accès aux données : seulement `openid`, mail et profil. Rien d'autre, sinon Google demande un long contrôle |
 | 5 | « Clients », nouveau client, **Web application**. Origine JavaScript : `https://uraviton.guillian.net`. Adresse de retour : celle copiée en 2 |
-| 6 | Google donne un **identifiant** et un **secret** : les coller tous les deux dans la page Supabase laissée ouverte, activer, enregistrer |
+| 6 | Google donne un **identifiant** et un **secret** : les coller dans la page Supabase laissée ouverte, activer, enregistrer. Depuis M181, le jeu ne se sert ni du secret ni de l'adresse de retour |
 | 7 | Dans Supabase : couper la connexion par mail, laisser coupées celles par téléphone et **anonyme** (sinon un invité aurait les droits d'un compte) ; « URL Configuration », Site URL et Redirect URL : `https://uraviton.guillian.net/` |
 | 8 | Plus tard, quand la page de confidentialité est en ligne : donner à Google son adresse et celle du jeu, puis **« In production »** |
 | 9 | Plus tard, si tu veux : faire vérifier le nom. Sans cela, Google montre l'adresse de Supabase au lieu de « Uraviton ». Il faut prouver que le domaine est à toi |

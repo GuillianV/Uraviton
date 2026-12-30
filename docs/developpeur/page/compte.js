@@ -1,0 +1,213 @@
+// The account around the game: the opening, signing in, the pseudo, deleting. What the page, the server and the game say to each other: CONTRAT.md.
+// Used by index.html and by the page of the link with a key: ouvrir() ends when the game may start. Whatever fails here, the game starts.
+import * as kept from "./garde.js";
+import * as link from "./connexion.js";
+import * as screens from "./ecrans.js";
+
+const SCREENS = ["amis", "monde", "compte"];
+const NAME = /^[A-Za-z0-9À-ÖØ-öø-ÿ]{3,12}$/;  // the base checks it too
+const RETURN_WAIT_MS = 1500;
+const isPublic = location.pathname === "/";  // the only address where the script of Google may be: it could read the key in the other
+// Google refuses to sign in inside another application.
+const isInApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|; wv\)/.test(navigator.userAgent);
+
+let isReady = false;  // the screens can be shown
+const levels = [];  // the sheets open over the game, from below
+let onClosed = null;
+
+export async function ouvrir() {
+	// It lists the pages before this one, so perhaps the link with its key: Google must not read it.
+	if (isPublic && window.navigation) Object.defineProperty(window, "navigation", { value: undefined });
+	addEventListener("message", hear);
+	addEventListener("popstate", followHistory);
+	addEventListener("pageshow", event => { if (event.persisted) comeBack(); });
+	if (history.state?.compte) history.replaceState({ ...history.state, compte: 0 }, "");
+	const [, hasSettings] = await Promise.all([kept.eraseForgotten(), link.loadSettings(), screens.loadScreens()]);
+	isReady = true;
+	const asked = kept.takeVisit();
+	if (isPublic && asked) history.replaceState({ ...history.state, visit: asked }, "");  // stays with this page of the history, not with the tab
+	const visit = isPublic && history.state?.visit;
+	if (visit) {
+		if (!kept.getPlayer()) await signInAway(visit);
+		return goBack();
+	}
+	if (kept.hasChosen()) verify();
+	else if (isPublic && hasSettings && kept.canKeep) await meet();  // under the link with a key, no opening: the island at once
+}
+
+// ---- Before the game
+
+/** The opening, until the player has chosen. */
+async function meet() {
+	const hasFinished = await kept.hasFinished();
+	await new Promise(resolve => {
+		const home = screens.openHome(hasFinished, () => {
+			if (kept.hasSession()) link.leaveUnnamed();
+			kept.keepGuest();
+			end();
+		});
+		const end = () => { home.close(); resolve(); };
+		offerGoogle(home.google, account => name(account, end));
+	});
+}
+
+/** The page left by the game of the link with a key, to sign in. */
+async function signInAway(screen) {
+	const island = screens.openIsland(await kept.hasFinished());
+	await new Promise(resolve => {
+		const end = () => { sheet.close(); resolve(); };
+		const sheet = screens.openSignIn("sheet_" + screen, end);
+		offerGoogle(sheet.google, account => name(account, () => { kept.keepAfter(screen); end(); }));
+	});
+	island.close();
+}
+
+/** From the link with a key to /: only there may the button of Google be. Not replace(): Chrome would then show the address of the link in navigation.entries(). */
+function leave(screen) {
+	kept.askVisit(screen);
+	location.assign("/");
+}
+
+/** The key is written nowhere: only the history knows the way back. If it fails, the game is played here. */
+async function goBack() {
+	history.back();
+	await new Promise(resolve => setTimeout(resolve, RETURN_WAIT_MS));
+	history.replaceState({ ...history.state, visit: null }, "");
+}
+
+/** The browser shows the page as it was left, instead of loading it again. */
+function comeBack() {
+	say({ type: "ferme" });
+	tell(kept.takeAfter());
+}
+
+// ---- Signing in
+
+/** Shows the button of Google; onAccount gets {id, pseudo} once Supabase knows the player. */
+function offerGoogle(block, onAccount) {
+	if (isInApp) return block.showOnly("open_in_browser");
+	const offer = () => link.drawGoogle(block.box, enter).catch(failure => block.showMissing(failure.words ?? "no_answer"));
+	const enter = async (proof, nonce) => {
+		block.showError(null);
+		block.showOnly("connecting");
+		try {
+			const account = await link.signIn(proof, nonce);
+			if (!block.box.isConnected || block.box.closest("[inert].part")) return link.leaveUnnamed();  // the player went on without waiting
+			if (!account) throw new link.Failure("connect_failed");
+			block.showOnly(null);
+			onAccount(account);
+		} catch (failure) {
+			block.showOnly(null);
+			block.showError(failure.words ?? "connect_failed");
+		}
+		offer();
+	};
+	offer();
+}
+
+/** The pseudo, the first time only. onEnd: once the player is kept. */
+function name(account, onEnd) {
+	const keep = pseudo => { kept.keepPlayer(account.id, pseudo); onEnd(); };
+	if (account.pseudo) return keep(account.pseudo);
+	openLevel(screens.openName(true, "", pseudo => sendName(pseudo, async () => { await closeLevels(1); keep(pseudo); }), () => closeLevels(1)), link.leaveUnnamed);
+}
+
+/** The name of an error, or null once onDone is over. */
+async function sendName(pseudo, onDone) {
+	if (!NAME.test(pseudo)) return "name_invalid";
+	try { await link.setPseudo(pseudo); } catch (failure) { return failure.words ?? "no_answer"; }
+	levels.at(-1).onLeft = null;
+	await onDone();
+	return null;
+}
+
+/** What the phone remembers is shown at once; Supabase corrects it later. In trouble, nothing changes. */
+async function verify() {
+	const player = kept.getPlayer();
+	if (!player) return;
+	try {
+		const account = await link.readAccount();
+		if (kept.getPlayer()?.id !== player.id || account?.pseudo === player.pseudo) return;
+		if (account?.pseudo) kept.keepPlayer(account.id, account.pseudo);
+		else kept.losePlayer();
+		tell(null);
+	} catch {}
+}
+
+// ---- Over the game
+
+const getGame = () => document.querySelector("iframe")?.contentWindow;
+const say = message => getGame()?.postMessage({ compte: message }, location.origin);
+
+function tell(after) {
+	const player = kept.getPlayer();
+	say({ type: "etat", joueur: player && { pseudo: player.pseudo }, memoire: kept.getMemory(), apres: after });
+}
+
+function hear(event) {
+	if (event.origin !== location.origin || event.source !== getGame() || !event.data?.compte) return;
+	const { type, ecran } = event.data.compte;
+	if (type === "pret") tell(kept.takeAfter());
+	else if (type === "ouvrir" && SCREENS.includes(ecran) && !levels.length) open(ecran);
+}
+
+function open(screen) {
+	if (!isReady) return say({ type: "ferme" });
+	if (kept.getPlayer()) return screen === "compte" ? openAccount() : tell(screen);
+	if (!isPublic) return leave(screen);
+	const sheet = screens.openSignIn("sheet_" + screen, () => closeLevels(1));
+	openLevel(sheet);
+	offerGoogle(sheet.google, account => name(account, async () => { await closeLevels(levels.length); tell(screen); }));
+}
+
+function openAccount() {
+	const back = () => closeLevels(1);
+	const account = screens.openAccount(kept.getPlayer().pseudo, () => {
+		const { id, pseudo } = kept.getPlayer();
+		openLevel(screens.openName(false, pseudo, changed => changed === pseudo ? back().then(() => null) : sendName(changed, async () => {
+			kept.keepPlayer(id, changed);
+			account.show(changed);
+			tell(null);
+			await back();
+		}), back));
+	}, () => openLevel(screens.openDelete(erase, back)), back);
+	openLevel(account);
+}
+
+async function erase() {
+	try { await link.deleteAccount(); } catch (failure) { return failure.words ?? "no_answer"; }
+	document.querySelector("iframe")?.remove();  // it must not write its file again
+	kept.forgetPlayer();
+	location.reload();
+	return new Promise(() => {});
+}
+
+// Each sheet over the game has its entry in the history: the back gesture of the phone closes it. jeu/accueil/retour.gd does the same for the game, in the same history.
+function openLevel(sheet, onLeft = null) {
+	levels.push({ sheet, onLeft, hasEntry: !!getGame() });
+	if (getGame()) history.pushState({ ...history.state, compte: levels.length }, "");
+}
+
+function closeLevels(count) {
+	if (!levels.at(-1)?.hasEntry) return dropLevels(levels.length - count);
+	return new Promise(resolve => {
+		onClosed = resolve;
+		history.go(-count);
+	});
+}
+
+function followHistory() {
+	if (levels.at(-1)?.hasEntry) dropLevels(history.state?.compte ?? 0);
+	onClosed?.();
+	onClosed = null;
+}
+
+function dropLevels(depth) {
+	const hadEntry = levels[0]?.hasEntry;
+	while (levels.length > Math.max(depth, 0)) {
+		const { sheet, onLeft } = levels.pop();
+		sheet.close();
+		onLeft?.();
+	}
+	if (hadEntry && !levels.length) say({ type: "ferme" });
+}
