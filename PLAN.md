@@ -160,7 +160,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | **Un lissage moins cher, vérifié dans Godot 4.8 sur le web** : trouvé, FXAA (bords doux comme en 4x ; brins d'herbe hachés presque comme sans ; prix inconnu, `docs/developpeur/lissage.md`). Puis banc2 : 2x, FXAA, « Tout » trois fois | développeur, M115 ; planches et vidéos à quatre réglages : testeur, M124 | fait |
 | **Le FXAA remplace le 4x** (décidé, 10:39 UTC), repli automatique compris | développeur, M127 | fait, chrono et boutons nets ; une partie entière au navigateur reste à jouer, sur la v13 complète |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
-| Matières dessinées derrière le chargement, pour un départ sans saccade | développeur, M130 | après M127 |
+| Départ sans saccade. Vu dans le code : les matières du tutoriel étaient déjà dessinées derrière le chargement ; les 12 images par seconde de la v12 sont la tranche 0-10 s, où la partie commence à 9,17 s, donc surtout l'ouverture et le chargement. *Corrigé* : l'écran attend que la carte graphique ait rattrapé son retard. *Supposé* : que cela se sente ; sa première partie en v13 le dira (`images`, `debut`) | développeur, M130 | en cours |
 | Textes branchés, puis raccords des murs | **deuxième développeur** (en service depuis 10:49 UTC), M134 puis M135 | en même temps que M127 et M130 ; chacun a ses fichiers, nommés dans sa mission |
 | Préparer le contrôle de la v13, une seule commande | testeur, M136 | après M124 |
 | Distance de disparition selon la taille, et tout autre travail sur les objets | personne | **coupé pour la v13** (sa décision, 10:39 UTC) |
