@@ -39,7 +39,7 @@ BODY
 
 
 def write_line(text: str) -> str:
-    text = html.escape(text, quote=False)
+    text = re.sub(r" (?=[;:?!»])|(?<=«) ", "\u00a0", html.escape(text, quote=False))  # no sign alone at the start of a line
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     return re.sub(r"\[([^\]]+)\]\((https://[^)\s\"]+)\)", r'<a href="\2" rel="noopener">\1</a>', text)
 
