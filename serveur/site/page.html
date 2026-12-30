@@ -144,7 +144,7 @@ get("envoyer").onclick = async () => {
   setTimeout(() => { get("donner").textContent = "Mon avis"; get("donner").disabled = false; }, 2500);
 };
 
-fetch("derniere.json").then(answer => answer.json()).then(latest => {
+import("/compte/compte.js").then(compte => compte.ouvrir()).catch(() => {}).then(() => fetch("derniere.json")).then(answer => answer.json()).then(latest => {
   version = latest.version;
   if (!version) { get("vide").textContent = "Pas encore de version à jouer. L'équipe y travaille."; return; }
   const name = "v" + String(version).padStart(3, "0");
