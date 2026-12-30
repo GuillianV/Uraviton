@@ -22,3 +22,6 @@ Supabase gratuit, déjà recommandé par l'étude.
 « il y a un système, au moins pour les records des îles, il va falloir faire un système sur le serveur pour enregistrer les records. » Les records sont donc gardés sur le serveur, plus seulement sur le téléphone.
 
 L'administrateur demande de comparer deux façons, avec un conseil : a) comptes, amis et records dans Supabase gratuit ; b) connexion Google, puis comptes, amis et records dans un petit programme à nous sur le serveur de l'utilisateur (l'administrateur l'installe), sans Supabase. Pour chacune : ce que l'utilisateur doit créer, sauvegardes, risque de panne ou de pause, faux temps.
+
+## Sa décision, 30/12, 15:57 UTC (relayée par l'administrateur)
+Supabase, pour les données et pour la connexion Google. Le projet « Uraviton » est créé par lui. La comparaison avec un programme à nous est abandonnée. L'administrateur applique les tables lui-même, après l'accord de l'utilisateur. Aucun poste ne demande ni ne reçoit de mot de passe ou de clé secrète. Toujours rien dans `jeu/` avant son oui.
