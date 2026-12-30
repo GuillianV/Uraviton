@@ -221,9 +221,13 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 - Le geste retour va du détail à la liste, puis à l'île. En pleine partie, rien ne change : la règle proposée par « ux » n'est pas validée.
 - Avec six hauts faits et un niveau, la barre de droite ne s'affiche pas encore. Elle est codée et essayée avec 600 exemples, qui restent hors du jeu.
 
-Ensuite : « textes » et « ux » à l'écran, le testeur, mes contrôles, publication.
+**Deux versions au lieu d'une** (l'utilisateur, 30/12, 13:51 UTC : « Un peu moins de tests inutiles. On fera des gros tests une fois qu'on aura des gros milestones », et une version toutes les 20 à 30 minutes) :
+1. **v14 : le livre sur l'île, le geste retour, la carte de fin.** Toucher le livre ouvre la feuille actuelle. Part dès que le livre est réglé et que « ux » a vu la carte.
+2. **v15 : la liste et le détail**, vus par « ux » et « textes ».
 
-## Version 14 : la police et les boutons
+Pour chacune, une photo de ce qui a changé, puis publication. Pas de testeur : ni la conduite ni les murs ne bougent. **Prochain grand contrôle** (*mon choix*) : quand les premières îles seront finies, son exemple.
+
+## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
 Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
 
 **Rendu (M138, 12:01 UTC), regardé : `docs/ux/ecrans.md`, images `docs/ux/ecrans/b.jpg` et `a.jpg`.** Rien n'est codé, l'utilisateur ne l'a pas encore validé. *Mes choix*, à lui de les refuser :
