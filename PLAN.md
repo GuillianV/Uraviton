@@ -189,7 +189,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 
 **Sa réponse sur le livre (10:30 UTC)** : « pas mal, j'aime bien l'idée », et il aime que les couleurs reprennent celles du jeu. **Le livre est choisi** : forme et couleurs gardées, plus d'autre objet. La montre lui va ; la cloche et la quille, non : elles n'existent pas dans le jeu. **Règle : aucun dessin d'une chose qui n'est pas dans le jeu**, ni sur le livre, ni dans la liste, ni dans le détail. À essayer en image : la page de droite montre ses derniers hauts faits gagnés, trois au plus, donc moins s'il en a moins. Exemples refaits par « textes » (M131), puis les images par l'artiste.
 
-2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. L'artiste refait les images (M126), puis elles lui sont montrées.
+2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. Images refaites (M126, M132, M133), seulement avec des choses du jeu, regardées par moi : `docs/artiste/hauts_faits/a_montrer.jpg`, montrée à l'utilisateur le 30/12 à 11:02 UTC. **On attend sa réponse, rien à coder avant.** Seuls les noms des autres niveaux, dans la liste de 600, sont inventés.
 
 Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de mettre une description en dessous, c'est que c'est nul ».
 
