@@ -46,6 +46,12 @@ M143 : mes outils avec le FXAA, finie. `pliant.py` lit `etat.lissage` (`GameScre
 
 M149 : l'île de la v13 au navigateur, page `docs/testeur/v13_ile.md`, sur 4ef3dfd (M135 comprise) : 12 cas sur 12 passés. « Retour » touché dès l'ouverture ne prend pas (le bouton est encore sous l'écran et monte), à 0,3 s il prend : pas un défaut. `pliant.py boutons` pas rejoué depuis que `open_places` a changé de fichier. Ensuite : la v13 complète avec `v13.py`.
 
+M150 : contrôle complet de la v13 (32fca00) : PRÊTE, page `docs/testeur/v13.md`. Outils : `espace/testeur/m150/refaire.py`, après `v13.py garder=1`. À regarder dans sa première partie en v13 : s'arrête-t-il encore vers (16,7 ; -93,4), et le doigt y est-il posé sans bouger ? Pièges :
+- J'avais accusé le mur pour son arrêt de 76,6 s sans vérifier que la bille le touche : elle ne le touche jamais. Toujours compter les contacts avant d'accuser un mur.
+- Dans `raccords.gd`, l'angle d'un tir est pris sur le sens du chemin, pas sur le mur : devant un nez, « 20° » frappe bien plus de face. « Accrochée » peut donc être un choc normal ; comparer avec un mur lisse.
+- Changer l'ordre des triangles de collision suffit à faire diverger une partie : dès que les murs changent, le point 2 dit NON. Preuve à refaire : `refaire.py DOSSIER ordre`.
+- Le NON « accrochées » de `v13.py` veut 0 : pour la v14, comparer à la version d'avant, endroit par endroit.
+
 
 ## Outils (`jeu/essais/`)
 - `v13.py` : une version entière contre la v12, `seul=murs,gestes,parties,vues`, `panne=1`. Pour la version suivante : changer le 12 de `find_commit(12)`, les moments restent bons si le tracé ne change pas.

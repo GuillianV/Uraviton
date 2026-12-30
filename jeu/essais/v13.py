@@ -3,6 +3,7 @@ python jeu/essais/v13.py                       # judges jeu/ as it is here
 python jeu/essais/v13.py jeu=/dossier/jeu      # another folder
 python jeu/essais/v13.py seul=murs,gestes      # some parts: murs, gestes, parties, vues
 python jeu/essais/v13.py panne=1               # faults on purpose: every part must say NON
+garder=1                                       # keeps every throw, way and picture, in travail/
 sortie=/dossier                                # where the report and the pictures go, /tmp/v13_controle if not given
 """
 import json
@@ -354,7 +355,8 @@ def main() -> None:
     bad = [line for line in _lines if line.startswith("NON")]
     say(f"{len(bad)} NON sur {len([line for line in _lines if line[:3] in ('NON', 'OK ')])}. Images et rapport : {folder}")
     (folder / "rapport.txt").write_text("\n".join(_lines) + "\n")
-    shutil.rmtree(work)
+    if _given.get("garder") != "1":
+        shutil.rmtree(work)
     sys.exit(bool(bad))
 
 
