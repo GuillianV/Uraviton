@@ -208,12 +208,14 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 **Prochaine version : les hauts faits, rien d'autre** (lancés le 30/12 après la v13). La conduite, le parcours, les murs et les autres écrans ne bougent pas ; la planche de la charte et la police attendent toujours son oui.
 | Poste | Ce qu'il fait | Ses fichiers |
 |---|---|---|
-| artiste | couleurs, tailles et arrondis des hauts faits dans un seul fichier ; les six icônes ; puis le livre à la place de l'arbre | `jeu/interface/style.gd`, `jeu/interface/icones_hauts_faits.gd`, `jeu/art/accueil/` |
+| artiste | couleurs, tailles et arrondis des hauts faits dans un seul fichier ; les icônes ; puis le livre à la place de l'arbre | `jeu/interface/style.gd`, `jeu/interface/icones_hauts_faits.gd`, `jeu/art/accueil/` |
 | developpeur | la table des hauts faits, la mémoire, tous ceux d'une partie gardés ; puis la carte de fin | `jeu/regles/`, `feuille_fin`, `carte_haut_fait` |
 | developpeur2 | le livre comme lieu de l'île, le geste retour ; puis la liste, la barre et le détail | `jeu/accueil/`, `noms_lieux`, `feuille_arbre` et son remplaçant, `jeu/textes/textes.json` |
 
 *Mes choix* :
 - `style.gd` prend les valeurs des images validées, pas celles de la planche. La charte s'y appliquera ensuite d'un coup.
+- Une icône dit la chose, pas le haut fait : cinq dessins pour six hauts faits, le mât sert à deux. C'est déjà ainsi dans la liste validée. Un sixième dessin, s'il arrive, ne s'emploie pas.
+- Les phrases du jardin ne répètent plus son nom : le titre du groupe le dit déjà.
 - Au premier jour, rien à la place du livre, la petite pousse part aussi : ce qui n'existe pas encore ne s'annonce pas.
 - « Ton record » est lu dans ses meilleurs temps : rien de plus à retenir. Pour un haut fait gagné avant cette version, le niveau et la date sont inconnus : ces lignes ne s'écrivent pas.
 - Le geste retour va du détail à la liste, puis à l'île. En pleine partie, rien ne change : la règle proposée par « ux » n'est pas validée.
