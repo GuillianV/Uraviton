@@ -15,12 +15,12 @@ func _ready() -> void:
 	var places := HomePlaces.find_in(home)
 	var place: PackedFloat64Array = options.boule.split_floats(",")
 	var flat := Vector2(place[0], place[1])
-	$Boule.position = places.put_on_ground(flat) + Vector3.UP * places.get_ball_radius(flat)
-	$Boule.scale = Vector3.ONE * places.get_ball_radius(flat) / HomePlaces.BALL_RADIUS_M
+	var radius_m := places.get_ball_radius(flat)
+	$Boule.position = places.put_on_ground(flat) + Vector3.UP * radius_m
+	$Boule.scale = Vector3.ONE * radius_m / HomePlaces.BALL_RADIUS_M
 	var camera: HomeCamera = $Camera
-	match options.vue:
-		"ile":
-			camera.use(camera.get_island_view())
-		_:
-			camera.use(camera.get_place_view(places, options.vue, Vector2(0.0, SHEET_PX[options.vue])))
-			$Feuille/Papier.offset_top = -SHEET_PX[options.vue]
+	if options.vue == "ile":
+		camera.use(camera.get_island_view())
+	else:
+		camera.use(camera.get_place_view(places, options.vue, Vector2(0.0, SHEET_PX[options.vue])))
+		$Feuille/Papier.offset_top = -SHEET_PX[options.vue]

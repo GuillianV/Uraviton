@@ -19,7 +19,7 @@
 #compte .phrase { position: absolute; left: 0; right: 0; top: calc(46 * var(--u)); line-height: calc(24 * var(--u)); }
 #compte .phrase h1 { margin-bottom: calc(2 * var(--u)); }
 #compte .ouverture > :is(.phrase, .souligne) { color: var(--creme); -webkit-text-stroke: calc(4 * var(--u)) var(--nuit); paint-order: stroke fill; }
-#compte .ouverture > .souligne { position: absolute; z-index: 1; right: calc(16 * var(--u)); top: calc(12 * var(--u)); }
+#compte .ouverture > .souligne { position: absolute; z-index: 1; right: calc(16 * var(--u)); top: calc(12 * var(--u)); text-decoration-color: var(--creme); }
 #compte .papier { width: calc(366 * var(--u)); padding-bottom: calc(10 * var(--u)); background: var(--creme); border: calc(2 * var(--u)) solid var(--nuit); border-radius: calc(26 * var(--u)); }
 
 #compte .plein, #compte .creux { height: calc(64 * var(--u)); border-radius: calc(34 * var(--u)); font-size: calc(20 * var(--u)); }
@@ -28,7 +28,6 @@
 #compte .jouer { width: calc(342 * var(--u)); height: calc(68 * var(--u)); border: calc(2 * var(--u)) solid var(--creme); font-size: calc(28 * var(--u)); }
 #compte :is(.plein, .creux):active { background: var(--jaune); color: var(--nuit); }
 #compte .souligne { height: calc(48 * var(--u)); display: inline-flex; align-items: center; text-decoration: underline; text-decoration-thickness: calc(2 * var(--u)); text-underline-offset: calc(4 * var(--u)); }
-#compte .ouverture > .souligne { text-decoration-color: var(--creme); }
 
 #compte .google { position: relative; width: calc(342 * var(--u)); margin: 0 auto; }
 #compte .age { height: calc(60 * var(--u)); padding-left: calc(14 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); line-height: 1.3; }
@@ -45,7 +44,7 @@
 #compte .google .message { position: absolute; inset: 0; display: grid; place-items: center; }
 #compte .erreur { display: flex; align-items: center; justify-content: center; gap: calc(9 * var(--u)); padding: calc(8 * var(--u)) 0; }
 
-#compte .feuille { position: absolute; left: 0; right: 0; bottom: 0; background: var(--creme); border-top: calc(2 * var(--u)) solid var(--nuit); padding: calc(18 * var(--u)) max(calc(20 * var(--u)), 50% - 195 * var(--u)) env(safe-area-inset-bottom); text-align: center; animation: monte .4s cubic-bezier(.2, .8, .3, 1); }
+#compte .feuille { --bord: max(20 * var(--u), 50% - 195 * var(--u)); position: absolute; left: 0; right: 0; bottom: 0; background: var(--creme); border-top: calc(2 * var(--u)) solid var(--nuit); padding: calc(18 * var(--u)) var(--bord) env(safe-area-inset-bottom); text-align: center; animation: monte .4s cubic-bezier(.2, .8, .3, 1); }
 #compte .part { transform: translateY(100%); transition: transform .2s ease-in; }
 @keyframes monte { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { #compte .feuille { animation: none; } #compte .part { transition: none; } }
@@ -79,8 +78,8 @@
 #compte.bas-de-place .haute { padding-top: calc(6 * var(--u)); }
 #compte.bas-de-place .champ { height: calc(56 * var(--u)); margin-top: calc(4 * var(--u)); }
 
-/* The friends: 146 above the list, 101 under it. --bord: the sides of a sheet, for what goes from one edge to the other. */
-#compte .feuille.amis, #compte.couche .feuille.amis { --bord: max(20 * var(--u), 50% - 195 * var(--u)); display: flex; flex-direction: column; height: 100%; padding: calc(9 * var(--u)) 0 env(safe-area-inset-bottom); }
+/* The friends: 146 above the list, 101 under it. What goes from one edge to the other has the sides of the sheet, --bord, inside. */
+#compte .feuille.amis { display: flex; flex-direction: column; height: 100%; padding: calc(9 * var(--u)) 0 env(safe-area-inset-bottom); }
 #compte .amis h2 { margin: 0; }
 #compte .mien { flex: none; padding: 0 var(--bord); }
 #compte .mien.vide { visibility: hidden; }
@@ -108,4 +107,4 @@
 #compte.couche .connue { background-image: url(atelier_large.webp); }
 #compte.couche .phrase { top: calc(82 * var(--u)); }
 #compte.couche .bas, #compte.couche .phrase { left: auto; width: calc(390 * var(--u)); }
-#compte.couche .feuille { left: auto; width: calc(390 * var(--u)); padding-left: calc(20 * var(--u)); padding-right: calc(20 * var(--u)); border-left: calc(2 * var(--u)) solid var(--nuit); }
+#compte.couche .feuille { --bord: calc(20 * var(--u)); left: auto; width: calc(390 * var(--u)); border-left: calc(2 * var(--u)) solid var(--nuit); }

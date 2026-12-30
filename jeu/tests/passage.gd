@@ -1,13 +1,12 @@
 # The loading screen: there at the picture that follows « Jouer », deaf, gone as soon as the pictures are smooth, never stuck on a slow phone.
 # The level is built once: the return to the island and « Jouer » again keep it, behind the same screen. Behind it too, every sheet has been drawn once and put away.
-extends Node
+extends "res://tests/essai.gd"
 
 const HOME := preload("res://accueil/accueil.tscn")
 const SLOW_MS := 70  # a picture of a slow phone
 const PREPARING := 8  # pictures that the sheet of the end takes
 const LIMIT_MS := 20000  # a busy server takes up to 5 s
 
-var _failures := 0
 var _memory_path := "user://passage_%d.json" % OS.get_process_id()
 var _is_slow := false
 
@@ -17,18 +16,12 @@ func _ready() -> void:
 		_is_slow = is_slow
 		await _check_way("lent" if is_slow else "fluide")
 	DirAccess.remove_absolute(_memory_path)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 func _process(_delta: float) -> void:
 	if _is_slow:
 		OS.delay_msec(SLOW_MS)
-
-
-func _check(rule: String, is_true: bool) -> void:
-	if not is_true:
-		_failures += 1
-		printerr("ECHEC ", rule)
 
 
 func _wait(count: int) -> void:

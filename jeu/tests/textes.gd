@@ -1,10 +1,8 @@
 # Every key that the code reads is in textes.json, and every place, feat, ball, level and month has its text.
-extends Node
+extends "res://tests/essai.gd"
 
 const WORKSHOP := preload("res://interface/feuille_atelier.gd")
 const SKIPPED: Array[String] = ["tests", "essais", "addons"]
-
-var _failures := 0
 
 
 func _ready() -> void:
@@ -20,13 +18,7 @@ func _ready() -> void:
 	for key: String in keys:
 		_check("« %s » n'est pas vide" % key, Texts.FILE.data[key] is String and Texts.FILE.data[key].strip_edges())
 		_check("« %s » sert à quelque chose" % key, key in used or key.begins_with("bench_"))  # those of the bench are not in the game
-	get_tree().quit(1 if _failures else 0)
-
-
-func _check(rule: String, is_true: bool) -> void:
-	if not is_true:
-		_failures += 1
-		printerr("ECHEC ", rule)
+	_quit()
 
 
 ## What is written between the quotes of each Texts.read("...").

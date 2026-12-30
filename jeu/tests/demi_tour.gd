@@ -16,9 +16,7 @@ func _ready() -> void:
 	await _turn_back()
 	await _come_back_slowly()
 	await _bounce_without_pull()
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 ## The speed gained at the next step of the physics, alone: no brake, no help to turn, nothing left of the gestures before.
@@ -46,8 +44,8 @@ func _push_every_way(title: String, is_turning: bool) -> void:
 		slowest = minf(slowest, rad_to_deg(absf(angle_difference(seen, _camera.heading))) * Engine.physics_ticks_per_second)
 	_say("%s, huit directions : plus grand écart entre le doigt et la vitesse gagnée" % title, largest_deg, "degrés")
 	_say("%s : rotation la plus lente pendant l'essai" % title, slowest, "degrés/s")
-	_check(largest_deg < LARGEST_GAP_DEG, "%s : la bille va où le doigt glisse, au pas suivant" % title)
-	_check(slowest > 50.0 if is_turning else slowest < 0.1, "%s : l'essai se fait bien ainsi" % title)
+	_check("%s : la bille va où le doigt glisse, au pas suivant" % title, largest_deg < LARGEST_GAP_DEG)
+	_check("%s : l'essai se fait bien ainsi" % title, slowest > 50.0 if is_turning else slowest < 0.1)
 
 
 ## His gestures towards himself, without a rest. False if the camera never turned so far.
@@ -74,9 +72,9 @@ func _turn_back() -> void:
 		fastest = maxf(fastest, absf(_angles_deg[index] - _angles_deg[index - 1]) / step_s)
 	_say("demi-tour : angle de la caméra à la fin", _angles_deg[-1], "degrés")
 	_say("demi-tour : rotation la plus rapide", fastest, "degrés/s")
-	_check(is_turned, "demi-tour : la caméra se retourne sans attendre une pause")
-	_check(_angles_deg[-1] > BEHIND_DEG, "demi-tour : la caméra finit derrière la bille")
-	_check(fastest < 200.0, "demi-tour : la caméra ne se retourne pas d'un coup")
+	_check("demi-tour : la caméra se retourne sans attendre une pause", is_turned)
+	_check("demi-tour : la caméra finit derrière la bille", _angles_deg[-1] > BEHIND_DEG)
+	_check("demi-tour : la caméra ne se retourne pas d'un coup", fastest < 200.0)
 
 
 ## One small gesture, then two, with rests: the ball comes back a little and the camera stays.
@@ -91,8 +89,8 @@ func _come_back_slowly() -> void:
 			fastest = maxf(fastest, _ball.linear_velocity.z)
 	_say("petits reculs : vitesse la plus haute", fastest, "m/s")
 	_say("petits reculs : plus grand angle de la caméra", _angles_deg.max(), "degrés")
-	_check(fastest > 1.8, "le petit recul est assez rapide pour que l'essai compte")
-	_check(_angles_deg.max() < 1.0, "petits reculs : la caméra reste")
+	_check("le petit recul est assez rapide pour que l'essai compte", fastest > 1.8)
+	_check("petits reculs : la caméra reste", _angles_deg.max() < 1.0)
 
 
 ## Faster than the speed that turns the camera, but the finger never asked for it.
@@ -110,5 +108,5 @@ func _bounce_without_pull() -> void:
 		fastest = maxf(fastest, _ball.linear_velocity.z)
 	_say("rebond sans geste vers soi : vitesse vers l'arrière", fastest, "m/s")
 	_say("rebond sans geste vers soi : plus grand angle de la caméra", _angles_deg.max(), "degrés")
-	_check(fastest > 5.0, "le rebond est assez rapide pour que l'essai compte")
-	_check(_angles_deg.max() < 1.0, "rebond : la caméra reste")
+	_check("le rebond est assez rapide pour que l'essai compte", fastest > 5.0)
+	_check("rebond : la caméra reste", _angles_deg.max() < 1.0)

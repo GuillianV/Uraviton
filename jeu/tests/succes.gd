@@ -1,6 +1,6 @@
 # Each feat done in a game, and not done when it must not be; then those that the mast gives, and the one on the card.
 # godot --headless --path jeu --fixed-fps 60 res://tests/succes.tscn
-extends Node3D
+extends "res://tests/essai.gd"
 
 const FLAT_M := 0.5  # the middle of a ball on the floor
 
@@ -23,7 +23,6 @@ var _ball: RigidBody3D
 var _level: Level
 var _flown_m := 0.0  # flat, from the last throw to the next floor or fall
 var _has_fallen := false  # since the last throw
-var _failures := PackedStringArray()
 
 
 func _ready() -> void:
@@ -43,9 +42,7 @@ func _ready() -> void:
 	_check("sans mémoire, comme dans le jeu publié : la partie finit, rien n'est gardé", _game._is_finished and _game.memory == null and _game._feats == null)
 	for end: String in [".json", "_memoire.json"]:
 		DirAccess.remove_absolute(_path + end)
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 func _check_finishes() -> void:
@@ -239,9 +236,3 @@ func _expect_gift(what: String, feats: Array, shown: Array) -> void:
 func _wait(duration_s: float) -> void:
 	for tick in roundi(duration_s * Engine.physics_ticks_per_second):
 		await get_tree().physics_frame
-
-
-func _check(what: String, is_right: bool) -> void:
-	print("%s : %s" % ["oui" if is_right else "NON", what])
-	if not is_right:
-		_failures.append(what)

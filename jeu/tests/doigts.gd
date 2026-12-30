@@ -1,5 +1,5 @@
 # Two fingers: the ball obeys the travel of each finger, even when the browser gives a false event.relative.
-extends Node3D
+extends "res://tests/essai.gd"
 
 const LEFT := Vector2(100, 700)
 const RIGHT := Vector2(290, 600)
@@ -10,7 +10,6 @@ const SAME_MPS := 0.001
 @onready var _camera: Camera3D = $Principal/Camera
 
 var _places := {}
-var _failures := PackedStringArray()
 
 
 func _ready() -> void:
@@ -19,7 +18,7 @@ func _ready() -> void:
 	var alone := await _play(start, func() -> void:
 		_touch(0, LEFT, true)
 		await _slide(0, 6))
-	_check(alone.z < -0.5, "un doigt pousse la bille")
+	_check("un doigt pousse la bille", alone.z < -0.5)
 
 	var brushed := await _play(start, func() -> void:
 		_touch(0, LEFT, true)
@@ -27,7 +26,7 @@ func _ready() -> void:
 		_touch(1, RIGHT, true)
 		await _slide(0, 3)
 		_touch(1, RIGHT, false))
-	_check(brushed.distance_to(alone) < SAME_MPS, "un doigt posé sans bouger ne change rien : %s au lieu de %s" % [brushed, alone])
+	_check("un doigt posé sans bouger ne change rien : %s au lieu de %s" % [brushed, alone], brushed.distance_to(alone) < SAME_MPS)
 
 	var relayed := await _play(start, func() -> void:
 		_touch(0, LEFT, true)
@@ -35,11 +34,9 @@ func _ready() -> void:
 		_touch(1, RIGHT, true)
 		_touch(0, _places[0], false)
 		await _slide(1, 3))
-	_check(relayed.distance_to(alone) < SAME_MPS, "deux pouces qui se relaient poussent comme un seul : %s au lieu de %s" % [relayed, alone])
+	_check("deux pouces qui se relaient poussent comme un seul : %s au lieu de %s" % [relayed, alone], relayed.distance_to(alone) < SAME_MPS)
 
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 ## The speed of the ball after the gesture.
@@ -85,8 +82,3 @@ func _slide(finger: int, steps: int) -> void:
 
 func _send(event: InputEvent) -> void:
 	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
-
-
-func _check(is_true: bool, rule: String) -> void:
-	if not is_true:
-		_failures.append(rule)

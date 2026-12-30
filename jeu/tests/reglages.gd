@@ -1,6 +1,6 @@
 # The settings of the player: each one acts alone and at once, stays after a fall and a reload, and breaks nothing at both ends.
 # godot --headless --path jeu --fixed-fps 60 res://tests/reglages.tscn
-extends Node3D
+extends "res://tests/essai.gd"
 
 const PATH := "user://test_reglages.cfg"
 const RADIUS_M := 0.5
@@ -12,7 +12,6 @@ const HIGHEST_JUMP_M := 0.005
 @onready var _start: Vector3 = _ball.global_position
 
 var _player: PlayerSettings
-var _failures := PackedStringArray()
 
 
 func _ready() -> void:
@@ -20,16 +19,14 @@ func _ready() -> void:
 	_player = PlayerSettings.new(_ball.settings, PATH)
 	_player.reset()
 	var ours := _get_values()
-	_check(PlayerSettings.ROWS.size() <= 6, "6 réglages au plus")
+	_check("6 réglages au plus", PlayerSettings.ROWS.size() <= 6)
 	for row in PlayerSettings.ROWS:
-		_check(row.min <= ours[row.name] and ours[row.name] <= row.max, "%s : notre valeur est entre les deux bouts" % row.name)
+		_check("%s : notre valeur est entre les deux bouts" % row.name, row.min <= ours[row.name] and ours[row.name] <= row.max)
 		await _try_both_ends(row)
 	await _try_all_together()
 	await _check_kept(ours)
 	DirAccess.remove_absolute(PATH)
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 ## The same gestures at both ends: what each setting is for must clearly change.
@@ -41,7 +38,7 @@ func _try_both_ends(row: Dictionary) -> void:
 		results.append(await _measure(row.name))
 		await _check_unbroken("%s = %s" % [row.label, value])
 	print("MESURE %s, de %s à %s : %.2f puis %.2f" % [row.label, row.min, row.max, results[0], results[1]])
-	_check(absf(results[1] - results[0]) > 0.3 * maxf(absf(results[0]), absf(results[1])), "%s : l'écart se sent" % row.label)
+	_check("%s : l'écart se sent" % row.label, absf(results[1] - results[0]) > 0.3 * maxf(absf(results[0]), absf(results[1])))
 	_player.reset()
 
 
@@ -94,7 +91,7 @@ func _check_unbroken(title: String) -> void:
 		for tick in int(120 * 2.5 / limit):
 			await get_tree().physics_frame
 			highest = maxf(highest, _ball.global_position.y - RADIUS_M)
-		_check(highest < HIGHEST_JUMP_M, "%s : la bille saute de %.0f mm à la jointure" % [title, highest * 1000.0])
+		_check("%s : la bille saute de %.0f mm à la jointure" % [title, highest * 1000.0], highest < HIGHEST_JUMP_M)
 	for way: Vector3 in [Vector3.LEFT, Vector3.BACK, Vector3(-1, 0, 1).normalized()]:
 		await _put(Vector3(-17, RADIUS_M, 17), way * limit)
 		var fastest := 0.0
@@ -105,9 +102,9 @@ func _check_unbroken(title: String) -> void:
 			fastest = maxf(fastest, _get_speed())
 			var place := _ball.global_position
 			if place.x < -20.0 or place.z > 20.0 or place.y < 0.4:
-				_check(false, "%s : la bille passe un mur en %s" % [title, place])
+				_check("%s : la bille passe un mur en %s" % [title, place], false)
 				break
-		_check(fastest < limit + 0.05, "%s : %.1f m/s au lieu de %.1f au plus" % [title, fastest, limit])
+		_check("%s : %.1f m/s au lieu de %.1f au plus" % [title, fastest, limit], fastest < limit + 0.05)
 
 
 func _check_kept(ours: Dictionary) -> void:
@@ -115,22 +112,21 @@ func _check_kept(ours: Dictionary) -> void:
 	_player.change("wall_bounce", 0.9)
 	_player.change("push_mps_per_pixel", 99.0)
 	var chosen := _get_values()
-	_check(is_equal_approx(chosen.push_mps_per_pixel, 0.07), "une valeur trop grande est ramenée au bout")
+	_check("une valeur trop grande est ramenée au bout", is_equal_approx(chosen.push_mps_per_pixel, 0.07))
 	await _put(Vector3(25, RADIUS_M, 10), Vector3.ZERO)
-	for tick in 240:
-		await get_tree().physics_frame
-	_check(_ball.global_position.distance_to(_start) < 0.1, "la bille est tombée et revenue")
-	_check(_get_values() == chosen, "les valeurs restent après une chute")
+	await _wait(240)
+	_check("la bille est tombée et revenue", _ball.global_position.distance_to(_start) < 0.1)
+	_check("les valeurs restent après une chute", _get_values() == chosen)
 
 	var fresh: DrivingSettings = ResourceLoader.load(_ball.settings.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	var reloaded := PlayerSettings.new(_with_path(fresh), PATH)
 	for row in PlayerSettings.ROWS:
-		_check(is_equal_approx(fresh.get(row.name), chosen[row.name]), "%s reste après un rechargement" % row.label)
+		_check("%s reste après un rechargement" % row.label, is_equal_approx(fresh.get(row.name), chosen[row.name]))
 	reloaded.reset()
 	for row in PlayerSettings.ROWS:
-		_check(is_equal_approx(fresh.get(row.name), ours[row.name]), "« Remettre » rend notre %s" % row.label)
+		_check("« Remettre » rend notre %s" % row.label, is_equal_approx(fresh.get(row.name), ours[row.name]))
 	_player.reset()
-	_check(_get_values() == ours, "« Remettre » rend nos valeurs à la bille")
+	_check("« Remettre » rend nos valeurs à la bille", _get_values() == ours)
 	_player.send()
 
 	# A new version with another value of ours: the kept one is forgotten.
@@ -140,7 +136,7 @@ func _check_kept(ours: Dictionary) -> void:
 	file.set_value("ours", "wall_bounce", 0.3)
 	file.save(PATH)
 	PlayerSettings.new(_ball.settings, PATH)
-	_check(is_equal_approx(_ball.settings.wall_bounce, ours.wall_bounce), "une nouvelle version remplace une valeur gardée")
+	_check("une nouvelle version remplace une valeur gardée", is_equal_approx(_ball.settings.wall_bounce, ours.wall_bounce))
 
 
 ## A copy read apart from the cache has no path, and PlayerSettings needs it to find our values.
@@ -178,8 +174,3 @@ func _wait(ticks: int) -> void:
 
 func _get_speed() -> float:
 	return Vector2(_ball.linear_velocity.x, _ball.linear_velocity.z).length()
-
-
-func _check(is_true: bool, rule: String) -> void:
-	if not is_true:
-		_failures.append(rule)

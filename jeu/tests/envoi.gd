@@ -1,5 +1,5 @@
 # The ball that the finger sends to the islet: a good gesture from the ring stops there, a small one does not arrive, the ball is never over the water, nothing pulls it, and the finger brings it back over the bridge.
-extends Node
+extends "res://tests/essai.gd"
 
 const GOOD_PX: Array[float] = [185.0, 230.0, 325.0]  # of the phone. His own on the island: 135 to 330
 const SMALL_PX := 55.0
@@ -15,7 +15,6 @@ const BACK_PX := 150.0
 const MOST_GESTURES := 4  # from behind the mast
 const BACK_DEG: Array[int] = [-15, 0, 15]
 
-var _failures := 0
 var _places: HomePlaces
 
 
@@ -34,13 +33,7 @@ func _ready() -> void:
 		_check_bridge(stage)
 		_check_back(stage)
 		_check_anywhere(stage)
-	get_tree().quit(1 if _failures else 0)
-
-
-func _check(rule: String, is_true: bool) -> void:
-	if not is_true:
-		_failures += 1
-		printerr("ECHEC ", rule)
+	_quit()
 
 
 func _make_ball() -> HomeBall:
@@ -86,7 +79,7 @@ func _check_bridge(stage: int) -> void:
 	for way: Vector2 in [Vector2.UP, Vector2.DOWN]:
 		var ball := _make_ball()
 		var at := HomePlaces.STAGES[stage]
-		ball._place = Vector2(at.ilot.x + 0.7, at.north_m - 1.0)
+		ball._place = Vector2(at.ilot.x + HomePlaces.BRIDGE_SIDE_M, at.north_m - 1.0)
 		ball.push(way * 100.0)
 		for frame in 120:
 			ball._process(1.0 / 60.0)

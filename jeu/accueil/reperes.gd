@@ -127,10 +127,6 @@ func get_ring() -> Vector3:
 	return $Boule.global_position
 
 
-func get_mast() -> Transform3D:
-	return $Ilot1/Mat.global_transform
-
-
 ## The way of a ball that leaves from here: it joins the road without going through anything, then follows it to the mast. From another islet, it comes back over its bridge first.
 func make_way(from: Vector2, islet: String) -> Curve3D:
 	var way := Curve3D.new()
@@ -142,8 +138,7 @@ func make_way(from: Vector2, islet: String) -> Curve3D:
 		var land := back.sample_baked(land_m)
 		from = Vector2(land.x, land.z)
 	_join(way, roads[islet], from, roads[islet].get_baked_length(), 1.0)
-	var foot: Vector3 = roads[islet].get_point_position(roads[islet].point_count - 1)
-	way.add_point(foot)
+	way.add_point(roads[islet].get_point_position(roads[islet].point_count - 1))
 	return way
 
 
@@ -211,7 +206,7 @@ func _get_ahead(place: Vector2, islet: String, far_m: float) -> Vector2:
 
 
 func put_on_ground(place: Vector2) -> Vector3:
-	return _on(place, _get_height(place.y, _get_bridge_start(), STAGES[stage][_find_road(place)].y + BRIDGE_END_M))
+	return _on(place, _get_height(place.y, STAGES[stage][_find_road(place)].y + BRIDGE_END_M))
 
 
 ## Smaller and smaller on the way to the islet: the bridge is narrow.
@@ -299,12 +294,12 @@ func _keep_in_mouth(place: Vector2, end: Vector2, size: Vector2) -> Vector2:
 	return kept
 
 
-## reach: how near the middle of the ball can come.
 ## In the foot of a solid that stands there.
 static func find_nearest(solid: Dictionary, marker: Vector2, place: Vector2) -> Vector2:
 	return place.clamp(marker + solid.foot.position, marker + solid.foot.end)
 
 
+## reach: how near the middle of the ball can come.
 func _push_out(place: Vector2, middle: Vector2, reach: float) -> Vector2:
 	if place.distance_to(middle) >= reach:
 		return place
@@ -315,9 +310,8 @@ func _push_out(place: Vector2, middle: Vector2, reach: float) -> Vector2:
 func _make_road(islet: Vector2, north_m: float) -> Curve3D:
 	var x := islet.x + BRIDGE_SIDE_M
 	var bridge_end := islet.y + BRIDGE_END_M
-	var bridge_start := north_m + 0.25
 	var flat := [
-		Vector2(0.0, 0.8), Vector2(0.1, -1.4), Vector2(-0.2, north_m * 0.45), Vector2(x * 0.7, north_m * 0.75), Vector2(x, bridge_start),
+		Vector2(0.0, 0.8), Vector2(0.1, -1.4), Vector2(-0.2, north_m * 0.45), Vector2(x * 0.7, north_m * 0.75), Vector2(x, _get_bridge_start()),
 		Vector2(x, bridge_end), Vector2(x, islet.y + 0.9), Vector2(islet.x + 0.25, islet.y + 0.35),
 	]
 	var made := Curve3D.new()
@@ -326,13 +320,13 @@ func _make_road(islet: Vector2, north_m: float) -> Curve3D:
 		var after: Vector2 = flat[mini(i + 2, flat.size() - 1)]
 		for step in ROAD_STEPS:
 			var place: Vector2 = flat[i].cubic_interpolate(flat[i + 1], before, after, float(step) / ROAD_STEPS)
-			made.add_point(_on(place, _get_height(place.y, bridge_start, bridge_end)))
+			made.add_point(_on(place, _get_height(place.y, bridge_end)))
 	made.add_point(_on(flat[-1], ISLET_M))
 	return made
 
 
-func _get_height(z: float, bridge_start: float, bridge_end: float) -> float:
-	var share := clampf(inverse_lerp(bridge_start, bridge_end, z), 0.0, 1.0)
+func _get_height(z: float, bridge_end: float) -> float:
+	var share := clampf(inverse_lerp(_get_bridge_start(), bridge_end, z), 0.0, 1.0)
 	return lerpf(GROUND_M, ISLET_M, share) + BRIDGE_ARC_M * sin(PI * share)
 
 

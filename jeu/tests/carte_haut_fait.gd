@@ -1,6 +1,6 @@
 # The cards at the end of a game, one for each new feat, with a real finger: they come after the feast, « Recommencer » answers before them and through them, and they leave with it. From one to six, all fit.
 # godot --headless --path jeu --fixed-fps 60 res://tests/carte_haut_fait.tscn
-extends Node3D
+extends "res://tests/essai.gd"
 
 const SCREENS: Array[Vector2i] = [Vector2i(360, 614), Vector2i(932, 476)]
 
@@ -8,7 +8,6 @@ var _path := "user://test_carte_%d.json" % OS.get_process_id()
 var _game: Node3D
 var _cards: Control
 var _button: Control
-var _failures := PackedStringArray()
 
 
 func _ready() -> void:
@@ -18,9 +17,7 @@ func _ready() -> void:
 		await _check_cards(title)
 		await _check_places(title)
 	DirAccess.remove_absolute(_path)
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 func _check_cards(title: String) -> void:
@@ -119,9 +116,3 @@ func _tap() -> void:
 func _wait(duration_s: float) -> void:
 	for tick in roundi(duration_s * Engine.physics_ticks_per_second):
 		await get_tree().physics_frame
-
-
-func _check(what: String, is_right: bool) -> void:
-	print("%s : %s" % ["oui" if is_right else "NON", what])
-	if not is_right:
-		_failures.append(what)

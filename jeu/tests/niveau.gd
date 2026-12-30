@@ -1,6 +1,6 @@
 # A level made from a file: the ball never leaves the floor by itself, on the flat, in turns, on slopes, through forks. A fall brings it back to the last relay.
 # godot --headless --path jeu --fixed-fps 60 res://tests/niveau.tscn
-extends Node3D
+extends "res://tests/essai.gd"
 
 const EXAMPLE := "res://parcours/exemple.json"
 const LEVELS_DIR := "res://niveaux"
@@ -15,7 +15,6 @@ const PLACE_M := 0.05
 
 var _game: Node3D
 var _ball: RigidBody3D
-var _failures := PackedStringArray()
 
 
 func _ready() -> void:
@@ -37,15 +36,7 @@ func _ready() -> void:
 		await _graze(speed)
 	_game.set_physics_process(true)
 	await _fall()
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
-
-
-func _check(what: String, is_right: bool) -> void:
-	print("%s : %s" % ["oui" if is_right else "NON", what])
-	if not is_right:
-		_failures.append(what)
+	_quit()
 
 
 ## Along the whole road, at a steady speed. Slow balls stop at the first hole.
@@ -94,8 +85,9 @@ func _graze(speed: float) -> void:
 		for tick in int(4.0 / speed * Engine.physics_ticks_per_second):
 			_ball.linear_velocity = Vector3(way.x * speed, _ball.linear_velocity.y, way.z * speed)
 			await get_tree().physics_frame
-			if _is_over_floor():
-				highest = maxf(highest, _get_gap())
+			var gap := _get_gap()
+			if gap < INF:
+				highest = maxf(highest, gap)
 		worst.append("%.1f" % (highest * 1000.0))
 		if highest > HIGHEST_M:
 			_failures.append("fourche en biais, %.0f°, %.0f m/s : %.0f mm" % [angle, speed, highest * 1000.0])
@@ -157,14 +149,10 @@ func _look_down() -> Dictionary:
 		var from := _ball.global_position + aside
 		var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 20.0)
 		query.exclude = [_ball.get_rid()]
-		hit = get_world_3d().direct_space_state.intersect_ray(query)
+		hit = _ball.get_world_3d().direct_space_state.intersect_ray(query)
 		if hit:
 			break
 	return hit
-
-
-func _is_over_floor() -> bool:
-	return not _look_down().is_empty()
 
 
 func _get_gap() -> float:
