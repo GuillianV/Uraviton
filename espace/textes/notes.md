@@ -62,3 +62,11 @@ Prêt. Pas encore vu par l'utilisateur.
 - Trois titres raccourcis. Pas encore vus par l'utilisateur. Place sur la carte de fin : `docs/ux/cartes_fin.md`, 216 de large en 20. Les voir dedans, 24 s : `python -m outils.pc sh espace/ux/cartes.sh /tmp/DOSSIER`.
 - Une clé nouvelle que le code ne lit pas fait échouer `jeu/tests/textes.gd`, donc l'envoi : elle s'ajoute avec le code qui la lit (sauf `bench_*`).
 - Voir vite les six cartes seules (6 s) : une scène qui crée six `FeatCard` avec `set_feat`, dans une copie de `jeu`. `outils.pc` n'a pas appliqué mon script de changement rangé dans /tmp : changer la copie avant.
+
+## M183 (30/12/2026) : comptes, amis, confidentialité
+Pas encore vu par l'utilisateur. Mots et raisons : `docs/textes/page_connexion.md`. Page : `docs/textes/confidentialite.md`, qui commence par ce qu'il faut remplir et régler avant de l'ouvrir.
+- `jeu/textes/amis.json` est à part à cause du test des clés non lues : chaque clé passe dans `textes.json` avec le code qui la lit.
+- Voir ces mots à leur place, aux deux tailles : `espace/textes/croquis_mots.py`, dans une copie des croquis d'ux (`espace/ux/parcours/amis.gd`).
+- Feuille : 350 de place pour une ligne, à 360 de large comme couché.
+- Une phrase de confidentialité se vérifie dans le code et les tables, pas dans l'étude : elle disait « tout part », or le journal de connexion de Supabase garde le mail.
+- Un nom de fichier `comptes.json` est refusé par le garde des dossiers privés.

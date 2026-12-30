@@ -2,6 +2,8 @@
 
 Les textes sont dans `jeu/textes/textes.json` : une clé, un texte. Le code le lit depuis M134 (669d9df).
 
+Comptes, amis et classement (M183) : `page_connexion.md` pour la page web, `jeu/textes/amis.json` pour le jeu, `confidentialite.md` pour la page de confidentialité. Rien n'est encore affiché.
+
 ## À enlever de l'écran
 Aucune clé dans le fichier : le texte s'en va du code.
 
