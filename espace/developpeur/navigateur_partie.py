@@ -135,7 +135,7 @@ def play(url: str, folder: Path, size: tuple[int, int], *, is_real: bool) -> lis
                 page.wait_for_timeout(50)
             check(count("chute") >= 1, "une chute sur la pelouse")
             reach_mast(1)
-            check(read("note") == ["Ton premier temps"], "fin : « Ton premier temps »")
+            check(read("note") == [], "fin : pas de note au premier temps")
             first_s = read("time_s")
             picture("fin")
             falls = count("chute")
