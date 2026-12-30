@@ -140,8 +140,8 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 
 | Quoi | Qui | Quand |
 |---|---|---|
-| Banc d'essai, une page qui coupe une chose à la fois, 2 min, 40 Mo ; l'utilisateur la met en ligne à part (`docs/developpeur/banc.md`) | développeur, M098 | fait, essayé au navigateur ; part chez lui après M106 |
-| Décor par cases carrées, et le banc compare 48, 24 et 16 m ; **le banc part chez lui seulement après**, pour un seul essai | développeur, M106 | juste après |
+| Banc d'essai, une page qui coupe une chose à la fois, 2 min, 40 Mo ; l'utilisateur la met en ligne à part (`docs/developpeur/banc.md`) | développeur, M098 | fait, en ligne chez l'utilisateur depuis 08:27 UTC ; il y joue quand il peut |
+| Décor par cases carrées, et le banc compare 48, 24 et 16 m ; à la remise, le lui dire : il met en ligne ce second banc (« banc2 ») | développeur, M106 | en cours |
 | Vrais modèles de loin (chêne, sapins, fougère, fleurs, buisson), compteur corrigé | artiste, M110 | après M101 |
 | Distance de disparition selon la taille, avec marge, pour tout | artiste | après M110 |
 | Soleil sans carte d'ombre : sol, murs et mer calculent leur lumière et l'ombre de la bille. Même image, aux 19 endroits et deux tailles que j'ai regardés. **Le second passage qu'on croyait économiser n'existait pas** : gain peut-être faible, à lire au banc | artiste, M101 | fait |
@@ -149,6 +149,8 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | Matières dessinées derrière le chargement ; chemin en morceaux, peu utile (19 000 triangles) | développeur, M109 | ensuite |
 | Mer, ciel, ne pas dessiner ce qui est caché, images compressées, filtre du sol, herbe | à voir | selon le banc ; ce qui ne rapporte rien ne se garde pas |
 | Résolution et lissage | personne | dernier recours |
+
+**Lire le banc** : premier banc = jeu d'avant M101, donc « sans ombre » dit à peu près ce que M101 rapporte. Le chrono de la carte graphique a été peu crédible sur un vrai ordinateur (« sans objets » plus lent que « tout ») : regarder d'abord les temps d'image tant qu'ils dépassent 8,3 ou 16,7 ms, et l'écart « Tout » / « Tout, encore ».
 
 Tout ceci est supposé tant que le banc n'a pas parlé. Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
 
