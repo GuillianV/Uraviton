@@ -199,7 +199,17 @@ Elle attend dans deux cas :
 
 Sans la retenue, il reste 20 à 23 sauts. Avec elle, mais en ne choisissant qu'à 20 px, 10 ou 11.
 
-**De côté, la poussée suit la vue** (M159) : entre 45° et 135° du haut de l'écran, la série garde son côté de l'écran, pas sa direction dans le monde. Tant que le doigt va à droite, la bille tourne à droite. Avant, elle se bloquait à 90° (son avis sur la v14). Seul le geste vers soi garde le cap du début. Mesuré par `tests/demi_tour.tscn`, dix de ses gestes de côté : 90° en v14, 377° maintenant, à droite comme à gauche ; les demi-tours vers soi donnent les mêmes chiffres.
+**De côté, la poussée suit la vue** (M159) : entre 45° et 135° du haut de l'écran, la série garde son côté de l'écran, pas sa direction dans le monde. Tant que le doigt va à droite, la bille tourne à droite. Avant, elle se bloquait à 90° (son avis sur la v14). Seul le geste droit vers soi garde le cap du début. Mesuré par `tests/demi_tour.tscn`, dix de ses gestes de côté : 90° en v14, 377° maintenant, à droite comme à gauche ; les demi-tours vers soi donnent les mêmes chiffres.
+
+**Vers soi, le demi-tour fini, le geste suivant repart de la nouvelle vue** (M160) : la série finit entre deux gestes, dès que la vue a tourné de plus de 100° et qu'elle est à moins de 10° de la bille (`TURNED_DEG`). La bille freine et refait demi-tour. Avant, il fallait 0,35 s de repos, et ses gestes s'enchaînent en 0,1 à 0,35 s. À 30° au lieu de 10°, le geste suivant part de travers et le retour fait un arc.
+
+**Vers soi en biais, la bille tourne de ce côté sans s'arrêter** (M160) : à plus de 25° du bas de l'écran (`LEANING_DEG`), la poussée suit la vue, comme de côté. Ses gestes droits cités restent sous 21°, ses biais vont de 34 à 47°. Le pouce dessine une courbe : un biais commence souvent droit, alors le sens se relit pendant tout le geste, à partir de 60 px, tant que la vue n'a pas tourné. Un geste fini droit arrête ce virage.
+
+| `tests/demi_tour.tscn`, ses gestes sans pause | v16 | M160 |
+|---|---|---|
+| Vers soi : vue derrière la bille | 1,53 s | 1,53 s |
+| Vers soi : second demi-tour fini | jamais | 4,55 s |
+| Dix gestes en biais : la bille tourne de | 135 à 150° puis file droit | 464° |
 
 **Vers l'avant, chaque geste prend la vue qu'il trouve** : dans une courbe, garder celle du premier enverrait la bille dans le mur.
 

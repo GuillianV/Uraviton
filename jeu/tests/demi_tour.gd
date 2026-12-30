@@ -1,13 +1,16 @@
 # The ball that comes back towards the player: a fast one turns the camera while the finger still pulls, a slow one or a bounce does not.
-# Sideways, the ball turns as long as the finger slides to that side.
+# After the U-turn, the same pulls bring it back. To one side, backwards or not, the ball turns as long as the finger slides that way.
 # godot --headless --path jeu --fixed-fps 60 res://tests/demi_tour.tscn
 extends "res://tests/conduite.gd"
 
 const TURN_BEGINS_DEG := 5.0
 const BEHIND_DEG := 150.0  # the ball goes away from the camera, at 30 degrees at most
 const PULLS := 14
+const MOST_PULLS := 30  # for two U-turns
 const SIDE_SWIPES := 10
+const LEANING_PULLS_DEG: Array[float] = [30.0, 45.0]  # from the bottom of the screen: the user leans from 34 to 47
 const SMALLEST_TURN_DEG := 10.0  # for one gesture sideways
+const MOST_ASIDE_MPS := 4.0
 const SMALL_SWIPE_PX := 60.0
 const SMALL_SWIPE_S := 0.12
 
@@ -18,7 +21,9 @@ func _ready() -> void:
 	await _change_after_u_turn()
 	await _leave_wall()
 	for side: float in [1.0, -1.0]:
-		await _keep_turning(side)
+		await _keep_turning("de côté", Vector2(side, 0.0))
+		for leaning_deg in LEANING_PULLS_DEG:
+			await _keep_turning("vers soi, %.0f degrés de biais" % leaning_deg, Vector2.DOWN.rotated(-side * deg_to_rad(leaning_deg)))
 	await _come_back_slowly()
 	await _bounce_without_pull()
 	for failure in _failures:
@@ -26,33 +31,45 @@ func _ready() -> void:
 	get_tree().quit(1 if _failures else 0)
 
 
-## The finger pulls again and again, as when the user races backwards. No pull may slow the ball down, before, during or after the U-turn.
+## The finger pulls again and again, as when the user races backwards: the ball makes a U-turn, then another one. No pull may slow it down before or during the first.
+## Then the pulls are towards the player in the new view: they brake the ball and bring it back almost on its line, with the camera behind it.
 func _pull_without_rest(title: String, travel_px: float, swipe_s: float, rest_s: float, longest_s: float) -> void:
+	title += " vers soi, sans pause"
 	await _start()
 	var step_s := await _frame()
 	_angles_deg.clear()
 	var speeds: Array[float] = []
 	var least_mps := INF
-	for pull in PULLS:
+	var aside_mps := 0.0
+	var behind := -1
+	var is_back := false
+	while speeds.size() < MOST_PULLS and not is_back:
 		var before := _ball.linear_velocity.z
 		await _swipe(Vector2(0, travel_px), swipe_s)
 		await _wait(rest_s)
 		speeds.append(_ball.linear_velocity.z)
-		least_mps = minf(least_mps, _ball.linear_velocity.z - before)
+		if behind < 0:
+			least_mps = minf(least_mps, _ball.linear_velocity.z - before)
+			behind = _find_angle(BEHIND_DEG)
+		aside_mps = maxf(aside_mps, absf(_ball.linear_velocity.x))
+		is_back = behind >= 0 and _angles_deg[-1] < 180.0 - BEHIND_DEG and _ball.linear_velocity.z < 0.0
 	var began := _find_angle(TURN_BEGINS_DEG)
-	var behind := _find_angle(BEHIND_DEG)
 	var fastest := 0.0
 	for index in range(1, _angles_deg.size()):
 		fastest = maxf(fastest, absf(_angles_deg[index] - _angles_deg[index - 1]) / step_s)
-	print("MESURE %s vers soi, sans pause : vitesse après chacun : %s m/s" % [title, " / ".join(speeds.map(func(speed: float) -> String: return "%.1f" % speed))])
-	_say("%s vers soi, sans pause : la caméra commence à tourner" % title, began * step_s if began >= 0 else INF, "s")
-	_say("%s vers soi, sans pause : la caméra est derrière" % title, behind * step_s if behind >= 0 else INF, "s")
-	_say("%s vers soi, sans pause : rotation la plus rapide" % title, fastest, "degrés/s")
-	_say("%s vers soi, sans pause : plus petit gain de vitesse d'un geste" % title, least_mps, "m/s")
+	print("MESURE %s : vitesse après chacun : %s m/s" % [title, " / ".join(speeds.map(func(speed: float) -> String: return "%.1f" % speed))])
+	_say("%s : la caméra commence à tourner" % title, began * step_s if began >= 0 else INF, "s")
+	_say("%s : la caméra est derrière" % title, behind * step_s if behind >= 0 else INF, "s")
+	_say("%s : second demi-tour fini" % title, _angles_deg.size() * step_s if is_back else INF, "s")
+	_say("%s : rotation la plus rapide" % title, fastest, "degrés/s")
+	_say("%s : plus petit gain de vitesse d'un geste, premier demi-tour" % title, least_mps, "m/s")
+	_say("%s : plus grande vitesse de côté" % title, aside_mps, "m/s")
 	_check(behind >= 0, "%s : la caméra se retourne sans attendre une pause" % title)
 	_check(behind * step_s < longest_s, "%s : la caméra est derrière en moins de %.1f s" % [title, longest_s])
 	_check(fastest < 200.0, "%s : la caméra ne se retourne pas d'un coup" % title)
-	_check(least_mps > -0.3, "%s : aucun geste ne freine la bille" % title)
+	_check(least_mps > -0.3, "%s : aucun geste ne freine la bille avant la fin du premier demi-tour" % title)
+	_check(is_back, "%s : les gestes suivants refont demi-tour" % title)
+	_check(aside_mps < MOST_ASIDE_MPS, "%s : les demi-tours sont nets" % title)
 
 
 ## Once the camera is behind: pushing away speeds the ball up at once, and after a rest a pull brakes it as usual.
@@ -88,9 +105,10 @@ func _leave_wall() -> void:
 	_check(distance > 5.0, "mur au bout du recul : les gestes vers soi éloignent la bille du mur")
 
 
-## The finger slides to one side again and again: the ball turns to that side with each gesture, past a U-turn, and never the other way.
-func _keep_turning(side: float) -> void:
-	var title := "gestes à %s, sans pause" % ("droite" if side > 0.0 else "gauche")
+## The finger slides to one side again and again, sideways or leaning backwards: the ball turns to that side with each gesture, past a U-turn, and never the other way.
+func _keep_turning(kind: String, way: Vector2) -> void:
+	var side := signf(way.x)
+	var title := "gestes %s, à %s, sans pause" % [kind, "droite" if side > 0.0 else "gauche"]
 	await _start()
 	await _swipe(Vector2(0, -USER_SWIPE_PX), USER_SWIPE_S)
 	await _wait(USER_REST_S)
@@ -99,7 +117,7 @@ func _keep_turning(side: float) -> void:
 	var least_deg := INF
 	for swipe in SIDE_SWIPES:
 		var before_deg := turned_deg
-		for part: Array in [[Vector2(side * USER_SWIPE_PX, 0), USER_SWIPE_S], [Vector2.ZERO, USER_REST_S]]:
+		for part: Array in [[way * USER_SWIPE_PX, USER_SWIPE_S], [Vector2.ZERO, USER_REST_S]]:
 			var time_s := 0.0
 			while time_s < part[1] - 0.0001:
 				var rolled := _get_velocity()
