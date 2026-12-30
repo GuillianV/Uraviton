@@ -5,7 +5,7 @@
 Les versions passées, les avis en entier et les mesures : `docs/chef/histoire.md`. Ses refus : `docs/chef/refus.md`.
 
 ## Où on en est
-- **En ligne : v23** (chaque nouveau temps garde l'Uravi qui a roulé ; rien ne change à l'écran). MVP validé par l'utilisateur le 30/12 à 15:00 UTC. **La conduite (v18) et la caméra ne bougent plus** sans sa demande. Rien de lourd pendant qu'on joue.
+- **En ligne : v24** (v23 : chaque nouveau temps garde l'Uravi qui a roulé ; v24 : les noms de l'île ne se touchent plus en écran large). MVP validé par l'utilisateur le 30/12 à 15:00 UTC. **La conduite (v18) et la caméra ne bougent plus** sans sa demande. Rien de lourd pendant qu'on joue.
 - **En cours : comptes, amis, records.** Validé par lui, 30/12, 16:43 UTC : « Oui, je valide, toutes les planches. Toutes les planches sont bien et elles me conviennent, en tout cas pour la partie amis. Donc je te laisse mettre ça en place, en plus, pour tester, avec toutes les applications de connexion. » Validés avec : les tables, l'invité gardé dans son téléphone seulement, l'ami ajouté dès que le code est entré. La règle 3 (pas de compte) ne vaut donc plus pour ceci.
 
 ## Les prochaines versions, petites, dans l'ordre
@@ -29,7 +29,7 @@ Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_am
 
 **Tranché pendant le code** : depuis son lien avec clé, pas de page d'ouverture, il arrive droit sur l'île comme aujourd'hui et « Compte » mène à `/` (Google ne doit pas voir la clé). La feuille des amis est dans la page, pas dans Godot : il faut un vrai champ pour le clavier, et « copier ». La carte à trois onglets est dans le jeu, cachée jusqu'à ce que la page réponde. Un téléphone où rien n'est choisi prend l'Uravi du compte.
 
-**Avant le premier ami** : la page de confidentialité est écrite (`docs/textes/confidentialite.md`), l'utilisateur doit la valider et donner le nom du responsable et le mail du jeu. Encore ouverts : le journal des connexions, qui garde le mail (l'administrateur attend l'accord de l'utilisateur pour le couper), et la copie de la base, qui n'existe pas encore. La page ne promet ni l'un ni l'autre d'ici là. L'utilisateur peut essayer Google seul avant ; aucun ami. Pas dessiné : « Se déconnecter ».
+**Avant le premier ami** : la page de confidentialité est écrite (`docs/textes/confidentialite.md`), l'utilisateur doit la valider et donner le nom du responsable et le mail du jeu. Encore ouverts : le journal des connexions, qui garde le mail (l'administrateur attend l'accord de l'utilisateur pour le couper), et la copie de la base, qui n'existe pas encore. La page ne promet ni l'un ni l'autre d'ici là, et dit que Claude, l'IA qui administre, peut lire la base. À voir avec l'utilisateur : le réglage « améliorer Claude » et le type de compte (personnel ou professionnel). L'utilisateur peut essayer Google seul avant ; aucun ami. Pas dessiné : « Se déconnecter ».
 
 **On sait que ça passe** : un faux temps plausible (15 s) peut entrer dans « Monde » ; on l'efface, on ne l'empêche pas. La date n'est montrée que pour ses propres records. Un ancien record garde un rond vide à la place de l'Uravi.
 
