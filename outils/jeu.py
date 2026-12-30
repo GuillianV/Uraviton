@@ -17,7 +17,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from outils import config
+from outils import config, pc
 
 GAME_DIR = Path("jeu")
 CHECK_FRAME_COUNT = 180
@@ -199,6 +199,8 @@ def main() -> None:
     commands.add_parser("publier").add_argument("note")
     cut = sys.argv.index("--") if "--" in sys.argv else len(sys.argv)
     args, game_arguments = parser.parse_args(sys.argv[1:cut]), sys.argv[cut + 1:]
+    if args.command != "publier" and not os.environ.get(pc.IN_BOX):
+        pc.run_command(["python", "-m", "outils.jeu", *sys.argv[1:]])  # on the PC of the user when it is on
     match args.command:
         case "verifier":
             if problems := find_game_problems(GAME_DIR):

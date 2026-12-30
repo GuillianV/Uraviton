@@ -44,11 +44,13 @@ python -m outils.base envoyer "ce qui change"   # vérifie tes droits, essaie le
 python -m outils.jeu verifier                   # import, scène principale, tests, quatre à la fois ; un jeu déjà vérifié n'est pas rejoué
 python -m outils.jeu photo /tmp/a.png --scene res://x.tscn --instants 1,3,6 -- arguments_du_jeu
 python -m outils.jeu navigateur /tmp/b.png      # export et essai dans un navigateur de téléphone : 30 s
+python -m outils.pc COMMANDE...                  # la même commande sur le PC de l'utilisateur, 2 à 3 fois plus vite ; ici s'il est éteint
 python -m outils.rejeu liste                    # les parties de l'utilisateur ; « voir » en refait un moment en images
 ```
 - **Regarde tes images** avec Read. Un écran qu'on n'a pas regardé n'est pas fini.
 - Godot seul : `godot --headless --path jeu ...`, et `--fixed-fps 60` pour jouer plus vite que le temps réel. Lance `--import` après avoir ajouté une image ou un son, et envoie les fichiers `.import` et `.uid` avec.
 - Blender 4.2 sans écran : `blender -b --python-exit-code 1 -P script.py -- arguments`. Rendu avec Cycles sur le processeur, 480x480 et 24 passes suffisent pour juger une forme.
 - Pas de carte graphique ici : les images par seconde se jugent sur le téléphone, avec les lignes `images` de `/avis/parties.jsonl`.
+- **Images, films, navigateur, longs essais : mets `python -m outils.pc` devant.** Exemple : `python -m outils.pc python jeu/essais/v13.py sortie=/tmp/v13`. Mêmes chemins, mêmes fichiers, les résultats reviennent à leur place. Plusieurs commandes : `python -m outils.pc bash -c '...'`. `outils.jeu photo`, `navigateur` et `verifier` y vont seuls. Écris les chemins de `/tmp` et `/base` dans la commande : seuls ceux-là partent, avec ta copie de la base. Là-bas, ni Internet ni `/ressources`. Un avant et après se compare sur une seule machine : lance les deux dans la même commande.
 - Le serveur sert aussi à autre chose : pas plus de 6 programmes lourds à la fois, tous postes ensemble (« uptime » dit s'il est chargé).
 - **Une mesure sert à décider** : essaie-la d'abord sur un cas, estime sa durée, et ne lance que ce que la mission demande. Un calcul de plus de 20 min te vaut un rappel, et il est arrêté à 45 min.
