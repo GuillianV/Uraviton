@@ -41,7 +41,7 @@ python -m outils.missions attendre              # en arrière-plan : te réveill
 python -m outils.missions rendre "résumé" --verdict fait|impossible
 python -m outils.base recevoir                  # prend le travail des autres
 python -m outils.base envoyer "ce qui change"   # vérifie tes droits, essaie le jeu, partage
-python -m outils.jeu verifier                   # import, scène principale, tests : 10 s
+python -m outils.jeu verifier                   # import, scène principale, tests, quatre à la fois ; un jeu déjà vérifié n'est pas rejoué
 python -m outils.jeu photo /tmp/a.png --scene res://x.tscn --instants 1,3,6 -- arguments_du_jeu
 python -m outils.jeu navigateur /tmp/b.png      # export et essai dans un navigateur de téléphone : 30 s
 python -m outils.rejeu liste                    # les parties de l'utilisateur ; « voir » en refait un moment en images

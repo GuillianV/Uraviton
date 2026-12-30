@@ -27,7 +27,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     shm_size: 1g
     mem_limit: 12g
-    cpus: 8
+    cpus: 11
     oom_score_adj: 500  # if the server lacks memory, the team stops first
     cpu_shares: 256  # default 1024: every other container goes first when the server is busy
     pids_limit: 2048

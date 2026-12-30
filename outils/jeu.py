@@ -4,14 +4,17 @@ import argparse
 import fcntl
 import functools
 import gzip
+import hashlib
 import http.server
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from outils import config
@@ -20,6 +23,7 @@ GAME_DIR = Path("jeu")
 CHECK_FRAME_COUNT = 180
 PHOTO_FPS = 30
 GODOT_TIMEOUT_S = 600
+TEST_WORKER_COUNT = 4  # programs at once: the team shares eight cores
 READY_TIMEOUT_MS = 180_000
 ERROR_PATTERN = re.compile(r"^\s*(?:SCRIPT ERROR|USER ERROR|USER SCRIPT ERROR|ERROR|Parse Error)\b.*", re.M)
 IGNORED_PATTERN = re.compile(r"at exit")  # what a program leaves in memory when it stops
@@ -27,11 +31,12 @@ COMPRESSED_SUFFIXES = (".wasm", ".js", ".pck", ".html")
 BROWSER_ARGUMENTS = ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"]
 
 
-def run_godot(*arguments: str, game_dir: Path = GAME_DIR, has_screen: bool = False) -> tuple[int, str]:
+def run_godot(*arguments: str, game_dir: Path = GAME_DIR, has_screen: bool = False, saves_dir: Path | None = None) -> tuple[int, str]:
     screen = ["xvfb-run", "-a", "-s", "-screen 0 1600x1600x24"] if has_screen else []
     mode = [] if has_screen else ["--headless"]
+    environment = os.environ | ({"XDG_DATA_HOME": str(saves_dir)} if saves_dir else {})
     try:
-        done = subprocess.run([*screen, "godot", *mode, "--path", str(game_dir), *arguments], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=GODOT_TIMEOUT_S)
+        done = subprocess.run([*screen, "godot", *mode, "--path", str(game_dir), *arguments], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=GODOT_TIMEOUT_S, env=environment)
     except subprocess.TimeoutExpired:
         return 1, f"ERROR: plus de {GODOT_TIMEOUT_S} s"
     return done.returncode, done.stdout
@@ -41,15 +46,42 @@ def find_error_lines(output: str) -> list[str]:
     return [line.strip() for line in ERROR_PATTERN.findall(output) if not IGNORED_PATTERN.search(line)]
 
 
+def find_step_problem(name: str, arguments: list[str], *, game_dir: Path) -> str | None:
+    """One start of the game. Its own folder for « user:// »: the saves of two programs running at once would mix."""
+    with tempfile.TemporaryDirectory() as saves:
+        code, output = run_godot(*arguments, game_dir=game_dir, saves_dir=Path(saves))
+    if not (lines := find_error_lines(output)) and not code:
+        return None
+    return f"{name} (code {code}) :\n  " + "\n  ".join(lines[:10] or output.splitlines()[-10:])
+
+
+def compute_game_mark(game_dir: Path) -> str:
+    """Changes with any file of the game or with this program, never with what Godot prepares in .godot."""
+    paths = sorted(path for path in game_dir.rglob("*") if path.is_file() and path.relative_to(game_dir).parts[0] != ".godot")
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    for path in paths:
+        content = hashlib.sha256(path.read_bytes()).hexdigest()
+        digest.update(f"{path.relative_to(game_dir)}\0{content}\n".encode())
+    return digest.hexdigest()
+
+
 def find_game_problems(game_dir: Path) -> list[str]:
-    """Imports the files, runs the main scene for three seconds, then each scene of jeu/tests, which must quit with 0."""
+    """Imports the files, runs the main scene for three seconds, and each scene of jeu/tests, which must quit with 0.
+    A game which passed all of it once, in any copy, is only imported."""
+    if problem := find_step_problem("import", ["--import"], game_dir=game_dir):
+        return [problem]
+    mark_path = config.STATE_DIR / "verifies" / (mark := compute_game_mark(game_dir))
+    if mark_path.exists():
+        print("déjà vérifié : ce jeu, au fichier près, a passé tous ses tests")
+        return []
     tests = [f"res://tests/{path.name}" for path in sorted((game_dir / "tests").glob("*.tscn"))]
-    steps = {"import": ["--import"], "scène principale": ["--quit-after", str(CHECK_FRAME_COUNT)]} | {test: ["--fixed-fps", "60", test] for test in tests}
-    problems = []
-    for name, arguments in steps.items():
-        code, output = run_godot(*arguments, game_dir=game_dir)
-        if (lines := find_error_lines(output)) or code:
-            problems.append(f"{name} (code {code}) :\n  " + "\n  ".join(lines[:10] or output.splitlines()[-10:]))
+    steps = {"scène principale": ["--quit-after", str(CHECK_FRAME_COUNT)]} | {test: ["--fixed-fps", "60", test] for test in tests}
+    with ThreadPoolExecutor(TEST_WORKER_COUNT) as pool:
+        found = list(pool.map(lambda step: find_step_problem(*step, game_dir=game_dir), steps.items()))
+    problems = [problem for problem in found if problem]
+    if not problems and compute_game_mark(game_dir) == mark:  # nobody changed a file meanwhile
+        mark_path.parent.mkdir(parents=True, exist_ok=True)
+        mark_path.touch()
     return problems
 
 
