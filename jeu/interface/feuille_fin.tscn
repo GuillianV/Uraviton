@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://interface/feuille.tscn" id="feuille"]
 [ext_resource type="Script" path="res://interface/feuille_fin.gd" id="script"]
 [ext_resource type="Script" path="res://interface/temps.gd" id="temps"]
+[ext_resource type="Script" path="res://interface/carte_haut_fait.gd" id="carte"]
 
 [node name="FeuilleFin" instance=ExtResource("feuille")]
 script = ExtResource("script")
@@ -20,3 +21,8 @@ script = ExtResource("temps")
 text_size = 60
 ink = Color(0.0509804, 0.121569, 0.219608, 1)
 alignment = 0
+
+[node name="HautFait" type="Control" parent="."]
+visible = false
+mouse_filter = 2
+script = ExtResource("carte")

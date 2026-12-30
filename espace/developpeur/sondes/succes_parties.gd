@@ -47,9 +47,8 @@ func _replay(level: Level, steps: Array) -> void:
 			"reussite":
 				print("  %6.1f s : (arrivée en %.2f s)" % [now[0], step[2].duree])
 				var given := watcher.finish(step[2].duree, owned)
-				print("           réussis : %s ; donné : %s" % [", ".join(watcher.done), given if given else "rien"])
-				if given:
-					owned.append(given)
+				print("           réussis : %s ; nouveaux : %s" % [", ".join(watcher.done), ", ".join(given) if given else "rien"])
+				owned.append_array(given)
 				is_playing = false
 			"place":
 				if old != Vector3.INF and old.distance_to(step[2]) > JUMP_MPS * delta:

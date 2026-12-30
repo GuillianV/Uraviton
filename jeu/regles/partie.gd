@@ -120,19 +120,20 @@ func _end() -> void:
 	_ball.ignore_finger()
 	Journal.note("reussite", {"niveau": _get_number(), "duree": snappedf(_time_s, 0.01)})
 	var record_s := 0.0  # before this game
+	var new_feats: Array[String] = []
 	if memory:
 		var times := memory.best_times(_get_number())
 		if times:
 			record_s = times[0].time_s
 		memory.add_time(_get_number(), _time_s)
-		var feat := _feats.finish(_time_s, memory.feats)
-		if feat:
-			memory.add_feat(feat)
+		new_feats = _feats.finish(_time_s, memory.feats)
+		for feat in new_feats:
+			memory.add_feat(feat, _get_number())
 	_finish.celebrate()
 	$EcranJeu.hide()
 	if has_panel:
 		$Panneau.hide()
-	$Resultat.show_result(_time_s, record_s)
+	$Resultat.show_result(_time_s, record_s, Feats.find_rarest(new_feats))
 
 
 ## The home island takes the place of this game.

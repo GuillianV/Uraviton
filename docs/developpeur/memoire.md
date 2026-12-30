@@ -1,6 +1,6 @@
 # Ce que le jeu retient, et les succès (M052)
 
-**Branché depuis M061** : l'accueil crée la mémoire et la donne à la partie. `principal.tscn` ouverte seule (tests, robot) ne garde rien. Aucun succès n'est annoncé, rien n'est envoyé.
+**Branché depuis M061** : l'accueil crée la mémoire et la donne à la partie. `principal.tscn` ouverte seule (tests, robot) ne garde rien. Aucun succès n'est annoncé avant d'être réussi, rien n'est envoyé.
 
 ## Pour l'accueil et les feuilles
 ```gdscript
@@ -10,6 +10,7 @@ memory.balls                                   # ["rouge", "jaune"], celles que 
 memory.ball_id                                 # "rouge"
 memory.choose_ball("jaune")                    # sans effet si le joueur ne l'a pas
 memory.feats                                   # ["arrivee"], dans l'ordre où il les a eus
+memory.feat_info("arrivee")                     # {"level": 1, "day": "2026-12-30"} ; {} si inconnu, comme pour ceux d'avant M152
 memory.stage                                   # 0 le premier jour, 1 après une première arrivée
 memory.touch_place("atelier")                  # puis is_touched("atelier") : le nom du lieu ne s'affiche plus
 
@@ -20,8 +21,12 @@ add_child(game)
 ```
 Une seule `GameMemory` pour tout le jeu : deux s'effaceraient l'une l'autre. Chaque changement est écrit tout de suite, dans `user://memoire.json`.
 
-## Un succès au plus par partie finie
-Donné au mât, jamais pendant la course ni pour une partie abandonnée. La toute première arrivée donne `arrivee`, seule. Ensuite, parmi ceux réussis dans la partie et pas encore obtenus, le premier de cette liste : `grand_vol`, `mat_en_vol`, `mur`, `sans_chute`, `minute` (`FIRST_GIVEN` dans `jeu/regles/succes.gd`). Rien de nouveau : rien. Un `grand_vol` ou un `mur` réussi avant une chute compte encore à l'arrivée.
+## Tous les nouveaux d'une arrivée (M152)
+Donnés au mât, jamais pendant la course ni pour une partie abandonnée : tous ceux réussis dans la partie et pas encore obtenus, `arrivee` comprise dès la toute première fois. Un `grand_vol` ou un `mur` réussi avant une chute compte encore à l'arrivée.
+
+**La table** : `Feats.ALL` dans `jeu/regles/hauts_faits.gd`, la seule. Un haut fait = une ligne : clé du texte, dessin (`FeatIcons`, cinq pour six : le mât sert à deux), niveau ou `ANY_LEVEL`, Uravi gagné, rareté.
+
+**La carte de fin** : `jeu/interface/carte_haut_fait.gd`, posée dans `feuille_fin.tscn`. Elle montre le plus rare des nouveaux (`Feats.find_rarest`) : `show_result(temps, record, haut_fait)`, `""` pour aucune carte. Simple dessin, sans doigt. Elle descend en 0,3 s à la fin de la fête (1,6 s, lu dans `art/arrivee.gd`) ; « Recommencer » répond dès 0,6 s, comme avant, et l'emporte. Qui recommence avant 1,6 s ne la voit pas : le haut fait est gardé quand même.
 
 ## Ce qui compte pour chaque succès
 | Succès | Réussi | Pas réussi |
@@ -45,7 +50,7 @@ Rejouées dans la même règle, d'après les places notées tous les 0,1 s : `go
 | `8ec68dcbe5ebbe95` (v6) | à 13,5 et 20,9 s | à 20,9 s | |
 | `2b0cbd8e7975c99f` (v6) | à 24,0, 31,3 et 54,9 s | à 31,3 et 54,9 s | `mat_en_vol` et `minute` deux fois, `sans_chute` une fois |
 
-Avec un succès au plus par partie, et une mémoire neuve au début de chaque session, il aurait reçu : v4, `arrivee`, `mur`, puis `sans_chute` ; dernière session de la v6, `arrivee`, puis `grand_vol`.
+Avec la règle d'avant M152, un succès au plus par partie, et une mémoire neuve au début de chaque session, il aurait reçu : v4, `arrivee`, `mur`, puis `sans_chute` ; dernière session de la v6, `arrivee`, puis `grand_vol`.
 
 ## Temps avant de pouvoir jouer
 `python -m espace.developpeur.ouverture essais=8 "appuis=195,785" /publie/v007 actuel` ouvre à tour de rôle la version publiée et l'export du moment. Page neuve, 390x844, réseau simulé à 20 Mbit/s. `appuis` : où toucher tant que le niveau n'est pas là ; cette place tombe sur les deux « Jouer » et passe le trajet de la boule.
@@ -64,7 +69,7 @@ Version 10 (île vivante, écran de chargement) contre version 9, image entière
 - **Ce ne sont pas les temps de son téléphone** : pas de carte graphique ici, et un serveur chargé. À image entière le jeu tourne à quelques images par seconde et le menu passe au ralenti. *Supposé* : son téléphone, à 59 images par seconde, est plus proche de l'image réduite.
 
 ## Vérifié
-- `tests/succes.tscn` : chaque succès réussi, et pas réussi dans les cas du tableau (sauf les blocs, écartés dans le code mais sans essai) ; un seul donné au mât, dans l'ordre ; rien pendant la course ni après un abandon. `tests/memoire.tscn` : relecture, fichier absent, vide, coupé, ou avec des valeurs fausses.
+- `tests/succes.tscn` : chaque succès réussi, et pas réussi dans les cas du tableau (sauf les blocs, écartés dans le code mais sans essai) ; tous les nouveaux donnés au mât, le plus rare sur la carte ; rien pendant la course ni après un abandon. `tests/memoire.tscn` : relecture, fichier absent, vide, coupé, ou avec des valeurs fausses ; un fichier de la v13, sans rien perdre. `tests/carte_haut_fait.tscn`, avec un vrai doigt, en 360x614 et 932x516 : « Recommencer » avant la carte et à travers elle, pas de carte sans nouveau.
 - **Au navigateur** : `python -m espace.developpeur.navigateur_memoire` finit une partie avec de vrais glissés, ferme le navigateur 0,3 s après, le rouvre et retrouve tout ; puis abîme le fichier : le jeu s'ouvre comme pour un nouveau joueur, et garde la partie suivante.
 
 ## Limites

@@ -1,5 +1,5 @@
 # Recognizes the feats of memoire.gd during a game, from the places of the ball alone: it changes nothing and shows nothing.
-# partie.gd calls begin, look at each step, then fall or finish. A game gives one feat at most, at the mast. What counts exactly: docs/developpeur/memoire.md
+# partie.gd calls begin, look at each step, then fall or finish. The mast gives all those that are new. What counts exactly: docs/developpeur/memoire.md
 class_name FeatWatcher
 extends RefCounted
 
@@ -11,8 +11,6 @@ const SHORTEST_JUMP_S := 0.3
 const STEP_M := 0.25  # between two looks: a wall is 0.6 m thick
 const WALL_UP_M := 0.5  # above the floor beside it
 const DEEPEST_M := 40.0
-## Which one a finish gives, when several were done in the same game. The first finish ever gives only itself.
-const FIRST_GIVEN: Array[String] = ["grand_vol", "mat_en_vol", "mur", "sans_chute", "minute"]
 
 ## Done since the start of this game, even those that the player already has.
 var done: Array[String] = []
@@ -58,8 +56,9 @@ func look(place: Vector3, delta: float) -> void:
 	_old = place
 
 
-## The ball touches the mast, on the floor or in the air. Gives the new feat, or "". owned: those that the player already has.
-func finish(time_s: float, owned: Array[String]) -> String:
+## The ball touches the mast, on the floor or in the air. Gives the new feats, in the order of the table. owned: those that the player already has.
+func finish(time_s: float, owned: Array[String]) -> Array[String]:
+	_note(GameMemory.FIRST_FINISH)
 	if _level.number == GARDEN:
 		if time_s < MINUTE_S:
 			_note("minute")
@@ -69,12 +68,9 @@ func finish(time_s: float, owned: Array[String]) -> String:
 		_note("mat_en_vol")
 	_land(_old)
 	_tell_wall()
-	if GameMemory.FIRST_FINISH not in owned:
-		return GameMemory.FIRST_FINISH
-	for feat in FIRST_GIVEN:
-		if feat in done and feat not in owned:
-			return feat
-	return ""
+	var given: Array[String] = []
+	given.assign(Feats.ALL.keys().filter(func(feat: String) -> bool: return feat in done and feat not in owned))
+	return given
 
 
 func _note(feat: String) -> void:
