@@ -214,7 +214,7 @@ Ordre : après la v13, les hauts faits et le fichier unique ; la planche validé
 
 ## La charte : plus de dessin qui détonne
 Oui de l'utilisateur (30/12, 11:23 UTC). Règles : `docs/artiste/charte.md` ; ses refus : `docs/chef/refus.md`. **Ne retarde pas la v13.** Dans l'ordre :
-1. **Inventaire en images** de tout ce qui existe à l'écran, variantes comptées (ux, M142, après M138).
+1. **Inventaire en images** de tout ce qui existe à l'écran, variantes comptées (ux, M142) : **fait**, `docs/ux/inventaire.md`. Ce qui détonne le plus : feuilles à coins droits à côté de cartes et boutons arrondis, trois boutons à deux formes, 14 tailles de lettres.
 2. **La planche**, une seule image : le monde en relief d'un côté, les écrans à plat de l'autre, une seule variante de chaque chose ; et `charte.md` complétée, une page (artiste). La police reste « à choisir » : les essais A et B de M138, plus un vraiment différent, sur le vrai chrono, à part.
 3. « ux » pose la planche à côté des vrais écrans, « qu'est-ce qui détonne ? ». Puis je la regarde, et l'utilisateur la valide une fois.
 4. **Après la v13** (un développeur) : couleurs, tailles et arrondis des écrans dans un seul fichier, nommés par leur rôle, et un test qui échoue si l'un d'eux est écrit ailleurs dans `jeu/interface` ou `jeu/accueil`.
