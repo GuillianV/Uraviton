@@ -1,11 +1,13 @@
 # The ball that comes back towards the player: a fast one turns the camera while the finger still pulls, a slow one or a bounce does not.
-# Sideways, a series of gestures keeps its way while the camera turns.
+# Sideways, the ball turns as long as the finger slides to that side.
 # godot --headless --path jeu --fixed-fps 60 res://tests/demi_tour.tscn
 extends "res://tests/conduite.gd"
 
 const TURN_BEGINS_DEG := 5.0
 const BEHIND_DEG := 150.0  # the ball goes away from the camera, at 30 degrees at most
 const PULLS := 14
+const SIDE_SWIPES := 10
+const SMALLEST_TURN_DEG := 10.0  # for one gesture sideways
 const SMALL_SWIPE_PX := 60.0
 const SMALL_SWIPE_S := 0.12
 
@@ -15,7 +17,8 @@ func _ready() -> void:
 	await _pull_without_rest("gestes lents", 161.0, 0.2, 0.3, INF)
 	await _change_after_u_turn()
 	await _leave_wall()
-	await _keep_way_sideways()
+	for side: float in [1.0, -1.0]:
+		await _keep_turning(side)
 	await _come_back_slowly()
 	await _bounce_without_pull()
 	for failure in _failures:
@@ -85,29 +88,42 @@ func _leave_wall() -> void:
 	_check(distance > 5.0, "mur au bout du recul : les gestes vers soi éloignent la bille du mur")
 
 
-## The finger slides to the right again and again: the camera comes behind the ball, and the ball still goes where the first gesture asked.
-func _keep_way_sideways() -> void:
+## The finger slides to one side again and again: the ball turns to that side with each gesture, past a U-turn, and never the other way.
+func _keep_turning(side: float) -> void:
+	var title := "gestes à %s, sans pause" % ("droite" if side > 0.0 else "gauche")
 	await _start()
-	_angles_deg.clear()
-	for swipe in 5:
-		await _swipe(Vector2(USER_SWIPE_PX, 0), USER_SWIPE_S)
-		await _wait(USER_REST_S)
-	var turned := rad_to_deg(Vector3.RIGHT.angle_to(Vector3(_ball.linear_velocity.x, 0.0, _ball.linear_velocity.z)))
-	_say("5 gestes de côté, sans pause : plus grand angle de la caméra", _angles_deg.max(), "degrés")
-	_say("5 gestes de côté, sans pause : écart entre la bille et le premier geste", turned, "degrés")
-	_check(_angles_deg.max() > 70.0, "gestes de côté : la caméra vient derrière la bille")
-	_check(turned < 5.0, "gestes de côté : la bille garde la direction du premier geste")
+	await _swipe(Vector2(0, -USER_SWIPE_PX), USER_SWIPE_S)
+	await _wait(USER_REST_S)
+	var turned_deg := 0.0
+	var turns := PackedStringArray()
+	var least_deg := INF
+	for swipe in SIDE_SWIPES:
+		var before_deg := turned_deg
+		for part: Array in [[Vector2(side * USER_SWIPE_PX, 0), USER_SWIPE_S], [Vector2.ZERO, USER_REST_S]]:
+			var time_s := 0.0
+			while time_s < part[1] - 0.0001:
+				var rolled := _get_velocity()
+				_drag(part[0] * get_process_delta_time() / part[1])
+				time_s += await _frame()
+				turned_deg -= side * rad_to_deg(rolled.signed_angle_to(_get_velocity(), Vector3.UP))
+		turns.append("%.0f" % turned_deg)
+		least_deg = minf(least_deg, turned_deg - before_deg)
+	print("MESURE %s : la bille a tourné, après chacun, de %s degrés" % [title, " / ".join(turns)])
+	_check(turned_deg > 180.0, "%s : la bille tourne de plus de 180 degrés" % title)
+	_check(least_deg > SMALLEST_TURN_DEG, "%s : chaque geste la fait encore tourner" % title)
 	await _change_after_sideways()
 
 
-## Right after them, a gesture forward: its first pixels push where the player looks too, not where the series went.
+## Right after them, a gesture forward: from its first pixels it pushes where the player looks, give or take what the view turns meanwhile.
 func _change_after_sideways() -> void:
-	var before := Vector3(_ball.linear_velocity.x, 0.0, _ball.linear_velocity.z)
-	await _swipe(Vector2(0, -SMALL_SWIPE_PX), SMALL_SWIPE_S)
-	await _wait(0.3)
-	var aside := absf(before.normalized().cross(Vector3(_ball.linear_velocity.x, 0.0, _ball.linear_velocity.z)).y)
-	_say("puis un petit geste vers l'avant : vitesse donnée de côté", aside, "m/s")
-	_check(aside < 0.1, "après une série de côté : un geste vers l'avant pousse devant dès ses premiers pixels")
+	var largest_deg := 0.0
+	var time_s := 0.0
+	while time_s < SMALL_SWIPE_S - 0.0001:
+		_drag(Vector2(0, -SMALL_SWIPE_PX) * get_process_delta_time() / SMALL_SWIPE_S)
+		time_s += await _frame()
+		largest_deg = maxf(largest_deg, rad_to_deg(absf(angle_difference(_camera.heading, _camera.get_push_heading()))))
+	_say("puis un petit geste vers l'avant : plus grand écart entre la poussée et la vue", largest_deg, "degrés")
+	_check(largest_deg < 20.0, "après une série de côté : un geste vers l'avant pousse où le joueur regarde")
 
 
 ## One small gesture, then two, with rests: the ball comes back a little and the camera stays.

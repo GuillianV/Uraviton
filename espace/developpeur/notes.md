@@ -53,6 +53,8 @@ M127 (version 13) : FXAA dans le jeu, à la place du 4x. `SMOOTHING` dans `regle
 
 M152 : hauts faits. `Feats.ALL` (`regles/hauts_faits.gd`) est la seule table ; `finish` rend tous les nouveaux ; carte de fin dans `interface/carte_haut_fait.gd`. Tout est dans `memoire.md`. Six dessins, un par haut fait (M155, qui annule D016). `style.gd` a aussi `CARD_BALL_*` (Uravi gagné sur la carte) : pas demandé, pas employé.
 
+M159 : les gestes de côté poussent selon la vue, en continu (`_is_sideways` dans `camera.gd`) ; seul le geste vers soi garde son cap (« Comment la caméra choisit » dans `conduite.md`). Le robot n'a pas été rejoué en lots.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte graphique, `_wait_for_card` dans `regles/passage.gd` (relire un point bloque jusqu'à ce que la carte ait fini), 1 s au plus après la première image. Le dessin d'avance d'une chose de chaque sorte est enlevé, avec sa sonde. Commande de mesure `depart.py` et chiffres de M130 (pas remesuré depuis) : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique. `navigateur_partie DOSSIER 932x516` : une seule taille.

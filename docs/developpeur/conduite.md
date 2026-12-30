@@ -199,6 +199,8 @@ Elle attend dans deux cas :
 
 Sans la retenue, il reste 20 à 23 sauts. Avec elle, mais en ne choisissant qu'à 20 px, 10 ou 11.
 
+**De côté, la poussée suit la vue** (M159) : entre 45° et 135° du haut de l'écran, la série garde son côté de l'écran, pas sa direction dans le monde. Tant que le doigt va à droite, la bille tourne à droite. Avant, elle se bloquait à 90° (son avis sur la v14). Seul le geste vers soi garde le cap du début. Mesuré par `tests/demi_tour.tscn`, dix de ses gestes de côté : 90° en v14, 377° maintenant, à droite comme à gauche ; les demi-tours vers soi donnent les mêmes chiffres.
+
 **Vers l'avant, chaque geste prend la vue qu'il trouve** : dans une courbe, garder celle du premier enverrait la bille dans le mur.
 
 Pour la caméra, un pixel compte 0,0758 (`camera_aim_mps_per_pixel` ; 0,07, la poussée de la version 1, jusqu'à la version 8). Alourdir la bille ne change donc pas la façon dont la caméra comprend le doigt.
