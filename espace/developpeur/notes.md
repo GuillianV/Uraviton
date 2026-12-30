@@ -63,7 +63,7 @@ M161 : la poussée = doigt tourné par `camera.heading`, rien d'autre. Séries, 
 
 M169 (étude, rien dans le jeu) : le pliant est limité à 60 par Chrome dès que le doigt ne glisse plus. Tout est dans `docs/developpeur/performance.md` ; sondes dans `sondes/images120/`. `par_seconde` des lignes `images` mélange 60 et 120 : ne pas comparer deux versions du pliant avec lui. Attendre l'accord de l'utilisateur, idée par idée.
 
-M172 (étude, rien dans le jeu) : comptes, codes amis, records, dans `docs/developpeur/multijoueur.md`. La progression suit le site, pas le chemin : `sondes/meme_adresse.py`. `memoire.gd` ne note pas l'Uravi d'un temps : première étape de code, après son oui.
+M172 (étude, rien dans le jeu) : comptes, codes amis, records, dans `docs/developpeur/multijoueur.md`. La progression suit le site, pas le chemin : `sondes/meme_adresse.py`. `memoire.gd` ne note pas l'Uravi d'un temps : première étape de code, après son oui. M173 : Supabase (a) ou notre programme sur son serveur (b, conseillé sous trois conditions) ; cinq questions, le reste dans « Nos choix ». Attendre sa réponse à la question 1.
 
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
