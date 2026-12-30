@@ -27,6 +27,8 @@ But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plu
 | `docs/original/prototype.md` | ce que l'utilisateur avait fait en 2023 dans Unity, avec les réglages exacts |
 | `/original` | son projet Unity, en lecture seule |
 | `/ressources` | ce que l'utilisateur prête, en lecture seule : `kaykit/` (outils Blender prêts à servir ici), `blender/` (leurs originaux), `level-design/` et `ux-design/` (recherches). Ne les copie pas dans la base, qui est publique |
+| `docs/artiste/charte.md` | **la charte, une seule page** : le monde est en relief, les écrans sont à plat, on ne mélange jamais. Rien de visible ne s'en écarte |
+| `docs/chef/refus.md` | ce que l'utilisateur a refusé, avec ses mots |
 | `docs/TON_POSTE/` | ce que tu écris pour les autres |
 | `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
 | `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) ce qu'il a fait en jouant (`parties.jsonl`) et ses gestes (`traces.jsonl`) |

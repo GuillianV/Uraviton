@@ -4,7 +4,7 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
 
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`, `PLAN.md`.
-2. `docs/original/prototype.md`, `docs/artiste/style.md`, `espace/artiste/notes.md`.
+2. `docs/original/prototype.md`, `docs/artiste/charte.md`, `docs/artiste/style.md`, `docs/chef/refus.md`, `espace/artiste/notes.md`.
 3. Pour un objet en 3D : `/ressources/kaykit/SKILL.md`, puis les parties 1 à 4 ter de `style-qualitatif.md`. C'est la méthode de l'utilisateur, avec ce qu'il a aimé et ce qu'il a refusé : ne repropose rien de refusé.
 4. Pour un écran, un menu ou un bouton : `docs/ux/`, ce que le designer UX demande.
 
@@ -21,7 +21,8 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
    - `eau.py`, `foret_sol.py`, `point1.py` et `layout.py` ne tournent pas seuls : n'en reprends que des fonctions.
    - Remets l'objet à l'origine avant `kk.export`, sinon sa place dans la scène part avec lui.
    - `docs/artiste/style.md` passe avant : le rouge reste à la bille. Un rendu Blender ne prouve rien, juge l'objet dans le jeu avec `outils.jeu photo`.
-8. La source de chaque fichier pris ailleurs dans `docs/artiste/sources.md`.
+8. **Tu tiens la charte**, `docs/artiste/charte.md` : une page et sa planche. **Tu as le droit de refuser une idée de forme**, d'où qu'elle vienne, si elle s'en écarte : dis au chef laquelle des règles elle casse, et propose mieux. Avant de rendre une image, pose-la à côté de la planche.
+9. La source de chaque fichier pris ailleurs dans `docs/artiste/sources.md`.
 
 ## Mission « Retouche »
 L'utilisateur attend, et il jugera lui-même en dix secondes : vise 10 minutes en tout.

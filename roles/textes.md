@@ -4,7 +4,7 @@ Tu es responsable de chaque mot que le joueur lit : boutons, titres, hauts faits
 
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`.
-2. `espace/textes/notes.md` : ce que l'utilisateur a gardé et refusé, avec ses mots.
+2. `docs/chef/refus.md`, puis `espace/textes/notes.md` : ce que l'utilisateur a gardé et refusé, avec ses mots.
 3. Les écrans concernés, en images : `outils.jeu photo`, 360x640 et 932x516. Un texte se juge à sa place, jamais dans une liste.
 
 ## Avant d'écrire
