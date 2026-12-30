@@ -130,3 +130,14 @@ M116 : lissage 4x, 2x, sans, montrés aux vrais points de ses écrans : page `do
 - Débutant : 96 parties disaient 85 -> 129 chutes, 132 disaient 130 -> 172, 456 disent 533 -> 517. En dessous de 400 parties, ne rien conclure sur ses chutes. Un morceau de niveau (planche, 50 parties par minute environ) tranche bien plus vite.
 - `enfermee` chez le débutant : regarder d'abord `is_panicking`. Après 3 s sans avancer il pousse au hasard ; rejouer avec `PANIC_AFTER_S` à 999 dit si le lieu retient vraiment la bille.
 - Un fichier partagé ne passe pas 5 Mo (`outils/config.py`) : vidéos courtes. En dessous de la qualité `-crf 18`, la compression change autant de points que le passage de 4x à 2x.
+
+## M124 : quatre lissages, 4x, 2x, FXAA, sans. Finie le 30/12, page `docs/testeur/lissage/LISEZ-MOI.md`
+FXAA : comme 4x sur les murs et les barres, brins d'herbe plus durs ; scintille comme 2x, sauf au pire endroit du Z Fold (5,1 % contre 3,0). L'utilisateur choisit. Journaux : `espace/testeur/m124/`.
+
+**Pièges** :
+- `CanvasLayer.visible` vide le filtre et ne le redessine qu'à l'image suivante : FXAA devenait identique à « sans », sans erreur. Corrigé avec `RenderingServer.canvas_item_set_visible` ; l'outil s'arrête si FXAA est identique à « sans ». La recette de `docs/developpeur/lissage.md` a ce défaut.
+- `espace/developpeur/sondes/lissage_candidat.py` ne marche plus avec mon outil modifié (elle ajoute les mêmes lignes une seconde fois) : mon outil la remplace.
+- Un générateur écrit dans une liste lit sa variable trop tard : quatre vidéos identiques sous quatre noms. Comparer les `md5sum` des fichiers rendus.
+- Plusieurs Godot lancés ensemble avec un cache de shaders vide (après un redémarrage) : l'un lit un fichier à moitié écrit par l'autre, « br != variant_size ». Donner à chacun son `XDG_DATA_HOME`.
+- `commande > journal; tail journal` rend le code de `tail` : une panne passe pour une réussite.
+- Une vidéo trop lourde se raccourcit sans recompresser : `ffmpeg -t 1.5 -i a.mp4 -c copy b.mp4`.

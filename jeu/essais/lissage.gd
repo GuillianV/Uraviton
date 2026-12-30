@@ -13,6 +13,7 @@ var _game: Node3D
 var _ball: RigidBody3D
 var _camera := Camera3D.new()
 var _drawn_s := 0.0
+var _fxaa: CanvasLayer = load("res://essais/fxaa.gd").new()  # copied beside this file by lissage.py
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 	GameScreen.density = _plan.densite
 	Journal.set_process(false)
 	add_child(_camera)
+	add_child(_fxaa)
 	if _plan.mire:
 		_open_card()
 	else:
@@ -85,6 +87,7 @@ func _draw_all(picture: Dictionary) -> void:
 		var setting: Dictionary = _plan.reglages[name]
 		for property: String in setting.fenetre:
 			get_window().set(property, setting.fenetre[property])
+		RenderingServer.canvas_item_set_visible(_fxaa.get_child(0).get_canvas_item(), "fxaa" in setting)  # at once. « visible » empties the sheet and fills it again only on the next frame
 		for i in setting.points.size():
 			_look_from(Vector2(setting.points[i][0], setting.points[i][1]))
 			RenderingServer.force_draw(false, picture.t - _drawn_s)

@@ -1,0 +1,56 @@
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (1080, 1842)
+habituel dessiné, 48 s
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (1080, 1842)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (1080, 1842)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (1080, 1842)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (1080, 1842)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (1080, 1842)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (1080, 1842)
+habituel, pires endroits du FXAA : t=27.75 morceau=[0, 160, 360, 360] 3.43 % ; t=11.25 morceau=[0, 140, 360, 360] 3.31 % ; t=11.75 morceau=[0, 140, 360, 360] 3.24 % ; t=28.25 morceau=[40, 160, 360, 360] 3.19 % ; t=32.75 morceau=[720, 240, 360, 360] 3.07 % ; t=10.75 morceau=[0, 140, 360, 360] 2.97 %
+230 s
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+zfold dessiné, 259 s
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+zfold, pires endroits du FXAA : t=11.25 morceau=[1680, 320, 360, 360] 5.17 % ; t=10.75 morceau=[1720, 320, 360, 360] 4.94 % ; t=12.75 morceau=[1840, 480, 360, 360] 4.75 % ; t=13.25 morceau=[1840, 480, 360, 360] 4.62 % ; t=12.25 morceau=[1880, 460, 360, 360] 4.56 % ; t=11.75 morceau=[1760, 380, 360, 360] 4.40 %
+635 s
+360x614 : part des points qui changent de plus de 25 niveaux sur 255 (et écart moyen), face au vrai 4x
+                                            2x              fxaa              sans
+  Bord d'un mur                  5.92 % (2.64)     7.62 % (3.59)    10.22 % (4.17)
+     image entière               0.63 % (0.89)     0.77 % (0.71)     1.14 % (0.57)
+  Clôture                        3.88 % (2.01)     6.28 % (3.10)     7.77 % (3.30)
+     image entière               0.65 % (0.85)     0.88 % (0.73)     1.23 % (0.54)
+  Mât et drapeau                 2.22 % (1.02)     3.15 % (1.43)     3.70 % (1.62)
+     image entière               0.52 % (0.75)     0.68 % (0.50)     0.86 % (0.37)
+  Herbe                          2.26 % (2.00)     3.85 % (2.71)     6.85 % (3.35)
+     image entière               0.58 % (0.82)     0.74 % (0.69)     1.16 % (0.56)
+  Arbres sur le ciel             3.49 % (1.65)     4.02 % (1.77)     5.48 % (1.96)
+     image entière               0.78 % (0.83)     0.99 % (0.68)     1.36 % (0.61)
+  Chemin au loin                 2.78 % (2.04)     3.44 % (2.23)     4.33 % (1.99)
+     image entière               0.78 % (0.83)     0.99 % (0.68)     1.36 % (0.61)
+932x568 : part des points qui changent de plus de 25 niveaux sur 255 (et écart moyen), face au vrai 4x
+                                            2x              fxaa              sans
+  Bord d'un mur                  6.92 % (3.16)    10.09 % (4.73)    12.85 % (5.37)
+     image entière               1.33 % (1.07)     1.56 % (1.01)     2.30 % (1.04)
+  Clôture                        5.33 % (2.64)     8.73 % (4.05)    10.76 % (4.47)
+     image entière               1.10 % (0.99)     1.30 % (0.92)     1.89 % (0.81)
+  Mât et drapeau                 2.73 % (1.40)     3.97 % (1.74)     4.13 % (1.84)
+     image entière               0.87 % (0.74)     1.12 % (0.66)     1.51 % (0.67)
+  Herbe                          2.56 % (2.04)     3.82 % (2.69)     6.62 % (3.26)
+     image entière               0.90 % (0.97)     1.01 % (0.84)     1.60 % (0.76)
+  Arbres sur le ciel             1.81 % (0.88)     2.46 % (1.15)     3.08 % (1.22)
+     image entière               1.04 % (0.85)     1.36 % (0.88)     1.97 % (0.91)
+  Chemin au loin                 3.19 % (2.45)     4.02 % (2.51)     4.94 % (2.25)
+     image entière               1.04 % (0.85)     1.36 % (0.88)     1.97 % (0.91)
+360x614, scintillement : part des points qui changent de plus de 25 niveaux d'une image à la suivante (et part de ceux qui changent de plus de 25 niveaux de plus que dans le 4x)
+                                              4x                  2x                fxaa                sans
+  tout le trajet, entière      24.15 % ( 0.00 %)   23.34 % ( 0.52 %)   23.16 % ( 0.58 %)   23.82 % ( 0.99 %)
+932x568, scintillement : part des points qui changent de plus de 25 niveaux d'une image à la suivante (et part de ceux qui changent de plus de 25 niveaux de plus que dans le 4x)
+                                              4x                  2x                fxaa                sans
+  tout le trajet, entière      27.04 % ( 0.00 %)   26.38 % ( 0.91 %)   26.11 % ( 1.02 %)   26.59 % ( 1.76 %)
+
+651 s

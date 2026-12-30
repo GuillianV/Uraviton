@@ -1,0 +1,36 @@
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (400, 400)
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+zfold dessiné, 937 s
+CARTE llvmpipe (LLVM 19.1.7, 256 bits) 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 fenetre (2451, 1494)
+MIRE : carré blanc penché sur noir, les gris trouvés sur ses bords
+  4x (aujourd'hui)           5 niveaux : 0 (129732 points), 64 (216 points), 128 (104 points), 191 (216 points), 255 (29732 points)
+  2x                         3 niveaux : 0 (129830 points), 128 (340 points), 255 (29830 points)
+  FXAA                       20 niveaux : 0 (129308 points), 2 (96 points), 6 (272 points), 18 (4 points), 25 (56 points), 42 (84 points), 64 (32 points), 77 (56 points), 91 (4 points), 99 (84 points), 156 (84 points), 164 (8 points), 178 (56 points), 191 (32 points), 213 (92 points), 230 (56 points), 237 (4 points), 249 (264 points), 253 (88 points), 255 (29320 points)
+  sans lissage               2 niveaux : 0 (129996 points), 255 (30004 points)
+  sans, vue décalée de rien  2 niveaux : 0 (129996 points), 255 (30004 points)
+  4x par points, retourné    5 niveaux : 0 (129756 points), 64 (124 points), 128 (236 points), 191 (132 points), 255 (29752 points)
+  2x demandé au programme    5 niveaux : 0 (129732 points), 64 (216 points), 128 (104 points), 191 (216 points), 255 (29732 points)
+  4x fait par points         5 niveaux : 0 (129732 points), 64 (216 points), 128 (104 points), 191 (216 points), 255 (29732 points)
+  le 4x fait par points et le vrai 4x : 0.000 % de points différents
+932x568 : part des points qui changent de plus de 25 niveaux sur 255 (et écart moyen), face au vrai 4x
+                                            2x              fxaa              sans         4x_points
+  Bord d'un mur                  6.92 % (3.16)    10.09 % (4.73)    12.85 % (5.37)     0.01 % (0.48)
+     image entière               1.33 % (1.07)     1.56 % (1.01)     2.30 % (1.04)     0.01 % (0.48)
+  Clôture                        5.33 % (2.64)     8.73 % (4.05)    10.76 % (4.47)     0.03 % (0.57)
+     image entière               1.10 % (0.99)     1.30 % (0.92)     1.89 % (0.81)     0.01 % (0.60)
+  Mât et drapeau                 2.73 % (1.40)     3.97 % (1.74)     4.13 % (1.84)     0.02 % (0.43)
+     image entière               0.87 % (0.74)     1.12 % (0.66)     1.51 % (0.67)     0.02 % (0.40)
+  Herbe                          2.56 % (2.04)     3.82 % (2.69)     6.62 % (3.26)     0.00 % (0.46)
+     image entière               0.90 % (0.97)     1.01 % (0.84)     1.60 % (0.76)     0.02 % (0.60)
+  Arbres sur le ciel             1.81 % (0.88)     2.46 % (1.15)     3.08 % (1.22)     0.00 % (0.25)
+     image entière               1.04 % (0.85)     1.36 % (0.88)     1.97 % (0.91)     0.03 % (0.40)
+  Chemin au loin                 3.19 % (2.45)     4.02 % (2.51)     4.94 % (2.25)     0.15 % (1.11)
+     image entière               1.04 % (0.85)     1.36 % (0.88)     1.97 % (0.91)     0.03 % (0.40)
+  témoin, la même image refaite par un autre programme : 0.0000 niveau d'écart moyen
+932x568, scintillement : part des points qui changent de plus de 25 niveaux d'une image à la suivante (et part de ceux qui changent de plus de 25 niveaux de plus que dans le 4x)
+                                              4x                  2x                fxaa                sans
+  film, 2 s                    28.45 % ( 0.00 %)   27.57 % ( 1.99 %)   27.09 % ( 2.09 %)   27.25 % ( 3.46 %)
+  pire endroit, 2 s            39.12 % ( 0.00 %)   38.57 % ( 3.00 %)   37.16 % ( 5.12 %)   37.34 % ( 7.98 %)
+  arrêté, vent, entière         1.00 % ( 0.00 %)    0.98 % ( 0.46 %)    0.83 % ( 0.46 %)    0.83 % ( 0.59 %)
+
+1084 s

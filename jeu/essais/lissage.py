@@ -1,18 +1,22 @@
 """What each way to smooth the edges shows, on the true points of his screens, at the same moments of one of his plays. Page: docs/testeur/lissage/LISEZ-MOI.md
 python jeu/essais/lissage.py                        # everything again, in docs/testeur/lissage/
-python jeu/essais/lissage.py ecran=zfold sans=video # one screen, or without a part: video, preuve. The numbers are then shown, not kept
+python jeu/essais/lissage.py ecran=zfold sans=video # one screen, or without a part: video, preuve, vent, trajet. The numbers are then shown, not kept
+python jeu/essais/lissage.py ecran=zfold programmes=3 # both screens at the same time, 3 programs each
 python jeu/essais/lissage.py jeu=jeu                # another game than the version he played: a folder
 python jeu/essais/lissage.py voir=15,20,25          # small pictures of these moments, to choose places
 One more way to smooth: one more line in SETTINGS. The program that draws here only knows 4 samples: see « points ».
 """
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +28,7 @@ from outils.jeu import find_error_lines, run_godot  # noqa: E402
 from outils.rejeu import build_recording, find_commit, load_lines  # noqa: E402
 
 OUT = ROOT / "docs/testeur/lissage"
+CANDIDATE = [ROOT / "espace/developpeur/banc" / name for name in ("fxaa.gd", "fxaa.gdshader")]
 VERSION, SESSION = 12, "4250011b51c28c83"  # on his usual phone, without a fall. The view is the same on both screens, wider on the Z Fold
 BEGAN_S = 10.66  # his chrono at 0: arrived at 39.02 s in 28.36 s
 PROGRAMS = 5
@@ -38,6 +43,7 @@ FOUR = [[-0.125, -0.375], [0.375, -0.125], [-0.375, 0.125], [0.125, 0.375]]
 SETTINGS = {
     "4x": {"titre": "4x (aujourd'hui)", "fenetre": {"msaa_3d": 2}, "points": CENTRE},
     "2x": {"titre": "2x", "fenetre": {"msaa_3d": 0}, "points": TWO},
+    "fxaa": {"titre": "FXAA", "fenetre": {"msaa_3d": 0}, "points": CENTRE, "fxaa": True},  # drawn by the files of the developer, CANDIDATE
     "sans": {"titre": "sans lissage", "fenetre": {"msaa_3d": 0}, "points": CENTRE},
 }
 # Only for the proof: what the program gives when asked for 2x, and 4x made as our 2x is.
@@ -61,6 +67,11 @@ PLACES = [
 ]
 WHOLE = 5  # the place shown as a whole picture
 FILM = {"t": 26.5, "duree": 2.0, "habituel": [270, 160, 540, 440], "zfold": [880, 60, 540, 440]}  # x, y, width, height of the piece. A shared file cannot pass 5 MB
+# Where FXAA flickers the most beyond 4x: the « pire endroit » that the whole way finds. Shown side by side with 4x.
+WORST = {"duree": 2.0, "habituel": {"t": 27.75, "morceau": [0, 160, 360, 360], "montre": 120}, "zfold": {"t": 11.25, "morceau": [1680, 320, 360, 360], "montre": 90}}  # montre: pictures in the film, 120 would pass 5 MB
+WAY = {"de": 10.75, "a": 38.75, "pas": 0.5}  # two pictures in a row, a sixtieth apart, all along his play
+STILL = [9.4, 9.7, 10.0, 10.3, 10.6]  # before his first push: the camera and the ball rest, only the wind moves the grass
+BLOCK = 20  # points: the places of the worst piece are tried this far apart
 
 
 def make_poses() -> list[list[float]]:
@@ -119,7 +130,8 @@ def draw(game: Path, *, screen: dict[str, object], pictures: list[dict[str, obje
     def run(part: int) -> str:
         done = subprocess.run(["xvfb-run", "-a", "-s", f"-screen 0 {width + 50}x{height + 50}x24", "godot", "--path", str(game), "--rendering-method", "gl_compatibility", "--resolution", f"{width}x{height}",
                                "--fixed-fps", "60", "--audio-driver", "Dummy", "res://essais/lissage.tscn", "--", f"plan={plan}", f"part={part + 1}/{parts}"],
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=3000)
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=3000,
+                              env=os.environ | {"XDG_DATA_HOME": str(game.parent / f"donnees{part}")})  # its own shader cache: one program reads a file that another has half written
         if done.returncode or "FINI" not in done.stdout or find_error_lines(done.stdout) or f"fenetre ({width}, {height})" not in done.stdout:
             raise SystemExit("le dessin a échoué :\n" + done.stdout[-3000:])
         return done.stdout
@@ -145,6 +157,8 @@ def open_game(folder: Path, given: str | None) -> Path:
         subprocess.run(["tar", "-x", "-C", str(folder)], input=archive, check=True)
     for name in ("lissage.gd", "lissage.tscn"):
         shutil.copy(Path(__file__).with_name(name), game / "essais")
+    for file in CANDIDATE:
+        shutil.copy(file, game / "essais")
     run_godot("--import", game_dir=game)
     return game
 
@@ -158,21 +172,26 @@ def draw_card(folder: Path, game: Path) -> dict[str, Image.Image]:
     return {name: open_picture(folder, "mire", name, settings) for name in settings}
 
 
-def draw_screen(game: Path, folder: Path, poses: list, name: str, *, without: list[str]) -> tuple[dict, list[str]]:
-    """Every picture of a screen, in one go. The whole pictures, by place and setting, and the names of the pictures of the film."""
+def draw_screen(game: Path, folder: Path, poses: list, name: str, *, without: list[str]) -> tuple[dict, dict[str, list[str]]]:
+    """Every picture of a screen, in one go. The whole pictures, by place and setting, and the names of the pictures of each film."""
     folder = folder / name
     folder.mkdir()
     settings = SETTINGS if "preuve" in without else SETTINGS | {"4x_points": PROOF["4x_points"]}
     pictures = [place_at(poses, place["t"]) | {"nom": f"lieu{i}", "morceau": None, "reglages": list(settings)} for i, place in enumerate(PLACES)]
     if "preuve" not in without:
         pictures.append(pictures[0] | {"nom": "temoin", "reglages": ["4x"]})
-    film = [] if "video" in without else [f"film{i:04d}" for i in range(int(FILM["duree"] * 60))]
-    pictures += [place_at(poses, FILM["t"] + i / 60) | {"nom": word, "morceau": FILM[name], "reglages": list(SETTINGS)} for i, word in enumerate(film)]
+    films = {} if "video" in without else {"film": (FILM["t"], FILM[name], FILM["duree"]), "pire": (WORST[name]["t"], WORST[name]["morceau"], WORST["duree"])}
+    words = {film: [f"{film}{i:04d}" for i in range(int(length * 60))] for film, (_, _, length) in films.items()}
+    for film, (at_s, piece, _) in films.items():
+        pictures += [place_at(poses, at_s + i / 60) | {"nom": word, "morceau": piece, "reglages": list(SETTINGS)} for i, word in enumerate(words[film])]
     draw(game, screen=SCREENS[name], pictures=pictures, settings=settings, folder=folder)
     whole = {(i, setting): open_picture(folder, f"lieu{i}", setting, settings) for i in range(len(PLACES)) for setting in settings}
+    for word in [f"lieu{i}" for i in range(len(PLACES))] + [names[-1] for names in words.values()]:
+        if open_picture(folder, word, "fxaa", settings).tobytes() == open_picture(folder, word, "sans", settings).tobytes():
+            raise SystemExit(f"{name}, {word} : FXAA n'a rien changé, il n'est pas dessiné")
     if "preuve" not in without:
         whole["temoin"] = open_picture(folder, "temoin", "4x", settings)
-    return whole, film
+    return whole, words
 
 
 def write(image: Image.Image, at: tuple[int, int], text: str, size: int = 26) -> None:
@@ -205,25 +224,84 @@ def measure(a: Image.Image, b: Image.Image) -> tuple[float, float]:
     return float((gap.max(axis=2) > CLEAR).mean() * 100), float(gap.mean())
 
 
-def make_film(folder: Path, film: list[str], name: str, setting: str, target: Path) -> None:
-    """Each point drawn as a square of 2: the file then keeps the colours of every point."""
-    width, height = FILM[name][2] * 2, FILM[name][3] * 2
-    program = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", "60", "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-threads", "2",
-                                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target)], stdin=subprocess.PIPE)
-    for word in film:
-        image = open_picture(folder / name, word, setting, SETTINGS).resize((width, height), Image.Resampling.NEAREST)
-        write_label(image, f"{SETTINGS[setting]['titre']}, {SCREENS[name]['page']}")
+def change(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """The largest change of each point, over its three colours."""
+    return np.abs(a.astype(np.int16) - b.astype(np.int16)).max(axis=2)
+
+
+def read_step(folder: Path, before: str, after: str) -> dict[str, np.ndarray]:
+    """The change of each point from a picture to the next, by setting."""
+    return {setting: change(*(np.asarray(open_picture(folder, name, setting, SETTINGS)) for name in (before, after))) for setting in SETTINGS}
+
+
+def count_flicker(steps: list[dict[str, np.ndarray]]) -> dict[str, tuple[float, float]]:
+    """By setting, in % of the points: those that change clearly from a picture to the next, and those that change clearly more than in 4x."""
+    return {setting: (float(np.mean([(step[setting] > CLEAR).mean() for step in steps]) * 100), float(np.mean([(step[setting] - step["4x"] > CLEAR).mean() for step in steps]) * 100)) for setting in SETTINGS}
+
+
+def draw_steps(game: Path, folder: Path, poses: list, name: str, moments: list[float]) -> Iterator[dict[str, np.ndarray]]:
+    """The change of each point of the whole picture during a sixtieth of a second, at each moment."""
+    folder = folder / f"{name}_pas"
+    for first in range(0, len(moments), 10):  # ten by ten: a whole picture takes 11 MB
+        folder.mkdir()
+        some = moments[first:first + 10]
+        pictures = [place_at(poses, at_s + i / 60) | {"nom": f"{at_s:.2f}_{i}", "morceau": None, "reglages": list(SETTINGS)} for at_s in some for i in range(2)]
+        draw(game, screen=SCREENS[name], pictures=pictures, settings=SETTINGS, folder=folder)
+        for at_s in some:
+            yield read_step(folder, f"{at_s:.2f}_0", f"{at_s:.2f}_1")
+        shutil.rmtree(folder)
+
+
+def follow_way(game: Path, folder: Path, poses: list, name: str) -> tuple[dict[str, tuple[float, float]], str]:
+    """The flicker on whole pictures all along the play, and the piece where FXAA has the most beyond 4x during the time of the film."""
+    moments = [WAY["de"] + i * WAY["pas"] for i in range(int((WAY["a"] - WAY["de"]) / WAY["pas"]) + 1)]
+    side = WORST[name]["morceau"][2]
+    counts, sums = [], []
+    for step in draw_steps(game, folder, poses, name, moments):
+        counts.append(count_flicker([step]))
+        total = np.pad((step["fxaa"] - step["4x"] > CLEAR).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        sums.append(total[side::BLOCK, side::BLOCK] - total[side::BLOCK, :-side:BLOCK] - total[:-side:BLOCK, side::BLOCK] + total[:-side:BLOCK, :-side:BLOCK])
+    length = int(WORST["duree"] / WAY["pas"]) + 1
+    films = [sum(sums[i:i + length]) / length for i in range(len(sums) - length + 1)]
+    best = sorted(range(len(films)), key=lambda i: -films[i].max())[:6]
+    found = []
+    for i in best:
+        y, x = np.unravel_index(films[i].argmax(), films[i].shape)
+        found.append(f"t={moments[i]:.2f} morceau=[{x * BLOCK}, {y * BLOCK}, {side}, {side}] {films[i].max() / side ** 2 * 100:.2f} %")
+    return {setting: tuple(float(np.mean([count[setting][k] for count in counts])) for k in range(2)) for setting in SETTINGS}, " ; ".join(found)
+
+
+def make_film(target: Path, images: Iterator[Image.Image]) -> None:
+    program = None
+    for image in images:
+        program = program or subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{image.width}x{image.height}", "-r", "60", "-i", "-", "-c:v", "libx264", "-crf", "18", "-preset", "fast",
+                                               "-threads", "2", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target)], stdin=subprocess.PIPE)
         program.stdin.write(image.tobytes())
     program.stdin.close()
     if program.wait():
         raise SystemExit("ffmpeg a échoué")
 
 
+def enlarge(folder: Path, word: str, setting: str, screen: str) -> Image.Image:
+    """Each point drawn as a square of 2: the film then keeps the colours of every point."""
+    image = open_picture(folder, word, setting, SETTINGS)
+    image = image.resize((image.width * 2, image.height * 2), Image.Resampling.NEAREST)
+    write_label(image, f"{SETTINGS[setting]['titre']}, {SCREENS[screen]['page']}")
+    return image
+
+
+def put_side_by_side(images: list[Image.Image], gap: int = 8) -> Image.Image:
+    sheet = Image.new("RGB", (sum(image.width + gap for image in images) - gap, images[0].height), "white")
+    for i, image in enumerate(images):
+        sheet.paste(image, (i * (image.width + gap), 0))
+    return sheet
+
+
 def write_label(image: Image.Image, text: str) -> None:
     ImageDraw.Draw(image).text((16, 12), text, fill="white", stroke_width=3, stroke_fill="black", font=ImageFont.truetype("DejaVuSans.ttf", 30))
 
 
-def report(card: dict | None, wholes: dict[str, dict]) -> str:
+def report(card: dict | None, wholes: dict[str, dict], flickers: dict[str, dict[str, dict]]) -> str:
     """Numbers, for the page."""
     lines = []
     if card:
@@ -246,6 +324,13 @@ def report(card: dict | None, wholes: dict[str, dict]) -> str:
                 lines.append(f"  {title:26}" + "".join(f"{cell:>18}" for cell in cells))
         if "temoin" in whole:
             lines.append(f"  témoin, la même image refaite par un autre programme : {measure(whole[0, '4x'], whole['temoin'])[1]:.4f} niveau d'écart moyen")
+    for name, flicker in flickers.items():
+        if not flicker:
+            continue
+        lines.append(f"{SCREENS[name]['page']}, scintillement : part des points qui changent de plus de {CLEAR} niveaux d'une image à la suivante (et part de ceux qui changent de plus de {CLEAR} niveaux de plus que dans le 4x)")
+        lines.append(" " * 28 + "".join(f"{setting:>20}" for setting in SETTINGS))
+        for title, counts in flicker.items():
+            lines.append(f"  {title:26}" + "".join(f"{f'{counts[setting][0]:6.2f} % ({counts[setting][1]:5.2f} %)':>20}" for setting in SETTINGS))
     return "\n".join(lines) + "\n"
 
 
@@ -265,7 +350,9 @@ def look(game: Path, folder: Path, poses: list, moments: list[float], target: Pa
 
 
 def main() -> None:
+    global PROGRAMS
     options = dict(argument.split("=", 1) for argument in sys.argv[1:])
+    PROGRAMS = int(options.get("programmes", PROGRAMS))
     began = time.monotonic()
     with tempfile.TemporaryDirectory() as temporary:
         folder = Path(temporary)
@@ -277,22 +364,31 @@ def main() -> None:
         target = Path(options.get("sortie", OUT))
         target.mkdir(parents=True, exist_ok=True)
         card = None if "preuve" in without else draw_card(folder, game)
-        wholes = {}
+        wholes, flickers = {}, {}
         for name in [options["ecran"]] if "ecran" in options else SCREENS:
-            whole, film = draw_screen(game, folder, poses, name, without=without)
+            whole, films = draw_screen(game, folder, poses, name, without=without)
             print(f"{name} dessiné, {time.monotonic() - began:.0f} s", flush=True)
-            wholes[name] = whole
+            wholes[name], flickers[name] = whole, {}
+            for film, title in (("film", "film, 2 s"), ("pire", "pire endroit, 2 s")):
+                if film in films:
+                    flickers[name][title] = count_flicker([read_step(folder / name, *pair) for pair in zip(films[film], films[film][1:])])
+            if "vent" not in without:
+                flickers[name]["arrêté, vent, entière"] = count_flicker(list(draw_steps(game, folder, poses, name, STILL)))
+            if "trajet" not in without:
+                flickers[name]["tout le trajet, entière"], worst = follow_way(game, folder, poses, name)
+                print(f"{name}, pires endroits du FXAA : {worst}\n{time.monotonic() - began:.0f} s", flush=True)
             make_sheet(whole, name).save(target / f"planche_{name}.png", optimize=True)
             with ThreadPoolExecutor(3) as pool:
                 jobs = [pool.submit(whole[WHOLE, setting].save, target / f"entiere_{name}_{setting}.webp", lossless=True) for setting in SETTINGS]
-                if film:
-                    jobs += [pool.submit(make_film, folder, film, name, setting, target / f"video_{name}_{setting}.mp4") for setting in SETTINGS]
+                if films:
+                    jobs += [pool.submit(make_film, target / f"video_{name}_{setting}.mp4", map(partial(enlarge, folder / name, setting=setting, screen=name), films["film"])) for setting in SETTINGS]
+                    jobs.append(pool.submit(make_film, target / f"cote_a_cote_{name}_4x_fxaa.mp4", (put_side_by_side([enlarge(folder / name, word, setting, name) for setting in ("4x", "fxaa")]) for word in films["pire"][:WORST[name]["montre"]])))
                 if "garder" in options:
                     jobs += [pool.submit(image.save, Path(options["garder"]) / f"{name}_{key[0]}_{key[1]}.png") for key, image in whole.items() if key != "temoin"]
                 for job in jobs:
                     job.result()
-        text = report(card, wholes)
-        if card and len(wholes) == len(SCREENS):
+        text = report(card, wholes, flickers)
+        if not without and len(wholes) == len(SCREENS):
             (target / "mesures.txt").write_text(text)
         print(text)
     print(f"{time.monotonic() - began:.0f} s")
