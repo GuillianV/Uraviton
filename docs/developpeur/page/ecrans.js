@@ -21,7 +21,7 @@ const GOOGLE = `<div class="google">${ERROR}
 	<label class="age"><input type="checkbox"><i>${draw("check", 24)}</i><span data-mot="age_line"></span></label>
 	<div class="place"><div class="bouton"></div>${ERROR}</div>
 	<p class="message" role="status" hidden></p></div>`;
-const makeBack = (drawing, words = "back") => `<button type="button" class="retour"><i>${draw(drawing, 40)}</i><span data-mot="${words}"></span></button>`;
+const makeBack = drawing => `<button type="button" class="retour"><i>${draw(drawing, 40)}</i><span data-mot="back"></span></button>`;
 
 let words = {}, root = null, frame = null, pictures = null;
 
@@ -135,15 +135,16 @@ export function openIsland(hasFinished) {
 
 export function openSignIn(titleName, onBack) {
 	const screen = addSheet(titleName, `<h1 data-mot="${titleName}"></h1><p class="promesse" data-mot="keep_progress"></p>${GOOGLE}
-		<div class="pied">${makeBack("island")}${PRIVACY}</div>`);
-	screen.querySelector(".retour").onclick = onBack;
+		<div class="pied">${makeBack("island")}${PRIVACY}</div>`, onBack);
 	return { google: wireGoogle(screen), close: () => remove(screen, true) };
 }
 
-function addSheet(titleName, html, kind = "") {
+/** onBack: for the button of makeBack, when the sheet has one. */
+function addSheet(titleName, html, onBack = null, kind = "") {
 	const screen = add("feuille " + kind, html);
 	screen.setAttribute("role", "dialog");
 	screen.setAttribute("aria-label", words[titleName]);
+	if (onBack) screen.querySelector(".retour").onclick = onBack;
 	return screen;
 }
 
@@ -177,14 +178,13 @@ const showCode = code => code.replace(/[^a-z0-9]/gi, "").toUpperCase().replace(/
 function openField(titleName, sendName, value, onSend, onBack) {
 	const screen = addSheet(titleName, `<h1 data-mot="${titleName}"></h1><form novalidate>
 		<input class="champ" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">${ERROR}
-		<div class="pied">${makeBack("arrow")}<button class="plein" data-mot="${sendName}"></button></div></form>`, "haute");
+		<div class="pied">${makeBack("arrow")}<button class="plein" data-mot="${sendName}"></button></div></form>`, onBack, "haute");
 	const field = screen.querySelector(".champ"), send = screen.querySelector(".plein");
 	const tell = name => { showError(screen, name); field.classList.toggle("faux", !!name); };
 	let isSending = false;
 	field.value = value;
 	field.setAttribute("aria-label", words[titleName]);
 	field.oninput = () => tell(null);
-	screen.querySelector(".retour").onclick = onBack;
 	screen.querySelector("form").onsubmit = async event => {
 		event.preventDefault();
 		if (isSending) return;
@@ -204,7 +204,7 @@ export function openFriends(code, onAdd, onRemove, onBack) {
 		<div class="ligne"><button type="button" class="pseudo"><span></span>${draw("copy", 34)}${draw("check", 34)}</button></div></div>
 		<div class="bande"><h2 data-mot="friends_title"></h2><span></span></div>
 		<ul class="liste"></ul>
-		<div class="pied">${makeBack("island")}<button type="button" class="plein" data-mot="friend_add"></button></div>`, "haute amis");
+		<div class="pied">${makeBack("island")}<button type="button" class="plein" data-mot="friend_add"></button></div>`, onBack, "haute amis");
 	const mine = screen.querySelector(".mien"), title = mine.querySelector("h2"), button = mine.querySelector("button");
 	const list = screen.querySelector(".liste"), count = screen.querySelector(".bande span");
 	let timer, known = null;
@@ -271,7 +271,6 @@ export function openFriends(code, onAdd, onRemove, onBack) {
 	};
 	new ResizeObserver(fit).observe(list);
 	screen.querySelector(".plein").onclick = onAdd;
-	screen.querySelector(".retour").onclick = onBack;
 	showMine(code);
 	showMessage("loading");
 	return { show, showMessage, close: () => remove(screen, true) };
@@ -291,14 +290,13 @@ async function copy(text) {
 export function openAccount(pseudo, onName, onDelete, onBack) {
 	const screen = addSheet("name_label", `<h2 data-mot="name_label"></h2>
 		<div class="ligne"><button type="button" class="pseudo"><span></span>${draw("pencil", 34)}</button></div>
-		<button type="button" class="souligne" data-mot="account_delete"></button><div class="pied">${makeBack("island")}</div>`);
+		<button type="button" class="souligne" data-mot="account_delete"></button><div class="pied">${makeBack("island")}</div>`, onBack);
 	const name = screen.querySelector(".pseudo");
 	const show = text => { name.firstElementChild.textContent = text; fitName(name); };
 	show(pseudo);
 	document.fonts?.ready.then(() => fitName(name));
 	name.onclick = onName;
 	screen.querySelector(".souligne").onclick = onDelete;
-	screen.querySelector(".retour").onclick = onBack;
 	return { show, close: () => remove(screen, true) };
 }
 
