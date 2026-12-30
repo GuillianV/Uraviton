@@ -122,7 +122,7 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 **Son avis sur la v12** (30/12, 06:46 UTC) : le niveau, « j'aime bien » : on n'y change rien de visible.
 
 ## Version 13 : les textes, les raccords des murs, les performances
-1. **Île au premier jour** (M096) : « on va rien mettre du tout, on va juste laisser le bouton jouer ». Une chose qui n'existe pas encore ne s'annonce pas. *Mon choix* : la roue du son reste, ce n'est pas un texte ; les noms reviennent quand la chose est débloquée.
+1. **Île au premier jour** (M096) : « on va rien mettre du tout, on va juste laisser le bouton jouer ». Une chose qui n'existe pas encore ne s'annonce pas. *Mon choix* : la roue du son reste, ce n'est pas un texte ; les noms reviennent quand la chose est débloquée. Fait (M096). *Mon choix* : « Le jardin » dans le bouton « Jouer » et « Un appui pour passer » partent aussi, avec le branchement des textes.
 2. **Textes revus** (M102, poste « textes ») : « soit concis, soit précis ». Enlever d'abord, réécrire ensuite, tout ranger dans `jeu/textes/textes.json` ; le développeur branche.
 3. **Raccords des murs** (M099) : « c'est pas bien, à tous les endroits où les murs n'ont pas des jonctions qui sont propres ». Tous les raccords, en corrigeant la règle qui construit les murs. Planche avant/après à lui montrer. Le tracé et la conduite ne changent pas : ses deux moments pénibles venaient de là, pas de la conduite.
 4. **Performances** : 120 images par seconde sur le pliant ouvert, 60 tenues sur le téléphone habituel, **sans enlaidir** : images avant/après aux mêmes endroits, aucune différence visible à taille réelle. Mesuré en v12 : 46 et 47 au début du niveau puis 55 à 60 ; pliant 60 à 85.
