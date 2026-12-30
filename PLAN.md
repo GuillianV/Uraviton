@@ -138,14 +138,15 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 
 Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage sur ses téléphones.
 
-**Le banc sur ses deux téléphones** (30/12, 08:36 et 08:50 UTC ; un dessin, en ms, à 1 ms près) :
+**Le banc sur ses deux téléphones** (30/12, 08:36 et 08:50 UTC ; un dessin, en ms) :
 
 | | Tout | sans ombre | mer unie | ciel uni | sans herbe | sans objets | **sans lissage** | résolution 0,75 | presque rien | tout encore |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Habituel, 360x666 (but : 16,7) | 21,3 | 20,0 | 20,8 | 20,5 | 20,5 | 17,1 | **9,5** | 15,4 | 3,4 | 21,0 |
 | Z Fold ouvert, 932x568 (but : 8,3) | 7,6 | 7,2 | 7,6 | 7,7 | 7,6 | 7,7 | **3,1** | 6,1 | 1,8 | 9,6 |
 
-- **Sûr** : le lissage 4x prend plus de la moitié du dessin, sur les deux. Sur l'habituel, les objets coûtent 4 ms et la résolution compte ; sur le Z Fold, les objets ne se voient pas. Mer, ciel, herbe, ombre : environ 1 ms chacun au plus.
+- **Précision** : une image attend toujours l'écran. Mesuré par pas d'environ 1 ms sur le Z Fold, mais de 4 ms sur l'habituel (8 ms pour les deux premiers essais), adoucis par la moyenne de 100 à 200 images.
+- **Sûr** : le lissage 4x prend plus de la moitié du dessin, sur les deux. **Probable** : sur l'habituel, les objets coûtent environ 4 ms, soit un seul pas de mesure, et la résolution compte ; sur le Z Fold, les objets ne se voient pas. Mer, ciel, herbe, ombre : environ 1 ms chacun au plus.
 - **Le but restant** : sur l'habituel, il faut passer de 21 à moins de 16,7 ms, le reste du jeu compris.
 - **Vérifié** : le repli qui coupe le lissage quand le jeu rame ne s'est jamais déclenché, dans aucune partie notée (0 ligne `images` avec `x`). Son seuil est de 25 images par seconde, il est à 60 ou plus : ses parties ont toutes gardé le 4x. Aucune partie notée en v10 et v11.
 - **Supposé** : sa partie fait 60 à 85 images par seconde, soit 12 à 16 ms, pour 7,6 de dessin. Une partie du temps serait donc ailleurs que dans le dessin (calculs du jeu, navigateur) : couper le lissage pourrait ne pas suffire.
