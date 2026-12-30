@@ -85,5 +85,10 @@ Fait : réponse à « liste » (`findList`), puis la feuille (`openFriends` dans
 ## M197, le lien « Confidentialité » (30/12)
 Fait : `HAS_PRIVACY = true`, lien vers `/confidentialite`, dans un autre onglet. La page est à l'administrateur (`serveur/confidentialite.py`). L'essai ne suit pas le lien.
 
+## Relecture du code de la page (30/12)
+Fait : onze défauts de la page (compte abandonné, fichiers des comptes supprimés, attentes sans fin, double « Retour »). Six cas de plus dans `essai.py` : `left_naming`, `two_taps`, `removals`, `next_account`, `stalled`, `nothing_answers`.
+- Un script bloqué ne se redemande pas à la même adresse : le navigateur attend la première demande. D'où le `?1` dans `loadScript`.
+- Une feuille peut se fermer pendant une réponse : vérifier `isAbove(sheet)` avant de fermer.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.

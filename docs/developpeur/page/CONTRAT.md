@@ -44,9 +44,9 @@ Même site des deux côtés : `postMessage({compte: {type, …}}, location.origi
 - `joueur: null` : un invité. `apres` : l'écran demandé avant de se connecter, à ouvrir maintenant ; donné une fois.
 - `ouvrir` : la page pose sa feuille sur le jeu. Invité : se connecter, puis `etat` avec `apres`. Connecté : `compte` montre pseudo et suppression, `amis` la feuille des amis ; `monde` et `liste_amis`, deux onglets de la carte, rendent aussitôt un `etat` avec `apres`.
 - **`apres`, ce que le jeu en fait** : `amis` ou `compte`, il renvoie `ouvrir` avec le même nom ; `monde` ou `liste_amis`, il ouvre la carte sur cet onglet. Ainsi « Se connecter » ramène d'où on vient, même si le jeu s'est rechargé (lien avec clé).
-- `memoire` : la fin du nom du fichier gardé, `user://memoire` + `memoire` + `.json`. Vide pour l'invité et le premier compte du téléphone. Un second compte a la sienne, par exemple `_3fa9c1d2` : il ne reçoit pas les records du premier.
+- `memoire` : la fin du nom du fichier gardé, `user://memoire` + `memoire` + `.json`. Vide au départ. Un nouveau compte prend le fichier de l'invité ; si ce fichier est déjà celui d'un autre compte, il a le sien, par exemple `_3fa9c1d2` : il ne reçoit pas les records du premier. **Un invité peut donc avoir un nom non vide**, après une suppression.
 - **Où est ce fichier** : la page le lit pour montrer la bonne île, et l'efface avec le compte, dans la base `/userfs` du navigateur, sous `/userfs/godot/app_userdata/Uraviton/`. `Uraviton` est `config/name` dans `project.godot` : **le changer ferait perdre leur progression à tous.**
-- **Suppression** : la page efface le compte, ferme le jeu, efface ce fichier, revient à l'ouverture. Le jeu n'a rien à faire.
+- **Suppression** : la page efface le compte, ferme le jeu, efface ce fichier, revient à l'ouverture. Le jeu n'a rien à faire. Le nom ne resert jamais : si le navigateur refuse d'effacer, ou si un autre onglet joue encore avec, le compte suivant n'en voit rien. L'effacement raté est retenté au démarrage suivant. Compte supprimé depuis un autre téléphone : le joueur garde son fichier, et le compte qu'il crée ensuite le prend.
 
 ## 4. Étape 5 : la progression et les temps envoyés
 Un seul message, le même dans les deux sens :
@@ -92,13 +92,13 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 - À `ferme`, si la carte est ouverte sur « Amis » : redemander la liste, elle a pu changer.
 
 **La feuille** (M194) : connecté, `ouvrir` `amis` l'ouvre ; `ferme` quand le joueur la quitte.
-- « Retirer » n'est envoyé qu'à la fermeture de la feuille : jusque-là, « Annuler » ne coûte rien. Sans réseau, le retrait reste dans le téléphone et part quand le réseau revient, avant la prochaine liste « amis ».
+- « Retirer » n'est envoyé qu'à la fermeture de la feuille : jusque-là, « Annuler » ne coûte rien. Sans réseau, le retrait reste dans le téléphone et part avec la prochaine `progression` du jeu, demandée au retour du réseau, ou avant la prochaine liste « amis » : jamais pendant que la bille roule.
 - Le code de l'ami : espaces et minuscules acceptés, trois signes par trois. S'il n'a pas 6 signes, rien n'est envoyé.
 
 ## 5. Les fichiers de la page
 | Fichier | Rôle |
 |---|---|
-| `mots.json` | **tous les mots de la page**, d'après `docs/textes/page_connexion.md` |
+| `mots.json` | **tous les mots de la page**, d'après `docs/textes/page_connexion.md`, sauf « Pas de réponse. Réessaie plus tard. » et « Recommencer », écrits dans `index.html` pour quand rien ne répond |
 | `compte.js` | l'ordre des écrans, les messages du jeu, l'aller-retour depuis le lien avec clé |
 | `ecrans.js`, `compte.css` | ce qui se voit, d'après `docs/ux/comptes_amis.md` |
 | `connexion.js` | Google, Supabase, les réglages |
