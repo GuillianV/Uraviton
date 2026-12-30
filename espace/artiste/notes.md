@@ -116,15 +116,10 @@
 - 600 lignes : un rail à droite, une perle par niveau ; 2,9 gestes en moyenne, 5 au plus, contre 45,4 et 90 sans rail (calculé, élan non compté).
 - `godot --headless` ignore la taille de la fenêtre (écran 480x480) : un compte qui dépend de l'écran se fait sous `xvfb-run`.
 - Le signal `draw` d'un Control sort **avant** son `_draw()` : dessiner par-dessus un bouton se fait dans un enfant.
-- 30/12/2026, M121 : `objet_4.jpg`, le livre avec la couronne à gauche et chrono, cloche, quille à droite. Rien dans `jeu/`. Refaire : les trois commandes de M113 avec `quatre` (`-- quatre` pour Blender).
-- Dessin large sur une page courbe : `lay` de `m113_objets.py` le coupe en tranches tout seul, `ink` non. Rien de crème sur une page : elle coupe la forme en deux.
 - 30/12/2026, M126 : hauts faits, dernière passe. La coche fait partie de l'icône (`draw_medal` de `vitrines/m114/icones.gd`), la même dans la liste, le détail et la fin. `a_montrer.jpg` : la planche pour l'utilisateur, refaite par `m114.py A`, `livre.py B`, puis `a_montrer.py A B`. Rien dans `jeu/`.
-- Une forme creuse ou en angle (coche) se remplit mal avec `lay` : la couper en morceaux pleins.
-- 30/12/2026, M132 : le livre choisi, ses derniers hauts faits à droite : `livre_0.jpg`, `livre_1.jpg`, `livre_3.jpg`, `livre.jpg` dans `docs/artiste/hauts_faits/`. Rien dans `jeu/`. Refaire : `python espace/artiste/livre.py DOSSIER` (33 s) ; le modèle, s'il change : `m113_objets.py -- livre`.
-- Les icônes y sont imprimées par le code de la liste (`vitrines/m113/page.gd`), pas remodelées : une icône qui change dans la liste change sur le livre. Le dernier gagné en grand, les deux d'avant dessous. Essayé et retiré : trois égales en colonne (étroit, page à moitié blanche, à peine plus grandes).
-- Un rond imprimé sur une page courbe devient un œuf : glisser l'image vers le lecteur là où la page monte (`LEAN`).
+- 30/12/2026, M140 : le livre est validé, couronne en relief à gauche, **page de droite blanche, toujours** : l'utilisateur a refusé les icônes plates dessus. Image : `docs/artiste/hauts_faits/livre.jpg`. Rien dans `jeu/`. Refaire : `python espace/artiste/livre.py DOSSIER` ; le modèle, s'il change : `m113_objets.py -- livre`.
 - Plusieurs photos d'une même vitrine : une seule copie du jeu, importée une fois, comme `livre.py` ; `regarder.py` recommence les deux à chaque photo.
-- 30/12/2026, M133 : 16 icônes, une par « thing » de `docs/textes/hauts_faits.json`, toutes des choses du jeu. Livre, liste, détail, fin et `a_montrer.jpg` refaits. Rien dans `jeu/`. `objet_4.jpg` montre encore cloche et quille : ancien essai, à ne plus montrer.
+- 30/12/2026, M133 : 16 icônes, une par « thing » de `docs/textes/hauts_faits.json`, toutes des choses du jeu. Livre, liste, détail, fin et `a_montrer.jpg` refaits. Rien dans `jeu/`.
 - Icône : la coche cache le bas à droite, tout l'important va en haut à gauche. La juger à 16 de rayon. Crème pour ce qui est clair (chemin, ruban). Essayé et retiré : flèche ronde pour le raccourci (« Recommencer »), deux blocs avec une boule au-dessous (un visage), bille sur un pilier (une antenne).
 - `m114.gd` : une feuille plein écran laisse une vue 3D de hauteur nulle, d'où des erreurs d'ombre (corrigé). Le doigt 3 de `liste_600_4` mord sur le « r » de « toucher » : pas de place entre la phrase et le rail.
 - `a_montrer.py` veut les images brutes de `m114.py` (`5`, `doigt`, `detail_1`, `fin_2`) et de `livre.py` : elles ne sont pas gardées, les refaire d'abord.

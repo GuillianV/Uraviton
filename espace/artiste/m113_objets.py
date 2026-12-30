@@ -1,6 +1,6 @@
 # Makes the models looked at in M113: espace/artiste/vitrines/m113/*.glb. Nothing goes to the game.
 # Same frame, material and colours as docs/artiste/modeles/accueil_objets.py: -y towards the player, z up, the ground at z 0.
-# Command line, from the root: blender -b --python-exit-code 1 -P espace/artiste/m113_objets.py [-- quatre]
+# Command line, from the root: blender -b --python-exit-code 1 -P espace/artiste/m113_objets.py [-- livre]
 import sys
 from pathlib import Path
 
@@ -228,61 +228,6 @@ def make_three() -> bpy.types.Object:
     return close(parts + shield, "trois")
 
 
-# Four: the book of one, with the laurel of two on the left and one drawing for each line on the right
-SMALL = 0.8  # the drawings, around the middle of their line: air between them
-
-
-def lay(outline: list, swatch: str, light: float, thick=0.05) -> bpy.types.Object:
-    """Like ink, cut in thin slices so that a wide shape follows the page."""
-    bm = bmesh.new()
-    top, low = ([bm.verts.new((x, y, z)) for x, y in outline] for z in (thick, -0.03))
-    bm.faces.new(top)
-    for i in range(len(outline)):
-        j = (i + 1) % len(outline)
-        bm.faces.new((top[j], top[i], low[i], low[j]))
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    left, right = min(x for x, _ in outline), max(x for x, _ in outline)
-    for i in range(1, math.ceil((right - left) / 0.09)):
-        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(left + 0.09 * i, 0, 0), plane_no=(1, 0, 0))
-    for vertex in bm.verts:
-        vertex.co.z += get_height(vertex.co.x)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    return tint(kk._make(bm, "encre", swatch, (0, 0, 0), (0, 0, 0), 0, "flat", 40), light)
-
-
-def get_round(x: float, y: float, radius: float) -> list:
-    return [(x + radius * math.cos(math.tau * i / 16), y + radius * math.sin(math.tau * i / 16)) for i in range(16)]
-
-
-def draw(shapes: list, x: float, y: float) -> list:
-    return [lay([(x + SMALL * a, y + SMALL * b) for a, b in outline], *look) for outline, *look in shapes]
-
-
-def mirror(half: list) -> list:
-    return half + [(-x, y) for x, y in reversed(half[:-1])]
-
-
-WATCH = [
-    ([(-0.06, 0.16), (0.06, 0.16), (0.06, 0.25), (0.12, 0.25), (0.12, 0.33), (-0.12, 0.33), (-0.12, 0.25), (-0.06, 0.25)], "blue", 0.75),
-    (get_round(0, -0.04, 0.27), "blue", 0.55),
-    (get_round(0, -0.04, 0.185), "cream", 0.2, 0.065),
-    ([(-0.05, -0.05), (0.01, -0.09), (0.11, 0.055), (0.05, 0.095)], "blue", 0.75, 0.08),
-]
-BELL = [
-    (get_round(0, -0.2, 0.085), "gold", 0.85),
-    (get_round(0, 0.26, 0.06), "gold", 0.85),
-    (mirror([(0.27, -0.17), (0.2, -0.07), (0.185, 0.08), (0.12, 0.2), (0.0, 0.25)]), "gold", 0.5, 0.065),
-]
-PIN = [
-    (mirror([(0.1, -0.46), (0.165, -0.34), (0.195, -0.2), (0.175, -0.07), (0.105, 0.05), (0.085, 0.11), (0.135, 0.18), (0.15, 0.26), (0.11, 0.34), (0.0, 0.38)]), "blue", 0.75),
-    ([(-0.107, 0.045), (0.107, 0.045), (0.09, 0.12), (-0.09, 0.12)], "gold", 0.3, 0.065),
-]
-TICK = [  # two full strokes: one hollow outline would be filled
-    ([(-0.25, 0.01), (-0.07, -0.24), (0.01, -0.13), (-0.16, 0.1)], "leaf", 0.75),
-    ([(-0.07, -0.24), (0.02, -0.21), (0.26, 0.2), (0.16, 0.27), (-0.1, -0.15)], "leaf", 0.75),
-]
-
-
 def make_crowned_book() -> list:
     book = make_book()
     laurel = make_laurel(1.12, 6, 0.86, 0.5, 0.2)
@@ -294,22 +239,12 @@ def make_crowned_book() -> list:
     return book + laurel
 
 
-def make_four() -> bpy.types.Object:
-    book = make_crowned_book()
-    for row, shapes in enumerate((WATCH, BELL, PIN)):
-        y = 0.66 - row * 0.64
-        book += draw(shapes, 0.36, y)
-        book.append(line(0.64, [1.0, 0.88, 0.95][row], y, 0.17, "slate", 0.5))
-        book += draw(TICK, 1.25, y)
-    return stand(book, "quatre")
-
-
-# The one the user chose: its right page stays empty here, vitrines/m113/page.gd prints the last feats on it
+# The one the user chose: the laurel in relief on the left, the right page white, always
 def make_chosen() -> bpy.types.Object:
     return stand(make_crowned_book(), "livre")
 
 
-MAKERS = {"un": make_one, "deux": make_two, "trois": make_three, "quatre": make_four, "livre": make_chosen}
+MAKERS = {"un": make_one, "deux": make_two, "trois": make_three, "livre": make_chosen}
 kk.begin("m113", size=1.0)
 TARGET_DIR.mkdir(exist_ok=True)
 for name in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else MAKERS:

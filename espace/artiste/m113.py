@@ -7,7 +7,7 @@ from PIL import Image
 GAP = 36
 TARGET = Path("docs/artiste/hauts_faits")
 
-MODELS = ("un", "deux", "trois", "quatre")
+MODELS = ("un", "deux", "trois")
 
 for model in sys.argv[2:] or MODELS:
     number = MODELS.index(model) + 1

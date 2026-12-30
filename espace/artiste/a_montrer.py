@@ -8,7 +8,7 @@ from PIL import Image
 WIDTH, GAP = 1080, 36
 SHOTS = "1080x1842.png"
 ISLAND = (130, 480, 1080, 1330)
-NEAR = (110, 520, 1000, 1500)  # as in livre.py
+NEAR = (110, 520, 1000, 1500)  # around the book
 OUT = Path(__file__).parents[2] / "docs/artiste/hauts_faits/a_montrer.jpg"
 
 
@@ -23,8 +23,8 @@ def take(folder: str, name: str, box: tuple | None = None) -> Image.Image:
 
 lists, book = sys.argv[1:3]
 parts = [
-    take(book, "3_ile", ISLAND),
-    take(book, "3_pres", NEAR),
+    take(book, "ile", ISLAND),
+    take(book, "pres", NEAR),
     take(lists, "5", (0, 460, 1080, 1842)),
     take(lists, "doigt"),
     take(lists, "detail_1", (0, 770, 1080, 1842)),
