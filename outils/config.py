@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 ACCOUNTS_DIR = Path("/comptes")  # one Claude folder per account
-ACCOUNTS = ("compte-1", "compte-2", "compte-3", "compte-4")  # the fourth one is the user's work account: lent again on 30 December 2026, up to 60 % of its five hours, closed at the first word
+ACCOUNTS = ("compte-1", "compte-2", "compte-3", "compte-4")  # the fourth one is the user's work account: lent again on 30 December 2026, up to 80 % of its five hours, closed at the first word
 NO_REMOTE_CONTROL_ACCOUNTS = frozenset({"compte-3", "compte-4"})  # as the user asked
 WORKSPACES_DIR = Path("/base")  # one clone of the common base per post
 SHARED_DIR = Path(os.environ.get("EQUIPE_PARTAGE", "/partage"))
@@ -18,7 +18,7 @@ FIVE_HOUR_OPEN_STOP_PERCENT = 80  # no new conversation above
 WEEK_OPEN_STOP_PERCENT = 90
 WORK_STOP_PERCENT = 92  # only the notes above, then another account takes over
 RELAY_IDLE_S = 120
-FIVE_HOUR_LIMITS = {"compte-4": 58.0}  # the user said 60: a turn already started still uses a little
+FIVE_HOUR_LIMITS = {"compte-4": 78.0}  # the user said 80: a turn already started still uses a little
 OPEN_MARGIN_PERCENT = 10  # no new conversation this close to such a limit: it would stop at once
 
 # Between two opinions of the user, so that the team never goes round in circles alone.
