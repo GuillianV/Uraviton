@@ -43,12 +43,21 @@ const DECOR: Array[Array] = [
 		["ile/rocher_mousse", 4.4, -0.6, 0.42, 30.0], ["objets/rocher", 4.0, 0.65, 0.17, 80.0], ["objets/buisson", 4.35, -2.0, 0.42, 100.0],
 		["objets/buisson", -4.35, 0.6, 0.48, 0.0], ["objets/rocher", -3.9, 1.75, 0.18, 200.0],
 		# Low, on the lawn: the ball rolls through them.
-		["accueil/fleurs_blanches", -2.6, 2.1, 1.1, 0.0], ["accueil/fleurs_bleues", 2.6, 1.0, 1.0, 40.0], ["accueil/fleurs_blanches", 3.3, 1.7, 0.95, 90.0],
-		["accueil/fleurs_bleues", -3.3, 1.35, 0.8, 200.0], ["accueil/fleurs_blanches", 1.75, -2.0, 0.75, 30.0],
+		["accueil/fleurs_blanches", -2.6, 2.1, 1.1, 0.0], ["accueil/fleurs_bleues", -3.3, 1.35, 0.8, 200.0], ["accueil/fleurs_blanches", 1.75, -2.0, 0.75, 30.0],
 		["ile/herbes_hautes", -2.1, 3.2, 0.42, 0.0], ["objets/touffe", 3.4, -0.3, 0.5, 0.0], ["objets/touffe", 1.9, 3.1, 0.5, 50.0],
 		# On the beach.
 		["objets/rocher", 5.7, 1.0, 0.24, 60.0], ["objets/rocher", -5.6, -1.4, 0.26, 10.0], ["objets/rocher", -3.1, 4.95, 0.2, 150.0],
 	],
+]
+## The friends, three small balls beside the ring, from the second stage on: x and z of the middle of the group. Sizes and places of docs/ux/comptes_amis.md.
+const FRIENDS_AT := Vector2(2.95, 1.2)
+## Ball, from the middle of the group, radius.
+const FRIENDS: Array[Array] = [["bleue", Vector2(-0.45, -0.1), 0.5], ["jaune", Vector2(0.47, -0.28), 0.42], ["ballon", Vector2(0.17, 0.56), 0.36]]
+const FRIEND_SUNK := 0.96  # of its radius: it presses the grass a little
+## Two tufts that would hide the friends: where they are without them, then with them. As in DECOR.
+const TUFTS: Array[Array] = [
+	[["accueil/fleurs_bleues", 2.6, 1.0, 1.0, 40.0], ["accueil/fleurs_blanches", 3.3, 1.7, 0.95, 90.0]],
+	[["accueil/fleurs_bleues", 2.75, 2.85, 0.9, 40.0], ["accueil/fleurs_blanches", 3.45, -1.35, 0.85, 90.0]],
 ]
 ## Height of what stands on the beach.
 const BEACH_M := 0.22
@@ -60,6 +69,9 @@ const MAST_ROOM_M := 0.55  # no stone nearer to the mast
 var _shapes: Node3D
 var _book: MeshInstance3D
 var _balls: Node3D
+var _tufts: MeshInstance3D  # both null at the first day
+var _friends: Node3D
+var _has_friends := false
 var _feats := 0
 var _shelf: Array[String] = []
 var _shown := ""
@@ -85,8 +97,13 @@ func set_stage(stage: int) -> void:
 	_shapes.add_child(mast)
 	_book = null
 	_balls = null
+	_tufts = null
+	_friends = null
+	if stage > 0:
+		_add_friends()
 	show_feats(_feats)
 	show_balls(_shelf, _shown)
+	show_friends(_has_friends)
 
 
 ## The book is there from the first feat on, the same for one or for all. Never at the first day.
@@ -125,22 +142,61 @@ func show_balls(shelf: Array[String], shown: String) -> void:
 		_place_ball(shown, PEDESTAL, SHOWN_BALL_M)
 
 
+## The three small balls of the friends. Hidden until this is called; never at the first day. All is made with the island: this only shows and hides.
+## To call behind the loading screen, as show_balls: a ball that was never drawn takes time the first time.
+func show_friends(is_shown: bool) -> void:
+	_has_friends = is_shown
+	if _friends:
+		_friends.visible = is_shown
+		_tufts.visible = not is_shown
+
+
 ## Made once for each ball, with the island. Then it only moves.
 func _place_ball(id: String, place: Vector3, radius_m: float) -> void:
 	if not _balls.has_node(id):
-		var made := MeshInstance3D.new()
-		var shape := SphereMesh.new()
-		shape.radius = 0.5
-		shape.height = 1.0
-		shape.radial_segments = 32
-		shape.rings = 16
-		made.name = id
-		made.mesh = shape
-		made.material_override = Balls.get_look(id)
-		_balls.add_child(made)
+		_balls.add_child(_make_ball(id))
 	var ball: MeshInstance3D = _balls.get_node(id)
 	ball.show()
-	ball.transform = Transform3D(Basis.from_euler(Vector3(0.5, 0.5, 0.25)).scaled(Vector3.ONE * radius_m * 2.0), place)
+	ball.transform = _put_ball(place, radius_m)
+
+
+func _make_ball(id: String) -> MeshInstance3D:
+	var made := MeshInstance3D.new()
+	var shape := SphereMesh.new()
+	shape.radius = 0.5
+	shape.height = 1.0
+	shape.radial_segments = 32
+	shape.rings = 16
+	made.name = id
+	made.mesh = shape
+	made.material_override = Balls.get_look(id)
+	return made
+
+
+func _put_ball(place: Vector3, radius_m: float) -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(0.5, 0.5, 0.25)).scaled(Vector3.ONE * radius_m * 2.0), place)
+
+
+func _add_friends() -> void:
+	_tufts = _add_shape(_join_tufts(TUFTS[0]))
+	_friends = Node3D.new()
+	_shapes.add_child(_friends)
+	var moved := MeshInstance3D.new()
+	moved.mesh = _join_tufts(TUFTS[1])
+	_friends.add_child(moved)
+	for row in FRIENDS:
+		var ball := _make_ball(row[0])
+		var at: Vector2 = FRIENDS_AT + row[1]
+		ball.transform = _put_ball(Vector3(at.x, HomePlaces.GROUND_M + row[2] * FRIEND_SUNK, at.y), row[2])
+		_friends.add_child(ball)
+
+
+func _join_tufts(rows: Array) -> Mesh:
+	var tool := SurfaceTool.new()
+	for row in rows:
+		_append(tool, row[0], _stand(Vector3(row[1], HomePlaces.GROUND_M, row[2]), row[3], row[4]))
+	tool.set_material(PAINT)
+	return tool.commit()
 
 
 func _add_ground(at: Dictionary, islet: Vector3) -> void:
@@ -248,10 +304,11 @@ func _open(file: String) -> Dictionary:
 	return found
 
 
-func _add_shape(mesh: Mesh) -> void:
+func _add_shape(mesh: Mesh) -> MeshInstance3D:
 	var shape := MeshInstance3D.new()
 	shape.mesh = mesh
 	_shapes.add_child(shape)
+	return shape
 
 
 func _add_clouds(clouds: Array) -> void:

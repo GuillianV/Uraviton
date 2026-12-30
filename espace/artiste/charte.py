@@ -1,6 +1,7 @@
 """The board of the charter and the three fonts, drawn over real pictures of the game, at the real size of the phone (360x614, x3).
 python -I espace/artiste/charte.py PHOTOS AILERON TYPODERMIC.zip OUT [a|b|c]
-PHOTOS: the 360x614 folder of « python espace/ux/parcours.py DOSSIER 360x614 nu ». Fonts: see docs/artiste/sources.md. Last word: the font of the board."""
+PHOTOS: the 360x614 folder of « python espace/ux/parcours.py DOSSIER 360x614 nu ». Fonts: see docs/artiste/sources.md. Last word: the font of the board.
+TYPODERMIC.zip is only for the picture of the three fonts: « - » leaves that one as it is."""
 import io
 import math
 import sys
@@ -11,13 +12,16 @@ from PIL import Image, ImageDraw, ImageFont
 
 PHOTOS, AILERON, PACK, OUT = map(Path, sys.argv[1:5])
 CHOSEN = sys.argv[5] if len(sys.argv) > 5 else "b"
-BOOK = Path(__file__).resolve().parents[2] / "docs/artiste/hauts_faits/livre.jpg"
+ROOT = Path(__file__).resolve().parents[2]
+BOOK = ROOT / "docs/artiste/hauts_faits/livre.jpg"
+BALLS = ROOT / "jeu/art/boules/images/grand"  # ready-made, the same as in the game
 WIDTH = 1080
 UNIT = WIDTH / 390  # the game is drawn 390 wide
 FINE = 2
 K = UNIT * FINE
 CREAM, NIGHT, SAND, YELLOW, GREEN = (247, 237, 214), (13, 31, 56), (217, 201, 163), (242, 183, 31), (31, 138, 59)
 LIGHT, DARK = (230, 216, 182), (145, 135, 109)  # the sand of the bands and lines; of the dots of the rail (contrast 3.1 on the paper)
+FIELD = (250, 243, 228)  # the inside of a box to tick
 SEA = (33, 113, 199)
 BORDER, STROKE, RADIUS, ROUND = 2, 3.5, 26, 52
 # file or weight, roundness, space: for 28 and more, then below
@@ -91,9 +95,29 @@ class Sheet:
 
     # The buttons
     def round(self, icon, x, y, paper=CREAM):
-        """x, y: the middle."""
-        self.box(x - ROUND / 2, y - ROUND / 2, ROUND, ROUND, ROUND / 2, paper, NIGHT)
-        if icon == "restart":
+        """x, y: the middle. NIGHT: what it opens is open."""
+        self.box(x - ROUND / 2, y - ROUND / 2, ROUND, ROUND, ROUND / 2, paper, CREAM if paper == NIGHT else NIGHT)
+        self.icon(icon, x, y, CREAM if paper == NIGHT else NIGHT)
+
+    def icon(self, icon, x, y, ink=NIGHT):
+        """The last four: jeu/art/icones/icones_comptes.gd."""
+        if icon == "wheel":
+            self.ring(x, y, 7.5, 5, ink)
+            for i in range(8):
+                way, side = [(math.cos(i * math.pi / 4 + turn), math.sin(i * math.pi / 4 + turn)) for turn in (0, math.pi / 2)]
+                self.fill([(x + way[0] * far + side[0] * wide, y + way[1] * far + side[1] * wide) for far, wide in ((8.5, -2.25), (14, -2.25), (14, 2.25), (8.5, 2.25))], ink)
+        elif icon == "tick":
+            self.line([(x - 10, y + .5), (x - 3, y + 7.5), (x + 10.5, y - 7.5)])
+        elif icon == "copy":
+            for left, top, colour in ((-4, -12.25, None), (-11, -5.75, CREAM)):
+                self.draw.rounded_rectangle([(x + left - 1.75) * K, (y + top - 1.75) * K, (x + left + 16.75) * K, (y + top + 19.75) * K], 5.75 * K, colour, NIGHT, round(STROKE * K))
+        elif icon == "pen":
+            for points in ([(-4.5, 8), (-4.5, -13), (4.5, -13), (4.5, 8), (0, 15), (-4.5, 8)], [(-4.5, -7), (4.5, -7)]):
+                self.line([(x + 1 + (a - b) * math.sqrt(.5), y - 1 + (a + b) * math.sqrt(.5)) for a, b in points])
+        elif icon == "account":
+            self.ring(x, y - 6.5, 5.5, STROKE)
+            self.line([(x - 11 * math.cos(math.pi * i / 24), y + 12.5 - 9.5 * math.sin(math.pi * i / 24)) for i in range(25)])
+        elif icon == "restart":
             self.loop(x, y)
         elif icon == "island":
             self.fill([(x + math.cos(math.pi * (1 + i / 24)) * 16, y + 8.5 + math.sin(math.pi * (1 + i / 24)) * 8) for i in range(25)])
@@ -125,6 +149,25 @@ class Sheet:
         wide = self.write(word, x + (w + room) / 2, y + 32, 28, CREAM, "center")
         if has_loop:
             self.loop(x + (w - room - wide) / 2 + 13, y + 33.5, CREAM)
+
+    def choice(self, icon, word, x, y):
+        """What the wheel opens."""
+        self.box(x, y, 160, ROUND, ROUND / 2, CREAM, NIGHT)
+        left = x + (160 - 42 - self.font(17)[0].getlength(word) / K) / 2
+        self.icon(icon, left + 16, y + 26)
+        self.write(word, left + 42, y + 26, 17)
+
+    def plate(self, title, word, icon, y):
+        """A code or a name, with what the finger does to it."""
+        self.write(title, 195, y + 23, 20, align="center")
+        wide = self.font(36)[0].getlength(word) / K + (len(word) - 1) * self.font(36)[2] / K + 86
+        self.box(195 - wide / 2, y + 42, wide, 56, 28, CREAM, NIGHT)
+        self.write(word, 195 - wide / 2 + 24, y + 70, 36)
+        self.icon(icon, 195 + wide / 2 - 34, y + 70)
+
+    def link(self, word, x, y):
+        wide = self.write(word, x, y, 17, align="center")
+        self.box(x - wide / 2, y + 11, wide, 1.5, 0, NIGHT)
 
     def back_to(self, icon, y):
         self.round(icon, 46, y)
@@ -170,15 +213,22 @@ class Sheet:
         self.line([(x - 3.4 * s, y + .3 * s), (x - s, y + 2.8 * s), (x + 3.5 * s, y - 2.5 * s)], 2.3 * s, CREAM)
 
 
+def put_ball(image, name, x, y, size):
+    """An Uravi, the only thing in relief on a screen. x, y: its middle; size: the ball without the edge of its picture."""
+    side = round(size / .98 * UNIT)
+    ball = Image.open(BALLS / f"{name}.png").convert("RGBA").resize((side, side), Image.LANCZOS)
+    image.paste(ball, (round(x * UNIT - side / 2), round(y * UNIT - side / 2)), ball)
+
+
 def make_world(look):
     """Everything in relief: the island with the book, then a level. Real pictures, with what is written on them in the game."""
     s = Sheet(Image.open(BOOK).convert("RGB").crop((0, 0, WIDTH, 1842)), look)
-    s.round("sound", 38, 38)  # these two hide the old wheel and the old button of the picture
+    s.round("wheel", 38, 38)  # these two hide the old wheel and the old button of the picture
     s.action("Jouer", 25, 577.5, 340)
     s.write("Choisir ton Uravi", 116, 250, 17, CREAM, "center", 2.5)
     s.write("Tes hauts faits", 277, 250, 17, CREAM, "center", 2.5)
     island = s.done()
-    s = Sheet(Image.open(PHOTOS / "nu_06_jeu_depart.png").convert("RGB").crop((0, 76, WIDTH, 1300)), look)
+    s = Sheet(Image.open(PHOTOS / "nu_07_jeu_fin_premiere.png").convert("RGB").crop((0, 76, WIDTH, 1300)), look)
     s.round("sound", 38, 38)
     s.write("0:02,4", 74, 38, 36, CREAM, edge=3)
     s.round("restart", 352, 38)
@@ -210,26 +260,37 @@ def make_detail(look):
 
 def make_screens(look):
     """Everything flat. One paper, one screen of the game: the blue between two of them is not a screen."""
-    card, feat, end, choice, rows = 84, 242, 336, 536, 796
+    card, feat, end, choice, rows, friends, account, copied, asked = 160, 416, 510, 710, 970, 1460, 1894, 2182, 2310
     small = make_detail(look)
-    ball = Image.open(PHOTOS / "17_atelier_plein.png").convert("RGB")
-    small.paste(ball.crop((566, 1013, 766, 1213)).resize((160, 160), Image.LANCZOS), (WIDTH - 55 - 160, round(236 * UNIT) - 80))
+    put_ball(small, "bleue", 390 - 20 - 27, 236, 54)
     small = small.resize((round(small.width * .62), round(small.height * .62)), Image.LANCZOS)
-    detail = rows + 474 + 16
+    detail = asked + 94
     high = detail + small.height / UNIT + 16
     s = Sheet(Image.new("RGB", (WIDTH, round(high * UNIT)), SEA), look)
-    # The sound off; a button under the finger
-    s.round("mute", 38, 42)
+    # The wheel of the island, open; the sound off; a button under the finger
+    s.round("wheel", 38, 42, NIGHT)
+    s.choice("sound", "Son", 72, 16)
+    s.choice("account", "Compte", 72, 76)
+    s.round("mute", 352, 102)
     s.round("restart", 352, 42, YELLOW)
-    # The card of a level
-    s.box(12, card, 366, 142, RADIUS, CREAM, NIGHT)
-    s.write("Le jardin", 28, card + 46, 28)
-    s.action("Jouer", 238, card + 14, 126)
-    for i, time in enumerate(["0:59,4", "1:04,0", "1:11,3"]):
-        x = 28 + i * 114
-        s.disc(x + 12, card + 110, 12, YELLOW if i == 0 else SAND)
-        s.write(str(i + 1), x + 12, card + 110, 17, align="center")
-        s.write(time, x + 31, card + 110, 20)
+    # The card of a level: tabs, ranks with the Uravi of each, and an old time without its Uravi
+    s.box(12, card, 366, 240, RADIUS, CREAM, NIGHT)
+    s.box(30, card + 44, 330, 1, 0, SAND)
+    for i, tab in enumerate(["Toi", "Amis", "Monde"]):
+        wide = s.write(tab, 24 + (i + .5) * 114, card + 29, 17, align="center")
+        if i == 0:
+            s.box(24 + 57 - wide / 2 - 6, card + 41, wide + 12, 4, 2, NIGHT)
+    ranks = [("rouge", "Aujourd’hui", "0:59,4"), ("jaune", "Hier", "1:04,0"), (None, "25 décembre", "1:11,3")]
+    for i, (ball, day, time) in enumerate(ranks):
+        y = card + 57 + (i + .5) * 31
+        s.disc(40, y, 12, YELLOW if i == 0 else SAND)
+        s.write(str(i + 1), 40, y, 17, align="center")
+        if not ball:
+            s.ring(75, y, 11.5, 2, DARK)
+        s.write(day, 96, y, 17)
+        s.write(time, 362, y, 17, align="right")
+    s.write("Le jardin", 28, card + 188, 28)
+    s.action("Jouer", 238, card + 156, 126)
     # The feat just won
     s.box(12, feat, 366, 78, RADIUS, CREAM, NIGHT)
     s.medal("chrono", 54, feat + 39, 26)
@@ -266,16 +327,43 @@ def make_screens(look):
     for step, name in enumerate(["Le phare", "La forêt", "La rivière"]):
         s.write(name, 196, rows + 268 + step * 36, 28 if step == 1 else 17, CREAM if step == 1 else SAND, "center")
     s.back_to("island", rows + 402)
+    # The friends
+    s.sheet(friends, 418)
+    s.plate("Ton code", "WDJ 4HT", "copy", friends)
+    s.box(0, friends + 110, 390, 36, 0, LIGHT)
+    s.write("Tes amis", 20, friends + 128, 20)
+    s.write("3", 370, friends + 128, 20, align="right")
+    names = [("jaune", "Anouk"), ("pasteque", "Kiwi"), ("galet", "Lou")]
+    for i, (_, name) in enumerate(names):
+        s.write(name, 70, friends + 146 + (i + .5) * 52, 17)
+        if i:
+            s.box(70, friends + 146 + i * 52, 320, 1, 0, LIGHT)
+    s.back_to("island", friends + 346)
+    s.action("Ajouter un ami", 90, friends + 314, 280)
+    # The account
+    s.sheet(account, 272)
+    s.plate("Ton pseudo", "Bilou", "pen", account)
+    s.link("Supprimer mon compte", 195, account + 136)
+    s.back_to("island", account + 200)
+    # The code just copied; the box to tick
+    s.box(12, copied, 366, 112, RADIUS, CREAM, NIGHT)
+    s.plate("Copié", "WDJ 4HT", "tick", copied)
+    s.box(12, asked, 366, 78, RADIUS, CREAM, NIGHT)
+    s.box(40, asked + 25, 28, 28, 7, FIELD, NIGHT)
+    s.write("15 ans ou plus,", 82, asked + 28, 17)
+    s.write("ou un parent est d’accord", 82, asked + 50, 17)
+    middle = choice + 104
+    s.ring(56, middle, 40.5, STROKE)
     done = s.done()
     done.paste(small, ((WIDTH - small.width) // 2, round(detail * UNIT)))
-    # Uravis to choose: the only things in relief on a screen
-    balls = ball.crop((40, 985, 1040, 1240))
-    ImageDraw.Draw(balls).ellipse([-6, 6, 241, 253], None, CREAM, 14)  # its old ring, drawn again below
-    middle = choice + 104
-    done.paste(balls, (40, round(middle * UNIT) - 128))
-    s = Sheet(done, look)
-    s.ring(155 / UNIT, middle, 40.5, STROKE)
-    return s.done()
+    for i, name in enumerate(["rouge", "jaune", "bleue", "pasteque"]):
+        put_ball(done, name, 56 + i * 92.7, middle, 67)
+    for i, (name, _, _) in enumerate(ranks):
+        if name:
+            put_ball(done, name, 75, card + 57 + (i + .5) * 31, 26)
+    for i, (name, _) in enumerate(names):
+        put_ball(done, name, 38, friends + 146 + (i + .5) * 52, 36)
+    return done
 
 
 def make_fonts():
@@ -305,5 +393,6 @@ if __name__ == "__main__":
     board.paste(world, (0, 0))
     board.paste(screens, (0, world.height))
     board.save(OUT / "planche.jpg", quality=90)
-    make_fonts().save(OUT / "polices.jpg", quality=90)
+    if PACK.name != "-":
+        make_fonts().save(OUT / "polices.jpg", quality=90)
     print(board.size)

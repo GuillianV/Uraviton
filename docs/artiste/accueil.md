@@ -8,6 +8,7 @@
 | `set_stage(stage)` | 0 : premier jour, un tas de planches, rien à la place du livre. 1 : atelier bâti, décor rempli |
 | `show_feats(count)` | le livre des hauts faits, au repère `Arbre` : absent à 0 et à l'étape 0, le même pour 1 ou 600. Couronne en relief à gauche, page de droite blanche, toujours |
 | `show_balls(shelf, shown)` | en plus de la mission. `shelf` : les boules gagnées, dans l'étagère, six au plus, dans l'ordre donné (`Array[String]`) ; `shown` : celle du rond, `""` pour aucune. La boule montrée n'est pas dessinée deux fois. Rien à l'étape 0. À appeler aussi quand `feuille_atelier` montre une autre boule |
+| `show_friends(is_shown)` | les trois petites boules des amis (bleue, jaune, ballon ; rayons 0,50, 0,42 et 0,36 m, autour de (2,95 ; 1,20)), et les deux touffes de fleurs à leur seconde place. **Cachées au départ** (M184). Rien à l'étape 0. Tout est fait au chargement, l'appel ne fait que montrer ou cacher ; le premier se fait derrière l'écran de chargement |
 
 `show_feats` et `show_balls` se rappellent seuls après `set_stage`. Aucun contact physique.
 
@@ -41,8 +42,11 @@ Mesuré avec l'ancien arbre, pas refait avec le livre (M151). Dix vues, trois ta
 - L'ombre du livre dépasse sur le sable et l'eau, à droite.
 - Pas vu sur un vrai téléphone.
 
+## À brancher pour les amis (M184)
+Pas encore dans `reperes.gd` : milieu `FRIENDS_AT` (2,95 ; 1,20), nom à 1,05 m du sol, milieu du toucher à 0,4 m, zone de 64 au moins. Un solide d'environ 0,95 m de rayon (*proposé, pas essayé*), sinon l'Uravi traverse les trois boules.
+
 ## Regarder
 ```
 TAILLES=390x844,390x665,360x640 python espace/artiste/regarder.py /tmp/ile res://vitrines/accueil.tscn 0.4 etape=1 vue=ile hauts=1 boules=6 montree=ballon
 ```
-`vue` : `ile`, `roule`, `ilot`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. `compte=/tmp/n.txt` écrit triangles et appels de dessin.
+`vue` : `ile`, `roule`, `ilot`, `atelier`, `arbre`. `amis=1` montre les trois petites boules. `boule=x,z` la pose ailleurs. `compte=/tmp/n.txt` écrit triangles et appels de dessin.
