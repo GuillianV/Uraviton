@@ -157,7 +157,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | Décor par cases carrées, au banc : 48, 24 et 16 m | développeur, M106 | fait, cases de 24 m dans le jeu, *à confirmer au banc*. Avec les modèles de loin, vrais triangles : habituel 146 000, Z Fold 224 000 (avant les deux : 651 000 et 679 000) ; appels 132 et 226 (avant : 70 et 100) |
 | Modèles de loin (sept objets, trois modèles chacun), compteur corrigé | artiste, M110 | fait : habituel 651 000 → 542 000 triangles, Z Fold 679 000 → 552 000 ; 141 000 et 219 000 attendus avec des cases de 24 m |
 | **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer (`docs/testeur/lissage/`). 2x : pas de différence vue à taille réelle ; sans : herbe hachée, marches sur les murs et les clôtures. Mouvement non jugé | testeur, M116 | fait ; **il choisit** |
-| **Un lissage moins cher, vérifié dans Godot 4.8 sur le web**, puis banc2 : 2x, ce candidat, « Tout » trois fois | développeur, M115 | après M106 |
+| **Un lissage moins cher, vérifié dans Godot 4.8 sur le web** : trouvé, FXAA (bords doux comme en 4x ; brins d'herbe hachés presque comme sans ; prix inconnu, `docs/developpeur/lissage.md`). Puis banc2 : 2x, FXAA, « Tout » trois fois | développeur, M115 ; planches et vidéos à quatre réglages : testeur, M124 | en cours, pas dans le jeu avant son choix |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
 | Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M117, M118, M119 | après le lissage |
 | Distance de disparition selon la taille | artiste | après le lissage, si le banc2 montre qu'il en faut encore |
@@ -171,6 +171,8 @@ Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui a
 2. **La liste**, par niveau, plus un groupe commun ; icône et phrase exacte ; seulement les gagnés ; dessinée avec 5 puis 600.
 3. **Le détail** : phrase, niveau, date, meilleur chiffre, Uravi débloqué. Rien d'autre.
 4. **La fin de niveau**, qu'il aime : même icône, même phrase.
+
+2, 3 et 4 sont dessinés (M114, regardés). À la relecture de « textes » (M123) et chez le juge, sans explication (M122), avant de les lui montrer.
 
 Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de mettre une description en dessous, c'est que c'est nul ».
 
