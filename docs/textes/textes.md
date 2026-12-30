@@ -28,6 +28,7 @@ Aucune clé dans le fichier : le texte s'en va du code.
 | Île, roue | `sound` | Son / Son coupé | **Son** (le haut-parleur barré dit « coupé ») |
 | Île, atelier construit | `place_workshop` | Ton atelier | **Choisir ton Uravi** |
 | Île, arbre poussé | `place_tree` | Tes hauts faits | *pareil* |
+| Île, livre (pas encore dans le jeu, M139) | `place_book` | | **Tes hauts faits** |
 | Feuilles | `back` | Retour | *pareil* |
 | Carte | `level_garden` | Le jardin | *pareil* |
 | Chargement | `loading` | Un instant… | **Chargement** (à la place du titre) |

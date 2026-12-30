@@ -39,3 +39,10 @@ Pas encore vu par l'utilisateur. Tout est dans `docs/textes/hauts_faits_ecrans.m
 - Sortir du chemin est une chute : jamais de phrase sur un rocher, un arbre, l'herbe à côté. Le chemin est en herbe et il y a des trous à sauter : « sans rouler sur l'herbe » et « sans saut » sont impossibles.
 - Chiffres vérifiés dans `/avis` : une arrivée de l'utilisateur fait 66 à 178 poussées. Compter les gestes de genre 1 de `traces.jsonl` entre `debut` et `reussite`.
 - `grand_vol` manquait dans mes vrais hauts faits cachés : comparer chaque fois à `FEATS` (`jeu/regles/memoire.gd`).
+
+## M139 (30/12/2026) : ordre des hauts faits, 7 jours, nom du livre
+Pas encore vu par l'utilisateur. Raisons dans `docs/textes/hauts_faits.md`.
+- L'ordre des lignes de `espace/textes/hauts_faits.py` est l'ordre des listes, et celui que l'artiste affiche (`icones.gd`, `get_feats`). Une phrase nouvelle se met à sa place, pas à la fin.
+- « Jouer 7 jours différents » (`any_20`). Rien qui punit un jour manqué : jamais « de suite » pour des jours.
+- Livre : « Tes hauts faits », clé `place_book` dans `hauts_faits.json`, pas encore dans `textes.json`.
+- Voir les listes sans toucher aux images de l'artiste : `MOTS=$PWD/docs/textes/hauts_faits.json TAILLES=360x640 python espace/artiste/regarder.py DOSSIER res://vitrines/m114.tscn 0.9 vue=600 pas=3` (`pas=3` : Les ruines).
