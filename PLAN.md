@@ -172,7 +172,7 @@ Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui a
 3. **Le détail** : phrase, niveau, date, meilleur chiffre, Uravi débloqué. Rien d'autre.
 4. **La fin de niveau**, qu'il aime : même icône, même phrase.
 
-2, 3 et 4 sont dessinés (M114, regardés). À la relecture de « textes » (M123) et chez le juge, sans explication (M122), avant de les lui montrer.
+2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. L'artiste refait les images (M126), puis elles lui sont montrées.
 
 Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de mettre une description en dessous, c'est que c'est nul ».
 
