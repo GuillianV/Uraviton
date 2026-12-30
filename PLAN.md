@@ -204,6 +204,15 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 ## Version 14 : la police et les boutons
 Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
 
+## La charte : plus de dessin qui détonne
+Oui de l'utilisateur (30/12, 11:23 UTC). Règles : `docs/artiste/charte.md` ; ses refus : `docs/chef/refus.md`. **Ne retarde pas la v13.** Dans l'ordre :
+1. **Inventaire en images** de tout ce qui existe à l'écran, variantes comptées (ux, M142, après M138).
+2. **La planche**, une seule image : le monde en relief d'un côté, les écrans à plat de l'autre, une seule variante de chaque chose ; et `charte.md` complétée, une page (artiste). La police reste « à choisir » : deux ou trois essais sur le vrai chrono, à part.
+3. « ux » pose la planche à côté des vrais écrans, « qu'est-ce qui détonne ? ». Puis je la regarde, et l'utilisateur la valide une fois.
+4. **Après la v13** (un développeur) : couleurs, tailles et arrondis des écrans dans un seul fichier, nommés par leur rôle, et un test qui échoue si l'un d'eux est écrit ailleurs dans `jeu/interface` ou `jeu/accueil`.
+
+*Mon choix* : la planche validée passe avant tout écran nouveau de la v14. Le fichier unique se fait avant le code des écrans des hauts faits, pour ne pas les écrire deux fois ; s'il n'est pas prêt, les hauts faits ne l'attendent pas.
+
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
 - **Aucun piège** : partout où la bille peut se poser, on revient au chemin avec des gestes, ou bien c'est une chute. Aucun creux fermé.
