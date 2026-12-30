@@ -214,7 +214,7 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 
 *Mes choix* :
 - `style.gd` prend les valeurs des images validées, pas celles de la planche. La charte s'y appliquera ensuite d'un coup.
-- Une icône dit la chose, pas le haut fait : cinq dessins pour six hauts faits, le mât sert à deux. C'est déjà ainsi dans la liste validée. Un sixième dessin, s'il arrive, ne s'emploie pas.
+- Six icônes, une par haut fait, dans le style de la liste validée (regardées, 13:40 UTC). J'avais d'abord demandé cinq dessins, le mât servant à deux : les six de l'artiste se distinguent mieux.
 - Les phrases du jardin ne répètent plus son nom : le titre du groupe le dit déjà.
 - Au premier jour, rien à la place du livre, la petite pousse part aussi : ce qui n'existe pas encore ne s'annonce pas.
 - « Ton record » est lu dans ses meilleurs temps : rien de plus à retenir. Pour un haut fait gagné avant cette version, le niveau et la date sont inconnus : ces lignes ne s'écrivent pas.
