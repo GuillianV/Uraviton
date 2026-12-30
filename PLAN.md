@@ -233,7 +233,7 @@ Pour chacune, une photo de ce qui a changé, puis publication. Pas de testeur : 
 *Lu dans la même partie, pliant ouvert (932 de large)* : **pas plus fluide qu'en v12**, 71 images par seconde en moyenne en jeu contre 73, de 59 à 87 dans les deux. Le banc donnait pourtant un dessin presque deux fois moins long avec le nouveau lissage. *Déduit* : ce qui limite est ailleurs que dans le dessin (calculs du jeu, navigateur) ; *cause inconnue*, à chercher à l'étape 3, pas avant. Le téléphone habituel n'a pas encore joué la v13 ni la v14. Une seule partie, dit peu.
 Aussi : neuf chutes, dont sept entre 96 et 129 s au même endroit, vers (-17 ; -56), avant ses deux « pénible ». *Supposé* : le même défaut de virage. À revoir après la retouche, le tracé ne bouge pas.
 
-**v15, la liste et le détail** : « ux » les dit prêts (M157). Peut attendre : dans la liste, le haut du livre touche le bord de l'écran.
+**v15, la liste et le détail : publiée le 30/12, vers 14:18 UTC**, dite prête par « ux » (M157) et « textes » (M158). Question posée : dans le livre, trouve-t-il tout de suite ce qu'il cherche ? *Pas vérifié* : un vrai téléphone, la liste qui défile sous un vrai doigt. Peut attendre : dans la liste, le haut du livre touche le bord de l'écran.
 
 ## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
 Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
