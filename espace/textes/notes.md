@@ -75,3 +75,8 @@ Pas encore vu par l'utilisateur. Mots et raisons : `docs/textes/page_connexion.m
 Pas encore vu par l'utilisateur.
 - La page ne dit que ce qui est vrai aujourd'hui. Les phrases d'après (journal coupé, copie faite, M189, réglage de Claude) sont dans « Phrases prêtes » : les échanger une fois la chose faite, pas quand elle est promise.
 - « Seul » et « tout » sont les mots qui mentent dans une telle page : chercher ce qui reste ailleurs (journal, Anthropic, historique de Claude) avant de les écrire.
+
+## M196 (30/12/2026) : confidentialité, Cloudflare et comptes sans pseudo
+Pas encore vu par l'utilisateur.
+- Compte sans pseudo : effacé entre 30 jours et deux mois, vrai seulement si l'administrateur lance le SQL chaque mois (première fois fin janvier 2027). Le mail reste dans le journal, la page le dit.
+- Le journal des connexions reste comme il est : décision de l'utilisateur (« Pas grave le journal, je veux juste la suite »).
