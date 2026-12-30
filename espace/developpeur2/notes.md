@@ -18,6 +18,9 @@ Règle dans `jeu/parcours/niveau.gd`, mode d'emploi dans `docs/developpeur/nivea
 - `_add_piece` : au bord d'un trou, le bout du mur DESSINÉ s'arrête au sol, le solide descend de 1 m. Sinon un fil de pierre pend dans le ravin.
 - `chemin.gd` d'ici remplace celui de `espace/artiste/vivant/`, sans sa rustine des joints : avec l'ancien, l'image serait différente.
 - Raccords 2 et 66 : le mur couvre un recoin de sol (15 cm x 1 m au plus). 25, 26, 30 : côté pelouse encore un peu ondulé.
+- Tirs de `v13.py seul=murs` (32 358) : 0 traversé, accrochées 977 -> 928 (54 parties, 5 nouvelles). Vers (12 ; -171) 52 -> 6 ; vers (15 à 18 ; -93) 703 -> 701, donc pas réglé.
+- Pourquoi ce pli reste : entre les deux virages, le tracé dessine un nez plat de 3,9 m, et la face du mur est exactement sur le bord du sol, avant comme après (`docs/developpeur/raccords/nez.jpg`, vu de dessus, traits noirs = deux tirs). Le contrôle vise d'après le sens du chemin, pas d'après la face : un tir « à 20° » y frappe jusqu'à 78°. Sonde `raccords/angle.gd` : le choc le plus rasant des 928 est à 30,9° de la face. Seul le tracé (ou un mur posé sur le sol) y changerait quelque chose.
+- Vers (5 à 14 ; -70) : bord d'un trou pris à reculons, pareil en v12.
 - La police de PIL n'a pas de « è ».
 
 ## À savoir
