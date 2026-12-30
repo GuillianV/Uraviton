@@ -12,3 +12,5 @@
 - Image annotée : `python espace/ux/hauts_faits.py docs/artiste/hauts_faits docs/ux/hauts_faits.jpg`.
 - `base recevoir` refuse s'il y a des fichiers pas envoyés : le lancer tout au début d'une mission.
 - **M146, 30/12** : planche de la charte, `docs/ux/planche.md`, « pas prête ». Avis donné : garder la boucle de « Recommencer » ; « Retour » avec l'île quand on va à l'île, la flèche du détail vers la liste ; police B. À la version suivante : regarder d'abord la feuille du bas séparée, la vraie fin, la liste comme validée. Comparer côte à côte avec `docs/artiste/hauts_faits/a_montrer.jpg`.
+- **M156, 30/12** : carte de haut fait à la fin, « prête » (vraie arrivée au mât, 360x614, les six phrases). Pas bloquant, à revoir en v15 : la partie « Uravi débloqué » (`liste_fin_1.jpg`, mesures `CARD_BALL_*` déjà dans `style.gd`) n'est pas codée alors que les six hauts faits en donnent un ; la coupe des lignes laisse « en », « et », « de » en bout de ligne.
+- **Photographier la fin avec chaque haut fait** : `python -m outils.pc sh espace/ux/fin.sh /tmp/DOSSIER`, 42 s. Le temps et le record y sont posés par le script.
