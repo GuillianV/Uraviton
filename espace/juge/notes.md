@@ -34,3 +34,8 @@ Méthode : pour un regard neuf, la liste des derniers envois affichée au dépar
 ## Île d'accueil, trois objets (M120, 30 décembre 2026)
 Page : `docs/juge/ile_objets.md`. Livre : liste de niveaux avec étoiles, ou défis. Couronne : victoires, ou classement. Bouclier : insignes, ou protection. Le livre est le plus clair, sans être sûr. À comparer avec ce que l'utilisateur en dira.
 Méthode : écrire chaque réponse dans le fichier avant d'ouvrir l'image suivante. Mon regard n'était pas neuf à cause de M103.
+
+## Quatre écrans (M122, 30 décembre 2026)
+Page : `docs/juge/ecrans.md`. Défaut principal : on ne sait pas si un haut fait est réussi ou proposé (lu « à faire » à l'image 2). Second : le dessin 10 ressemble au bouton « Recommencer ». Le défilement se comprend, pas ses points.
+Prévision (supposée) : devant un cadre sans récompense, l'utilisateur demandera « c'est fait ou c'est à faire ? ».
+Méthode : les noms d'images neutres aident, mais la liste des envois affichée au départ donnait encore le sujet.
