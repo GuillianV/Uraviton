@@ -268,6 +268,8 @@ python -m espace.developpeur.navigateur_partie DOSSIER                  # la vis
 | Niveau, à 60 m | pas compté | 88 048 | pas compté | 102 |
 | Fin | pas compté | 77 688 | pas compté | 97 |
 
+Avec les côtés de l'île garnis par l'artiste (M084), à la même taille : niveau au départ **121 851 et 151**, à 60 m 96 914 et 107, fin 85 414 et 98 ; accueil 39 027 et 34 au premier jour, 73 971 et 42 ensuite, 77 233 et 49 au plus (atelier).
+
 ### Ce que le site reçoit
 | Ligne | Champ | Sens |
 |---|---|---|
