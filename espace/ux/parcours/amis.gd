@@ -1,4 +1,4 @@
-# M171, M175, M177 and M178, a sketch: accounts, friends, and the records of a level in three lists, over the real island. Nothing here goes in the game. The numbers are those of docs/ux/comptes_amis.md.
+# M171, M175, M177, M178 and M182, a sketch: accounts, friends, and the records of a level in three lists, over the real island. Nothing here goes in the game. The numbers are those of docs/ux/comptes_amis.md.
 extends Node3D
 
 const HOME := preload("res://accueil/accueil.tscn")
@@ -6,7 +6,7 @@ const SHEET := preload("res://interface/feuille.tscn")
 const CARD := preload("res://interface/carte_niveau.tscn")
 const GROUP := Vector2(2.95, 1.2)  # the place of the small Uravis, x and z of the island
 const SMALL_ONES := [["bleue", Vector2(-0.45, -0.1), 0.5], ["jaune", Vector2(0.47, -0.28), 0.42], ["ballon", Vector2(0.17, 0.56), 0.36]]
-const FRIENDS := [["Anouk", "jaune"], ["Kiwi", "pasteque"], ["Lou", "galet"], ["Max64", "bleue"], ["Nino", "agate"], ["Sacha", "rouge"], ["Tornade", "ballon"], ["Zoé", "bleue"]]
+const FRIENDS := [["Anouk", "jaune"], ["Kiwi", "pasteque"], ["Lou", "galet"], ["Max64", "bleue"], ["Nino", "agate"], ["Sacha", "rouge"], ["Tornade", "ballon"], ["Zoé", "bleue"], ["Bao", "pasteque"], ["Ines", "jaune"], ["Tom", "agate"], ["Yuna", "rouge"]]
 const KEYBOARD_UPRIGHT := 0.44  # of the screen, supposed
 const KEYBOARD_LYING := 0.48
 
@@ -42,12 +42,15 @@ class Paper extends "res://interface/feuille.gd":
 			return
 		_open_full()
 		if kind == "amis":
-			for i in mini(friends.size(), _get_shown()):
-				var picture := UraviPicture.new()
-				_paper.add_child(picture)
-				picture.size = Vector2.ONE * 36.0
-				picture.position = Vector2(20.0, TOP + i * _get_step() + (_get_step() - 36.0) / 2.0)
-				picture.show_ball(friends[i][1])
+			var rows := Rows.new()
+			rows.friends = friends
+			rows.marked = value
+			rows.step = _get_step()
+			rows.clip_contents = true
+			_paper.add_child(rows)
+			rows.position = Vector2(0.0, TOP)
+			rows.size = Vector2(GameScreen.WIDTH, _get_room())
+			print("amis, ligne ", rows.step, " visibles ", rows.size.y / rows.step)
 
 	## The safe choice stands where « Retour » was, the other one across, as large, on paper.
 	func _put_delete() -> void:
@@ -69,13 +72,15 @@ class Paper extends "res://interface/feuille.gd":
 	const TOP := 146.0
 	const KEPT := "Tu gardes toute ta progression"
 	const CODE := "WDJ 4HT"  # six signs, as docs/developpeur/multijoueur.md says
-	const REMOVE := Vector2(96.0, 40.0)
 
+	func _get_room() -> float:
+		return height - BUTTONS_HEIGHT - TOP
+
+	## When some friends are hidden, the last row in view is cut in half: it tells that the list goes on.
 	func _get_step() -> float:
-		return Style.ROW_HEIGHT
-
-	func _get_shown() -> int:
-		return floori((height - BUTTONS_HEIGHT - TOP) / _get_step())
+		if friends.size() * Style.ROW_HEIGHT <= _get_room():
+			return Style.ROW_HEIGHT
+		return _get_room() / (roundf(_get_room() / Style.ROW_HEIGHT - 0.5) + 0.5)
 
 	func _draw_content() -> void:
 		var middle := _paper.size.x / 2.0
@@ -110,16 +115,6 @@ class Paper extends "res://interface/feuille.gd":
 				_paper._write(str(friends.size()), Vector2(_paper.size.x - SIDE, TOP - 18.0), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_RIGHT)
 			else:
 				_paper._write("Personne pour l'instant", Vector2(middle, (TOP + height - BUTTONS_HEIGHT) / 2.0), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
-			for i in mini(friends.size(), _get_shown()):
-				var y := TOP + i * _get_step()
-				if i:
-					_paper.draw_rect(Rect2(70.0, y, _paper.size.x - 70.0, 1.0), Style.LINE)
-				if value == friends[i][0]:  # its name was tapped
-					_paper.draw_rect(Rect2(0.0, y, _paper.size.x, _get_step() + 1.0), Style.LINE)
-					var remove := Rect2(Vector2(_paper.size.x - SIDE - REMOVE.x, y + (_get_step() - REMOVE.y) / 2.0), REMOVE)
-					_paper._draw_plate(remove, TouchZone.CREAM, REMOVE.y / 2.0, TouchZone.NIGHT)
-					_paper._write("Retirer", remove.get_center(), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
-				_paper._write(friends[i][0], Vector2(70.0, y + _get_step() / 2.0), 17)
 			return
 		_paper._write("Le code de ton ami" if kind == "code" else "Ton pseudo", Vector2(middle, 24.0 if GameScreen.is_lying() else TITLE_Y), TITLE_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
 		var field := Rect2(20.0, 46.0 if GameScreen.is_lying() else 68.0, _paper.size.x - 40.0, 56.0 if GameScreen.is_lying() else 64.0)
@@ -165,6 +160,35 @@ class Paper extends "res://interface/feuille.gd":
 			sheet.set_corner_radius_all(5)
 			sheet.corner_detail = 8
 			_paper.draw_style_box(sheet, Rect2(icon + corner, Vector2(16, 19)))
+
+
+class Rows extends TouchZone:
+	const REMOVE := Vector2(96.0, 40.0)
+	var friends: Array = []
+	var marked := ""  # its name was tapped
+	var step := 0.0
+
+	func _ready() -> void:
+		for i in friends.size():
+			var picture := UraviPicture.new()
+			add_child(picture)
+			picture.size = Vector2.ONE * 36.0
+			picture.position = Vector2(20.0, i * step + (step - 36.0) / 2.0)
+			picture.show_ball(friends[i][1])
+
+	func _draw() -> void:
+		for i in friends.size():
+			var y := i * step
+			if i:
+				draw_rect(Rect2(70.0, y, size.x - 70.0, 1.0), Style.LINE)
+			if marked == friends[i][0]:
+				draw_rect(Rect2(0.0, y, size.x, step + 1.0), Style.LINE)
+				var remove := Rect2(Vector2(size.x - 20.0 - REMOVE.x, y + (step - REMOVE.y) / 2.0), REMOVE)
+				_draw_plate(remove, TouchZone.CREAM, REMOVE.y / 2.0, TouchZone.NIGHT)
+				_write("Retirer", remove.get_center(), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			_write(friends[i][0], Vector2(70.0, y + step / 2.0), 17)
+		if friends.size() * step > size.y + 1.0:
+			draw_rect(Rect2(0.0, size.y - 1.0, size.x, 1.0), TouchZone.SAND)
 
 
 class Card extends "res://interface/carte_niveau.gd":
@@ -314,6 +338,32 @@ class Privacy extends PlaceNames:
 		draw_line(at + Vector2(-wide / 2.0, 2.0), at + Vector2(wide / 2.0, 2.0), TouchZone.CREAM, 2.0)
 
 
+# What the game is, above the choices: its name, then two lines at most. The words are not written yet: bars hold their place.
+class Presentation extends PlaceNames:
+	const LINES := [310.0, 240.0]
+	var kept := ""  # for who already has records, instead of the lines
+
+	func _draw() -> void:
+		var middle := size.x - GameScreen.WIDTH / 2.0 if GameScreen.is_lying() else size.x / 2.0
+		var top := 82.0 if GameScreen.is_lying() else 46.0  # upright, above the flag, 112 from the top
+		_put("Uraviton", Vector2(middle, top + 18.0), 28)
+		if kept:
+			_put(kept, Vector2(middle, top + 50.0), 17)
+			return
+		for i in LINES.size():
+			var plate := StyleBoxFlat.new()
+			plate.bg_color = TouchZone.CREAM
+			plate.border_color = TouchZone.NIGHT
+			plate.set_border_width_all(2)
+			plate.set_corner_radius_all(8)
+			draw_style_box(plate, Rect2(middle - LINES[i] / 2.0, top + 42.0 + i * 24.0, LINES[i], 16.0))
+
+	func _put(text: String, at: Vector2, text_size: int) -> void:
+		var left := at + Vector2(-_measure(text, text_size) / 2.0, (FONT.get_ascent(text_size) - FONT.get_descent(text_size)) / 2.0)
+		draw_string_outline(FONT, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, NAME_EDGE, TouchZone.NIGHT)
+		draw_string(FONT, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, TouchZone.CREAM)
+
+
 # Under « Son », once the wheel is open: the same button, with a head and shoulders.
 class Account extends TouchButton:
 	func _draw_drawing(middle: Vector2, ink: Color) -> void:
@@ -332,27 +382,8 @@ func _ready() -> void:
 	print("écran ", get_viewport().get_visible_rect().size, " couché ", GameScreen.is_lying())
 	# The very first time: nothing is unlocked.
 	await _open_home(false)
+	var hidden := await _show_first_page("connexion")
 	var play: Control = _home.get_node("AccueilBoutons/Jouer")
-	play.text = "Jouer en invité"  # outside the paper: the box is not for it
-	var over: CanvasLayer = _home.get_node("AccueilBoutons")
-	var hidden: Array = over.get_children().filter(func(one: Node) -> bool: return one is TouchButton and one.visible and one != play)
-	for one: Control in hidden:  # this page comes before the game: nothing to set yet
-		one.hide()
-	var sign_in := SignIn.new()
-	SignIn.button = ImageTexture.create_from_image(Image.load_from_file("res://ux/google.png"))
-	over.add_child(sign_in)
-	sign_in.anchor_top = 1.0
-	sign_in.anchor_bottom = 1.0
-	sign_in.offset_bottom = play.offset_top - 12.0
-	sign_in.offset_top = sign_in.offset_bottom - 138.0
-	GameScreen.lay_bar(sign_in, 12.0)
-	var privacy := Privacy.new()
-	privacy.set_anchors_preset(Control.PRESET_FULL_RECT)
-	over.add_child(privacy)
-	await _take("connexion")
-	print("connexion, invité ", play.get_global_rect())
-	sign_in.free()
-	privacy.free()
 	play.hide()
 	await _show_paper("nom", "Bilou")
 	for one: Control in hidden:
@@ -363,6 +394,9 @@ func _ready() -> void:
 	await _wait(4.0)
 	await _take("neuf")
 	# Later: one level done, the workshop and the book are there.
+	await _open_home(true)  # who played before the accounts existed: the island as he left it
+	_put_friends().hide()
+	await _show_first_page("connexion_records", "Tu gardes toute ta progression")
 	await _open_home(true)
 	var name_at := _put_friends()
 	await _wait(0.3)
@@ -422,6 +456,35 @@ func _ready() -> void:
 	await _show_paper("pseudo", "Bilou")
 	await _show_paper("supprimer", "Bilou")
 	get_tree().quit(0)
+
+
+## The page before the game: a picture of the island, the two choices, « Confidentialité ». Gives back what it hid.
+func _show_first_page(title: String, kept := "") -> Array:
+	var play: Control = _home.get_node("AccueilBoutons/Jouer")
+	play.text = "Jouer en invité"  # outside the paper: the box is not for it
+	var over: CanvasLayer = _home.get_node("AccueilBoutons")
+	var hidden: Array = over.get_children().filter(func(one: Node) -> bool: return (one is TouchButton or one is PlaceNames) and one.visible and one != play)
+	for one: Control in hidden:  # this page comes before the game: nothing to set yet
+		one.hide()
+	var sign_in := SignIn.new()
+	SignIn.button = ImageTexture.create_from_image(Image.load_from_file("res://ux/google.png"))
+	over.add_child(sign_in)
+	sign_in.anchor_top = 1.0
+	sign_in.anchor_bottom = 1.0
+	sign_in.offset_bottom = play.offset_top - 12.0
+	sign_in.offset_top = sign_in.offset_bottom - 138.0
+	GameScreen.lay_bar(sign_in, 12.0)
+	var privacy := Privacy.new()
+	var words := Presentation.new()
+	words.kept = kept
+	for one: Control in [privacy, words]:
+		one.set_anchors_preset(Control.PRESET_FULL_RECT)
+		over.add_child(one)
+	await _take(title)
+	print("connexion, invité ", play.get_global_rect())
+	for one: Control in [sign_in, privacy, words]:
+		one.free()
+	return hidden
 
 
 func _open_home(is_later: bool) -> void:

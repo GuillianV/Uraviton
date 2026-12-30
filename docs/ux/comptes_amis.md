@@ -1,6 +1,6 @@
-# Connexion, amis, records à trois listes (M171, M175, M177, M178)
+# Connexion, amis, records à trois listes (M171, M175, M177, M178, M182)
 
-**Prêt à lui montrer. Rien n'est codé.** Croquis posés sur le vrai jeu, avec sa police et ses Uravi. Les pseudos, les codes et les mots sont des exemples ; « textes » les reprendra. Déjà décidé par lui : on peut jouer en invité, sans compte ; avec un compte, un pseudo, Google seul, la case « 15 ans ou plus, ou un parent est d'accord ».
+**Validé par lui le 30/12 : la mise en page ne change plus. Prêt à coder.** Croquis posés sur le vrai jeu, avec sa police et ses Uravi. Les pseudos, les codes et les mots sont des exemples ; « textes » les reprendra. Déjà décidé par lui : on peut jouer en invité, sans compte ; avec un compte, un pseudo, Google seul, la case « 15 ans ou plus, ou un parent est d'accord ».
 
 **Téléphone debout, 360x614, à la vraie taille**
 
@@ -11,7 +11,8 @@
 ![932x476](comptes_amis_932.jpg)
 
 Dans l'ordre, ligne par ligne :
-- l'ouverture, avec ses deux choix ; le pseudo, une seule fois, après Google ; la carte sans aucun record ; l'île avec les trois petites boules ;
+- l'ouverture, avec ses deux choix ; la même pour qui a déjà des records ; le pseudo, une seule fois, après Google ;
+- la carte sans aucun record ; l'île avec les trois petites boules ;
 - **l'invité** : il touche les petites boules ; l'onglet « Amis » ; l'onglet « Monde » ; « Compte », derrière la roue ;
 - aucun ami ; ajouter par code ; code inconnu ; la liste ; code copié ; retirer un ami ;
 - la carte du niveau : toi, amis, monde, et sans aucun ami ;
@@ -34,6 +35,28 @@ google.accounts.id.renderButton(boite, {type: "standard", theme: "outline_dark",
 - **Le bouton n'arrive pas** (pas de réseau, bloqueur) : après 5 s, une ligne de 17 à sa place, mots à « textes ». « Jouer en invité » et « Retour » marchent toujours.
 
 **Vu**, dans Chromium en 360x614 avec un faux identifiant : l'allure, les tailles, l'agrandissement net, les trois appuis arrêtés case vide, la fenêtre de Google ouverte case cochée. **Supposé** : le même résultat avec le vrai identifiant, sur iPhone et sur son pliant.
+
+## Quatre retouches (M182, points 1 à 4)
+**1 et 2. Une place pour les mots sur l'ouverture**, la même pour tous : « Uraviton » en 28, puis des lignes de 17, crème, contour nuit de la charte. De vrais mots de la page, pas dans l'image : Google doit pouvoir les lire.
+
+| | Debout | Couché |
+|---|---|---|
+| Milieu, en largeur | celui de l'écran | celui de « Jouer », 195 du bord droit |
+| Milieu du nom, depuis le haut | 64 | 100 |
+| Milieu des lignes | 96, puis 120 | 132, puis 156 |
+
+- **Nouveau joueur** : deux lignes au plus, 350 de large au plus, environ 42 signes chacune. Google demande à la page d'accueil [ce que fait l'application et pourquoi elle demande des données](https://support.google.com/cloud/answer/13807376) : la première ligne pour le jeu, la seconde pour ce qu'apporte Google. **Les deux barres claires des planches tiennent la place** : les mots sont à « textes », les barres ne se codent pas.
+- **Il a déjà des records** (son cas) : une seule ligne, « Tu gardes toute ta progression », la phrase déjà sur la feuille pour se connecter. Elle est hors du papier de Google, car elle est vraie en invité aussi. Papier et boutons ne bougent pas.
+- **L'île derrière lui est la sienne**, avec l'atelier, le livre et les petites boules : une île nue ferait croire que tout est perdu. Ni noms de lieux, ni roue.
+- **Quatre images toutes faites** : île nue et île avec l'atelier, chacune debout et large. Ce sont des photos de l'île du jeu, sans rien par-dessus, centrées, qui remplissent l'écran. Sans les petites boules tant que le jeu les cache.
+- **Laquelle** : le haut fait `arrivee` est dans `user://memoire.json`, comme pour l'île du jeu (`stage`). Fichier absent ou illisible : l'ouverture du nouveau joueur. **Supposé** : que la page puisse lire ce fichier avant que le jeu soit lancé.
+
+**3. Les noms des lieux** : `GAP` passe de 6 à 16 dans `jeu/interface/noms_lieux.gd`, une ligne. En 932x476, il y a 17 px entre « Choisir ton Uravi » et « Tes hauts faits ». Debout, rien ne bouge.
+
+**4. La liste d'amis montre qu'elle continue** : s'il y a plus d'amis que de place, la dernière ligne visible est coupée au milieu.
+- `ligne = place / (arrondi(place / 52 - 0,5) + 0,5)`, où `place` est la hauteur entre la bande « Tes amis » et les boutons. Debout : 418, donc 8 lignes et demie de 49 (45 px). Couché : 233, donc 4 et demie de 52. Si tous tiennent, la ligne reste à 52.
+- La liste coupe ce qui dépasse, avec un trait sable de 1 au bas. Elle défile au doigt comme celle des hauts faits ; au bout, la dernière ligne est entière.
+- Toucher une ligne coupée la marque et fait défiler juste assez pour la voir entière, « Retirer » compris.
 
 ## Nos choix, sauf si tu dis non
 - **L'invité a le même jeu que les autres** : même île, mêmes records, mêmes Uravi. Rien n'est grisé, aucun cadenas. Google n'est proposé que s'il touche les amis, « Amis », « Monde » ou « Compte ».
@@ -72,12 +95,13 @@ google.accounts.id.renderButton(boite, {type: "standard", theme: "outline_dark",
 | Chose | Mesure |
 |---|---|
 | « Jouer en invité » | 342 x 68, exactement « Jouer », lettres comprises |
+| Mots de l'ouverture | nom 28, lignes 17, 350 de large au plus ; places dans « Quatre retouches » |
 | Papier de Google | 366 x 138, à 12 au-dessus ; case de 28, zone d'appui de toute la ligne, 60 de haut ; lettres 17 |
 | Feuille pour se connecter | 327 de haut ; titre 28, promesse 17 ; 18 entre Google et « Retour » ; « Confidentialité » 17, souligné, zone d'appui de 48 de haut |
 | « Se connecter », sur la carte | 48 de haut, lettres 20, le même que « Ajouter un ami » |
 | Bouton Google | place de 342 x 64 ; le bouton officiel de 40 px, agrandi pour la remplir sans se déformer |
 | Petites boules | rayons 0,50, 0,42 et 0,36 m, autour de (2,95 ; 1,20) sur l'île ; zone d'appui de 64 au moins |
-| Feuille des amis | « Ton code » 20, le code 36 dans un bouton de 56 de haut, bande de 36, lignes de 52, image de 36 ; « Retirer » 96 x 40, zone d'appui de 52 |
+| Feuille des amis | « Ton code » 20, le code 36 dans un bouton de 56 de haut, bande de 36, lignes de 52, ou 49 à 52 quand la liste défile, image de 36 ; « Retirer » 96 x 40, zone d'appui de 52 |
 | Champ | 64 de haut, 56 couché ; lettres 36 ; bord de 2, de 4 après une erreur |
 | Erreur | 17, sous le champ, avec une croix ; la saisie reste ; elle part à la première lettre tapée |
 | Onglets | 114 x 48 chacun ; trait de 4 sous celui qui est ouvert |
@@ -96,7 +120,6 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 - **Un ami sans temps** n'est pas dans la liste du niveau. **Pas de temps à toi, mais tes amis en ont** : la carte pleine, ouverte sur « Amis ».
 - **Supprimer sans réseau, ou si ça échoue** : la question reste ouverte, une ligne d'erreur avec sa croix au-dessus des boutons, rien n'est effacé, ni ici ni là-bas. Pendant l'envoi, les deux boutons ne répondent plus.
 - **Déjà connecté, ou déjà invité** : on arrive droit sur l'île, « Jouer » est là.
-- **Il a déjà des records dans ce téléphone, avant les comptes** (son cas) : la même page d'ouverture, une fois, avec « Tu gardes toute ta progression » en haut du papier de Google. En invité, il garde tout aussi.
 - **« Se connecter » depuis « Monde »** : la même feuille, avec un titre pour « Monde », « Compare-toi au monde » par exemple.
 - **Google annulé ou en échec** : retour au jeu, toujours invité, rien de perdu.
 
@@ -104,9 +127,11 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 - Le champ doit être un vrai champ de la page, sinon le clavier du téléphone risque de ne pas s'ouvrir (**supposé**). Coller, minuscules, espaces et tirets acceptés. Six signes, montrés trois par trois ; pseudo de 3 à 12 lettres ou chiffres (`docs/developpeur/multijoueur.md`).
 - **Bouton Google** : voir plus haut. Seule exception à notre police et à nos couleurs.
 - **Se connecter ne perd rien** : les records, hauts faits et Uravi du téléphone et ceux du compte se réunissent, le meilleur temps gagne. Sans cela, « Tu gardes toute ta progression » est faux et ne doit pas s'afficher. La copie du téléphone reste tant que la base n'a pas répondu.
-- **Au retour de Google**, le jeu s'est rechargé : le pseudo si c'est la première fois, puis l'endroit d'où il venait (les amis, l'onglet touché, ou « Compte »). Il faut donc le noter avant de partir.
+- **Après Google** : le pseudo si c'est la première fois, puis l'endroit d'où il venait (les amis, l'onglet touché, ou « Compte ») : c'est `apres` dans le [contrat](../developpeur/page/CONTRAT.md). Depuis `/`, le jeu ne se recharge pas.
+- **« Compte », le pseudo et la suppression sont aussi dans la page** (même contrat) : mêmes tailles et mêmes couleurs que sur les planches.
+- **Depuis son lien avec clé**, le bouton de Google ne peut pas être affiché (même contrat). Mon conseil : pas d'ouverture là, on arrive droit sur l'île comme aujourd'hui, et « Compte » mène à `/`. **Au chef de trancher.**
 - **Si les données de l'invité vont un jour dans la base**, « Compte » devra aussi permettre de les effacer. Tant qu'elles restent dans le téléphone, le dessin suffit.
-- L'ouverture passe avant le chargement du jeu : l'île y est donc une image toute faite, sans la roue. « Confidentialité » est dans l'étude, je l'ai ajouté en haut à droite.
+- L'ouverture passe avant le chargement du jeu : l'île y est donc une image toute faite, sans la roue (voir « Quatre retouches »). « Confidentialité » est dans l'étude, je l'ai ajouté en haut à droite.
 - **La roue reste sur l'île**, avec « Son » et « Compte » (tranché par le chef) ; en jeu, le haut-parleur seul. La planche de la charte est à corriger.
 - « Supprimer » n'efface la copie du téléphone qu'une fois la réponse de la base reçue.
 - Un record ne garde aujourd'hui que le temps et le jour : il faut aussi garder **l'Uravi utilisé**. Les anciens n'en ont pas : rond vide.
@@ -118,6 +143,7 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 ## Limites
 - **Vu** sur images seulement, dans les deux tailles ; rien n'a été essayé au doigt.
 - Debout, la carte pleine cache le bas des petites boules. La bille sur l'îlot reste visible.
+- Pas essayés : le défilement de la liste, et les vrais mots de « textes » à la place des barres.
 - **Supposé** : que l'invité comprenne que la case ne le concerne pas, et que « progression » dise bien records, hauts faits et Uravi.
 - **Supposé** aussi : qu'on cherche son compte derrière la roue, qu'on pense à toucher un ami pour le retirer, et que deux feuilles se lisent « copier ».
-- Refaire les images, 1 min : `python -m outils.pc sh espace/ux/amis.sh /tmp/m178`, puis `python3 -I espace/ux/amis_planche.py /tmp/m178 docs/ux/comptes_amis`.
+- Refaire les images, 1 min : `python -m outils.pc sh espace/ux/amis.sh /tmp/m182`, puis `python3 -I espace/ux/amis_planche.py /tmp/m182 docs/ux/comptes_amis`.
