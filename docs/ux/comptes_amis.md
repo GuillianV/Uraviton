@@ -158,3 +158,14 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 6. **Tailles : plus tard, avec tout le jeu.** « Retour » 62 et lettres de 15 (charte : 52 et 17), traits soulignés de 2 (charte : 1,5).
 
 **Pas vu** : la feuille titrée « Tu joues en invité » (la même que « Ajoute tes amis », lu dans le code). **Supposé** : le vrai bouton Google, le vrai clavier, son pliant, ce qu'on voit si les réglages tardent (jusqu'à 4 s).
+
+## La feuille des amis codée, regardée avant la v26 (M200, version f45d161)
+**Bon : rien ne bloque.** Vu sur captures à 360x614, debout, faux Google et faux Supabase : code et « Copié », code faux, liste vide, douze amis, « Retirer » puis « Annuler », sans réseau. Mêmes places, mêmes boutons que sur les planches ; la dernière ligne est coupée au milieu, puis entière en bout de liste.
+
+**Plus tard**, du plus gênant au moins gênant :
+1. **Après « Retirer »** (vu) : la ligne reste identique, seuls le mot du bouton et le nombre changent ; on peut douter que c'est fait. Pâlir l'image et le nom, garder « Annuler » net.
+2. **« Pas de réseau » dans la liste** (vu) : pas de croix, contrairement aux autres erreurs, et rien pour réessayer sur place, il faut fermer et rouvrir (lu dans le code). Mettre la croix, et recharger quand on touche la ligne.
+3. **Première ligne touchée** (supposé, d'après `compte.css`) : même couleur que la bande « Tes amis », sans trait entre les deux. Un trait fin suffit.
+4. **« Retour »** (vu) : 62 et lettres de 15, déjà noté en M192.
+
+**Pas vu** : l'île avec les trois boules (`docs/developpeur/amis_ile.png` n'existait pas encore), la feuille couchée, « Chargement », le vrai clavier, son téléphone.
