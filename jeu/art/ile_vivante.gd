@@ -108,13 +108,13 @@ const SUNLIT_END := """
 	sunny = get_sun((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, -VERTEX.z);
 }"""
 
-var _light: Dictionary
 var _ground: Texture2D
 var _feet: Texture2D
 var _grass: Texture2D
 var _fringe: Texture2D
 var _colours: Texture2D
 var _materials := {}  # material of the ground -> the same, baked
+var _shaders := {}  # code -> the shader made of it: many materials share it
 var _seen_materials := {}
 var _sunlit := {}  # file of a shader -> the same, with the difference of the sun
 var _light_values: Dictionary
@@ -130,7 +130,6 @@ var _dressed: Array  # what has another look on the screen than its own
 
 func _ready() -> void:
 	process_priority = 1  # after the flag: it falls up to 30 cm in one picture, and its shadow with it
-	_light = _read("lumiere.json")
 	_light_values = _get_lights()
 	_ground = _open("lumiere_sol.webp")
 	_feet = _open("lumiere_pieds.webp")
@@ -146,8 +145,7 @@ func _ready() -> void:
 			groups[key] = []
 		groups[key].append(get_place(thing))
 	for key: Array in groups:
-		_add_all(key[0], groups[key])
-		var look: MultiMeshInstance3D = get_child(-1)
+		var look := _add_all(key[0], groups[key])
 		look.material_override = _get_seen(key[0].get_file())
 		look.lod_bias = SIMPLER
 		if key[0].get_file() in THREE_LEVELS:
@@ -155,6 +153,7 @@ func _ready() -> void:
 			look.lod_bias = 1.0
 		look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		look.visibility_range_end = key[1]
+	_models.clear()  # most of these meshes gave way to those of three levels
 	_sow()
 	_add_butterflies()
 
@@ -273,15 +272,10 @@ func _get_lights() -> Dictionary:
 	var sun: DirectionalLight3D = load("res://art/soleil.tscn").instantiate()
 	var way := sun.basis.z
 	sun.free()
-	return {"zone": _get_zone(), "sun_way": way, "sun": SUN, "sky": SKY, "back": _get_back("sol")}
-
-
-func _get_zone() -> Vector4:
-	return Vector4(_light.zone[0], _light.zone[1], _light.zone[2], _light.zone[3])
-
-
-func _get_back(of: String) -> Vector3:
-	return Vector3(_light.tint[of][0], _light.tint[of][1], _light.tint[of][2])
+	var light: Dictionary = _read("lumiere.json")
+	var zone: Array = light.zone
+	var back: Array = light.tint.sol
+	return {"zone": Vector4(zone[0], zone[1], zone[2], zone[3]), "sun_way": way, "sun": SUN, "sky": SKY, "back": Vector3(back[0], back[1], back[2])}
 
 
 func _make_material(shader: String, values: Dictionary) -> ShaderMaterial:
@@ -449,9 +443,11 @@ func _get_baked(old: ShaderMaterial) -> ShaderMaterial:
 	if is_lawn:
 		code = code.replace("* tint;\n\t} else if (UV.y < 1.5)", "* tint;\n" + MEADOW_CODE + "\t} else if (UV.y < 1.5)")
 	var material: ShaderMaterial = old.duplicate()
-	material.shader = Shader.new()
-	material.shader.code = code
-	var values := {"baked_ground": _ground, "baked_zone": _get_zone(), "baked_back": _get_back("sol"),
+	if code not in _shaders:
+		_shaders[code] = Shader.new()
+		_shaders[code].code = code
+	material.shader = _shaders[code]
+	var values := {"baked_ground": _ground, "baked_zone": _light_values.zone, "baked_back": _light_values.back,
 		"sun_way": _light_values.sun_way, "sun": SUN, "sky": SKY, "shine": SKY_SHINE if is_lawn or is_water else Vector3.ZERO}
 	if is_lawn or matter == "herbe":
 		values.merge({"picture": _grass, "picture_m": GRASS_M})

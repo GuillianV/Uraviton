@@ -8,6 +8,8 @@ const LOW := ["ile/herbes_hautes", "ile/fougere"]  # no shadow, and nothing at a
 const LOW_SEEN_M := 45.0
 const DETAIL := 0.27  # under 1: simpler shapes sooner with the distance, to stay under 110 000 triangles for each picture
 
+var _models := {}  # file -> its mesh, while the island is built
+
 
 func _ready() -> void:
 	var places: Dictionary = read()
@@ -34,16 +36,18 @@ func _add_to(groups: Dictionary, thing: Array) -> void:
 	groups[key].append(get_place(thing))
 
 
-func _add_all(file: String, places: Array) -> void:
-	var model: Node3D = load("res://art/%s.glb" % file).instantiate()
-	var part: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+func _add_all(file: String, places: Array) -> MultiMeshInstance3D:
+	if file not in _models:
+		var model: Node3D = load("res://art/%s.glb" % file).instantiate()
+		_models[file] = model.find_children("*", "MeshInstance3D", true, false)[0].mesh
+		model.free()
 	# Places are told from the middle of the group: the distance to the camera, and so the detail drawn, is measured from there.
 	var middle := Vector3.ZERO
 	for place: Transform3D in places:
 		middle += place.origin / places.size()
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = part.mesh
+	many.mesh = _models[file]
 	many.instance_count = places.size()
 	for i in places.size():
 		many.set_instance_transform(i, places[i].translated(-middle))
@@ -56,4 +60,4 @@ func _add_all(file: String, places: Array) -> void:
 		look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		look.visibility_range_end = LOW_SEEN_M
 	add_child(look, true)
-	model.free()
+	return look
