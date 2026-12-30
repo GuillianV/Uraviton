@@ -9,7 +9,7 @@ const NAME_EDGE := 7
 const MARGIN := 8.0
 const TOP := 72.0  # under the wheel
 const BOTTOM := 98.0  # over « Jouer »
-const GAP := 6.0  # between two names
+const GAP := 16.0  # between two names
 
 ## place -> its text
 const NAMES := {"atelier": "place_workshop", "arbre": "place_tree"}
