@@ -1,21 +1,26 @@
-# The thirteen drawings of the feats, one for each kind of exploit, dark on a yellow medal. Drawn for a radius of 16, then scaled.
+# The thirteen drawings of the feats, one for each kind of exploit, dark on a yellow medal, with the tick of what is won. Drawn for a radius of 16, then scaled.
 class_name FeatIcons
 extends RefCounted
 
 const RADIUS := 16.0
 const STROKE := 2.7
+const GREEN := Color("1f8a3b")
+const TICK_AT := Vector2(11.0, 10.5)
+const TICK_RADIUS := 7.2
+const DRAWING_AT := Vector2(-1.6, -1.6)  # the drawing makes room for the tick
+const DRAWING_SCALE := 0.88
 ## In the order of the rows inside a level.
 const KINDS := {
 	"time": ["level_1", "level_2", "level_3", "level_4", "any_6", "any_7"],
-	"finish": ["level_10", "any_1", "any_2", "any_3", "any_4", "any_5"],
-	"without": ["level_5", "level_6", "level_8", "level_9", "level_23"],
+	"finish": ["level_10", "any_1", "any_2", "any_3", "any_4", "any_5", "any_8"],
+	"without": ["level_5", "level_6", "level_8", "level_9", "level_11", "level_23"],
 	"finger": ["level_7"],
 	"jump": ["level_12", "level_13", "level_14", "any_9", "any_10"],
-	"through": ["level_11", "level_15", "level_16", "level_17", "level_18"],
+	"through": ["level_15", "level_16", "level_17", "level_18"],
 	"top": ["level_19", "level_20", "level_21", "level_22"],
 	"pin": ["level_25", "level_26", "level_27", "any_11"],
 	"bell": ["level_28"],
-	"around": ["level_24", "any_8"],
+	"around": ["level_24"],
 	"fall": ["any_12"],
 	"roll": ["level_29", "any_13"],
 	"calendar": ["any_14"],
@@ -30,9 +35,23 @@ static func find_kind(feat: String) -> String:
 	return ""
 
 
-static func draw(on: TouchZone, feat: String, middle: Vector2, radius: float, medal := TouchZone.YELLOW) -> void:
+static func draw(on: TouchZone, feat: String, middle: Vector2, radius: float, medal := TouchZone.YELLOW, paper := TouchZone.CREAM) -> void:
+	draw_medal(on, find_kind(feat), middle, radius, medal, paper)
+
+
+## paper: what is behind the medal, it cuts the tick out.
+static func draw_medal(on: TouchZone, kind: String, middle: Vector2, radius: float, medal := TouchZone.YELLOW, paper := TouchZone.CREAM) -> void:
+	var share := radius / RADIUS
 	on.draw_circle(middle, radius, medal, true, -1.0, true)
-	draw_kind(on, find_kind(feat), middle, radius, medal)
+	draw_kind(on, kind, middle + DRAWING_AT * share, radius * DRAWING_SCALE, medal)
+	var at := middle + TICK_AT * share
+	on.draw_circle(at, (TICK_RADIUS + 1.7) * share, paper, true, -1.0, true)
+	on.draw_circle(at, TICK_RADIUS * share, GREEN, true, -1.0, true)
+	var pen := Pen.new()
+	pen.on = on
+	pen.middle = at
+	pen.scale = share
+	pen.line([Vector2(-3.4, 0.3), Vector2(-1.0, 2.8), Vector2(3.5, -2.5)], 2.3, Color.WHITE)
 
 
 static func draw_kind(on: TouchZone, kind: String, middle: Vector2, radius: float, medal := TouchZone.YELLOW) -> void:
@@ -82,9 +101,15 @@ static func draw_kind(on: TouchZone, kind: String, middle: Vector2, radius: floa
 			pen.dot(Vector2(0, -9.2), 1.9)
 			pen.dot(Vector2(0, 8.8), 2.4)
 		"around":
-			pen.arc(Vector2.ZERO, 8.6, -20, 262, 2.7)
-			pen.fill([Vector2(-1.8, -13.2), Vector2(-1.8, -4.2), Vector2(5.2, -8.7)])
-			pen.dot(Vector2.ZERO, 3.2)
+			# A ball that goes round a post: the way passes behind it, then in front.
+			var way := []
+			for i in 25:
+				var angle := deg_to_rad(-62.0 + 304.0 * i / 24.0)
+				way.append(Vector2(11.0 * cos(angle), 3.0 + 5.0 * sin(angle)))
+			pen.line([Vector2(0, -10), Vector2(0, 3.5)], 5.0)
+			pen.line(way, 5.2, medal)
+			pen.line(way, 2.4)
+			pen.dot(Vector2(-7.6, 6.8), 4.0)  # left: the tick is on the right
 		"fall":
 			pen.fill([Vector2(-12, -2), Vector2(-3, -2), Vector2(-3, 9), Vector2(-7.5, 9)])
 			pen.dot(Vector2(-6.4, -6.2), 3.5)

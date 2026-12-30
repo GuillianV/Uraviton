@@ -118,3 +118,5 @@
 - Le signal `draw` d'un Control sort **avant** son `_draw()` : dessiner par-dessus un bouton se fait dans un enfant.
 - 30/12/2026, M121 : `objet_4.jpg`, le livre avec la couronne à gauche et chrono, cloche, quille à droite. Rien dans `jeu/`. Refaire : les trois commandes de M113 avec `quatre` (`-- quatre` pour Blender).
 - Dessin large sur une page courbe : `lay` de `m113_objets.py` le coupe en tranches tout seul, `ink` non. Rien de crème sur une page : elle coupe la forme en deux.
+- 30/12/2026, M126 : hauts faits, dernière passe. La coche fait partie de l'icône (`draw_medal` de `vitrines/m114/icones.gd`), la même dans la liste, le détail et la fin. `a_montrer.jpg` : la planche pour l'utilisateur, refaite par `m114.py A`, `m113_photos.sh B quatre deux`, puis `a_montrer.py A B`. Rien dans `jeu/`.
+- Une forme creuse ou en angle (coche) se remplit mal avec `lay` : la couper en morceaux pleins.

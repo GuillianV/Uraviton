@@ -16,7 +16,7 @@ func _ready() -> void:
 	home.size = float(options.taille)
 	add_child(home)
 	home.set_stage(1)
-	home.show_balls(["jaune", "bleue", "galet"] as Array[String], "ballon")
+	home.show_balls(["jaune"] as Array[String], "rouge")
 	var places := HomePlaces.find_in(home)
 	var flat := Vector2(0.0, 0.8)
 	$Boule.position = places.put_on_ground(flat) + Vector3.UP * places.get_ball_radius(flat)

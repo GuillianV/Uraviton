@@ -1,5 +1,5 @@
 # The pictures of M114 over the real home island: the list of the feats and the detail of one. Taken and checked by espace/artiste/m114.py. Nothing of it is in the game.
-# TAILLES=1080x1842 python espace/artiste/regarder.py DOSSIER res://vitrines/m114.tscn 0.9 vue=5|600|detail|icones [pas=0..4] [cas=0..3]
+# TAILLES=1080x1842 python espace/artiste/regarder.py DOSSIER res://vitrines/m114.tscn 0.9 vue=5|600|detail|icones [pas=0..4] [cas=0..3] [doigt=nu]
 # MOTS: the path of docs/textes/hauts_faits.json, for the words.
 # vue=600 and pas: 0 the list as it opens, 1 to 4 the way to TARGET, one picture for each moment. vue=compte: prints the gestures for each of the 600, and ends.
 extends Node3D
@@ -22,7 +22,7 @@ func _ready() -> void:
 	var home: Node3D = load("res://art/accueil/ile_accueil.tscn").instantiate()
 	add_child(home)
 	home.set_stage(1)
-	home.show_balls(["jaune", "bleue", "galet"] as Array[String], "rouge")
+	home.show_balls(["jaune"] as Array[String], "rouge")
 	var places := HomePlaces.find_in(home)
 	var flat := Vector2(0.0, 0.8)
 	$Boule.position = places.put_on_ground(flat) + Vector3.UP * places.get_ball_radius(flat)
@@ -56,6 +56,8 @@ func _ready() -> void:
 	await get_tree().create_timer(0.6).timeout
 	if int(options.pas) > 0 and options.vue == "600":
 		_show_step(sheet, int(options.pas))
+		if options.has("doigt"):
+			_finger.number = -1
 
 
 func _add_sheet(name: String) -> Sheet:
@@ -103,6 +105,5 @@ func _draw_icons(over: CanvasLayer) -> void:
 		for i in kinds.size():
 			var at := Vector2(58.0 + i % 3 * 122.0, 90.0 + i / 3 * 125.0)
 			for part: Array in [[at, 40.0], [at + Vector2(62, 20), 16.0]]:
-				board.draw_circle(part[0], part[1], TouchZone.YELLOW, true, -1.0, true)
-				FeatIcons.draw_kind(board, kinds[i], part[0], part[1]))
+				FeatIcons.draw_medal(board, kinds[i], part[0], part[1]))
 	over.add_child(board)

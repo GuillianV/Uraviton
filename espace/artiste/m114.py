@@ -31,6 +31,7 @@ SHOTS = {
     "fin_2": (END, TALL, "cas=1"),
     "fin_large": (END, WIDE, "cas=0"),
     "icones": (LIST, TALL, "vue=icones"),
+    "doigt": (LIST, TALL, "vue=600", "pas=2", "doigt=nu"),  # for a_montrer.py, kept in FOLDER only
 }
 
 folder = Path(sys.argv[1]).resolve()
@@ -47,7 +48,8 @@ def take(name):
     (folder / f"{name}.log").write_text(done.stdout + done.stderr)
     if not picture.exists() or "SCRIPT ERROR" in done.stdout + done.stderr:
         return f"{name} : échec, voir {folder / name}.log"
-    Image.open(picture).convert("RGB").save(TARGET / f"liste_{name}.jpg", quality=88)
+    if name != "doigt":
+        Image.open(picture).convert("RGB").save(TARGET / f"liste_{name}.jpg", quality=88)
     return f"{name} : fait"
 
 

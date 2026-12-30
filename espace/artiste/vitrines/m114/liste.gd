@@ -7,12 +7,11 @@ const HEAD := 36.0
 const SHORT_ROW := 48.0
 const SHORT_HEAD := 34.0
 const LINE := Color("e6d8b6")
-const ICON_X := 32.0
+const ICON_X := 30.0
 const TEXT_X := 55.0
 const RAIL_X := 367.0
 const RAIL_TOP := 44.0
 const RAIL_BOTTOM := 34.0
-const STROKE := 3.0
 const GAP := 8.0  # above the button
 const FEW_LEVELS := 4  # no rail for so few
 
@@ -111,7 +110,7 @@ func _draw_content() -> void:
 				_paper.draw_rect(Rect2(0.0, middle - _row / 2.0, right, _row), TouchZone.YELLOW)
 			elif row > 0:
 				_paper.draw_rect(Rect2(TEXT_X, middle - _row / 2.0, right - TEXT_X - (0.0 if has_rail else SIDE), 1.0), LINE)
-			FeatIcons.draw(_paper, feat, Vector2(ICON_X, middle), 16.0, TouchZone.CREAM if is_held else TouchZone.YELLOW)
+			FeatIcons.draw(_paper, feat, Vector2(ICON_X, middle), 16.0, TouchZone.CREAM if is_held else TouchZone.YELLOW, TouchZone.YELLOW if is_held else TouchZone.CREAM)
 			_paper._write(get_text(feat), Vector2(TEXT_X, middle), TEXT_SIZE)
 		_draw_head(i, y, right)
 	if scroll > 0.0:
@@ -152,15 +151,13 @@ func _draw_rail(current: int) -> void:
 	for i in groups.size():
 		_paper.draw_circle(get_rail_point(i), 4.0, TouchZone.SAND.darkened(0.25), true, -1.0, true)
 	var at := get_rail_point(current)
-	_paper._draw_plate(Rect2(at - Vector2(16, 23), Vector2(32, 46)), TouchZone.YELLOW if held_group >= 0 else TouchZone.CREAM, 16.0, TouchZone.NIGHT)
-	for way: float in [-1.0, 1.0]:
-		_paper.draw_polyline(PackedVector2Array([at + Vector2(-6, 6 * way), at + Vector2(0, 12 * way), at + Vector2(6, 6 * way)]), TouchZone.NIGHT, STROKE, true)
+	_paper._draw_plate(Rect2(at - Vector2(11, 22), Vector2(22, 44)), TouchZone.YELLOW, 11.0, TouchZone.NIGHT)
 
 
-## The level under the thumb, with its neighbours, where the thumb hides nothing.
+## The level under the thumb, with its neighbours, where the thumb hides nothing, above « Retour ».
 func _draw_bubble() -> void:
 	var size := Vector2(262.0, 116.0)
-	var y := clampf(get_rail_point(held_group).y - 20.0, size.y / 2.0 + 8.0, height - size.y / 2.0 - 8.0)
+	var y := clampf(get_rail_point(held_group).y - 20.0, size.y / 2.0 + 8.0, height - BUTTONS_HEIGHT - GAP - size.y / 2.0 - 8.0)
 	var plate := Rect2(Vector2(RAIL_X - 40.0 - size.x, y - size.y / 2.0), size)
 	_paper._draw_plate(plate, TouchZone.NIGHT, 20.0, TouchZone.CREAM)
 	for step in [-1, 0, 1]:
