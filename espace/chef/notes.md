@@ -270,3 +270,4 @@
 - M135 commencée vers 12:12 UTC : passé 13:12 UTC, la v13 part sans les murs et on le dit, sauf si l'envoi est imminent.
 - SUITE, dans l'ordre : M135 rendue -> planches docs/developpeur/raccords/ regardées -> mission au testeur « contrôle v13 » (recevoir, v13.py) -> mes contrôles (verifier, navigateur, navigateur_partie, navigateur_accueil sans « deux », menu.py) -> publier.
 - M146 rendue (12:32 UTC) : planche PAS PRÊTE, huit corrections, image regardée, toutes prises. M148 donnée à l'artiste (12:34 UTC), avec mes trois erreurs. À la remise : regarder planche.jpg et polices.jpg à côté de docs/ux/planche.jpg ; si les huit points y sont, les montrer à l'utilisateur (valider, choisir la police). ux redonnée seulement en cas de doute.
+- M147 rendue (12:34 UTC, a4e2a40), code relu : départ allégé, attente bornée, test. Il ne manque plus que M135 (murs) pour la v13. navigateur_partie est à rejouer : son passage aux trois tailles datait d'avant M147.
