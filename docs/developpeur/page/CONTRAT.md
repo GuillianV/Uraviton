@@ -108,6 +108,6 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 | `ile_*`, `atelier_*` | images du jeu, refaites par `espace/developpeur2/ouverture/ouverture.sh` |
 | `uravi_*` | les sept Uravis de la liste d'amis, refaits par `espace/developpeur2/compte/uravis.py` |
 
-« Confidentialité » est **caché** : sa page, `/compte/confidentialite.html`, n'existe pas encore. Une fois validée par l'utilisateur et posée, avant le premier ami : `HAS_PRIVACY = true` dans `ecrans.js`.
+« Confidentialité », sur l'ouverture et la feuille pour se connecter, ouvre `/confidentialite` dans un autre onglet. Cette page est faite et posée par l'administrateur depuis `docs/textes/confidentialite.md`. Pour cacher le lien : `HAS_PRIVACY = false` dans `ecrans.js`.
 
 **L'essai entier** (50 s), faux Google, faux Supabase, vrai serveur : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte`. La progression avec le vrai jeu (85 s) : la même commande, suivie de `real_progress`.

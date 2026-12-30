@@ -15,8 +15,8 @@ const BALLS = ["rouge", "jaune", "bleue", "pasteque", "ballon", "agate", "galet"
 const ROW = 52, COPIED_MS = 2000;
 const draw = (name, size) => `<svg viewBox="${-size / 2} ${-size / 2} ${size} ${size}" style="--cote:${size}" aria-hidden="true">${DRAWINGS[name]}</svg>`;
 const ERROR = `<p class="erreur" role="alert" hidden>${draw("cross", 18)}<span></span></p>`;
-const HAS_PRIVACY = false;  // true once /compte/confidentialite.html is there: before the first friend
-const PRIVACY = HAS_PRIVACY ? `<a class="souligne" href="/compte/confidentialite.html" target="_blank" rel="noopener" data-mot="privacy"></a>` : "";
+const HAS_PRIVACY = true;  // the page is kept by the administrator, from docs/textes/confidentialite.md
+const PRIVACY = HAS_PRIVACY ? `<a class="souligne" href="/confidentialite" target="_blank" rel="noopener" data-mot="privacy"></a>` : "";
 const GOOGLE = `<div class="google">${ERROR}
 	<label class="age"><input type="checkbox"><i>${draw("check", 24)}</i><span data-mot="age_line"></span></label>
 	<div class="place"><div class="bouton"></div>${ERROR}</div>
