@@ -6,7 +6,6 @@ render_mode specular_schlick_ggx;
 uniform sampler2D picture : source_color, repeat_enable, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float picture_m = 4.0;
-uniform float gloss : hint_range(0.0, 1.0) = 0.0;
 /// Light and dark stripes, as on a mown lawn: they show speed. 0 = none.
 uniform float stripe_m = 0.0;
 uniform float stripe_strength : hint_range(0.0, 1.0) = 0.1;
@@ -43,6 +42,6 @@ void fragment() {
 		colour = mix(earth_dark, earth_light, smoothstep(-soft, soft, layer));
 	}
 	ALBEDO = colour;
-	ROUGHNESS = mix(1.0, 0.25, gloss);
-	SPECULAR = 0.5 * gloss;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
 }

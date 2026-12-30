@@ -43,6 +43,5 @@ void vertex() {
 
 void fragment() {
 	vec3 colour = to_light(texture(picture, UV).rgb);
-	// The game adds a sun with shadows on the screen: brighter than a sum of lights. Same sum here.
-	ALBEDO = min(to_screen(colour * calm_here) + to_screen(colour * sun_here), 1.0);
+	ALBEDO = add_sun(colour * calm_here, colour * sun_here);
 }

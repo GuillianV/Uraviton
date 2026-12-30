@@ -3,7 +3,7 @@
 class_name HomeGround
 extends RefCounted
 
-enum Kind { LAWN, EARTH, SAND, WAY_LIGHT, WAY_DARK, RING, SLAB_LIGHT, SLAB_DARK, STONE, SOIL }
+enum Kind { LAWN, EARTH, SAND, WAY_LIGHT, WAY_DARK, RING, SLAB_LIGHT, SLAB_DARK, STONE }
 
 const SIDES := 64
 const FLAT := -1  # smooth group of what keeps its edges
