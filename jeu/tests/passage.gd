@@ -1,4 +1,5 @@
 # The loading screen: there at the picture that follows « Jouer », deaf, gone as soon as the pictures are smooth, never stuck on a slow phone.
+# A level with a problem never opens: the island is there again, and answers.
 # The level is built once: the return to the island and « Jouer » again keep it, behind the same screen. Behind it too, every sheet has been drawn once and put away.
 extends "res://tests/essai.gd"
 
@@ -15,6 +16,8 @@ func _ready() -> void:
 	for is_slow: bool in [false, true]:
 		_is_slow = is_slow
 		await _check_way("lent" if is_slow else "fluide")
+	_is_slow = false
+	await _check_broken_level()
 	DirAccess.remove_absolute(_memory_path)
 	_quit()
 
@@ -122,3 +125,26 @@ func _check_way(title: String) -> void:
 		_check("%s : la bille tient sur le niveau gardé %d" % [title, i], game.get_node("Bille").global_position.distance_to(start) < 0.1)
 	game.free()
 	_check("%s : le niveau s'en va avec la partie" % title, not is_instance_valid(level))
+
+
+func _check_broken_level() -> void:
+	var path := "user://passage_faux_%d.json" % OS.get_process_id()
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("{}")
+	file.close()
+	var home: Home = HOME.instantiate()
+	home.memory = GameMemory.new(_memory_path)
+	add_child(home)
+	home.loader = GameLoader.new(path)
+	Engine.print_error_messages = false  # the problem of the level is wanted here
+	home.get_node("FeuilleNiveau").play_pressed.emit()
+	await _pass("niveau faux")
+	Engine.print_error_messages = true
+	DirAccess.remove_absolute(path)
+	var island := _find_scene()
+	_check("niveau faux : l'île est là, sans partie", island is Home)
+	if island is Home:
+		island.get_node("FeuilleNiveau").play_pressed.emit()  # its own level, a good one
+		await _pass("après un niveau faux")
+		_check("après un niveau faux : l'île répond encore", _find_scene().has_node("Bille"))
+	_find_scene().free()
