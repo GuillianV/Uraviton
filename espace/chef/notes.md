@@ -259,3 +259,4 @@
 - 8608a5a : navigateur_partie n'attend plus « Ton premier temps » ; il échoue sur « note » tant que M134 n'est pas reçue.
 - D015 répondue (12:10 UTC) : pas de version d'essai à part, la v13 publiée sert d'essai ; attente bornée ; pas de « une chose de chaque sorte » hors de vue. APRÈS LA V13 : lire « images » et « debut » de sa première partie, comparer à la v12 (12 images/s dans 0-10 s, partie commencée à 9,17 s). Ne pas lui promettre un départ plus fluide.
 - M134 : code dans la base (669d9df, 1226999), remise attendue. Patch navigateur_partie et deux_ilots prêt.
+- M134 pas encore rendue mais dans la base : planches 360x614 et 932x516 regardées (propres), textes.json lu. Relecture donnée à « textes » (12:13 UTC). Le correctif navigateur_partie est déjà fait (8608a5a) ; deux_ilots.patch reste à poser par developpeur (outil d'essai du second îlot, pas dans la v13 : après).
