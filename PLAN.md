@@ -138,7 +138,7 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 
 Tout ceci est supposé tant que le banc n'a pas parlé. Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
 
-**Hauts faits : premier panneau refusé** (îles côte à côte, bourgeons, médailles sur l'arbre). Gardé : montrer le haut fait gagné à la fin du niveau. Les îles se suivent en **une seule chaîne**, où le joueur choisit son niveau. Sa règle : « si t'as besoin de mettre une description en dessous, c'est que c'est nul ». Nouveau panneau de 2 ou 3 idées sans un mot (M097) ; le juge dit ce qu'il comprend sans explication, les idées mal comprises ne partent pas, « textes » relit, puis l'utilisateur choisit. Rien à coder.
+**Hauts faits : premier panneau refusé** (îles côte à côte, bourgeons, médailles sur l'arbre). Gardé : montrer le haut fait gagné à la fin du niveau. Les îles se suivent en **une seule chaîne**, où le joueur choisit son niveau. Sa règle : « si t'as besoin de mettre une description en dessous, c'est que c'est nul ». Deux idées sans un mot (M097) : la photo de l'exploit est comprise par le juge, le trophée à moitié, donc écarté. Règle suivie : le juge dit ce qu'il comprend sans explication, les idées mal comprises ne partent pas, « textes » relit, puis l'utilisateur choisit. Rien à coder.
 
 **Police et dessin des boutons : v14**, on n'y touche pas.
 
