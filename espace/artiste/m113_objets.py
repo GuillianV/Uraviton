@@ -1,6 +1,7 @@
 # Makes the models looked at in M113: espace/artiste/vitrines/m113/*.glb. Nothing goes to the game.
 # Same frame, material and colours as docs/artiste/modeles/accueil_objets.py: -y towards the player, z up, the ground at z 0.
-# Command line, from the root: blender -b --python-exit-code 1 -P espace/artiste/m113_objets.py
+# Command line, from the root: blender -b --python-exit-code 1 -P espace/artiste/m113_objets.py [-- quatre]
+import sys
 from pathlib import Path
 
 text = Path("docs/artiste/modeles/accueil_objets.py").read_text(encoding="utf-8")
@@ -82,7 +83,8 @@ def get_star(x: float, z: float, size: float, inner=0.5) -> list:
     return points
 
 
-def make_one() -> bpy.types.Object:
+def make_book() -> list:
+    """Lying flat, its pages empty."""
     book = []
     for side in (-1, 1):
         half = [(0.0, 0.0)] + [(x * side, z) for x, z in CURVE] + [(PAGE.x * side, 0.0)]
@@ -95,6 +97,21 @@ def make_one() -> bpy.types.Object:
         for end in (-1, 1):
             book.append(bar((0.34, 0.34, 0.14), (1.52 * side, 1.05 * end, -0.02), "gold", 0.2, bevel=0.03))
     book.append(tint(kk.cylinder(0.14, 2.4, 10, loc=(0, 0, -0.03), rot=(90, 0, 0), swatch="blue", bevel=0.02), 0.7))
+    return book
+
+
+def stand(book: list, name: str) -> bpy.types.Object:
+    """With its ribbon, leaning on the stump."""
+    strip = [(0.08, -1.0), (0.3, -1.0), (0.3, -1.55), (0.19, -1.42), (0.08, -1.55)]
+    book.append(tint(kk.extrude(strip, 0.04, loc=(0, 0, 0.12), rot=(-90, 0, 0), swatch="gold", bevel=0), 0.2))
+    move(book, Matrix.Translation((0, 0.0, 1.62)) @ Matrix.Rotation(math.radians(36), 4, "X"))
+    parts = make_stump(0.8, 1.05)
+    parts.append(bar((1.5, 0.9, 0.5), (0, 0.3, 1.22), "wood", WOOD, (36, 0, 0), 0.04))
+    return close(parts + book, name)
+
+
+def make_one() -> bpy.types.Object:
+    book = make_book()
     for row in range(3):
         y = 0.66 - row * 0.64
         book.append(ink(get_star(0.42, y, 0.27), "gold", 0.3, 0.05))
@@ -109,12 +126,7 @@ def make_one() -> bpy.types.Object:
         h0, h1 = 0.36 * (1 - i / 10), 0.36 * (1 - (i + 1) / 10)
         shape = [(x0, 0.58 - h0), (x1, 0.58 - h1), (x1, 0.58 + h1), (x0, 0.58 + h0)]
         book.append(ink(shape if h1 > 0.001 else [shape[0], shape[1], shape[3]], "gold", 0.3, 0.045))
-    strip = [(0.08, -1.0), (0.3, -1.0), (0.3, -1.55), (0.19, -1.42), (0.08, -1.55)]
-    book.append(tint(kk.extrude(strip, 0.04, loc=(0, 0, 0.12), rot=(-90, 0, 0), swatch="gold", bevel=0), 0.2))
-    move(book, Matrix.Translation((0, 0.0, 1.62)) @ Matrix.Rotation(math.radians(36), 4, "X"))
-    parts = make_stump(0.8, 1.05)
-    parts.append(bar((1.5, 0.9, 0.5), (0, 0.3, 1.22), "wood", WOOD, (36, 0, 0), 0.04))
-    return close(parts + book, "un")
+    return stand(book, "un")
 
 
 # Two
@@ -134,8 +146,9 @@ def make_leaf(long: float, wide: float, light: float) -> bpy.types.Object:
     return tint(kk._make(bm, "feuille", "gold", (0, 0, 0), (0, 0, 0), 0, "auto", 25), light)
 
 
-def make_two(name="deux") -> bpy.types.Object:
-    radius, parts = 1.12, []
+def make_laurel(radius: float, count=8, long=0.74, wide=0.36, dark=0.0) -> list:
+    """Two golden branches, upright, open at the top."""
+    parts = []
     for side in (-1, 1):
         points = []
         for i in range(15):
@@ -146,19 +159,25 @@ def make_two(name="deux") -> bpy.types.Object:
             stem = kk.cylinder(0.06, way.length + 0.03, 6, swatch="gold", bevel=0)
             stem.data.transform(Matrix.Translation((a + b) / 2) @ way.to_track_quat("Z", "Y").to_matrix().to_4x4())
             parts.append(tint(stem, 0.45))
-        for i in range(8):
-            along = 14 + 134 * i / 7
+        for i in range(count):
+            along = 14 + 134 * i / (count - 1)
             angle = math.radians(-90 + side * along)
-            size = 1.0 - 0.035 * i
+            size = 1.0 - 0.28 * i / count
             for turn, light in ((side * 38, 0.1), (-side * 34, 0.26)):
-                leaf = make_leaf(0.74 * size, 0.36 * size, light)
+                leaf = make_leaf(long * size, wide * size, light + dark)
                 heading = angle + math.radians(side * 90 - turn)
                 leaf.data.transform(Matrix.Translation((radius * math.cos(angle), -0.02 * (i % 2), radius * math.sin(angle))) @ Matrix.Rotation(-heading, 4, "Y"))
                 parts.append(leaf)
         end = points[-1]
-        leaf = make_leaf(0.55, 0.3, 0.12)
+        leaf = make_leaf(long * 0.55 / 0.74, wide * 0.3 / 0.36, 0.12 + dark)
         leaf.data.transform(Matrix.Translation(end) @ Matrix.Rotation(-math.radians(-90 + side * 150 + side * 90), 4, "Y"))
         parts.append(leaf)
+    return parts
+
+
+def make_two(name="deux") -> bpy.types.Object:
+    radius = 1.12
+    parts = make_laurel(radius)
     # A knot of ribbon at the foot.
     for side in (-1, 1):
         loop = [(0, 0), (0.28, 0.24), (0.56, 0.22), (0.6, 0.0), (0.52, -0.16), (0.26, -0.14)]
@@ -209,9 +228,78 @@ def make_three() -> bpy.types.Object:
     return close(parts + shield, "trois")
 
 
+# Four: the book of one, with the laurel of two on the left and one drawing for each line on the right
+SMALL = 0.8  # the drawings, around the middle of their line: air between them
+
+
+def lay(outline: list, swatch: str, light: float, thick=0.05) -> bpy.types.Object:
+    """Like ink, cut in thin slices so that a wide shape follows the page."""
+    bm = bmesh.new()
+    top, low = ([bm.verts.new((x, y, z)) for x, y in outline] for z in (thick, -0.03))
+    bm.faces.new(top)
+    for i in range(len(outline)):
+        j = (i + 1) % len(outline)
+        bm.faces.new((top[j], top[i], low[i], low[j]))
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    left, right = min(x for x, _ in outline), max(x for x, _ in outline)
+    for i in range(1, math.ceil((right - left) / 0.09)):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(left + 0.09 * i, 0, 0), plane_no=(1, 0, 0))
+    for vertex in bm.verts:
+        vertex.co.z += get_height(vertex.co.x)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    return tint(kk._make(bm, "encre", swatch, (0, 0, 0), (0, 0, 0), 0, "flat", 40), light)
+
+
+def get_round(x: float, y: float, radius: float) -> list:
+    return [(x + radius * math.cos(math.tau * i / 16), y + radius * math.sin(math.tau * i / 16)) for i in range(16)]
+
+
+def draw(shapes: list, x: float, y: float) -> list:
+    return [lay([(x + SMALL * a, y + SMALL * b) for a, b in outline], *look) for outline, *look in shapes]
+
+
+def mirror(half: list) -> list:
+    return half + [(-x, y) for x, y in reversed(half[:-1])]
+
+
+WATCH = [
+    ([(-0.06, 0.16), (0.06, 0.16), (0.06, 0.25), (0.12, 0.25), (0.12, 0.33), (-0.12, 0.33), (-0.12, 0.25), (-0.06, 0.25)], "blue", 0.75),
+    (get_round(0, -0.04, 0.27), "blue", 0.55),
+    (get_round(0, -0.04, 0.185), "cream", 0.2, 0.065),
+    ([(-0.05, -0.05), (0.01, -0.09), (0.11, 0.055), (0.05, 0.095)], "blue", 0.75, 0.08),
+]
+BELL = [
+    (get_round(0, -0.2, 0.085), "gold", 0.85),
+    (get_round(0, 0.26, 0.06), "gold", 0.85),
+    (mirror([(0.27, -0.17), (0.2, -0.07), (0.185, 0.08), (0.12, 0.2), (0.0, 0.25)]), "gold", 0.5, 0.065),
+]
+PIN = [
+    (mirror([(0.095, -0.33), (0.165, -0.16), (0.155, -0.04), (0.08, 0.08), (0.07, 0.14), (0.115, 0.22), (0.09, 0.3), (0.0, 0.34)]), "slate", 0.75),
+    ([(-0.1, 0.05), (0.1, 0.05), (0.08, 0.13), (-0.08, 0.13)], "blue", 0.55, 0.065),
+]
+
+
+def make_four() -> bpy.types.Object:
+    book = make_book()
+    laurel = make_laurel(1.12, 6, 0.86, 0.5, 0.2)
+    for part in laurel:
+        for vertex in part.data.vertices:
+            x, y, z = vertex.co
+            x = -0.77 + 0.385 * x
+            vertex.co = (x, -0.05 + 0.44 * z, get_height(x) + 0.07 - 0.85 * y)  # taller than wide: the page is seen leaning
+    book += laurel
+    for row, shapes in enumerate((WATCH, BELL, PIN)):
+        y = 0.66 - row * 0.64
+        book += draw(shapes, 0.42, y)
+        book.append(line(0.8, [1.36, 1.2, 1.3][row], y, 0.17, "slate", 0.5))
+    return stand(book, "quatre")
+
+
+MAKERS = {"un": make_one, "deux": make_two, "trois": make_three, "quatre": make_four}
 kk.begin("m113", size=1.0)
 TARGET_DIR.mkdir(exist_ok=True)
-for obj in (make_one(), make_two(), make_three()):
+for name in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else MAKERS:
+    obj = MAKERS[name]()
     count = kk.report(obj, verbose=False)["tris"]
     for other in bpy.context.view_layer.objects:
         other.select_set(other is obj)

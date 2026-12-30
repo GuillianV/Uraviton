@@ -116,3 +116,5 @@
 - 600 lignes : un rail à droite, une perle par niveau ; 2,9 gestes en moyenne, 5 au plus, contre 45,4 et 90 sans rail (calculé, élan non compté).
 - `godot --headless` ignore la taille de la fenêtre (écran 480x480) : un compte qui dépend de l'écran se fait sous `xvfb-run`.
 - Le signal `draw` d'un Control sort **avant** son `_draw()` : dessiner par-dessus un bouton se fait dans un enfant.
+- 30/12/2026, M121 : `objet_4.jpg`, le livre avec la couronne à gauche et chrono, cloche, quille à droite. Rien dans `jeu/`. Refaire : les trois commandes de M113 avec `quatre` (`-- quatre` pour Blender).
+- Dessin large sur une page courbe : `lay` de `m113_objets.py` le coupe en tranches tout seul, `ink` non. Rien de crème sur une page : elle coupe la forme en deux.
