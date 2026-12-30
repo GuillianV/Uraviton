@@ -33,6 +33,8 @@ M089 : nouvelle caméra (e0f8fb1) pour la v12 : rien n'empêche, page `docs/test
 
 M091 : carte de l'îlot, v12 (4c92d29) : rien n'empêche. Page `docs/testeur/v12_carte.md`. À regarder dans sa première partie en v12 : touche-t-il l'îlot ou pousse-t-il, et combien de gestes pour rentrer.
 
+M094 : poussée de M093 (2e71f79) : rien n'empêche, en haut de `docs/testeur/v12_camera.md`. `joueur.gd` lit maintenant la direction de sa poussée APRÈS le choix de la bille (`_note_push`). À regarder dans sa première partie en v12 : la planche et le bord du vide.
+
 ## Outils (`jeu/essais/`)
 - `sees_view` (`joueur.gd`) : 1, le pouce vise avec ce que montre l'écran, à prendre pour juger une caméra ; 2, il prévoit en plus que la vue tourne ; 0 (par défaut), il connaît le cap de la poussée, ce qu'aucun joueur ne sait. Depuis M082 ce cap saute quand la série change : le débutant à 0 tombe deux fois plus. Donc `mesurer.py ... sees_view=1` à partir de la v12, et ne pas comparer à d'anciens chiffres faits à 0.
 - `cote.gd` : sol plat sans mur, de côté puis vers soi, même geste répété ou corrigé. 40 graines.
@@ -122,3 +124,5 @@ M091 : carte de l'îlot, v12 (4c92d29) : rien n'empêche. Page `docs/testeur/v12
 - `pgrep -f` se trouve lui-même : pour attendre un programme, `tail --pid`.
 - `hasard.py` (sans navigateur, 90 s) pour les nombres, `ilot.py` (vrais touchers, 15 min) pour les blocages. `ilot.py`, `menu.py` et `pliant.py` ouvrent 5 navigateurs chacun : jamais deux ensemble.
 - La boule rouge a un côté presque violet : c'est son dessin, pas une ombre.
+- Débutant : 96 parties disaient 85 -> 129 chutes, 132 disaient 130 -> 172, 456 disent 533 -> 517. En dessous de 400 parties, ne rien conclure sur ses chutes. Un morceau de niveau (planche, 50 parties par minute environ) tranche bien plus vite.
+- `enfermee` chez le débutant : regarder d'abord `is_panicking`. Après 3 s sans avancer il pousse au hasard ; rejouer avec `PANIC_AFTER_S` à 999 dit si le lieu retient vraiment la bille.

@@ -54,6 +54,7 @@ var _ball: RigidBody3D
 var _path: Array[Vector3] = []
 var _is_dense := false  # points of a level, every 2 m; otherwise places far from each other
 var _coming := Vector2.ZERO  # what the thumb gave and a heavy ball has not taken yet
+var _given := Vector2.ZERO  # pixels of the last touches, until the ball says which way they pushed
 var _leg := 0  # going from _path[_leg] to _path[_leg + 1]
 var _along := 0.0
 var _touch := 0
@@ -142,6 +143,7 @@ func find_leg_again() -> void:
 			best = gap
 			_leg = leg
 	_coming = Vector2.ZERO
+	_given = Vector2.ZERO
 	is_coming_back = false
 	_reset_progress()
 
@@ -156,6 +158,7 @@ func come_back_to_end() -> void:
 ## One touch of the screen, 60 per second: how far the finger slides, in pixels.
 func play() -> Vector2:
 	_touch += 1
+	_note_push()
 	_seen.append({"place": _ball.global_position, "speed": _flat(_ball.linear_velocity), "heading": _ball.camera.heading if profile.sees_view > 0.0 else _ball.camera.get_push_heading(), "coming": _coming, "push": Vector2.ZERO})
 	_coming *= exp(-1.0 / TOUCHES_PER_S / maxf(_ball.settings.push_spread_s, 0.001))
 	if _seen.size() > roundi(profile.reaction_s * TOUCHES_PER_S) + 1:
@@ -173,9 +176,19 @@ func play() -> Vector2:
 	var ended := _hold_left <= 0 if _is_holding else _swipe.is_empty()
 	if ended or (_is_holding and not finger_area.has_point(finger)):
 		_lift()
-	_seen[-1].push = travel.rotated(-_ball.camera.get_push_heading()) * _get_mps_per_pixel()
-	_coming += _seen[-1].push * (1.0 - _ball.settings.push_direct_part)
+	_given += travel
 	return travel
+
+
+## Which way the last touches really pushed. The ball chooses it after them, and can keep the first pixels of a gesture (is_holding):
+## read before, it is still the way of the series, and the thumb is wrong about the speed of the ball.
+func _note_push() -> void:
+	if not _given or _ball.get("is_holding"):
+		return
+	var push := _given.rotated(-_ball.camera.get_push_heading()) * _get_mps_per_pixel()
+	_given = Vector2.ZERO
+	_seen[-1].push = push
+	_coming += push * (1.0 - _ball.settings.push_direct_part)
 
 
 func _get_mps_per_pixel() -> float:

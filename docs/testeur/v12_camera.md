@@ -1,5 +1,36 @@
 # La nouvelle caméra peut-elle partir dans la version 12 ?
 
+## Dernier contrôle : la poussée (M093, 2e71f79)
+**Rien n'empêche.** Avec le robot corrigé, les 85 chutes de plus du débutant (631 -> 716) ne reviennent pas : 533 -> 517 sur 456 parties, écart dans le hasard. Aucune bille coincée, toutes les parties arrivent.
+
+aab953d (avant) contre 2e71f79 (après), mêmes graines, même robot corrigé. La fourchette dit entre quoi et quoi l'écart vrai se trouve 95 fois sur 100.
+
+| | Parties de chaque côté | Avant -> après | Fourchette de l'écart |
+|---|---|---|---|
+| Débutant, chutes | 456 | 533 -> 517 | -104 à +64 |
+| dont autour de la planche (z -78 à -90) | 456 | 280 -> 259 | |
+| Débutant, demi-tours non voulus | 456 | 226 -> 255 | -14 à +70 |
+| Rapide, chutes | 192 | 62 -> 52 | -29 à +10 |
+| **Rapide, bord du vide 2** | 192 | **12 -> 4** | |
+| Débutant, bord du vide 2 | 456 | 21 -> 24 | |
+| Débutant, morceau de la planche seul : chutes sur la planche | 600 | 488 -> 473 | -81 à +49 |
+| Rapide au raccourci, chutes | 48 | 14 -> 12 | -10 à +7 |
+
+- **Ce que ces nombres ne disent pas** : une hausse de 12 % des chutes du débutant reste possible, une plus grande est peu probable. Et 96 parties ne suffisent pas : sur les graines 101 à 196 seules, on lisait 85 -> 129.
+- **Le robot se trompait bien.** `joueur.gd` notait la direction de sa poussée avant que la bille la choisisse. Par geste, son erreur passe de 0,106 à 0,004 m/s. Mais elle était aussi grande avant M093 (0,142) : elle n'explique pas à elle seule la hausse du développeur. Je n'ai pas rejoué ses 576 parties avec l'ancien robot.
+- **Grand vol** : ses trois vrais vols jaunes font 44, 43 et 46 m, avant et après, comme plus bas.
+- **Passages d'expert**, rapide au raccourci, 48 parties : tremplin 48 -> 48, vol jaune 47 -> 47, grand trou 48 -> 47, mât touché en plein vol 47 -> 47.
+
+**Graine 224 : c'est le robot, pas un piège.** La bille est juste à côté de la porte, au sol, libre, et l'ouverture est à l'écran. Après 3 s sans avancer, le robot se met à faire des gestes au hasard. La même partie sans cette règle sort à 32,4 s et arrive. L'arrêt n'apparaît qu'avec la copie du développeur ; avec le robot corrigé, la même graine arrive en 69,8 s sans chute. L'utilisateur a passé cette porte 26 fois, en 1,02 s au plus (versions 4 à 9, avec l'ancienne caméra).
+
+![La bille à côté de la porte, à 28,6, 32,6, 34,6 et 36,6 s](v12_camera/graine_224.jpg)
+
+**Pas vérifié** : un vrai téléphone, et comment l'utilisateur jouera avec cette poussée.
+
+Refaire : le point 4 de « Refaire », avec `git archive aab953d jeu` pour « avant » ; débutant graines 101 à 556, rapide 101 à 292, raccourci 101 à 148. La planche seule : copier `v12_camera/planche.json` dans `niveaux/` de chaque copie, puis `niveau=res://niveaux/planche.json joueur=debutant graine=1001 duree=120`.
+
+# Premier contrôle : la caméra (M089, e0f8fb1)
+
 **Rien n'empêche.** Le robot arrive toujours, ne reste jamais coincé et ne tombe pas plus qu'avant ; grand vol et passages d'expert restent faisables. **Mais un défaut nouveau est à revoir : au « bord du vide 2 », le joueur rapide sort dans le virage, 0 -> 8 chutes sur 96 parties.** Dans ses propres gestes, l'utilisateur n'y tombe pas.
 
 **Moment exact à revoir : joueur rapide, voie principale, graine 109, de 10,4 à 12,1 s.** Avec l'ancienne caméra, la même graine passe.
