@@ -61,7 +61,9 @@ Un seul message, le même dans les deux sens :
 - **La boule du haut, `null`** : rien n'est choisi sur ce téléphone. La page n'envoie alors rien pour elle, et le compte garde la sienne (D021).
 - `parcours` vaut 1 et monte avec `private.courses`. Boule d'un temps jamais notée : `null`.
 
-**Pas encore dans la page** : elle ignore `progression` pour l'instant.
+- **Au retour du réseau**, la page ne sait pas si on joue : elle renvoie un `etat` (`apres: null`). Le jeu le lit sur l'île et répond par sa `progression` ; rien ne part donc pendant une partie.
+- **Boule du compte rouge** : la page rend `null`, car c'est aussi celle d'un compte où rien n'est choisi. Le téléphone est rouge de toute façon, et suivra un choix fait plus tard ailleurs.
+- **Refusé par la base** (temps impossible, date fausse) : gardé dans le téléphone, pas redemandé avant la prochaine ouverture de la page.
 
 ## 4 bis. Étape 6 : les trois listes de la carte
 **« Toi » ne demande rien** : c'est la mémoire du téléphone, déjà réunie avec le compte. Pour les deux autres, une question, une réponse :
@@ -98,6 +100,7 @@ page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat
 | `compte.js` | l'ordre des écrans, les messages du jeu, l'aller-retour depuis le lien avec clé |
 | `ecrans.js`, `compte.css` | ce qui se voit, d'après `docs/ux/comptes_amis.md` |
 | `connexion.js` | Google, Supabase, les réglages |
+| `progression.js` | ce qui manque au compte, ce qu'il rend au jeu (partie 4) |
 | `garde.js` | ce qui est gardé dans le téléphone |
 | `supabase.js` | supabase-js 2.121.0, licence MIT, tel quel, pris sur registry.npmjs.org |
 | `ile_*`, `atelier_*` | images du jeu, refaites par `espace/developpeur2/ouverture/ouverture.sh` |

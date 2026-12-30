@@ -3,6 +3,7 @@
 import * as kept from "./garde.js";
 import * as link from "./connexion.js";
 import * as screens from "./ecrans.js";
+import { bringTogether } from "./progression.js";
 
 const SCREENS = ["amis", "liste_amis", "monde", "compte"];
 const getTitle = screen => "sheet_" + screen.replace("liste_", "");  // the names of the words
@@ -15,12 +16,15 @@ const isInApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|; 
 let isReady = false;  // the screens can be shown
 const levels = [];  // the sheets open over the game, from below
 let onClosed = null;
+let progress = null;  // the last one told by the game, not yet brought to the account
+let isBringing = false, isBehind = false;  // behind: the account may lack something
 
 export async function ouvrir() {
 	// It lists the pages before this one, so perhaps the link with its key: Google must not read it.
 	if (isPublic && window.navigation) Object.defineProperty(window, "navigation", { value: undefined });
 	addEventListener("message", hear);
 	addEventListener("popstate", followHistory);
+	addEventListener("online", () => { if (isBehind) tell(null); });  // the game answers with its progress once on the island: nothing is sent while the ball rolls
 	addEventListener("pageshow", event => { if (event.persisted) comeBack(); });
 	if (history.state?.compte) history.replaceState({ ...history.state, compte: 0 }, "");
 	const [, hasSettings] = await Promise.all([kept.eraseForgotten(), link.loadSettings(), screens.loadScreens()]);
@@ -149,7 +153,29 @@ function hear(event) {
 	if (event.origin !== location.origin || event.source !== getGame() || !event.data?.compte) return;
 	const { type, ecran } = event.data.compte;
 	if (type === "pret") tell(kept.takeAfter());
+	else if (type === "progression") bring(event.data.compte);
 	else if (type === "ouvrir" && SCREENS.includes(ecran) && !levels.length) open(ecran);
+}
+
+/** One at a time, and only the last one told: it holds all the others. In trouble nothing is lost, the phone keeps everything and the game tells it again. */
+async function bring(told) {
+	progress = told;
+	if (isBringing) return;
+	isBringing = isBehind = true;
+	while (progress) {
+		const { id } = kept.getPlayer() ?? {}, now = progress;
+		const isMine = () => kept.getPlayer()?.id === id && kept.getMemory() === now.memoire;  // another account may have come meanwhile
+		progress = null;
+		if (!id || !isMine()) continue;
+		try {
+			const { whole, isAllSent } = await bringTogether(id, now, isMine);
+			if (!isMine()) continue;
+			if (whole) say({ type: "progression", memoire: now.memoire, ...whole });
+			else verify();
+			isBehind = !isAllSent;
+		} catch { isBehind = true; }
+	}
+	isBringing = false;
 }
 
 function open(screen) {

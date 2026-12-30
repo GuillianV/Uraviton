@@ -26,10 +26,21 @@ OLD_LINE = 'fetch("derniere.json").then(answer => answer.json()).then(latest => 
 NEW_LINE = 'import("/compte/compte.js").then(compte => compte.ouvrir()).catch(() => {}).then(() => fetch("derniere.json")).then(answer => answer.json()).then(latest => {'
 MEMORY = {"times": {"1": [{"time_s": 15.32, "day": "2026-12-29", "ball": "rouge"}]}, "feats": ["arrivee"], "ball": "rouge", "touched": [], "feat_infos": {}}
 
+FEATS = {"arrivee": "jaune", "minute": "bleue", "sans_chute": "pasteque", "mat_en_vol": "ballon", "mur": "agate", "grand_vol": "galet"}
+
 FALSE_GAME = """<!doctype html><body style="margin:0;background:#4a9a3c"><script>
 window.heard = [];
 const say = message => parent.postMessage({ compte: message }, location.origin);
-addEventListener("message", event => { if (event.data.compte) heard.push(event.data.compte); });
+let memory = "", isPlayer = false;
+window.tellProgress = () => { if (isPlayer && localStorage.jeu) say({ type: "progression", memoire: memory, ...JSON.parse(localStorage.jeu) }); };
+addEventListener("message", event => {
+  const message = event.data.compte;
+  if (!message) return;
+  heard.push(message);
+  if (message.type !== "etat") return;
+  [memory, isPlayer] = [message.memoire, !!message.joueur];
+  tellProgress();
+});
 window.open_ = ecran => say({ type: "ouvrir", ecran });
 say({ type: "pret" });
 </script>"""
@@ -94,6 +105,10 @@ class Supabase:
         self.calls: list[str] = []
         self.status: int | None = 200
         self.waits_s = 0.0
+        self.balls: dict[str, str] = {}
+        self.times: dict[str, list[dict]] = {}
+        self.feats: dict[str, list[dict]] = {}
+        self.tries_left = 1000
 
     async def answer(self, route) -> None:
         request = route.request
@@ -108,6 +123,38 @@ class Supabase:
         status, body = (self.status, {"message": "down"}) if self.status != 200 else self.find(path, request)
         await route.fulfill(status=status, headers=heads, content_type="application/json", body=json.dumps(body))
 
+    def make_session(self, user: str) -> dict[str, object]:
+        head, claims = (base64.urlsafe_b64encode(json.dumps(part).encode()).decode().rstrip("=") for part in ({"alg": "HS256", "typ": "JWT"}, {"sub": user, "exp": int(time.time()) + 3600}))
+        return {"access_token": f"{head}.{claims}.c2lnbg", "token_type": "bearer", "expires_in": 3600, "expires_at": int(time.time()) + 3600, "refresh_token": user, "user": {"id": user, "aud": "authenticated", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-12-30T00:00:00Z"}}
+
+    def keep(self, action: str, line: dict, user: str) -> str:
+        """add_record, add_feat and choose_ball of docs/developpeur/supabase/1_tables.sql."""
+        times, feats = self.times.setdefault(user, []), self.feats.setdefault(user, [])
+        if action == "choose_ball":
+            if line["p_ball"] != "rouge" and not any(FEATS[feat["feat"]] == line["p_ball"] for feat in feats):
+                return "refused"
+            self.balls[user] = line["p_ball"]
+            return "chosen"
+        if self.tries_left <= 0:
+            return "too_many"
+        self.tries_left -= 1
+        if action == "add_feat":
+            if line["p_feat"] not in FEATS or line["p_day"] and line["p_day"] < "2026-12-29":
+                return "refused"
+            if not any(feat["feat"] == line["p_feat"] for feat in feats):
+                feats.append({"feat": line["p_feat"], "level": line["p_level"], "day": line["p_day"]})
+            return "kept"
+        if (line["p_level"], line["p_course"]) != (1, 1) or line["p_day"] < "2026-12-29":
+            return "refused"
+        if line["p_time_cs"] < 700:
+            return "too_fast"
+        new = {"level": 1, "course": 1, "time_cs": line["p_time_cs"], "ball": line["p_ball"], "day": line["p_day"]}
+        if not any((time_["time_cs"], time_["day"]) == (new["time_cs"], new["day"]) for time_ in times):
+            times.append(new)
+        times.sort(key=lambda time_: time_["time_cs"])
+        del times[3:]
+        return "kept" if any((time_["time_cs"], time_["day"]) == (new["time_cs"], new["day"]) for time_ in times) else "not_better"
+
     def find(self, path: str, request) -> tuple[int, object]:
         body = json.loads(request.post_data) if request.post_data else {}
         if path.startswith("/auth/v1/token?grant_type=id_token"):
@@ -118,16 +165,23 @@ class Supabase:
             self.used_nonces.add(body["nonce"])
             user = str(uuid.uuid5(uuid.NAMESPACE_DNS, proof["sub"]))
             self.players.setdefault(user, None)
-            head = base64.urlsafe_b64encode(b'{"alg":"HS256","typ":"JWT"}').decode().rstrip("=")
-            claims = base64.urlsafe_b64encode(json.dumps({"sub": user, "exp": int(time.time()) + 3600}).encode()).decode().rstrip("=")
-            return 200, {"access_token": f"{head}.{claims}.c2lnbg", "token_type": "bearer", "expires_in": 3600, "expires_at": int(time.time()) + 3600, "refresh_token": "r", "user": {"id": user, "aud": "authenticated", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-12-30T00:00:00Z"}}
+            return 200, self.make_session(user)
+        if path.startswith("/auth/v1/token?grant_type=refresh_token"):
+            user = body["refresh_token"]
+            return 200, self.make_session(user)
         bearer = request.headers.get("authorization", "").removeprefix("Bearer ")
         user = decode(bearer.split(".")[1])["sub"] if bearer.count(".") == 2 else None
         if user not in self.players:
             return (200, []) if path.startswith("/rest/v1/players") else (401, {"message": "no"})
         if path.startswith("/rest/v1/players"):
             assert f"id=eq.{user}" in path
-            return 200, [{"pseudo": self.players[user]}] if self.players[user] else []
+            return 200, [{"pseudo": self.players[user]} if "select=pseudo" in path else {"ball": self.balls.get(user, "rouge")}] if self.players[user] else []
+        if path == "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cday":
+            return 200, self.times.get(user, [])
+        if path == "/rest/v1/player_feats?select=feat%2Clevel%2Cday":
+            return 200, self.feats.get(user, [])
+        if (action := path.removeprefix("/rest/v1/rpc/")) in ("add_record", "add_feat", "choose_ball"):
+            return 200, self.keep(action, body, user)
         if path == "/rest/v1/rpc/set_pseudo":
             pseudo = body["p_pseudo"]
             if not re.fullmatch(r"\w{3,12}", pseudo):
@@ -164,6 +218,25 @@ class Phone:
             await route.fulfill(content_type="text/javascript", body=FALSE_GOOGLE)
         elif self.google == "blocked":
             await route.abort()
+
+    async def join(self) -> "Phone":
+        """Another phone, empty, with the same Supabase."""
+        width, height = SIZES[self.size]
+        context = await self.context.browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=2, has_touch=True, locale="fr-FR")
+        phone = Phone(self.name + "_autre", self.size, context, self.origin)
+        phone.supabase, phone.sent, phone.errors = self.supabase, self.sent, self.errors
+        await phone.open()
+        return phone
+
+    async def cut(self, is_cut: bool) -> None:
+        """Only what is outside: the site of the test stays, as the page is already open."""
+        await self.context.unroute(SUPABASE + "/**")
+        await self.context.route(SUPABASE + "/**", (lambda route: route.abort()) if is_cut else self.supabase.answer)
+        await self.page.evaluate("isCut => { isCut ? sessionStorage.setItem('coupe', '1') : sessionStorage.removeItem('coupe'); dispatchEvent(new Event(isCut ? 'offline' : 'online')); }", is_cut)
+
+    async def keep(self, **progress) -> None:
+        """What the false game has in its file."""
+        await self.page.evaluate("text => { localStorage.jeu = text; }", json.dumps(progress))
 
     async def go(self, path: str = "/") -> None:
         await self.page.goto(self.origin + path)
@@ -438,6 +511,84 @@ async def two_accounts(phone: Phone) -> None:
     assert await phone.read_memory() == MEMORY
 
 
+def make_time(time_cs: int, ball: str | None = "rouge", day: str = "2026-12-29") -> dict:
+    return {"niveau": 1, "parcours": 1, "temps_cs": time_cs, "boule": ball, "jour": day}
+
+
+async def progress(phone: Phone) -> None:
+    """The false game: sent without network then with it, a second phone, refusals, a session of yesterday, a second account."""
+    base, arrival, minute = phone.supabase, {"nom": "arrivee", "niveau": 1, "jour": "2026-12-29"}, {"nom": "minute", "niveau": None, "jour": None}
+
+    def count(action: str) -> int:
+        return sum(call.endswith(action) for call in base.calls)
+
+    async def finish(times: list[dict], ball: str | None, feats: list[dict]) -> None:
+        await phone.keep(boule=ball, temps=times, hauts_faits=feats)
+        await (await phone.game()).evaluate("tellProgress()")
+        await phone.page.wait_for_timeout(700)
+
+    await phone.go()
+    await phone.keep(boule="bleue", temps=[make_time(2000), make_time(1900, None)], hauts_faits=[arrival, minute])
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    await phone.game()
+    await phone.page.wait_for_timeout(700)
+    heard = (await phone.last_heard())[0]
+    assert heard == {"type": "progression", "memoire": "", "boule": "bleue", "temps": [make_time(1900, None), make_time(2000)], "hauts_faits": [arrival, minute]}, heard
+    first = next(iter(base.players))
+    assert [count(action) for action in ("add_record", "add_feat", "choose_ball")] == [2, 2, 1]
+    await finish([make_time(1900, None), make_time(2000)], "bleue", [arrival, minute])
+    assert count("add_record") == 2, "what the account has is not sent again"
+
+    await phone.cut(True)
+    times = [make_time(1800), make_time(1900, None), make_time(2000)]
+    await finish(times, "bleue", [arrival, minute])
+    assert len(base.times[first]) == 2
+    await phone.cut(False)
+    await phone.page.wait_for_timeout(900)
+    assert [time_["time_cs"] for time_ in base.times[first]] == [1800, 1900, 2000]
+
+    too_fast = [make_time(300), make_time(1800), make_time(1900, None)]
+    before = count("add_record")
+    for _ in range(3):
+        await finish(too_fast, "bleue", [arrival, minute])
+    assert count("add_record") == before + 1 and len(base.times[first]) == 3, "a refused time is tried once"
+    base.tries_left = 0
+    await finish([make_time(1700), make_time(1800)], "bleue", [arrival])
+    assert (await phone.last_heard())[0]["temps"][0]["temps_cs"] == 1800
+    base.tries_left = 1000
+
+    # The next day: the session is over, it is renewed by itself. What was refused for a moment goes away now.
+    await phone.keep(boule="bleue", temps=[make_time(1700), make_time(1800)], hauts_faits=[arrival])
+    await phone.page.evaluate("const session = JSON.parse(localStorage['uraviton.session']); session.expires_at = 1; localStorage['uraviton.session'] = JSON.stringify(session)")
+    await phone.page.reload()
+    await phone.game()
+    await phone.page.wait_for_timeout(900)
+    assert any("refresh_token" in call for call in base.calls) and [time_["time_cs"] for time_ in base.times[first]] == [1700, 1800, 1900]
+
+    other = await phone.join()
+    await other.go()
+    await other.keep(boule=None, temps=[make_time(1950, "jaune", "2026-12-30")], hauts_faits=[])
+    await other.sign_in()
+    await other.game()
+    await other.page.wait_for_timeout(900)
+    heard = (await other.last_heard())[0]
+    assert [time_["temps_cs"] for time_ in heard["temps"]] == [1700, 1800, 1900] and heard["boule"] == "bleue" and heard["hauts_faits"] == [arrival, minute], heard
+
+    # Another account on this second phone gets nothing from the first, and the first keeps all.
+    kept = json.dumps([base.times[first], base.feats[first], base.balls[first]])
+    await other.page.evaluate("for (const name of ['choix', 'joueur', 'memoire', 'session']) localStorage.removeItem('uraviton.' + name); window.name = 'deux'")
+    await other.keep(boule=None, temps=[make_time(3000)], hauts_faits=[])
+    await other.page.reload()
+    await other.sign_in()
+    await other.choose_name("Second")
+    await other.game()
+    await other.page.wait_for_timeout(900)
+    heard = (await other.last_heard())[0]
+    assert re.fullmatch(r"_[0-9a-f]{8}", heard["memoire"]) and heard["temps"] == [make_time(3000)] and heard["boule"] is None and heard["hauts_faits"] == [], heard
+    assert kept == json.dumps([base.times[first], base.feats[first], base.balls[first]])
+
+
 async def with_key(phone: Phone) -> None:
     link = f"/j/{KEY}/"
     await phone.write_memory()
@@ -538,7 +689,7 @@ async def real_game(phone: Phone) -> None:
     assert await phone.read_memory() is None
 
 
-CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, with_key, keyboard, turned)}
+CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, progress, with_key, keyboard, turned)}
 BOTH_SIZES = ("guest", "account", "from_game", "breakdown", "google_blocked", "in_app", "with_key", "keyboard")
 
 

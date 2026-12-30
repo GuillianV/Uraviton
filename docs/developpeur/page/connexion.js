@@ -46,7 +46,7 @@ async function getClient() {
 	if (!settings) throw new Failure(getSilence());
 	await loadScript("/compte/supabase.js");
 	return client ??= supabase.createClient(settings.supabase, settings.cle, {
-		auth: { ...sessionPlace, detectSessionInUrl: false },
+		auth: { ...sessionPlace, detectSessionInUrl: false, autoRefreshToken: false },  // no clock that would call during a game: the session is renewed when it is needed
 		global: { fetch: (address, options) => fetchInTime(address, options, ANSWER_WAIT_MS) },
 	});
 }
@@ -86,13 +86,16 @@ export async function signIn(proof, nonce) {
 	return readAccount();
 }
 
-/** null: this phone is no longer signed in. */
-export async function readAccount() {
-	const base = await getClient();
+async function getUserId(base) {
 	const { data, error } = await base.auth.getSession();
 	if (error?.name === "AuthRetryableFetchError") throw new Failure("no_answer");
-	if (!data.session) return null;
-	const { id } = data.session.user;
+	return data.session?.user.id ?? null;
+}
+
+/** null: this phone is no longer signed in. */
+export async function readAccount() {
+	const base = await getClient(), id = await getUserId(base);
+	if (!id) return null;
 	const answer = await base.from("players").select("pseudo").eq("id", id).maybeSingle();
 	check(answer);
 	return { id, pseudo: answer.data?.pseudo ?? null };
@@ -104,6 +107,28 @@ export async function setPseudo(pseudo) {
 	if (answer.data !== "ok") throw new Failure(NAME_WORDS[answer.data] ?? "connect_failed");
 }
 
+/** All that this account keeps, with the names of the tables. null: this phone is no longer signed in to it, or it is gone. */
+export async function readProgress(id) {
+	const base = await getClient();
+	if (await getUserId(base) !== id) return null;
+	const answers = await Promise.all([
+		base.from("players").select("ball").eq("id", id).maybeSingle(),
+		base.from("records").select("level,course,time_cs,ball,day"),
+		base.from("player_feats").select("feat,level,day"),
+	]);
+	answers.forEach(answer => check(answer));
+	const [player, times, feats] = answers.map(answer => answer.data);
+	return player && { ball: player.ball, times, feats };
+}
+
+/** One line of the progress, by add_record, add_feat or choose_ball. Gives the word of the base; "refused" too for a line that it cannot read. */
+export async function sendLine(action, line) {
+	const answer = await (await getClient()).rpc(action, line);
+	if (answer.status === 400) return "refused";
+	check(answer);
+	return answer.data;
+}
+
 export async function deleteAccount() {
 	const answer = await (await getClient()).rpc("delete_account");
 	if (answer.error) throw new Failure(!answer.status && !navigator.onLine ? "delete_offline" : !answer.status || answer.status >= 500 ? "no_answer" : "delete_failed");
@@ -112,7 +137,6 @@ export async function deleteAccount() {
 /** Leaves an account that never got a pseudo: nobody would ever be able to delete it. Without network it stays, empty. */
 export async function leaveUnnamed() {
 	try { if ((await readAccount())?.pseudo === null) await deleteAccount(); } catch {}
-	await client?.auth.stopAutoRefresh();
 	client = null;
 	dropSession();
 }
