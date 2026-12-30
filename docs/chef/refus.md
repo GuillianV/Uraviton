@@ -19,5 +19,6 @@ Le chef ajoute une ligne à chaque refus, avec ses mots, le jour même. À relir
 | Murs aux raccords mal joints | « C'est pas bien, à tous les endroits où les murs n'ont pas des jonctions qui sont propres. » | Un raccord visible est un défaut. |
 | Bandes noires sur le pliant ouvert | « Ça va pas du tout. » « C'est injouable. » | Même hauteur vue, plus de largeur, aucune bande. |
 | Le bruit du « bonk » | « Tout est bien sauf le bruit du bonk. » | Aucun travail sur le son avant qu'il le demande. |
+| Une poussée qui garde un ancien cap ou attend avant de suivre le doigt (v12 à v17) | « C'est pire, encore moins logique. » « Faut pas mettre de délai. » « Il faut que je slide dans une direction et que la bille aille dans cette direction. » | La bille suit le doigt, d'après la vue du moment. Aucune exception dans la conduite. |
 
 Pas encore réglé : la police du chrono et des réglages, l'usage des boutons (« ça me chafouine »).
