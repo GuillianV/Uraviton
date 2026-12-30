@@ -29,7 +29,7 @@ Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_am
 
 **Tranché pendant le code** : depuis son lien avec clé, pas de page d'ouverture, il arrive droit sur l'île comme aujourd'hui et « Compte » mène à `/` (Google ne doit pas voir la clé). La feuille des amis est dans la page, pas dans Godot : il faut un vrai champ pour le clavier, et « copier ». La carte à trois onglets est dans le jeu, cachée jusqu'à ce que la page réponde. Un téléphone où rien n'est choisi prend l'Uravi du compte.
 
-**Avant le premier ami** : la page de confidentialité est écrite (`docs/textes/confidentialite.md`), l'utilisateur doit la valider et donner le nom du responsable et le mail du jeu. Demandé à l'administrateur : couper le journal des connexions qui garde le mail, dire l'hébergeur et qui lit la base. Pas dessiné : « Se déconnecter ».
+**Avant le premier ami** : la page de confidentialité est écrite (`docs/textes/confidentialite.md`), l'utilisateur doit la valider et donner le nom du responsable et le mail du jeu. Encore ouverts : le journal des connexions, qui garde le mail (l'administrateur attend l'accord de l'utilisateur pour le couper), et la copie de la base, qui n'existe pas encore. La page ne promet ni l'un ni l'autre d'ici là. L'utilisateur peut essayer Google seul avant ; aucun ami. Pas dessiné : « Se déconnecter ».
 
 **On sait que ça passe** : un faux temps plausible (15 s) peut entrer dans « Monde » ; on l'efface, on ne l'empêche pas. La date n'est montrée que pour ses propres records. Un ancien record garde un rond vide à la place de l'Uravi.
 
