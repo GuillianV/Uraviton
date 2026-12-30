@@ -22,6 +22,9 @@ func _ready() -> void:
 	_check_damaged()
 	_check_older_file()
 	_check_time_balls()
+	_check_two_tabs()
+	_check_erased()
+	_check_newer_file()
 	_check_no_room()
 	DirAccess.remove_absolute(_path)
 	_quit()
@@ -99,6 +102,45 @@ func _check_time_balls() -> void:
 	_write("{\"times\":{\"1\":[{\"time_s\":20,\"day\":\"x\",\"ball\":\"inconnue\"},{\"time_s\":30,\"day\":\"x\",\"ball\":7}]}}")
 	var damaged := GameMemory.new(_path).best_times(1)
 	_check("Uravi abîmé : oublié, son temps reste", damaged.size() == 2 and not damaged[0].has("ball") and not damaged[1].has("ball"))
+
+
+## Each tab read the file when it opened.
+func _check_two_tabs() -> void:
+	DirAccess.remove_absolute(_path)
+	var one := GameMemory.new(_path)
+	var other := GameMemory.new(_path)
+	one.add_finish(1, 20.0, "rouge", ["arrivee", "mur"])
+	one.choose_ball("agate")
+	one.touch_place("arbre")
+	other.add_finish(1, 30.0, "rouge", ["arrivee", "minute"])
+	var again := GameMemory.new(_path)
+	_check("deux onglets : ce que chacun a gagné reste : %s" % [_read(again)], _read(again) == [[20.0, 30.0], ["arrivee", "mur", "minute"], "agate", true])
+	_check("  avec le niveau des hauts faits", again.feat_info("mur").get("level") == 1 and again.feat_info("minute").get("level") == 1)
+	one.choose_ball("jaune")
+	_check("  et la dernière boule choisie", GameMemory.new(_path).ball_id == "jaune")
+
+
+## The page takes the file away with the account, while a game is still open in another tab.
+func _check_erased() -> void:
+	var memory := GameMemory.new(_path)
+	DirAccess.remove_absolute(_path)
+	memory.add_time(1, 40.0)
+	_check("fichier effacé par la page : l'ancien contenu ne revient pas : %s" % [_read(GameMemory.new(_path))], _read(GameMemory.new(_path)) == [[40.0], [], "rouge", false])
+
+
+## Of a later version, with a feat, a ball and a word that this one does not know.
+func _check_newer_file() -> void:
+	const NEWER := "{\"ball\":\"lune\",\"is_ball_chosen\":true,\"feats\":[\"arrivee\",\"futur\"],\"feat_infos\":{\"futur\":{\"level\":3,\"day\":\"2027-01-02\"}},\"times\":{\"1\":[{\"day\":\"2027-01-02\",\"time_s\":20.0,\"ball\":\"lune\"}]},\"touched\":[],\"nouveau\":[1]}"
+	_write(NEWER)
+	var memory := GameMemory.new(_path)
+	_check("fichier d'une version plus récente : l'inconnu ne se montre pas", _read(memory) == [[20.0], ["arrivee"], "rouge", false] and not memory.best_times(1)[0].has("ball") and not memory.is_ball_chosen)
+	memory.add_time(1, 30.0)
+	memory.touch_place("arbre")
+	var before: Dictionary = JSON.parse_string(NEWER)
+	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_path))
+	_check("  et il reste dans le fichier : %s" % kept, kept.feats == before.feats and kept.feat_infos == before.feat_infos and kept.ball == "lune" and kept.is_ball_chosen and kept.times["1"][0] == before.times["1"][0] and kept.get("nouveau") == before.nouveau)
+	memory.choose_ball("jaune")
+	_check("  jusqu'à ce que le joueur choisisse une autre boule", GameMemory.new(_path).ball_id == "jaune")
 
 
 func _check_no_room() -> void:

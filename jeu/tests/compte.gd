@@ -315,8 +315,10 @@ func _check_second_account() -> void:
 	AccountPage.follow(second)
 	_check("second compte : il a son propre fichier", GameMemory.new(_get_second_path()).best_times(1).size() == 1)
 	_check("second compte : le premier n'a pas bougé", _read_file() == OLDER and _is_as_older(first))
+	_say(_get_list("amis", "lignes", [LINE]))
 	_say(GUEST)
 	_check("retour à l'invité : l'autre fichier", AccountPage.follow(second) != second and AccountPage.player == "")
+	_check("retour à l'invité : aucune liste du joueur d'avant", AccountPage.lists.is_empty())
 	DirAccess.remove_absolute(_get_second_path())
 
 
