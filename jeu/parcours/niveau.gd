@@ -16,6 +16,17 @@ const SAME_PLACE_M := 0.0005
 const SMALLEST_OVERLAP_M2 := 0.0001
 const STRAIGHT_M := 0.0001  # a corner of a slab nearer than this to the line between its neighbours is not one
 const EDGE_PARTS := 4  # the edges of a road are the longest to build: one step for each part
+const NEAR_EDGE_M := 2.0  # the side of a square of the ground, to find the edges near another
+const TIDY_M := 1.3  # how far around a tangle the wall is made again
+const SLIT_M := 0.1
+const STEP_M := 0.35
+const STEP_TURN := 0.6
+const SLOPE_M := 1.0
+const GAP_M := 0.02  # between two walls, half of a gap this wide is filled
+const THINNEST_WALL_M := 0.4  # what is left thinner than this between two roads is cut off
+const SMALLEST_HOLE_M2 := 1.0  # a smaller hole in a wall is filled
+const SMALLEST_PIECE_M2 := 0.02
+const ROUND_DOT := 0.85  # two sides of a wall that turn less than this look like one round side
 const CELL_M := 8.0
 const RELAY_REACH_M := 1.0
 const RELAY_HEIGHT_M := 3.0
@@ -38,6 +49,31 @@ class Surface:
 	var corners := PackedVector3Array()
 	var normals := PackedVector3Array()
 
+## The piece of a wall, or of a drawn border, along one quad of a road.
+class Edge:
+	var road: LevelRoad
+	var i: int
+	var side: float
+	var is_wall: bool
+	var corners: Array[Vector3] = []  # at the height of the floor: inner from, inner to, outer to, outer from
+	var out_from: Vector3
+	var out_to: Vector3
+	var flat: PackedVector2Array
+	var middle: Vector2
+	var before: Edge  # the piece of the same kind that it goes on from, and the one that goes on from it
+	var after: Edge
+	var is_turned := false  # a border that closes against the end of a wall
+	var is_tangled := false
+	var is_grouped := false
+
+## A block of stone, for the walls that touch it.
+class Block:
+	var flat: PackedVector2Array
+	var reach: PackedVector2Array  # a wall against the block, almost touching it, is in here
+	var top_m: float
+	var matter: String
+	var picture: MeshInstance3D
+
 var level_name := ""
 var number := 0
 var roads: Array[LevelRoad] = []  # the first one is the main road
@@ -50,6 +86,10 @@ var problems := PackedStringArray()
 
 var _drawn := {}  # matter -> Surface
 var _solid := PackedVector3Array()
+var _edges: Array[Edge] = []
+var _near_edges := {}  # square of the ground -> edges in it
+var _near_floors := {}  # square of the ground -> [road, number of the quad]
+var _blocks: Array[Block] = []
 var _cells := {}  # square of the ground -> slices of the roads near it
 var _box: AABB
 var _lawn: TriangleMesh  # null without an island
@@ -118,12 +158,17 @@ func _plan(data: Dictionary) -> void:
 	if _steps.is_empty():
 		problems.append("il faut au moins un chemin")
 	_steps.append(_join_roads)
+	_steps.append(_build_blocks.bind(data.get("blocs", [])))
 	for i in data.get("chemins", []).size():
 		_steps.append(_build_road.bind(i))
 		for side: float in [-1.0, 1.0]:
 			for part in EDGE_PARTS:
-				_steps.append(_add_edges.bind(i, side, part))
-	_steps.append(_build_blocks.bind(data.get("blocs", [])))
+				_steps.append(_find_edges.bind(i, side, part))
+	for part in EDGE_PARTS:
+		_steps.append(_find_tangles.bind(part))
+	_steps.append(_group_edges)
+	for part in EDGE_PARTS:
+		_steps.append(_add_edges.bind(part))
 	_steps.append(_build_mast)
 	_steps.append(_finish_bodies)
 	_steps.append(_sort_in_cells)
@@ -457,22 +502,23 @@ func _is_between(place: Vector3, one: Vector3, other: Vector3) -> bool:
 # --- Shapes
 
 ## normals: which way each corner faces. The triangle is turned so that its front is there too.
-func _add_triangle(matter: String, corners: Array[Vector3], normals: Array[Vector3], is_solid := true) -> void:
+func _add_triangle(matter: String, corners: Array[Vector3], normals: Array[Vector3], is_solid := true, is_drawn := true) -> void:
 	var order: Array[int] = [0, 1, 2]
 	if (corners[2] - corners[0]).cross(corners[1] - corners[0]).dot(normals[0] + normals[1] + normals[2]) < 0.0:
 		order = [0, 2, 1]
-	var skin: Surface = _drawn.get_or_add(matter, Surface.new())
+	var skin: Surface = _drawn.get_or_add(matter, Surface.new()) if is_drawn else null
 	for i in order:
-		skin.corners.append(corners[i])
-		skin.normals.append(normals[i])
+		if skin:
+			skin.corners.append(corners[i])
+			skin.normals.append(normals[i])
 		if is_solid:
 			_solid.append(corners[i])
 
 
 ## corners: around the quad. The first and the last one face normal_from, the two others normal_to.
-func _add_quad(matter: String, corners: Array[Vector3], normal_from: Vector3, normal_to: Vector3, is_solid := true) -> void:
-	_add_triangle(matter, [corners[0], corners[1], corners[2]], [normal_from, normal_to, normal_to], is_solid)
-	_add_triangle(matter, [corners[0], corners[2], corners[3]], [normal_from, normal_to, normal_from], is_solid)
+func _add_quad(matter: String, corners: Array[Vector3], normal_from: Vector3, normal_to: Vector3, is_solid := true, is_drawn := true) -> void:
+	_add_triangle(matter, [corners[0], corners[1], corners[2]], [normal_from, normal_to, normal_to], is_solid, is_drawn)
+	_add_triangle(matter, [corners[0], corners[2], corners[3]], [normal_from, normal_to, normal_from], is_solid, is_drawn)
 
 
 func _build_road(i_road: int) -> void:
@@ -540,38 +586,448 @@ func _add_floor_end(slice: LevelRoad.Slice, out: Vector3, matter: String) -> voi
 	_add_quad(matter, [slice.get_corner(-1.0), slice.get_corner(1.0), slice.get_corner(1.0, 0.0, -THICKNESS_M), slice.get_corner(-1.0, 0.0, -THICKNESS_M)], out, out)
 
 
-## Walls and drawn borders of one side. They leave the way free where another road begins.
-func _add_edges(i_road: int, side: float, part: int) -> void:
+# --- Walls and drawn borders
+
+## The pieces of one side. A piece that meets another road, another wall or a block is tangled: these are built together, in one go.
+func _find_edges(i_road: int, side: float, part: int) -> void:
 	var road := roads[i_road]
 	var count := road.slices.size() - 1
-	var first := count * part / EDGE_PARTS
-	var last := count * (part + 1) / EDGE_PARTS - 1
-	var kinds := {-1: "rien", count: "rien"}
-	for i in range(maxi(first - 1, 0), mini(last + 1, count - 1) + 1):
+	if side < 0.0 and part == 0:
+		for i in count:
+			if road.slices[i].has_floor:
+				_near_floors.get_or_add(_get_cell(road.slices[i].place), []).append([road, i])
+	for i in range(count * part / EDGE_PARTS, count * (part + 1) / EDGE_PARTS):
 		var from := road.slices[i]
-		var kind: String = from.point["gauche" if side < 0.0 else "droite"] if from.has_floor else "rien"
-		if kind != "rien" and _is_on_other_floor(road, i, side, kind == "mur"):
-			kind = "rien"
-		kinds[i] = kind
-	for i in range(first, last + 1):
-		if kinds[i] == "rien":
+		var kind := _get_kind(road, i, side)
+		if kind == "rien":
 			continue
-		var is_wall: bool = kinds[i] == "mur"
-		var section := _get_section(is_wall)
-		var from := road.slices[i]
-		var to := road.slices[i + 1]
-		var here := section.map(func(corner: Vector2) -> Vector3: return from.get_corner(side, corner.x, corner.y))
-		var there := section.map(func(corner: Vector2) -> Vector3: return to.get_corner(side, corner.x, corner.y))
-		var facing: Array[Vector2] = [Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT, Vector2.UP]  # Vector2.DOWN is y + 1: up here
-		for k in 4:
-			var next := (k + 1) % 4
-			var out_from := from.right * side * facing[k].x + Vector3.UP * facing[k].y
-			var out_to := to.right * side * facing[k].x + Vector3.UP * facing[k].y
-			_add_quad(EDGE_MATTER, [here[k], there[k], there[next], here[next]], out_from, out_to, is_wall)
-		if kinds[i - 1] != kinds[i]:
-			_add_quad(EDGE_MATTER, [here[0], here[1], here[2], here[3]], -from.way, -from.way, is_wall)
-		if kinds[i + 1] != kinds[i]:
-			_add_quad(EDGE_MATTER, [there[0], there[1], there[2], there[3]], to.way, to.way, is_wall)
+		var edge := Edge.new()
+		edge.road = road
+		edge.i = i
+		edge.side = side
+		edge.is_wall = kind == "mur"
+		edge.out_from = _get_out(road, i, side)
+		edge.out_to = _get_out(road, i + 1, side)
+		var inner := 0.0 if edge.is_wall else -BORDER_WIDTH_M
+		var outer := WALL_THICKNESS_M if edge.is_wall else BORDER_OUT_M
+		var here := from.get_corner(side)
+		var there := road.slices[i + 1].get_corner(side)
+		edge.corners = [here + edge.out_from * inner, there + edge.out_to * inner, there + edge.out_to * outer, here + edge.out_from * outer]
+		edge.flat = PackedVector2Array(edge.corners.map(_flatten))
+		if not edge.is_wall and (_get_kind(road, i - 1, side) == "mur" or _get_kind(road, i + 1, side) == "mur"):  # it turns, to close against the end of the wall
+			edge.is_tangled = true
+			edge.is_turned = true
+			edge.flat[2] = _flatten(there + edge.out_to * WALL_THICKNESS_M)
+			edge.flat[3] = _flatten(here + edge.out_from * WALL_THICKNESS_M)
+		edge.middle = (edge.flat[0] + edge.flat[1] + edge.flat[2] + edge.flat[3]) / 4.0
+		var crossing: Variant = Geometry2D.segment_intersects_segment(edge.flat[0], edge.flat[3], edge.flat[1], edge.flat[2])
+		if crossing:  # in a turn tighter than the wall is thick
+			edge.is_tangled = true
+			edge.flat = PackedVector2Array([edge.flat[0], edge.flat[1], crossing])
+		if Geometry2D.is_polygon_clockwise(edge.flat):
+			edge.flat.reverse()
+		edge.is_tangled = edge.is_tangled or _is_on_other_floor(road, i, side, edge.is_wall)
+		var last: Edge = _edges.back() if _edges else null
+		if last and last.road == road and last.i == i - 1 and last.side == side and last.is_wall == edge.is_wall:
+			edge.before = last
+			last.after = edge
+		_edges.append(edge)
+		_near_edges.get_or_add(Vector2i((edge.middle / NEAR_EDGE_M).floor()), []).append(edge)
+
+
+func _get_kind(road: LevelRoad, i: int, side: float) -> String:
+	if i < 0 or i >= road.slices.size() - 1 or not road.slices[i].has_floor:
+		return "rien"
+	return road.slices[i].point["gauche" if side < 0.0 else "droite"]
+
+
+func _flatten(place: Vector3) -> Vector2:
+	return Vector2(place.x, place.z)
+
+
+## Flat, away from the road: a wall drawn along it is as thick everywhere, also where the road gets wider.
+func _get_out(road: LevelRoad, i: int, side: float) -> Vector3:
+	var right := road.slices[i].right * side
+	var before := _get_facing(road, i - 1, side) if i > 0 and road.slices[i - 1].has_floor else Vector3.ZERO
+	var after := _get_facing(road, i, side) if i < road.slices.size() - 1 and road.slices[i].has_floor else Vector3.ZERO
+	if before and after:
+		return (before + after) / maxf(1.0 + before.dot(after), 0.5)
+	return right / maxf(right.dot(before + after), 0.5)  # at the edge of a hole, in line with the floor
+
+
+func _get_facing(road: LevelRoad, quad: int, side: float) -> Vector3:
+	var from := road.slices[quad]
+	var along := road.slices[quad + 1].get_corner(side) - from.get_corner(side)
+	along.y = 0.0
+	return along.normalized().cross(Vector3.UP) * side if along.dot(from.way) > SAME_PLACE_M else from.right * side
+
+
+func _find_tangles(part: int) -> void:
+	for n in range(_edges.size() * part / EDGE_PARTS, _edges.size() * (part + 1) / EDGE_PARTS):
+		var edge := _edges[n]
+		if edge.is_tangled:
+			continue
+		if edge.is_wall:
+			edge.is_tangled = _blocks.any(func(block: Block) -> bool: return _is_high_enough(block, edge) and _overlap(block.reach, edge.flat))
+		for other in _get_edges_near(edge):
+			var is_next := other.road == edge.road and other.side == edge.side and absi(other.i - edge.i) < 4
+			if not edge.is_tangled and not is_next and _overlap(edge.flat, other.flat):
+				edge.is_tangled = true
+
+
+func _is_high_enough(block: Block, edge: Edge) -> bool:
+	return absf(edge.corners[0].y + WALL_HEIGHT_M - block.top_m) < THICKNESS_M
+
+
+## Of the same kind and at about the same height.
+func _get_edges_near(edge: Edge) -> Array[Edge]:
+	var found: Array[Edge] = []
+	var cell := Vector2i((edge.middle / NEAR_EDGE_M).floor())
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			for other: Edge in _near_edges.get(cell + Vector2i(x, y), []):
+				if other != edge and other.is_wall == edge.is_wall and other.middle.distance_squared_to(edge.middle) < 1.44 and absf(other.corners[0].y - edge.corners[0].y) < THICKNESS_M:
+					found.append(other)
+	return found
+
+
+## Each tangle with a little of the plain wall around it. One step builds one group.
+func _group_edges() -> void:
+	for edge in _edges.filter(func(one: Edge) -> bool: return one.is_tangled):
+		for way: String in ["before", "after"]:
+			var next: Edge = edge.get(way)
+			while next and not next.is_tangled and next.middle.distance_to(edge.middle) < TIDY_M:
+				next.is_grouped = true
+				next = next.get(way)
+		edge.is_grouped = true
+	var groups: Array[Callable] = []
+	var seen := {}
+	for first in _edges:
+		if not first.is_grouped or first in seen:
+			continue
+		var group: Array[Edge] = [first]
+		seen[first] = true
+		var next := 0
+		while next < group.size():
+			var edge := group[next]
+			next += 1
+			var linked := _get_edges_near(edge).filter(func(other: Edge) -> bool: return other.is_grouped and other not in seen and _overlap(edge.flat, other.flat))
+			linked.append_array([edge.before, edge.after].filter(func(other: Edge) -> bool: return other and other.is_grouped and other not in seen))
+			for other: Edge in linked:
+				if other not in seen:
+					seen[other] = true
+					group.append(other)
+		groups.append(_add_group.bind(group))
+	_steps = groups + _steps
+
+
+## The plain pieces.
+func _add_edges(part: int) -> void:
+	for n in range(_edges.size() * part / EDGE_PARTS, _edges.size() * (part + 1) / EDGE_PARTS):
+		var edge := _edges[n]
+		if edge.is_grouped:
+			continue
+		if not edge.is_wall or (edge.before and edge.after):
+			_add_piece(edge, edge.is_wall, true)
+		else:
+			_add_piece(edge, true, false)
+			_add_piece(edge, false, true)
+
+
+## Where a wall ends at a hole, its outer foot is drawn no lower than the floor: the earth, a little narrower, would let a thread of stone show.
+func _add_piece(edge: Edge, is_solid: bool, is_drawn: bool) -> void:
+	var section := _get_section(edge.is_wall)
+	var here: Array[Vector3] = []
+	var there: Array[Vector3] = []
+	for corner in section:
+		var is_inner := corner.x == section[0].x
+		here.append(edge.corners[0 if is_inner else 3] + Vector3.UP * corner.y)
+		there.append(edge.corners[1 if is_inner else 2] + Vector3.UP * corner.y)
+	if edge.is_wall and not is_solid:
+		if not edge.before:
+			here[3] = edge.corners[3] + Vector3.DOWN * GAP_M
+		if not edge.after:
+			there[3] = edge.corners[2] + Vector3.DOWN * GAP_M
+	var facing: Array[Vector2] = [Vector2.LEFT, Vector2.DOWN, Vector2.RIGHT, Vector2.UP]  # Vector2.DOWN is y + 1: up here
+	for k in 4:
+		var next := (k + 1) % 4
+		var out_from := edge.out_from.normalized() * facing[k].x + Vector3.UP * facing[k].y
+		var out_to := edge.out_to.normalized() * facing[k].x + Vector3.UP * facing[k].y
+		_add_quad(EDGE_MATTER, [here[k], there[k], there[next], here[next]], out_from, out_to, is_solid, is_drawn)
+	var slices := edge.road.slices
+	if not edge.before:
+		_add_quad(EDGE_MATTER, here, -slices[edge.i].way, -slices[edge.i].way, is_solid, is_drawn)
+	if not edge.after:
+		_add_quad(EDGE_MATTER, there, slices[edge.i + 1].way, slices[edge.i + 1].way, is_solid, is_drawn)
+
+
+# --- Tangled walls and borders: one single shape, seen from above, then raised
+
+func _add_group(group: Array[Edge]) -> void:
+	var known := PackedVector2Array()
+	var fixed := {}  # corners shared with what is around: seen from above -> their place
+	var seams: Array[Array] = []  # where a plain piece goes on: no side there
+	for edge in group:
+		known.append_array(edge.corners.map(_flatten))
+		for ends: Array in [[edge.before, 0, 3], [edge.after, 1, 2]]:
+			if ends[0] and not ends[0].is_grouped:
+				var seam: Array = [edge.corners[ends[1]], edge.corners[ends[2]]]
+				seams.append(seam.map(_flatten))
+				for place: Vector3 in seam:
+					fixed[_flatten(place)] = place
+	var floors := _get_floors_near(group)
+	var holes: Array[PackedVector2Array] = []
+	if not group[0].is_wall:
+		var inside: Array[PackedVector2Array] = []
+		for outline in _unite(floors.map(func(one: Array) -> PackedVector2Array: return one[0]), []):
+			inside.append_array(Geometry2D.offset_polygon(outline, -BORDER_WIDTH_M, Geometry2D.JOIN_MITER))
+		var strips := _cut(_close(_unite(group.map(func(edge: Edge) -> PackedVector2Array: return edge.flat), holes), SLIT_M), inside)
+		_raise(_resize(_resize(strips, -GAP_M), GAP_M), holes, group, known, fixed, seams, true, false)
+		var turned := group.filter(func(edge: Edge) -> bool: return edge.is_turned)
+		if turned:  # under the turn, down to the foot of the wall: else the end of the wall hangs over the hole
+			var feet := _cut(turned.map(func(edge: Edge) -> PackedVector2Array: return edge.flat), floors.map(func(one: Array) -> PackedVector2Array: return one[0]))
+			_raise(_resize(_resize(feet, -GAP_M), GAP_M), [], group, known, fixed, [], true, false, -BORDER_DOWN_M, -THICKNESS_M)
+		return
+	var free: Array[PackedVector2Array] = []
+	for edge in group:
+		var around := _get_rect(edge.flat)
+		free.append_array(_cut([edge.flat], floors.filter(func(one: Array) -> bool: return absf(one[1] - edge.corners[0].y) < THICKNESS_M and around.intersects(one[2], true)).map(func(one: Array) -> PackedVector2Array: return one[0])))
+	var walls := _resize(_resize(_close(_unite(free, holes), SLIT_M), -THINNEST_WALL_M / 2.0), THINNEST_WALL_M / 2.0)
+	for i in walls.size():
+		walls[i] = _smooth(walls[i], fixed)
+	var drawn := walls
+	for block in _blocks:
+		if not group.any(func(edge: Edge) -> bool: return _is_high_enough(block, edge) and _overlap(block.reach, edge.flat)):
+			continue
+		var top_m := _get_height(block.flat[0], group) + WALL_HEIGHT_M
+		if block.matter == EDGE_MATTER and absf(block.top_m - top_m) < GAP_M:  # one stone with the wall
+			drawn = _close(_unite(drawn + [block.flat], holes), GAP_M)
+			known.append_array(block.flat)
+			for corner in block.flat:
+				fixed[corner] = Vector3(corner.x, block.top_m - WALL_HEIGHT_M, corner.y)
+			block.picture.hide()
+		elif block.top_m > top_m - GAP_M:  # the wall stops against it
+			drawn = _cut(_close(_unite(drawn + [block.flat], holes), GAP_M), [block.flat])
+	_raise(walls, holes, group, known, fixed, seams, drawn == walls, true)
+	if drawn != walls:
+		_raise(drawn, holes, group, known, fixed, seams, true, false)
+
+
+## The floors that these edges could stand on: [outline, height].
+func _get_floors_near(group: Array[Edge]) -> Array:
+	var cells := {}
+	for edge in group:
+		var cell := _get_cell(edge.corners[0])
+		for x in range(-1, 2):
+			for y in range(-1, 2):
+				cells[cell + Vector2i(x, y)] = true
+	var floors: Array = []
+	for cell: Vector2i in cells:
+		for one: Array in _near_floors.get(cell, []):
+			var road: LevelRoad = one[0]
+			var slice := road.slices[one[1]]
+			if group.any(func(edge: Edge) -> bool: return slice.place.distance_to(edge.corners[0]) < slice.half_m + 2.0 and absf(slice.place.y - edge.corners[0].y) < THICKNESS_M):
+				var outline := _get_outline(road, one[1], one[1])
+				floors.append([outline, slice.place.y, _get_rect(outline)])
+	return floors
+
+
+func _get_rect(outline: PackedVector2Array) -> Rect2:
+	var rect := Rect2(outline[0], Vector2.ZERO)
+	for corner in outline:
+		rect = rect.expand(corner)
+	return rect
+
+
+## The outlines of the pieces together. What they surround is filled if it is small, else added to the holes.
+func _unite(pieces: Array, holes: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	var outers: Array[PackedVector2Array] = []
+	var inside: Array[PackedVector2Array] = []
+	for piece: PackedVector2Array in pieces:
+		inside = _cut(inside, [piece])
+		var whole := piece
+		for i in range(outers.size() - 1, -1, -1):
+			var merged := Geometry2D.merge_polygons(outers[i], whole)
+			var outside := merged.filter(_is_outer)
+			if outside.size() == 1:
+				whole = outside[0]
+				outers.remove_at(i)
+				for one in merged:
+					if not _is_outer(one):
+						one.reverse()
+						inside.append(one)
+		outers.append(whole)
+	holes.append_array(inside.filter(func(hole: PackedVector2Array) -> bool: return _get_area(hole) > SMALLEST_HOLE_M2))
+	return outers
+
+
+## What is left of the pieces without the others.
+func _cut(pieces: Array, others: Array) -> Array[PackedVector2Array]:
+	var left: Array[PackedVector2Array] = []
+	left.assign(pieces)
+	for other: PackedVector2Array in others:
+		var next: Array[PackedVector2Array] = []
+		for piece in left:
+			next.append_array(Geometry2D.clip_polygons(piece, other).filter(_is_outer))
+		left = next
+	return left
+
+
+## Without the slits thinner than twice this.
+func _close(pieces: Array[PackedVector2Array], by_m: float) -> Array[PackedVector2Array]:
+	return _resize(_unite(_resize(pieces, by_m), []), -by_m)
+
+
+## Where one wall goes on from another a little aside, there is a step: a slope of stone fills it, SLOPE_M long.
+func _smooth(outline: PackedVector2Array, fixed: Dictionary) -> PackedVector2Array:
+	var ring := Array(outline)
+	var i := 0
+	while i < ring.size():
+		var count := ring.size()
+		var here := _get_turn(ring, i)
+		var there := _get_turn(ring, (i + 1) % count)
+		if ring[i].distance_to(ring[(i + 1) % count]) > STEP_M or signf(here) == signf(there) or minf(absf(here), absf(there)) < STEP_TURN or ring[i] in fixed or ring[(i + 1) % count] in fixed:
+			i += 1
+			continue
+		var way := -1 if here < 0.0 else 1  # away from the step, from its inner corner
+		var from := i if here < 0.0 else (i + 1) % count
+		var left_m := SLOPE_M
+		var removed: Array = [ring[from]]
+		var last: Vector2 = ring[from]
+		var end: Vector2 = last
+		for n in range(1, count - 3):
+			var at := posmod(from + way * n, count)
+			var next: Vector2 = ring[at]
+			var long := last.distance_to(next)
+			end = last.move_toward(next, left_m)
+			if long >= left_m or next in fixed or absf(_get_turn(ring, at)) > STEP_TURN:
+				break
+			left_m -= long
+			removed.append(next)
+			last = next
+		ring[from] = end
+		for corner: Vector2 in removed:
+			ring.erase(corner)
+		i = 0
+	return PackedVector2Array(ring)
+
+
+## How much the outline turns at this corner: more than 0 where the shape points out.
+func _get_turn(ring: Array, i: int) -> float:
+	var here: Vector2 = ring[i]
+	return (here - ring[i - 1]).angle_to(ring[(i + 1) % ring.size()] - here)
+
+
+func _resize(pieces: Array[PackedVector2Array], by_m: float) -> Array[PackedVector2Array]:
+	var sized: Array[PackedVector2Array] = []
+	for piece in pieces:
+		sized.append_array(Geometry2D.offset_polygon(piece, by_m, Geometry2D.JOIN_MITER).filter(_is_outer))
+	return sized
+
+
+func _is_outer(outline: PackedVector2Array) -> bool:
+	return not Geometry2D.is_polygon_clockwise(outline)
+
+
+func _get_area(outline: PackedVector2Array) -> float:
+	var area := 0.0
+	for i in outline.size():
+		area += outline[i].cross(outline[(i + 1) % outline.size()]) / 2.0
+	return absf(area)
+
+
+## The height of the floor at the foot of these edges: where two of them meet, the higher one.
+func _get_height(flat: Vector2, group: Array[Edge]) -> float:
+	var height := -INF
+	var nearest := INF
+	for edge in group:
+		var gap := 0.0
+		if not Geometry2D.is_point_in_polygon(flat, edge.flat):
+			gap = INF
+			for i in edge.flat.size():
+				gap = minf(gap, Geometry2D.get_closest_point_to_segment(flat, edge.flat[i], edge.flat[(i + 1) % edge.flat.size()]).distance_to(flat))
+		gap = 0.0 if gap < GAP_M / 2.0 else gap
+		if gap > nearest:
+			continue
+		var from := _flatten(edge.corners[0])
+		var along := _flatten(edge.corners[1]) - from
+		var here := lerpf(edge.corners[0].y, edge.corners[1].y, clampf((flat - from).dot(along) / maxf(along.length_squared(), 0.000001), 0.0, 1.0))
+		height = maxf(height, here) if gap == nearest else here
+		nearest = gap
+	return height
+
+
+## A shape with a hole cannot be cut into triangles: it is parted in two, on a line through the hole.
+func _raise(shapes: Array[PackedVector2Array], holes: Array[PackedVector2Array], group: Array[Edge], known: PackedVector2Array, fixed: Dictionary, seams: Array[Array], is_drawn: bool, is_solid: bool, top_m := INF, bottom_m := INF) -> void:
+	var lines: Array[float] = []
+	for hole in holes:
+		var x := (hole[0].x + hole[hole.size() / 2].x) / 2.0
+		var parts: Array[PackedVector2Array] = []
+		for shape in shapes:
+			for way: float in [-1.0, 1.0]:
+				var far := Vector2(x + 1000.0 * way, hole[0].y)
+				var half := PackedVector2Array([Vector2(x, far.y - 1000.0), far + Vector2.UP * 1000.0, far + Vector2.DOWN * 1000.0, Vector2(x, far.y + 1000.0)])
+				parts.append_array(_cut(Geometry2D.intersect_polygons(shape, half).filter(_is_outer), [hole]))
+		shapes = parts
+		lines.append(x)
+	var section := _get_section(group[0].is_wall)
+	var top := Vector3.UP * (section[1].y if top_m == INF else top_m)
+	var bottom := Vector3.UP * (section[0].y if bottom_m == INF else bottom_m)
+	for shape in shapes:
+		if _get_area(shape) < SMALLEST_PIECE_M2:
+			continue
+		var ring := _find_corners(shape, group, known, fixed)
+		var flat := PackedVector2Array(ring.map(_flatten))
+		var triangles := Geometry2D.triangulate_polygon(flat)
+		if triangles.is_empty():
+			push_error("un mur ne se ferme pas vers %s" % flat[0])
+		for i in range(0, triangles.size(), 3):
+			var three := [ring[triangles[i]], ring[triangles[i + 1]], ring[triangles[i + 2]]]
+			_add_triangle(EDGE_MATTER, [three[0] + top, three[1] + top, three[2] + top], [Vector3.UP, Vector3.UP, Vector3.UP], is_solid, is_drawn)
+			_add_triangle(EDGE_MATTER, [three[0] + bottom, three[1] + bottom, three[2] + bottom], [Vector3.DOWN, Vector3.DOWN, Vector3.DOWN], is_solid, is_drawn)
+		var outs: Array[Vector3] = []
+		for i in ring.size():
+			var along := flat[(i + 1) % ring.size()] - flat[i]
+			outs.append(Vector3(along.y, 0.0, -along.x).normalized())
+		for i in ring.size():
+			var next := (i + 1) % ring.size()
+			if seams.any(func(seam: Array) -> bool: return flat[i] in seam and flat[next] in seam) or lines.any(func(x: float) -> bool: return is_equal_approx(flat[i].x, x) and is_equal_approx(flat[next].x, x)):
+				continue
+			var out := outs[i]
+			var out_from := (out + outs[i - 1]).normalized() if out.dot(outs[i - 1]) > ROUND_DOT else out
+			var out_to := (out + outs[next]).normalized() if out.dot(outs[next]) > ROUND_DOT else out
+			_add_quad(EDGE_MATTER, [ring[i] + top, ring[next] + top, ring[next] + bottom, ring[i] + bottom], out_from, out_to, is_solid, is_drawn)
+
+
+## The shape has lost the corners that are in line: on a slope they are needed.
+func _find_corners(shape: PackedVector2Array, group: Array[Edge], known: PackedVector2Array, fixed: Dictionary) -> Array[Vector3]:
+	var flats: Array[Vector2] = []
+	for corner in shape:
+		for place in known:
+			if place.distance_to(corner) < SAME_PLACE_M * 4.0:
+				corner = place
+				break
+		if corner not in flats:
+			flats.append(corner)
+	for place in known:
+		if place in flats:
+			continue
+		for i in flats.size():
+			var next := flats[(i + 1) % flats.size()]
+			if Geometry2D.get_closest_point_to_segment(place, flats[i], next).distance_to(place) < SAME_PLACE_M * 2.0 and minf(place.distance_to(flats[i]), place.distance_to(next)) > SAME_PLACE_M * 4.0:
+				flats.insert(i + 1, place)
+				break
+	var ring: Array[Vector3] = []
+	for corner in flats:
+		ring.append(fixed[corner] if corner in fixed else Vector3(corner.x, _get_height(corner, group), corner.y))
+	var i := 0
+	while i < ring.size() and ring.size() > 3:
+		if flats[i] not in fixed and _is_between(ring[i], ring[i - 1], ring[(i + 1) % ring.size()]):
+			ring.remove_at(i)
+			flats.remove_at(i)
+		else:
+			i += 1
+	return ring
 
 
 ## Seen along the road: metres out of the edge of the floor, metres up. From the bottom inside, around.
@@ -584,7 +1040,7 @@ func _get_section(is_wall: bool) -> Array[Vector2]:
 func _is_on_other_floor(road: LevelRoad, quad: int, side: float, is_wall: bool) -> bool:
 	var from := road.slices[quad]
 	var to := road.slices[quad + 1]
-	var outs: Array[float] = [-0.02]
+	var outs: Array[float] = [0.02, -0.02, -BORDER_WIDTH_M]
 	if is_wall:
 		outs = [0.02, WALL_THICKNESS_M / 2.0, WALL_THICKNESS_M]
 	for other in roads:
@@ -644,6 +1100,17 @@ func _build_blocks(rows: Array) -> void:
 		picture.mesh.material = _get_material(block.matiere)
 		shape.add_child(picture)
 		body.add_child(shape)
+		var drawn := Block.new()
+		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var place := shape.transform * Vector3(corner.x * size.x / 2.0, 0.0, corner.y * size.z / 2.0)
+			drawn.flat.append(Vector2(place.x, place.z))
+		if Geometry2D.is_polygon_clockwise(drawn.flat):
+			drawn.flat.reverse()
+		drawn.reach = Geometry2D.offset_polygon(drawn.flat, GAP_M * 2.0, Geometry2D.JOIN_MITER)[0]
+		drawn.top_m = shape.position.y + size.y / 2.0
+		drawn.matter = block.matiere
+		drawn.picture = picture
+		_blocks.append(drawn)
 
 
 # --- Bodies
