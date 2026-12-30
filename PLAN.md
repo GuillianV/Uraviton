@@ -9,6 +9,8 @@
 
 **ÉTAPE 1 VALIDÉE** (l'utilisateur, 30/12, 15:00 UTC) : « On est d'accord, on a quand même un bon MVP. » Dit sur les v18 et v19 : conduite de la v18, niveau 1, menus. Les cartes de fin sont publiées (v20), on attend : la suite se décide avec lui, rien de nouveau ne se lance.
 
+**Deux études avant la suite** (l'utilisateur, 30/12, 15:03 UTC ; demande entière dans `docs/chef/etudes.md`) : la **performance** (développeur, `docs/developpeur/performance.md`) et le **multijoueur avec comptes** (deuxième développeur, `docs/developpeur/multijoueur.md`). « Je veux pas partir sur un truc à la va-vite, je veux vraiment que ce soit réfléchi. » Rien ne change dans le jeu, rien n'est publié ; il valide chaque idée avant qu'elle se code. Il aimerait une partie à plusieurs le 31 décembre. Le niveau 2 attend. Comptes et multijoueur étaient exclus par la règle 3 : il les étudie, rien n'est encore décidé.
+
 **Étape 2 : le jeu le plus beau possible.** « L'objectif, c'est de rendre le jeu le plus beau possible, dans un premier temps. Et une fois qu'on a la beauté du jeu, on va optimiser toutes les performances au maximum. C'est pas pareil. » (22:52 UTC) Avec elle, un premier niveau « un peu fun, un peu intriguant ».
 
 **Étape 3 : optimiser au maximum**, sans enlaidir, jusqu'aux **120 images par seconde obligatoires sur son pliant** (relevé en v9 : 79 et 80 dans le niveau, 60 sur l'île). Et des outils et une méthode réutilisables pour les niveaux suivants : terrain, décor, herbe, cuisson, essais.
