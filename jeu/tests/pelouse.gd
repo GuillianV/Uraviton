@@ -55,7 +55,7 @@ func _open(lawn_m: float) -> void:
 	scene.take_over_path(_decor_path)
 	lawn.free()
 	var file := FileAccess.open(_level_path, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"nom": "pelouse", "numero": 0, "decor": "" if lawn_m == INF else _decor_path, "chemins": [{"points": [
+	file.store_string(JSON.stringify({"nom": "pelouse", "numero": 1, "decor": "" if lawn_m == INF else _decor_path, "chemins": [{"points": [
 		{"en": [0, 0, 6], "largeur": 2.0 * HALF_ROAD_M, "gauche": "mur", "droite": "mur", "chute": FALL_M},
 		{"en": [0, 0, 0], "role": "depart"},
 		{"en": [0, 0, -20], "role": "relais"},
