@@ -31,7 +31,7 @@ func show_list(list: Array, words: Dictionary) -> void:
 	_words = words
 	_row = SHORT_ROW if GameScreen.is_lying() else ROW
 	_head = SHORT_HEAD if GameScreen.is_lying() else HEAD
-	var order: Array = FeatIcons.KINDS.values().reduce(func(all: Array, kind: Array) -> Array: return all + kind, [])
+	var order := FeatIcons.get_feats()
 	_total = 0.0
 	for group: Dictionary in list:
 		var feats: Array = group.feats.duplicate()

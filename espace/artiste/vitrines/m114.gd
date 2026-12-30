@@ -5,7 +5,7 @@
 extends Node3D
 
 const TARGET_LEVEL := "Les ruines"
-const TARGET := "level_15"
+const TARGET := "level_39"
 
 var _words: Dictionary
 var _finger := TouchZone.new()
@@ -52,7 +52,8 @@ func _ready() -> void:
 					print("GESTES ", "avec" if has_rail else "sans", " ", sheet.count_gestures(has_rail))
 				get_tree().quit()
 				return
-	_camera.use(_camera.get_place_view(places, "arbre", sheet.covered))
+	var seen := get_viewport().get_visible_rect().size
+	_camera.use(_camera.get_place_view(places, "arbre", sheet.covered.min(Vector2(seen.x, seen.y * 0.8))))  # the long list hides the island: a view of no height breaks the shadows
 	await get_tree().create_timer(0.6).timeout
 	if int(options.pas) > 0 and options.vue == "600":
 		_show_step(sheet, int(options.pas))
@@ -81,11 +82,11 @@ func _show_step(sheet: Sheet, step: int) -> void:
 			_point(1, place + sheet.get_rail_point(goal))
 		3:
 			sheet.go_to(start)
-			_point(2, place + Vector2(270.0, sheet.TOP + view - 70.0), place + Vector2(270.0, sheet.TOP + 70.0))
+			_point(2, place + Vector2(318.0, sheet.TOP + view - 70.0), place + Vector2(318.0, sheet.TOP + 70.0))
 		4:
 			sheet.go_to(start + sheet.get_stroke())
 			sheet.held_feat = TARGET
-			_point(3, place + sheet.get_row_point(goal, TARGET) + Vector2(90.0, 6.0))
+			_point(3, place + sheet.get_row_point(goal, TARGET) + Vector2(128.0, 6.0))
 
 
 func _point(number: int, at: Vector2, goes_to := Vector2.INF) -> void:
@@ -101,9 +102,8 @@ func _draw_icons(over: CanvasLayer) -> void:
 	board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	board.draw.connect(func() -> void:
 		board.draw_rect(Rect2(Vector2.ZERO, board.size), TouchZone.CREAM)
-		var kinds := FeatIcons.KINDS.keys()
-		for i in kinds.size():
-			var at := Vector2(58.0 + i % 3 * 122.0, 90.0 + i / 3 * 125.0)
-			for part: Array in [[at, 40.0], [at + Vector2(62, 20), 16.0]]:
-				FeatIcons.draw_medal(board, kinds[i], part[0], part[1]))
+		for i in FeatIcons.THINGS.size():
+			var at := Vector2(38.0 + i % 4 * 94.0, 90.0 + i / 4 * 150.0)
+			for part: Array in [[at, 32.0], [at + Vector2(20, 58), 16.0]]:
+				FeatIcons.draw_medal(board, FeatIcons.THINGS[i], part[0], part[1]))
 	over.add_child(board)

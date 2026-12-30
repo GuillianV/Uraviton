@@ -1,5 +1,5 @@
 # The home island as the game shows it, with one model of M113. Pictures put together by espace/artiste/m113.py.
-# TAILLES=1080x1842 python espace/artiste/regarder.py DOSSIER res://vitrines/m113.tscn 0.9 objet=un|deux|trois|quatre|livre vue=ile|pres [taille=1.0] [gagnes=time,finish,fall]
+# TAILLES=1080x1842 python espace/artiste/regarder.py DOSSIER res://vitrines/m113.tscn 0.9 objet=un|deux|trois|quatre|livre vue=ile|pres [taille=1.0] [gagnes=chrono,mat,chute]
 extends Node3D
 
 @onready var _camera: HomeCamera = $Camera

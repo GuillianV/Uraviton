@@ -17,7 +17,7 @@ from outils.jeu import find_error_lines, run_godot
 
 GAP = 36
 TARGET = Path("docs/artiste/hauts_faits")
-WON = {"0": "", "1": "time", "3": "time,finish,fall"}
+WON = {"0": "", "1": "chrono", "3": "chrono,mat,chute"}
 SIZE = (1080, 1842)
 AT_ONCE = 4
 NEAR = (110, 520, 1000, 1500)  # around the book

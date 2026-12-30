@@ -4,8 +4,8 @@ extends "res://vitrines/vivant.gd"
 
 const BEFORE_M := 3.0
 const ENDS := [
-	{"feat": "level_2", "ball": "jaune", "time": 38.2, "record": 41.0},
-	{"feat": "level_19", "ball": "", "time": 47.6, "record": 38.2},
+	{"feat": "level_53", "ball": "jaune", "time": 38.2, "record": 41.0},
+	{"feat": "level_38", "ball": "", "time": 47.6, "record": 38.2},
 ]
 
 
