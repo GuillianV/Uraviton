@@ -10,6 +10,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 GameScreen="*res://regles/ecran.gd"
 Journal="*res://journal/journal.gd"
+AccountPage="*res://regles/page_compte.gd"
 
 [display]
 

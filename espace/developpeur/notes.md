@@ -67,6 +67,8 @@ M172 (étude, rien dans le jeu) : comptes, codes amis, records, dans `docs/devel
 M174 (étude, rien dans le jeu) : les tables et leurs règles, dans `docs/developpeur/supabase/` (`1_tables.sql`, `2_essai.sql`, `LISEZMOI.md` pour l'administrateur), **pas appliquées**. Essai ici : `sh espace/developpeur/sondes/supabase/essai.sh DOSSIER_NEUF` (PostgreSQL téléchargé dans ce dossier). Une règle changée se change aussi dans `2_essai.sql`. Dans ces fonctions, un refus est un mot rendu, pas une erreur : une erreur annulerait aussi le compte des essais. Aucune clé secrète nulle part : la suppression du compte se fait dans la base. M176 : quatre réponses et cinq choix du chef mis dedans (codes sans voyelles, celui juste devant moi, date sur ma ligne seulement). Attendre son oui aux tables et à « Nos choix ».
 M179 (étude, rien dans le jeu) : on joue en invité ou avec Google. SQL inchangé : sans compte, seule `ping()` répond (`essai.sh DOSSIER_NEUF espace/developpeur/sondes/supabase/invite.sql`). Un compte **anonyme** de Supabase a les droits d'un vrai compte : s'il choisit cette option, changer `1_tables.sql` avant de l'appliquer. Avant de partir chez Google, attendre que `user://` soit écrit.
 
+M186 : le compte côté jeu, `regles/page_compte.gd` (`AccountPage`), `GameMemory.merge`, `open_account` dans `accueil.gd`. Tout est dans `memoire.md`, « Le compte ». Au navigateur : `navigateur_compte`. La vraie page n'a pas été essayée.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte graphique, `_wait_for_card` dans `regles/passage.gd` (relire un point bloque jusqu'à ce que la carte ait fini), 1 s au plus après la première image. Le dessin d'avance d'une chose de chaque sorte est enlevé, avec sa sonde. Commande de mesure `depart.py` et chiffres de M130 (pas remesuré depuis) : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique. `navigateur_partie DOSSIER 932x516` : une seule taille.
@@ -99,6 +101,8 @@ M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte 
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
+- Après `base recevoir`, `godot --headless --path jeu --import` avant tout test : sinon une image neuve manque, son script ne se compile pas, et le test finit bien avec une erreur « draw » trompeuse (`carte_haut_fait.gd:78`, M186).
+- Playwright : une page donnée par `route.fulfill` passe pour publique, Chrome lui interdit d'ouvrir un jeu local d'une autre origine. La servir par un vrai petit serveur (`navigateur_compte.py`).
 - `CanvasLayer.visible` remis à vrai ne redessine la couche qu'à l'image suivante : avec `force_draw`, le FXAA manque sans erreur. `RenderingServer.canvas_item_set_visible` sur ses enfants (`sondes/lissage_candidat.py`).
 - L'atelier et l'arbre sont fermés au premier jour (M096) : un essai au navigateur qui les ouvre met `?1` dans l'adresse.
 - Avec `--headless`, Godot ne rend pas les places des exemplaires d'un MultiMesh : tout compte de triangles passe par `xvfb-run` et `--rendering-method gl_compatibility`. Les niveaux de détail dépendent des vrais pixels : comparer les images en 1080x1842 et 2451x1357.

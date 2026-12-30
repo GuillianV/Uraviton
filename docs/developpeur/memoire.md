@@ -1,6 +1,6 @@
 # Ce que le jeu retient, et les succès (M052)
 
-**Branché depuis M061** : l'accueil crée la mémoire et la donne à la partie. `principal.tscn` ouverte seule (tests, robot) ne garde rien. Aucun succès n'est annoncé avant d'être réussi, rien n'est envoyé.
+**Branché depuis M061** : l'accueil crée la mémoire et la donne à la partie. `principal.tscn` ouverte seule (tests, robot) ne garde rien. Aucun succès n'est annoncé avant d'être réussi. Pour un invité, rien n'est envoyé ; avec un compte, le jeu parle à la page qui l'entoure, et à elle seule (« Le compte », plus bas).
 
 ## Pour l'accueil et les feuilles
 ```gdscript
@@ -19,7 +19,23 @@ game.level_path = "res://niveaux/tutoriel.json"
 game.memory = memory                           # avant add_child
 add_child(game)
 ```
-Une seule `GameMemory` pour tout le jeu : deux s'effaceraient l'une l'autre. Chaque changement est écrit tout de suite, dans `user://memoire.json`.
+Une seule `GameMemory` pour tout le jeu : deux s'effaceraient l'une l'autre. Chaque changement est écrit tout de suite, dans `user://memoire.json` (l'invité et le premier compte) ou dans le fichier que la page nomme pour un autre compte, `user://memoire_xxx.json`.
+
+## Le compte (M186)
+Ce que le jeu et la page se disent : `docs/developpeur/page/CONTRAT.md`, parties 3 et 4. Côté jeu, tout passe par `AccountPage` (`jeu/regles/page_compte.gd`).
+- **Sans réponse de la page, rien ne change** : le joueur est un invité, sa progression reste dans son téléphone.
+- Les messages attendent dans une liste. L'île les lit quand la boule est arrêtée, jamais pendant un trajet ni une partie. Seule l'arrivée au mât envoie la progression, comme elle écrit déjà la mémoire.
+- **Réunir** (`GameMemory.merge`) ajoute ce qui manque et garde les trois meilleurs temps. Rien n'est enlevé, et rien n'est écrit s'il n'y a rien de nouveau. Un message faux est oublié en entier ; dans une liste, seulement ses lignes fausses.
+- L'Uravi du compte n'est pris que si rien n'est choisi sur ce téléphone (`memory.is_ball_chosen`). Un ancien fichier avec un autre Uravi que le rouge compte comme un choix. Tant que rien n'est choisi, le jeu envoie `boule: null`.
+- Un autre compte, ou de nouveaux hauts faits, refont l'île derrière l'écran de chargement. De nouveaux temps ou un autre Uravi se montrent sans elle.
+
+**Pour les boutons et les écrans de l'île** (artiste) :
+```gdscript
+AccountPage.is_there                  # la page a répondu : montrer « Amis », « Monde », « Compte ». Faux : ne rien montrer
+AccountPage.player                    # le pseudo, "" pour un invité
+home.open_account("amis")             # ou "monde", "compte" : demande à la page d'ouvrir sa feuille ; faux si elle n'est pas là
+home.screen_asked.connect(...)        # la page veut un écran de l'île, après une connexion : le même nom
+```
 
 ## Tous les nouveaux d'une arrivée (M152)
 Donnés au mât, jamais pendant la course ni pour une partie abandonnée : tous ceux réussis dans la partie et pas encore obtenus, `arrivee` comprise dès la toute première fois. Un `grand_vol` ou un `mur` réussi avant une chute compte encore à l'arrivée.
@@ -70,6 +86,8 @@ Version 10 (île vivante, écran de chargement) contre version 9, image entière
 
 ## Vérifié
 - `tests/succes.tscn` : chaque succès réussi, et pas réussi dans les cas du tableau (sauf les blocs, écartés dans le code mais sans essai) ; tous les nouveaux donnés au mât, le plus rare sur la carte ; rien pendant la course ni après un abandon. `tests/memoire.tscn` : relecture, fichier absent, vide, coupé, ou avec des valeurs fausses ; un fichier de la v13, sans rien perdre. `tests/carte_haut_fait.tscn`, avec un vrai doigt, en 360x614 et 932x516 : « Recommencer » avant la carte et à travers elle, pas de carte sans nouveau.
+- `tests/compte.tscn`, avec une fausse page : sans réponse, réunir, messages faux ou abîmés, second compte, île arrêtée ou boule qui roule, arrivée au mât.
+- **Le compte au navigateur** : `python -m outils.pc python -m espace.developpeur.navigateur_compte /tmp/compte.png` (16 s). Une page du même site est entendue et reçoit la progression ; celle d'une autre origine n'est pas entendue et ne reçoit rien.
 - **Au navigateur** : `python -m espace.developpeur.navigateur_memoire` finit une partie avec de vrais glissés, ferme le navigateur 0,3 s après, le rouvre et retrouve tout ; puis abîme le fichier : le jeu s'ouvre comme pour un nouveau joueur, et garde la partie suivante.
 
 ## Limites

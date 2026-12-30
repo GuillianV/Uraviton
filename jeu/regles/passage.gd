@@ -14,18 +14,13 @@ const LONGEST_MS := 1000.0  # a slow phone never gets there: it plays all the sa
 var _speck := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
 
 
-## loader: finishes its work first. make: gives the new scene.
+## loader: finishes its work first. make: gives the new scene, or the old one when it only has to be covered until the game is ready behind it.
 static func cross(old: Node, title: String, ball_id: String, loader: GameLoader, make: Callable) -> void:
 	var passage := LoadingPassage.new()
 	passage.name = NAME
 	old.get_tree().root.add_child(passage)
 	SceneSwap.put_journal_last(passage)
 	passage._cross(old, title, ball_id, loader, make)
-
-
-## Over a scene that is already in the tree, until the game is ready behind it: the opening of the game.
-static func cover(scene: Node, title: String, ball_id: String, loader: GameLoader) -> void:
-	cross(scene, title, ball_id, loader, func() -> Node: return scene)
 
 
 func _cross(old: Node, title: String, ball_id: String, loader: GameLoader, make: Callable) -> void:

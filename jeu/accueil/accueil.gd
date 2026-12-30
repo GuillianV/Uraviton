@@ -3,6 +3,9 @@
 class_name Home
 extends Node3D
 
+## The page wants this screen opened now that the player is signed in: amis, monde or compte. On the island, at rest, once.
+signal screen_asked(screen: String)
+
 const ISLAND := preload("res://art/accueil/ile_accueil.tscn")
 ## By islet (HomePlaces.ISLETS). name: its text.
 const LEVELS := {"ilot": {"number": 1, "name": "level_garden", "path": GameLoader.FIRST_LEVEL}}
@@ -42,6 +45,8 @@ var _pressed_at := Vector2.ZERO
 var _finger_at := Vector2.ZERO
 var _to_window := Transform2D.IDENTITY  # when these two places were written
 var _is_sliding := false
+var _is_prepared := false
+var _is_leaving := false
 
 @onready var _camera: HomeCamera = $Camera
 @onready var _ball: HomeBall = $Boule
@@ -74,7 +79,8 @@ func _ready() -> void:
 	_show_home()
 	_move_camera()
 	if get_tree().current_scene == self:  # the opening of the game. Not in a test, nor when it comes back: the loading screen is already there
-		LoadingPassage.cover.call_deferred(self, Texts.read(LEVELS[_islet].name), memory.ball_id, loader)
+		LoadingPassage.cross.call_deferred(self, Texts.read(LEVELS[_islet].name), memory.ball_id, loader, func() -> Node: return _make_again() if _hear_page() else self)
+	AccountPage.tell({"type": "pret"})
 
 
 ## Behind the loading screen: each sheet is filled and drawn once, so that none is when it opens.
@@ -85,6 +91,7 @@ func prepare() -> void:
 			_fill_sheet(name)
 			await sheet.draw_ahead()
 			sheet.put_away()
+	_is_prepared = true
 
 
 func _process(delta: float) -> void:
@@ -106,6 +113,8 @@ func _process(delta: float) -> void:
 		GameScreen.note_phone()
 	if not loader.is_ready and _frames > FRAMES_BEFORE_LOADING and is_still():
 		loader.do_step()
+	if _is_prepared and not _is_leaving and _is_on_island() and is_still():
+		_follow_page()
 
 
 ## The whole island is shown and the finger pushes the ball: not in the sheet of the workshop, nor in the one of the book.
@@ -319,8 +328,53 @@ func _show_ball(id: String) -> void:
 	_island.show_balls(memory.balls, id)
 
 
+# --- The page around the game, for the account
+
+## For the buttons of the island: the page puts its sheet over the game. screen: amis, monde or compte. False when nothing was asked: no page has answered (AccountPage.is_there), or this is not the island.
+func open_account(screen: String) -> bool:
+	if not AccountPage.is_there or _is_leaving or not _is_on_island():
+		return false
+	_finger = -1  # its end may be for the page
+	AccountPage.tell({"type": "ouvrir", "ecran": screen})
+	return true
+
+
+func _follow_page() -> void:
+	if _hear_page():
+		_is_leaving = true
+		LoadingPassage.cross(self, Texts.read("loading"), memory.ball_id, loader, _make_again)
+	elif AccountPage.asked_screen:
+		var screen: String = AccountPage.asked_screen
+		AccountPage.asked_screen = ""
+		screen_asked.emit(screen)
+
+
+## True when the island, the book and the shelf are to be made again: another memory, or new feats.
+func _hear_page() -> bool:
+	if not AccountPage.has_news():
+		return false
+	var feat_count := memory.feats.size()
+	var ball := memory.ball_id
+	var heard: GameMemory = AccountPage.follow(memory)
+	var is_other := heard != memory or heard.feats.size() != feat_count
+	memory = heard
+	if not is_other:
+		if memory.ball_id != ball:
+			_show_ball(memory.ball_id)
+		if _sheet:  # the card of the level is open: maybe with new times
+			_fill_sheet(place)
+	return is_other
+
+
+func _make_again() -> Node:
+	return loader.take_home(memory, null)
+
+
 ## The game takes the place of this scene, always behind the loading screen: its first picture is long, even the second time.
 func _open_level() -> void:
+	if _is_leaving:
+		return
+	_is_leaving = true
 	LoadingPassage.cross(self, Texts.read(LEVELS[_islet].name), memory.ball_id, loader, loader.take_game.bind(memory))
 
 

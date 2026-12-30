@@ -136,6 +136,7 @@ func _end() -> void:
 		new_feats = _feats.finish(_time_s, memory.feats)
 		for feat in new_feats:
 			memory.add_feat(feat, _get_number())
+		AccountPage.tell_progress(memory)
 	_finish.celebrate()
 	$EcranJeu.hide()
 	if has_panel:

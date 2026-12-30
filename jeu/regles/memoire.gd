@@ -1,4 +1,4 @@
-# What the game keeps on this phone from one visit to the next: best times, chosen ball, feats, places already touched. Nothing leaves the phone.
+# What the game keeps on this phone from one visit to the next: best times, chosen ball, feats, places already touched. What an account keeps is added to it by page_compte.gd.
 # Every change is written at once. A missing or damaged file gives a new player; a damaged line is forgotten, the others stay.
 class_name GameMemory
 extends RefCounted
@@ -20,6 +20,8 @@ var balls: Array[String]:
 		return owned
 ## Change it with choose_ball.
 var ball_id := FIRST_BALL
+## False while the player has not chosen one on this phone: the one of the account may then come.
+var is_ball_chosen := false
 ## Of the island: 0 the first day, 1 after a first finish.
 var stage: int:
 	get:
@@ -41,6 +43,20 @@ func best_times(level: int) -> Array[Dictionary]:
 	var times: Array[Dictionary] = []
 	times.assign(_times.get(str(level), []))
 	return times
+
+
+## The levels that have times.
+func get_levels() -> Array[int]:
+	var levels: Array[int] = []
+	for level: String in _times:
+		if level.to_int() > 0:
+			levels.append(level.to_int())
+	return levels
+
+
+## In hundredths of a second, as it is shown.
+static func get_cs(time: Dictionary) -> int:
+	return roundi(time.time_s * 100.0)
 
 
 ## ball: the one that rolled.
@@ -70,6 +86,30 @@ func feat_info(feat: String) -> Dictionary:
 func choose_ball(id: String) -> void:
 	if id in balls:
 		ball_id = id
+		is_ball_chosen = true
+		_save()
+
+
+## Adds what an account keeps and this phone does not. Nothing that is here goes, but for a time that three others beat. Written once, and only if something is new.
+## times: {level, time_s, day, ball}, no ball when it is not known. new_feats: feat -> what feat_info gives. ball: the one chosen elsewhere, or "".
+func merge(times: Array[Dictionary], new_feats: Dictionary, ball: String) -> void:
+	var before := _write()
+	for time in times:
+		var kept := best_times(time.level)
+		if not kept.any(func(other: Dictionary) -> bool: return get_cs(other) == get_cs(time) and other.day == time.day):
+			var added := time.duplicate()
+			added.erase("level")
+			kept.append(added)
+			_times[str(time.level)] = _keep_best(kept)
+	for feat: String in new_feats:
+		if feat not in feats:
+			feats.append(feat)
+			if new_feats[feat]:
+				_feat_infos[feat] = new_feats[feat]
+	if not is_ball_chosen and ball in balls:
+		ball_id = ball
+		is_ball_chosen = true
+	if _write() != before:
 		_save()
 
 
@@ -97,7 +137,11 @@ func _keep_best(times: Array[Dictionary]) -> Array[Dictionary]:
 func _save() -> void:
 	var file := FileAccess.open(_path, FileAccess.WRITE)
 	if file:  # else the phone refuses to keep anything: the game goes on without
-		file.store_string(JSON.stringify({"times": _times, "feats": feats, "ball": ball_id, "touched": _touched, "feat_infos": _feat_infos}))
+		file.store_string(_write())
+
+
+func _write() -> String:
+	return JSON.stringify({"times": _times, "feats": feats, "ball": ball_id, "is_ball_chosen": is_ball_chosen, "touched": _touched, "feat_infos": _feat_infos})
 
 
 func _load() -> void:
@@ -122,6 +166,7 @@ func _load() -> void:
 	var ball: Variant = kept.get("ball")
 	if ball is String and ball in balls:
 		ball_id = ball
+	is_ball_chosen = ball_id != FIRST_BALL or kept.get("is_ball_chosen") is bool and kept.is_ball_chosen  # not in the older files
 	var levels: Variant = kept.get("times")
 	if levels is Dictionary:
 		for level: String in levels:
