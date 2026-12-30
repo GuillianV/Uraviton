@@ -43,6 +43,8 @@ M093 (version 12) : sous un doigt droit, la poussée ne saute plus (`_follow_ges
 
 M096 (part avec la version 13) : plus de texte sur l'île au premier jour, atelier et arbre fermés tant que `memory.stage` vaut 0 (`_is_unlocked` dans `accueil.gd`). `show_place` n'a plus d'étape et ne connaît plus `ilot`.
 
+M098 : banc d'essai des performances, hors du jeu : `banc.py` (fait la page), `banc/`, `navigateur_banc.py` (l'essaie, un seul à la fois). Tout est dans `docs/developpeur/banc.md`. `banc.gd` cherche `Mer`, `Lac`, `Herbe*`, `Soleil`, `Monde`, `Bille/Dessin` par leur nom : à remettre d'accord s'ils changent.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 ## À savoir avant de changer
@@ -74,6 +76,8 @@ M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série »
 - Sol d'un niveau : virage en pente = bandes de 0,25 m (sinon quads tordus, 67 mm de saut) ; arrondi de pente = tranches de 0,25 m (à 0,5 m : 6,4 mm à 12 m/s) ; plaque d'une fourche = garder les coins des bouts ouverts, même alignés (sinon face cachée en travers, 99 mm).
 
 ## Pièges
+- Un essai au navigateur : 5 min d'attente au plus (`timeout 285`), sinon plus petit ou plus court (demandé le 30/12 : un comptage de 30 min prenait 6 processeurs sur 8 et ralentissait tous les postes). Pour un seul point : une copie avec deux essais courts, 40 s.
+- Après un changement de lissage ou de résolution, une des premières images peut durer 1 à 2 s ici : ne rien décider sur elle.
 - `outils.jeu verifier` joue les tests l'un après l'autre : 3 min quand le serveur est chargé. Pendant le travail, lancer soi-même les scènes utiles côte à côte.
 - `--check-only` sur un script qui nomme `Journal` échoue toujours (pas d'autoload) : lire seulement les autres erreurs.
 - `niveau`, `partie` et `succes` affichent 76, 2 et 4 objets non libérés à la fin : déjà le cas en 9e7c5a9, pas une panne nouvelle.
