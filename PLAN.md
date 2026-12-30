@@ -155,7 +155,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 |---|---|---|
 | Banc d'essai (`docs/developpeur/banc.md`) | développeur, M098 | fait, essayé sur ses deux téléphones |
 | Décor par cases carrées, au banc : 48, 24 et 16 m | développeur, M106 | en cours, finit sans prolonger |
-| Modèles de loin, compteur corrigé | artiste, M110 | en cours, finit sans prolonger |
+| Modèles de loin (sept objets, trois modèles chacun), compteur corrigé | artiste, M110 | fait : habituel 651 000 → 542 000 triangles, Z Fold 679 000 → 552 000 ; 141 000 et 219 000 attendus avec des cases de 24 m |
 | **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer (`docs/testeur/lissage/`). 2x : pas de différence vue à taille réelle ; sans : herbe hachée, marches sur les murs et les clôtures. Mouvement non jugé | testeur, M116 | fait ; **il choisit** |
 | **Un lissage moins cher, vérifié dans Godot 4.8 sur le web**, puis banc2 : 2x, ce candidat, « Tout » trois fois | développeur, M115 | après M106 |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
