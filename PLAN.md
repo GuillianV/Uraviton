@@ -124,16 +124,30 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 ## Version 13 : les textes, les raccords des murs, les performances
 1. **Île au premier jour** (M096) : « on va rien mettre du tout, on va juste laisser le bouton jouer ». Une chose qui n'existe pas encore ne s'annonce pas. *Mon choix* : la roue du son reste, ce n'est pas un texte ; les noms reviennent quand la chose est débloquée. Fait (M096). *Mon choix* : « Le jardin » dans le bouton « Jouer » et « Un appui pour passer » partent aussi, avec le branchement des textes.
 2. **Textes revus** (M102, poste « textes ») : « soit concis, soit précis ». Enlever d'abord, réécrire ensuite, tout ranger dans `jeu/textes/textes.json` ; le développeur branche.
-3. **Raccords des murs** (M099) : « c'est pas bien, à tous les endroits où les murs n'ont pas des jonctions qui sont propres ». Tous les raccords, en corrigeant la règle qui construit les murs. Planche avant/après à lui montrer. Le tracé et la conduite ne changent pas : ses deux moments pénibles venaient de là, pas de la conduite.
+3. **Raccords des murs** (M107) : « c'est pas bien, à tous les endroits où les murs n'ont pas des jonctions qui sont propres ». Tous les raccords, en corrigeant la règle qui construit les murs. Planche avant/après à lui montrer. Le tracé et la conduite ne changent pas : ses deux moments pénibles venaient de là, pas de la conduite.
 4. **Performances** : 120 images par seconde sur le pliant ouvert, 60 tenues sur le téléphone habituel, **sans enlaidir** : images avant/après aux mêmes endroits, aucune différence visible à taille réelle. Mesuré en v12 : 46 et 47 au début du niveau puis 55 à 60 ; pliant 60 à 85.
+
+**Tous les nombres de triangles écrits plus haut sont trop bas** (l'utilisateur, 30/12, 07:18 UTC). Godot 4.8 oublie le nombre d'exemplaires quand un modèle a des niveaux de détail. Les vrais, mesurés par lui en 13 endroits de sa partie : téléphone habituel 651 000 en moyenne, 743 000 au plus ; pliant 679 000 et 764 000, dont 616 000 pour les objets, 37 000 pour l'herbe, 19 000 pour le chemin, 8 000 pour le terrain. Cause : les objets sont groupés par très grands paquets, et un paquet proche de la caméra se dessine en entier avec son modèle le plus lourd.
+
+| Cases carrées (sa mesure) | Habituel : triangles / appels | Pliant : triangles / appels |
+|---|---|---|
+| aujourd'hui | 651 000 / 70 | 679 000 / 100 |
+| 48 m | 375 000 / 94 | 465 000 / 146 |
+| 24 m | 258 000 / 127 | 393 000 / 220 |
+| 16 m | 235 000 / 153 | 375 000 / 273 |
+
+Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage sur ses téléphones.
 
 | Quoi | Qui | Quand |
 |---|---|---|
-| Banc d'essai, une page qui coupe une chose à la fois ; l'utilisateur la met en ligne à part | développeur, M098 | d'abord |
-| Sol, murs et mer dessinés une seule fois, ombre de la bille calculée dans le sol | artiste, M101 | sans attendre le banc |
-| Chemin coupé en morceaux ; matières dessinées derrière le chargement | développeur, M100 | après les raccords |
-| Mer et ciel moins chers | artiste | après M101 |
-| Ne pas dessiner ce qui est caché, objets allégés, images compressées, filtre du sol, herbe | à voir | selon les chiffres du banc ; ce qui ne rapporte rien ne se garde pas |
+| Banc d'essai, une page qui coupe une chose à la fois ; l'utilisateur la met en ligne à part | développeur, M098 | en cours |
+| Décor par cases carrées, et le banc compare 48, 24 et 16 m ; **le banc part chez lui seulement après**, pour un seul essai | développeur, M106 | juste après |
+| Vrais modèles de loin (chêne, sapins, fougère, fleurs, buisson), compteur corrigé | artiste, M110 | après M101 |
+| Distance de disparition selon la taille, avec marge, pour tout | artiste | après M110 |
+| Sol, murs et mer dessinés une seule fois, ombre de la bille calculée dans le sol | artiste, M101 | en cours |
+| Raccords, puis textes branchés | développeur, M107, M108 | après le banc |
+| Matières dessinées derrière le chargement ; chemin en morceaux, peu utile (19 000 triangles) | développeur, M109 | ensuite |
+| Mer, ciel, ne pas dessiner ce qui est caché, images compressées, filtre du sol, herbe | à voir | selon le banc ; ce qui ne rapporte rien ne se garde pas |
 | Résolution et lissage | personne | dernier recours |
 
 Tout ceci est supposé tant que le banc n'a pas parlé. Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
