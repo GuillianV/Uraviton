@@ -85,7 +85,7 @@ Mesure : `godot --headless --path jeu --script "$PWD/espace/textes/mesurer.gd" -
 | `minute` | Le jardin | Finir en moins d’une minute | 0:51,8 |
 | `sans_chute` | Le jardin | Finir sans tomber | – |
 
-Deux sont plus courts que dans `textes.json`, où ils contiennent « Le jardin » (règle 3). À changer là-bas seulement si le panneau est choisi. Les records et les dates sont inventés.
+Les mêmes sont dans `textes.json` depuis M154. Les records et les dates sont inventés.
 
 **Pour ne pas les faire deviner**, aucun exemple ne parle de finir sans tomber, de passer par-dessus un mur, de toucher le mât en l'air ni de la longueur d'un saut. Dans Le jardin, aucun temps à battre. Le seul Uravi montré en récompense est le jaune, gagné à la première arrivée ; le bleu, la pastèque, le ballon, l'agate et le galet viennent chacun d'un haut fait caché.
 

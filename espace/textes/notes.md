@@ -51,3 +51,8 @@ Pas encore vu par l'utilisateur. Raisons dans `docs/textes/hauts_faits.md`.
 - Textes branchés (M134), rien de coupé aux trois tailles, json inchangé.
 - Encore en dur : `panneau.tscn` et `reglages_joueur.gd` (panneau de réglages), et les noms dans `art/boules/boules.gd`, que plus rien n'affiche.
 - Largeur d'une phrase sans rendu : `ImageFont.truetype('jeu/interface/vegur_gras.otf', 17).getlength(texte)`, 304 au plus pour un haut fait.
+
+## M158 (30/12/2026) : liste et détail des hauts faits, v15
+Prêt. Pas encore vu par l'utilisateur.
+- Une phrase coupée en deux (carte de fin, détail) : le jeu coupe pour égaliser les lignes, seulement aux espaces ordinaires. Lier avec `\u00a0` dans `textes.json`, et lire chaque ligne seule : « Faire un saut de plus » voulait dire « encore un saut ».
+- Voir la carte de fin : `python -m outils.pc sh espace/ux/fin.sh /tmp/DOSSIER`. Le détail : `espace/developpeur2/ile.gd`, copié dans `prises/` d'une copie du jeu.
