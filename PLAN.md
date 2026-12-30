@@ -205,10 +205,17 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 ## Version 14 : la police et les boutons
 Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
 
+**Rendu (M138, 12:01 UTC), regardé : `docs/ux/ecrans.md`, images `docs/ux/ecrans/b.jpg` et `a.jpg`.** Rien n'est codé, l'utilisateur ne l'a pas encore validé. *Mes choix*, à lui de les refuser :
+- **Police B** (Aileron arrondie, libre de droits), cinq tailles de lettres au lieu de 14. A et B se ressemblent beaucoup : un essai vraiment différent s'y ajoute, sur le vrai chrono, avec la planche de la charte.
+- **Une chose, une place** : le son en haut à gauche partout, « Recommencer » seul en haut à droite, « Jouer » au même endroit sur l'île et sur la carte d'îlot. Sur la carte, seul « Jouer » prend le doigt.
+- **Geste retour du téléphone** : il ferme une feuille ouverte ; en pleine partie ou à la fin, il ramène à l'île, sans question. *Supposé* : ce qu'il fait aujourd'hui, et qu'une page web puisse l'attraper. À essayer sur un vrai téléphone avant de coder.
+- Pas de bouton en plus en jeu, rien sur le chargement.
+Ordre : après la v13, les hauts faits et le fichier unique ; la planche validée d'abord.
+
 ## La charte : plus de dessin qui détonne
 Oui de l'utilisateur (30/12, 11:23 UTC). Règles : `docs/artiste/charte.md` ; ses refus : `docs/chef/refus.md`. **Ne retarde pas la v13.** Dans l'ordre :
 1. **Inventaire en images** de tout ce qui existe à l'écran, variantes comptées (ux, M142, après M138).
-2. **La planche**, une seule image : le monde en relief d'un côté, les écrans à plat de l'autre, une seule variante de chaque chose ; et `charte.md` complétée, une page (artiste). La police reste « à choisir » : deux ou trois essais sur le vrai chrono, à part.
+2. **La planche**, une seule image : le monde en relief d'un côté, les écrans à plat de l'autre, une seule variante de chaque chose ; et `charte.md` complétée, une page (artiste). La police reste « à choisir » : les essais A et B de M138, plus un vraiment différent, sur le vrai chrono, à part.
 3. « ux » pose la planche à côté des vrais écrans, « qu'est-ce qui détonne ? ». Puis je la regarde, et l'utilisateur la valide une fois.
 4. **Après la v13** (un développeur) : couleurs, tailles et arrondis des écrans dans un seul fichier, nommés par leur rôle, et un test qui échoue si l'un d'eux est écrit ailleurs dans `jeu/interface` ou `jeu/accueil`.
 
