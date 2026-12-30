@@ -1,9 +1,8 @@
-# Recognizes the feats of memoire.gd during a game, from the places of the ball alone: it changes nothing and shows nothing.
+# Recognizes the feats of hauts_faits.gd during a game, from the places of the ball alone: it changes nothing and shows nothing.
 # partie.gd calls begin, look at each step, then fall or finish. The mast gives all those that are new. What counts exactly: docs/developpeur/memoire.md
 class_name FeatWatcher
 extends RefCounted
 
-const GARDEN := 1  # the number of the level « Le jardin »
 const MINUTE_S := 60.0
 const LONG_FLIGHT_M := 40.0
 const AIR_M := 0.25  # under the ball: less is rolling, or a small jump of the floor
@@ -59,11 +58,10 @@ func look(place: Vector3, delta: float) -> void:
 ## The ball touches the mast, on the floor or in the air. Gives the new feats, in the order of the table. owned: those that the player already has.
 func finish(time_s: float, owned: Array[String]) -> Array[String]:
 	_note(GameMemory.FIRST_FINISH)
-	if _level.number == GARDEN:
-		if time_s < MINUTE_S:
-			_note("minute")
-		if _falls == 0:
-			_note("sans_chute")
+	if time_s < MINUTE_S:
+		_note("minute")
+	if _falls == 0:
+		_note("sans_chute")
 	if _left_floor_at != Vector3.INF and _air_s >= SHORTEST_JUMP_S:
 		_note("mat_en_vol")
 	_land(_old)
@@ -74,7 +72,7 @@ func finish(time_s: float, owned: Array[String]) -> Array[String]:
 
 
 func _note(feat: String) -> void:
-	if feat not in done:
+	if feat not in done and Feats.ALL[feat].level in [Feats.ANY_LEVEL, _level.number]:
 		done.append(feat)
 
 

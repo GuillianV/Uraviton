@@ -8,7 +8,7 @@ const FINISH := preload("res://art/arrivee.tscn")
 const PANEL := preload("res://interface/panneau.tscn")
 
 ## A level that takes the place of the test ground, see docs/developpeur/niveaux.md.
-## Empty: the first level when the game is launched, the test ground when a test or the robot holds this scene.
+## Empty: the test ground, for the tests and the robot.
 @export_file("*.json") var level_path := ""
 ## For our trials only: the panel of settings, and the values it kept. Never in the published game.
 @export var has_panel := false
@@ -37,8 +37,6 @@ var _ball_id := ""  # the one that rolls, only with a memory
 
 func _ready() -> void:
 	SceneSwap.put_journal_last(self)
-	if not level and not level_path and get_tree().current_scene == self and FileAccess.file_exists(FIRST_LEVEL):
-		level_path = FIRST_LEVEL
 	if not level and level_path:
 		level = _open_level()
 	if level:
@@ -148,7 +146,7 @@ func _end() -> void:
 func _open_home() -> void:
 	if not loader:
 		loader = GameLoader.new(level_path)
-	LoadingPassage.cross(self, Texts.read("loading"), memory.ball_id if memory else "rouge", loader, func() -> Node:
+	LoadingPassage.cross(self, Texts.read("loading"), memory.ball_id if memory else GameMemory.FIRST_BALL, loader, func() -> Node:
 		if level:
 			remove_child(level)
 		return loader.take_home(memory, level))
