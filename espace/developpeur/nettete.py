@@ -21,9 +21,10 @@ PICTURE_MS = 120_000
 
 
 def show(title: str, images: dict, places: dict[str, list[float]]) -> None:
-    """One line for each setting: the clock or the title at the top, then the buttons, whole."""
+    """One line for each setting: the title at the top of the island or the clock on the left of the level, then the buttons, whole."""
     width, height = images["FXAA", True].size
-    boxes = [(width // 2 - 180, 0, width // 2 + 180, 80)]
+    begin = 0 if "recommencer" in places else width // 2 - 180
+    boxes = [(begin, 0, begin + 360, 80)]
     for name, (x, y) in places.items():
         long = 350 if name == "jouer" else 110
         left, top = max(0, min(width - long, round(x * width) - long // 2)), max(0, min(height - 80, round(y * height) - 40))
