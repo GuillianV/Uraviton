@@ -5,7 +5,7 @@ services:
     container_name: uraviton-ia
     init: true
     working_dir: /outillage
-    command: ["python", "-m", "outils.poste", "chef", "niveaux", "artiste", "developpeur", "testeur", "juge"]
+    command: ["python", "-m", "outils.poste", "chef", "niveaux", "artiste", "developpeur", "testeur", "juge", "textes"]
     # The watchman gives its account to each conversation: EQUIPE_COMPTE and CLAUDE_CONFIG_DIR.
     environment: { TZ: Europe/Paris }
     volumes:

@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-POSTS = ("chef", "niveaux", "artiste", "developpeur", "testeur", "juge")
+POSTS = ("chef", "niveaux", "artiste", "developpeur", "testeur", "juge", "textes")
 
 for folder in map(Path, sys.argv[1:]):
     path = folder / ".claude.json"
