@@ -18,6 +18,10 @@ Comment on le sait : même nom et même numéro, et l'aperçu de chaque page, co
 ## Police : CC0
 `jeu/interface/vegur_gras.otf` : « Vegur » gras, version 0.701, https://dotcolon.net/fonts/vegur (`Vegur-Bold.otf` de `vegur_0701.zip`). Page lue le 29/12/2026 : licence CC0 1.0.
 
+Essayées pour `docs/artiste/polices.jpg`, pas dans le jeu, lues le 30/12/2026 :
+- A et B : « Aileron », de dotcolon, CC0 1.0, https://registry.npmjs.org/@fontsource/aileron/-/aileron-6.0.0.tgz
+- C : « Kingsbridge Sc Bd », de Typodermic (Raymond Larabie), CC0 1.0 d'après le `License.txt` du paquet, https://typodermicfonts.com/assets/downloads/typodermic-public-domain-2024-12.zip, page https://typodermicfonts.com/downloads/
+
 ## Fait ici
 | Fichier | Comment |
 |---|---|
