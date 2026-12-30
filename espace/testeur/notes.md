@@ -167,3 +167,8 @@ FXAA : comme 4x sur les murs et les barres, brins d'herbe plus durs ; scintille 
 - Plusieurs Godot lancés ensemble avec un cache de shaders vide (après un redémarrage) : l'un lit un fichier à moitié écrit par l'autre, « br != variant_size ». Donner à chacun son `XDG_DATA_HOME`.
 - `commande > journal; tail journal` rend le code de `tail` : une panne passe pour une réussite.
 - Une vidéo trop lourde se raccourcit sans recompresser : `ffmpeg -t 1.5 -i a.mp4 -c copy b.mp4`.
+
+**Pièges du chargement (M202)** :
+- `page.route` de Playwright coupe le cache HTTP : pour un cache plein, passer par CDP `Fetch.enable` limité aux faux serveurs (`espace/testeur/m202/connecte.py`).
+- Compter les `pret` du jeu dit combien de fois l'île est construite ; l'écran seul ne le dit pas, la seconde construction peut se cacher derrière le premier.
+- Un texte avec des accents graves dans `<<E` sans guillemets est exécuté par le shell : une mesure de 10 min lancée par erreur. Écrire `<<'E'`, ou un fichier.

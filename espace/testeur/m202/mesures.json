@@ -1,0 +1,1347 @@
+{
+ "invite": [
+  {
+   "début": 1798655757191,
+   "écrans": [
+    [
+     4.153199951171875,
+     5.80310009765625
+    ]
+   ],
+   "prête pour de bon": 5.80310009765625,
+   "moteur": 4.171,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.17
+    ],
+    [
+     "page -> jeu etat",
+     4.33
+    ]
+   ],
+   "images longues": [
+    [
+     4.18,
+     0.15
+    ],
+    [
+     5.19,
+     0.16
+    ],
+    [
+     5.47,
+     0.23
+    ]
+   ],
+   "reçu Mo": 0.1,
+   "mémoire": null,
+   "visible": "visible",
+   "appels": [],
+   "charge": 1.6181640625
+  },
+  {
+   "début": 1798655859849.6,
+   "écrans": [
+    [
+     4.575499755859375,
+     6.341999755859375
+    ]
+   ],
+   "prête pour de bon": 6.341999755859375,
+   "moteur": 4.593,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.59
+    ],
+    [
+     "page -> jeu etat",
+     4.76
+    ]
+   ],
+   "images longues": [
+    [
+     4.6,
+     0.16
+    ],
+    [
+     5.67,
+     0.16
+    ],
+    [
+     5.97,
+     0.27
+    ]
+   ],
+   "reçu Mo": 0.1,
+   "mémoire": null,
+   "visible": "visible",
+   "appels": [],
+   "charge": 1.50537109375
+  },
+  {
+   "début": 1798655905821.7,
+   "écrans": [
+    [
+     4.194800048828125,
+     5.833199951171875
+    ]
+   ],
+   "prête pour de bon": 5.833199951171875,
+   "moteur": 4.21339990234375,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.21
+    ],
+    [
+     "page -> jeu etat",
+     4.37
+    ]
+   ],
+   "images longues": [
+    [
+     4.22,
+     0.15
+    ],
+    [
+     5.23,
+     0.15
+    ],
+    [
+     5.49,
+     0.23
+    ]
+   ],
+   "reçu Mo": 0.1,
+   "mémoire": null,
+   "visible": "visible",
+   "appels": [],
+   "charge": 1.17919921875
+  }
+ ],
+ "connecte": [
+  {
+   "début": 1798655768213.5,
+   "écrans": [
+    [
+     4.2405,
+     5.948
+    ]
+   ],
+   "prête pour de bon": 5.948,
+   "moteur": 4.25889990234375,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.26
+    ],
+    [
+     "page -> jeu etat",
+     4.42
+    ],
+    [
+     "jeu -> page progression",
+     5.3
+    ],
+    [
+     "page -> jeu progression",
+     5.57
+    ]
+   ],
+   "images longues": [
+    [
+     4.27,
+     0.15
+    ],
+    [
+     5.3,
+     0.17
+    ],
+    [
+     5.59,
+     0.25
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.46,
+     0.66
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.52,
+     4.72
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.3,
+     5.5
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.3,
+     5.5
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.3,
+     5.5
+    ]
+   ],
+   "charge": 1.4423828125
+  },
+  {
+   "début": 1798655813608.4,
+   "écrans": [
+    [
+     4.132,
+     5.800900146484375
+    ]
+   ],
+   "prête pour de bon": 5.800900146484375,
+   "moteur": 4.1475,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.15
+    ],
+    [
+     "page -> jeu etat",
+     4.31
+    ],
+    [
+     "jeu -> page progression",
+     5.16
+    ],
+    [
+     "page -> jeu progression",
+     5.44
+    ]
+   ],
+   "images longues": [
+    [
+     4.16,
+     0.16
+    ],
+    [
+     5.17,
+     0.16
+    ],
+    [
+     5.45,
+     0.23
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.43,
+     0.64
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.41,
+     4.61
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.17,
+     5.37
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.17,
+     5.37
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.17,
+     5.37
+    ]
+   ],
+   "charge": 1.30859375
+  },
+  {
+   "début": 1798655916829.5,
+   "écrans": [
+    [
+     4.162400146484375,
+     5.857699951171875
+    ]
+   ],
+   "prête pour de bon": 5.857699951171875,
+   "moteur": 4.182300048828125,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.18
+    ],
+    [
+     "page -> jeu etat",
+     4.34
+    ],
+    [
+     "jeu -> page progression",
+     5.22
+    ],
+    [
+     "page -> jeu progression",
+     5.48
+    ]
+   ],
+   "images longues": [
+    [
+     4.19,
+     0.15
+    ],
+    [
+     5.22,
+     0.16
+    ],
+    [
+     5.5,
+     0.26
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.45,
+     0.66
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.43,
+     4.64
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.22,
+     5.42
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.22,
+     5.42
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.22,
+     5.42
+    ]
+   ],
+   "charge": 1.6689453125
+  }
+ ],
+ "second_compte": [
+  {
+   "début": 1798655779180.1,
+   "écrans": [
+    [
+     4.1702998046875,
+     6.045
+    ]
+   ],
+   "prête pour de bon": 6.045,
+   "moteur": 4.18910009765625,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.19
+    ],
+    [
+     "page -> jeu etat",
+     4.35
+    ],
+    [
+     "jeu -> page progression",
+     5.42
+    ],
+    [
+     "jeu -> page pret",
+     5.42
+    ],
+    [
+     "page -> jeu etat",
+     5.59
+    ],
+    [
+     "page -> jeu progression",
+     5.66
+    ],
+    [
+     "jeu -> page progression",
+     5.97
+    ],
+    [
+     "page -> jeu progression",
+     6.18
+    ]
+   ],
+   "images longues": [
+    [
+     4.2,
+     0.16
+    ],
+    [
+     5.22,
+     0.2
+    ],
+    [
+     5.43,
+     0.16
+    ],
+    [
+     5.69,
+     0.25
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"_3d192a6f\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.44,
+     0.64
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.a6c4d825-81ca-58c1-ba54",
+     4.45,
+     4.65
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.a6c4d825-81ca-58c1-ba54-7",
+     5.43,
+     5.63
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.43,
+     5.63
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.43,
+     5.63
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.a6c4d825-81ca-58c1-ba54-7",
+     5.97,
+     6.17
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.97,
+     6.17
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.97,
+     6.17
+    ]
+   ],
+   "charge": 1.2939453125
+  },
+  {
+   "début": 1798655824686.7,
+   "écrans": [
+    [
+     4.107199951171875,
+     5.872400146484375
+    ]
+   ],
+   "prête pour de bon": 5.872400146484375,
+   "moteur": 4.12460009765625,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.12
+    ],
+    [
+     "page -> jeu etat",
+     4.28
+    ],
+    [
+     "jeu -> page progression",
+     5.27
+    ],
+    [
+     "jeu -> page pret",
+     5.27
+    ],
+    [
+     "page -> jeu etat",
+     5.42
+    ],
+    [
+     "page -> jeu progression",
+     5.77
+    ],
+    [
+     "jeu -> page progression",
+     5.8
+    ],
+    [
+     "page -> jeu progression",
+     6.01
+    ]
+   ],
+   "images longues": [
+    [
+     4.13,
+     0.15
+    ],
+    [
+     5.1,
+     0.17
+    ],
+    [
+     5.27,
+     0.15
+    ],
+    [
+     5.53,
+     0.24
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"_3d192a6f\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.43,
+     0.64
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.a6c4d825-81ca-58c1-ba54",
+     4.37,
+     4.57
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.a6c4d825-81ca-58c1-ba54-7",
+     5.27,
+     5.47
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.27,
+     5.47
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.27,
+     5.48
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.a6c4d825-81ca-58c1-ba54-7",
+     5.8,
+     6.0
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.8,
+     6.0
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.8,
+     6.0
+    ]
+   ],
+   "charge": 1.2607421875
+  },
+  {
+   "début": 1798655871239,
+   "écrans": [
+    [
+     4.4885,
+     6.28389990234375
+    ]
+   ],
+   "prête pour de bon": 6.28389990234375,
+   "moteur": 4.50839990234375,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.51
+    ],
+    [
+     "page -> jeu etat",
+     4.67
+    ],
+    [
+     "jeu -> page progression",
+     5.7
+    ],
+    [
+     "jeu -> page pret",
+     5.7
+    ],
+    [
+     "page -> jeu etat",
+     5.84
+    ],
+    [
+     "page -> jeu progression",
+     6.18
+    ],
+    [
+     "jeu -> page progression",
+     6.21
+    ],
+    [
+     "page -> jeu progression",
+     6.42
+    ]
+   ],
+   "images longues": [
+    [
+     4.52,
+     0.15
+    ],
+    [
+     5.52,
+     0.18
+    ],
+    [
+     5.7,
+     0.14
+    ],
+    [
+     5.94,
+     0.23
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"_3d192a6f\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.47,
+     0.68
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.a6c4d825-81ca-58c1-ba54",
+     4.76,
+     4.97
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.a6c4d825-81ca-58c1-ba54-7",
+     5.7,
+     5.91
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.7,
+     5.91
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.7,
+     5.91
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.a6c4d825-81ca-58c1-ba54-7",
+     6.21,
+     6.41
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     6.21,
+     6.41
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     6.21,
+     6.41
+    ]
+   ],
+   "charge": 1.5166015625
+  }
+ ],
+ "en_retard": [
+  {
+   "début": 1798655790386.9,
+   "écrans": [
+    [
+     4.10460009765625,
+     6.13810009765625
+    ]
+   ],
+   "prête pour de bon": 6.13810009765625,
+   "moteur": 4.121800048828125,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.12
+    ],
+    [
+     "page -> jeu etat",
+     4.28
+    ],
+    [
+     "jeu -> page progression",
+     5.12
+    ],
+    [
+     "page -> jeu progression",
+     5.38
+    ],
+    [
+     "jeu -> page pret",
+     5.88
+    ],
+    [
+     "page -> jeu etat",
+     5.9
+    ],
+    [
+     "jeu -> page progression",
+     6.06
+    ],
+    [
+     "page -> jeu progression",
+     6.27
+    ]
+   ],
+   "images longues": [
+    [
+     4.13,
+     0.15
+    ],
+    [
+     5.13,
+     0.15
+    ],
+    [
+     5.4,
+     0.24
+    ],
+    [
+     5.71,
+     0.17
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.46,
+     0.66
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.38,
+     4.58
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.13,
+     5.33
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.13,
+     5.33
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.13,
+     5.33
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     6.06,
+     6.26
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     6.06,
+     6.26
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     6.06,
+     6.26
+    ]
+   ],
+   "charge": 1.322265625
+  },
+  {
+   "début": 1798655835906.6,
+   "écrans": [
+    [
+     4.216699951171875,
+     6.3002998046875
+    ]
+   ],
+   "prête pour de bon": 6.3002998046875,
+   "moteur": 4.2345,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.23
+    ],
+    [
+     "page -> jeu etat",
+     4.4
+    ],
+    [
+     "jeu -> page progression",
+     5.25
+    ],
+    [
+     "page -> jeu progression",
+     5.54
+    ],
+    [
+     "jeu -> page pret",
+     6.04
+    ],
+    [
+     "page -> jeu etat",
+     6.06
+    ],
+    [
+     "jeu -> page progression",
+     6.22
+    ],
+    [
+     "page -> jeu progression",
+     6.44
+    ]
+   ],
+   "images longues": [
+    [
+     4.24,
+     0.15
+    ],
+    [
+     5.26,
+     0.17
+    ],
+    [
+     5.56,
+     0.24
+    ],
+    [
+     5.87,
+     0.17
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.48,
+     0.68
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.49,
+     4.69
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.26,
+     5.46
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.26,
+     5.46
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.26,
+     5.46
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     6.22,
+     6.43
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     6.22,
+     6.43
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     6.22,
+     6.43
+    ]
+   ],
+   "charge": 1.22021484375
+  },
+  {
+   "début": 1798655882616.9,
+   "écrans": [
+    [
+     4.143699951171875,
+     6.236199951171875
+    ]
+   ],
+   "prête pour de bon": 6.236199951171875,
+   "moteur": 4.16189990234375,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.16
+    ],
+    [
+     "page -> jeu etat",
+     4.32
+    ],
+    [
+     "jeu -> page progression",
+     5.21
+    ],
+    [
+     "page -> jeu progression",
+     5.45
+    ],
+    [
+     "jeu -> page pret",
+     5.99
+    ],
+    [
+     "page -> jeu etat",
+     6.0
+    ],
+    [
+     "jeu -> page progression",
+     6.16
+    ],
+    [
+     "page -> jeu progression",
+     6.37
+    ]
+   ],
+   "images longues": [
+    [
+     4.17,
+     0.15
+    ],
+    [
+     5.21,
+     0.15
+    ],
+    [
+     5.49,
+     0.24
+    ],
+    [
+     5.82,
+     0.17
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.45,
+     0.65
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.42,
+     4.62
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.21,
+     5.42
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.21,
+     5.42
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.21,
+     5.42
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     6.16,
+     6.36
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     6.16,
+     6.36
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     6.16,
+     6.36
+    ]
+   ],
+   "charge": 1.36328125
+  }
+ ],
+ "en_retard_lent": [
+  {
+   "début": 1798655801387.4,
+   "écrans": [
+    [
+     4.306000244140625,
+     6.021000244140625
+    ],
+    [
+     6.406500244140625,
+     6.921500244140625
+    ]
+   ],
+   "prête pour de bon": 6.921500244140625,
+   "moteur": 4.324800048828125,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.33
+    ],
+    [
+     "page -> jeu etat",
+     4.5
+    ],
+    [
+     "jeu -> page progression",
+     5.38
+    ],
+    [
+     "page -> jeu progression",
+     6.39
+    ],
+    [
+     "jeu -> page pret",
+     6.62
+    ],
+    [
+     "page -> jeu etat",
+     6.63
+    ],
+    [
+     "jeu -> page progression",
+     6.84
+    ],
+    [
+     "page -> jeu progression",
+     7.85
+    ]
+   ],
+   "images longues": [
+    [
+     4.33,
+     0.16
+    ],
+    [
+     5.38,
+     0.17
+    ],
+    [
+     5.68,
+     0.23
+    ],
+    [
+     6.44,
+     0.17
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.45,
+     1.45
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.59,
+     5.6
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.38,
+     6.38
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.38,
+     6.38
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.38,
+     6.38
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     6.85,
+     7.85
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     6.85,
+     7.85
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     6.85,
+     7.85
+    ]
+   ],
+   "charge": 1.4599609375
+  },
+  {
+   "début": 1798655847307.1,
+   "écrans": [
+    [
+     4.55369970703125,
+     6.319099853515625
+    ],
+    [
+     6.686099853515625,
+     7.232499755859375
+    ]
+   ],
+   "prête pour de bon": 7.232499755859375,
+   "moteur": 4.571199951171875,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.57
+    ],
+    [
+     "page -> jeu etat",
+     4.75
+    ],
+    [
+     "jeu -> page progression",
+     5.65
+    ],
+    [
+     "page -> jeu progression",
+     6.67
+    ],
+    [
+     "jeu -> page pret",
+     6.91
+    ],
+    [
+     "page -> jeu etat",
+     6.92
+    ],
+    [
+     "jeu -> page progression",
+     7.16
+    ],
+    [
+     "page -> jeu progression",
+     8.17
+    ]
+   ],
+   "images longues": [
+    [
+     4.58,
+     0.16
+    ],
+    [
+     5.66,
+     0.17
+    ],
+    [
+     5.96,
+     0.25
+    ],
+    [
+     6.72,
+     0.19
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.5,
+     1.5
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.84,
+     5.85
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.66,
+     6.66
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.66,
+     6.66
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.66,
+     6.66
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     7.16,
+     8.16
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     7.16,
+     8.16
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     7.16,
+     8.16
+    ]
+   ],
+   "charge": 1.51025390625
+  },
+  {
+   "début": 1798655893535,
+   "écrans": [
+    [
+     4.21960009765625,
+     5.81860009765625
+    ],
+    [
+     6.269699951171875,
+     6.768199951171875
+    ]
+   ],
+   "prête pour de bon": 6.768199951171875,
+   "moteur": 4.237800048828125,
+   "messages": [
+    [
+     "jeu -> page pret",
+     4.24
+    ],
+    [
+     "page -> jeu etat",
+     4.4
+    ],
+    [
+     "jeu -> page progression",
+     5.23
+    ],
+    [
+     "page -> jeu progression",
+     6.25
+    ],
+    [
+     "jeu -> page pret",
+     6.48
+    ],
+    [
+     "page -> jeu etat",
+     6.5
+    ],
+    [
+     "jeu -> page progression",
+     6.69
+    ],
+    [
+     "page -> jeu progression",
+     7.7
+    ]
+   ],
+   "images longues": [
+    [
+     4.25,
+     0.15
+    ],
+    [
+     5.24,
+     0.14
+    ],
+    [
+     5.48,
+     0.24
+    ],
+    [
+     6.31,
+     0.17
+    ]
+   ],
+   "reçu Mo": 0.33,
+   "mémoire": "\"\"",
+   "visible": "visible",
+   "appels": [
+    [
+     "/auth/v1/token?grant_type=refresh_token",
+     0.46,
+     1.47
+    ],
+    [
+     "/rest/v1/players?select=pseudo&id=eq.443a1e84-c085-5af5-b807",
+     4.49,
+     5.49
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     5.24,
+     6.24
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     5.24,
+     6.24
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     5.24,
+     6.24
+    ],
+    [
+     "/rest/v1/players?select=ball&id=eq.443a1e84-c085-5af5-b807-b",
+     6.69,
+     7.69
+    ],
+    [
+     "/rest/v1/records?select=level%2Ccourse%2Ctime_cs%2Cball%2Cda",
+     6.69,
+     7.69
+    ],
+    [
+     "/rest/v1/player_feats?select=feat%2Clevel%2Cday",
+     6.69,
+     7.69
+    ]
+   ],
+   "charge": 1.30712890625
+  }
+ ]
+}
