@@ -61,6 +61,8 @@ M160 : après un demi-tour, la série vers soi finit sans repos (`TURNED_DEG`) ;
 
 M161 : la poussée = doigt tourné par `camera.heading`, rien d'autre. Séries, retenue des premiers pixels et `get_push_heading` enlevés (avis v17) : ne pas les remettre. La caméra lit `aim`. Ce qui parle de série dans ces notes (M082, M093, M159, M160, M090) est de l'histoire. `jeu/essais/` remis d'accord ; robot pas rejoué.
 
+M169 (étude, rien dans le jeu) : le pliant est limité à 60 par Chrome dès que le doigt ne glisse plus. Tout est dans `docs/developpeur/performance.md` ; sondes dans `sondes/images120/`. `par_seconde` des lignes `images` mélange 60 et 120 : ne pas comparer deux versions du pliant avec lui. Attendre l'accord de l'utilisateur, idée par idée.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte graphique, `_wait_for_card` dans `regles/passage.gd` (relire un point bloque jusqu'à ce que la carte ait fini), 1 s au plus après la première image. Le dessin d'avance d'une chose de chaque sorte est enlevé, avec sa sonde. Commande de mesure `depart.py` et chiffres de M130 (pas remesuré depuis) : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique. `navigateur_partie DOSSIER 932x516` : une seule taille.

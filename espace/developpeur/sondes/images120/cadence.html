@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Probe, not published: does this phone give the page fewer frames than a worker? Five seconds without a finger. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<body style="font:20px sans-serif;margin:24px">
+<p id="text">Ne touche pas l'écran pendant cinq secondes.</p>
+<script>
+const SECONDS = 5;
+const counts = { page: 0, worker: 0 };
+const isTouched = { value: false };
+addEventListener("pointerdown", () => { isTouched.value = true; });
+const code = "const f = () => { postMessage(0); requestAnimationFrame(f); }; requestAnimationFrame(f);";
+const worker = new Worker(URL.createObjectURL(new Blob([code])));
+let isCounting = false;
+worker.onmessage = () => { counts.worker += isCounting; };
+const frame = () => { counts.page += isCounting; requestAnimationFrame(frame); };
+requestAnimationFrame(frame);
+setTimeout(() => {
+	isCounting = true;
+	const start = performance.now();
+	setTimeout(() => {
+		isCounting = false;
+		const s = (performance.now() - start) / 1000;
+		const browser = (navigator.userAgent.match(/(SamsungBrowser|Firefox|EdgA|OPR|Chrome)\/\d+/) || ["navigateur inconnu"])[0];
+		text.innerText = `Images par seconde\npage : ${Math.round(counts.page / s)}\nouvrier : ${Math.round(counts.worker / s)}\n${browser}`
+			+ (isTouched.value ? "\nL'écran a été touché : à refaire." : "");
+	}, SECONDS * 1000);
+}, 1000);
+</script>
