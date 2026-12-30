@@ -39,9 +39,13 @@ M083 : petite carte à l'arrêt sur un îlot, boule jamais bloquée. Tout est da
 
 M088 (part avec la version 12) : un pli sous un doigt posé ne pousse plus (`_follow_screen` dans `bille.gd` et `accueil.gd`, « Les doigts » dans `conduite.md`).
 
+M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
+
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
 - Attendre après chaque choc rend la caméra aussi lente qu'avant : ses demi-tours passent par les murs. N'attendre que si le mur écarte la bille de `aim`.
+- Finir la série entre deux gestes, hors tirage vers soi, quand `_way` est à plus de 100° de `_series_heading` : essayé (M090), pas assez. Robot, graines 101 à 196, 96 parties par joueur : rapide, bord du vide 2 8 -> 3 chutes (111, 148, et 155 qui est nouvelle ; 2 au plus demandées), planche ouverte 17 -> 22, en tout 29 -> 30 ; débutant, 85 -> 91 chutes, demi-tours 51 -> 47.
+- La direction de la poussée saute déjà sous un doigt qui glisse, avec la caméra de la version 12 : sauts de plus de 30° en un pas, 601 chez le rapide et 4463 chez le débutant (mêmes 192 parties). Supposé, pas vérifié : le doigt du robot change de sens de plus de `SAME_WAY_DEG` sans se lever, la série finit et la poussée prend la vue du moment.
 - Série tolérée à 60° partout : un geste sur dix part 25 à 54° à côté. À 35° partout : les séries vers soi cassent.
 - `turn_strength` à 1 quand on pousse en arrière : essayé, pire (106° puis 121° pour un premier geste vers soi).
 - Le moteur arrondit la surface du jeu au pixel : 0,3 % d'écart de vitesse d'une taille à l'autre est normal (`LARGEST_GAP` de `tests/tailles.gd`).
