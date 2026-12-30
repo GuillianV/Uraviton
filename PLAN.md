@@ -138,23 +138,29 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 
 Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage sur ses téléphones.
 
-**Le banc sur son Z Fold ouvert** (30/12, 08:36 UTC, 932x568 ; un dessin, en ms, à 1 ms près) : tout 7,6 ; sans ombre 7,2 ; mer unie 7,6 ; ciel uni 7,7 ; sans herbe 7,6 ; sans objets 7,7 ; **sans lissage 3,1** ; résolution 0,75 6,1 ; presque rien 1,8 ; tout encore 9,6 (2 ms de dérive).
-- **Sûr** : le lissage 4x prend plus de la moitié du dessin. Probable : la résolution compte. Le reste est sous le bruit, objets compris : les cases et les modèles de loin n'amèneront pas les 120 images par seconde sur le Z Fold.
+**Le banc sur ses deux téléphones** (30/12, 08:36 et 08:50 UTC ; un dessin, en ms, à 1 ms près) :
+
+| | Tout | sans ombre | mer unie | ciel uni | sans herbe | sans objets | **sans lissage** | résolution 0,75 | presque rien | tout encore |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Habituel, 360x666 (but : 16,7) | 21,3 | 20,0 | 20,8 | 20,5 | 20,5 | 17,1 | **9,5** | 15,4 | 3,4 | 21,0 |
+| Z Fold ouvert, 932x568 (but : 8,3) | 7,6 | 7,2 | 7,6 | 7,7 | 7,6 | 7,7 | **3,1** | 6,1 | 1,8 | 9,6 |
+
+- **Sûr** : le lissage 4x prend plus de la moitié du dessin, sur les deux. Sur l'habituel, les objets coûtent 4 ms et la résolution compte ; sur le Z Fold, les objets ne se voient pas. Mer, ciel, herbe, ombre : environ 1 ms chacun au plus.
+- **Le but restant** : sur l'habituel, il faut passer de 21 à moins de 16,7 ms, le reste du jeu compris.
 - **Vérifié** : le repli qui coupe le lissage quand le jeu rame ne s'est jamais déclenché, dans aucune partie notée (0 ligne `images` avec `x`). Son seuil est de 25 images par seconde, il est à 60 ou plus : ses parties ont toutes gardé le 4x. Aucune partie notée en v10 et v11.
 - **Supposé** : sa partie fait 60 à 85 images par seconde, soit 12 à 16 ms, pour 7,6 de dessin. Une partie du temps serait donc ailleurs que dans le dessin (calculs du jeu, navigateur) : couper le lissage pourrait ne pas suffire.
-- **Inconnu** : le téléphone habituel, pas encore essayé.
 
 | Quoi | Qui | Quand |
 |---|---|---|
-| Banc d'essai (`docs/developpeur/banc.md`) | développeur, M098 | fait ; Z Fold essayé, l'habituel à venir |
+| Banc d'essai (`docs/developpeur/banc.md`) | développeur, M098 | fait, essayé sur ses deux téléphones |
 | Décor par cases carrées, au banc : 48, 24 et 16 m | développeur, M106 | en cours, finit sans prolonger |
 | Modèles de loin, compteur corrigé | artiste, M110 | en cours, finit sans prolonger |
 | **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer | testeur, M116 | maintenant |
 | **Un lissage moins cher, vérifié dans Godot 4.8 sur le web**, puis banc2 : 2x, ce candidat, « Tout » trois fois | développeur, M115 | après M106 |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
 | Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M117, M118, M119 | après le lissage |
-| Distance de disparition selon la taille | artiste | attend le téléphone habituel ; redonnée seulement s'il montre que les objets coûtent |
-| Chemin en morceaux ; mer, ciel et herbe allégés | personne | **coupé** : rien à gagner d'après le banc, à revoir si l'habituel dit autre chose |
+| Distance de disparition selon la taille | artiste | après le lissage, si le banc2 montre qu'il en faut encore |
+| Chemin en morceaux ; mer, ciel et herbe allégés | personne | **coupé** : 1 ms au plus à gagner d'après le banc |
 | Résolution | personne | dernier recours |
 
 Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
