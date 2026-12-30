@@ -147,3 +147,14 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 - **Supposé** : que l'invité comprenne que la case ne le concerne pas, et que « progression » dise bien records, hauts faits et Uravi.
 - **Supposé** aussi : qu'on cherche son compte derrière la roue, qu'on pense à toucher un ami pour le retirer, et que deux feuilles se lisent « copier ».
 - Refaire les images, 1 min : `python -m outils.pc sh espace/ux/amis.sh /tmp/m182`, puis `python3 -I espace/ux/amis_planche.py /tmp/m182 docs/ux/comptes_amis`.
+
+## La page codée, regardée avant la pose (M192, version 673996d)
+**À revoir : un seul point bloque, le 1. Le reste ressemble aux planches, debout et couché.** « Vu » sur captures, faux Google et faux Supabase.
+1. **Ouverture et feuille Google, « Confidentialité » : bloque.** Le lien mène à une page qui n'existe pas, juste où l'on demande un accord. Cacher le lien dans `ecrans.js` jusqu'à ce que la page de « textes » soit validée et posée ; le remettre avant le premier ami.
+2. **Pseudo, première fois : plus tard.** « Retour » montre l'île mais ramène à l'écran d'avant : mettre la flèche (`makeBack`, ligne 150).
+3. **Ouverture debout : plus tard.** Les mots de 17 passent sur les nuages blancs, lettres collées par le contour, trait de « Confidentialité » perdu dans le blanc. Ôter de l'image les nuages derrière les mots.
+4. **Google bloqué : plus tard.** La case reste alors qu'elle ne sert plus, et « Pas de réponse » n'a pas la croix des autres erreurs. Cacher la case, mettre la croix.
+5. **Envoi du pseudo : plus tard.** Le bouton pâlit seulement, jusqu'à 15 s sans un mot : y écrire que ça part.
+6. **Tailles : plus tard, avec tout le jeu.** « Retour » 62 et lettres de 15 (charte : 52 et 17), traits soulignés de 2 (charte : 1,5).
+
+**Pas vu** : la feuille titrée « Tu joues en invité » (la même que « Ajoute tes amis », lu dans le code). **Supposé** : le vrai bouton Google, le vrai clavier, son pliant, ce qu'on voit si les réglages tardent (jusqu'à 4 s).
