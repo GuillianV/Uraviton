@@ -46,3 +46,7 @@ Supabase, vérifié par l'administrateur : projet « Uraviton » en marche, vide
 
 **Pas tranché, à lui demander** : l'invité a-t-il un compte invité dans Supabase, ou tout reste-t-il dans son téléphone ? *Conseil du chef, pas une décision* : dans son téléphone, tant que le versus n'existe pas.
 **Le versus reste en attente** : il dit seulement qu'un invité devrait pouvoir en faire un jour. Le reste de ses quatre réponses tient toujours.
+
+## VALIDÉ, 30/12, 16:43 UTC (relayé par l'administrateur)
+Ses mots : « Oui, je valide, toutes les planches. Toutes les planches sont bien et elles me conviennent, en tout cas pour la partie amis. Donc je te laisse mettre ça en place, en plus, pour tester, avec toutes les applications de connexion. »
+Avec : les tables, l'invité gardé dans son téléphone seulement, l'ami ajouté dès que le code est entré. Ordre et partage du travail : `PLAN.md`.
