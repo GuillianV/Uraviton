@@ -20,6 +20,7 @@ class SiteTest(unittest.TestCase):
         site.RELEASES_DIR, site.REVIEWS_DIR, site.PAGES = folder / "publie", folder / "avis", {name: Path(SPEC.origin).with_name(path.name) for name, path in site.PAGES.items()}
         site.PUBLIC_DIR = folder / "compte"
         site.PUBLIC_DIR.mkdir()
+        site.PRIVACY_PAGE = folder / "confidentialite.html"
         (folder / "publie/v001").mkdir(parents=True)
         (folder / "avis").mkdir()
         (folder / "secret.txt").write_text("secret")
@@ -60,6 +61,11 @@ class SiteTest(unittest.TestCase):
         self.assertEqual([self.ask("GET", path)[0] for path in closed], [404] * len(closed))
         self.assertEqual([self.ask("POST", path, HEAD | {"opinion": "fun", "reasons": []})[0] for path in ("/avis", "/evenements")], [404] * 2)
         self.assertNotEqual(self.ask("GET", "/j/cle/")[1], b"public")
+
+    def test_the_privacy_page_has_its_address(self) -> None:
+        self.assertEqual(self.ask("GET", "/confidentialite")[0], 404)
+        site.PRIVACY_PAGE.write_text("privacy")
+        self.assertEqual([self.ask("GET", path) for path in ("/confidentialite", "/confidentialite/")], [(200, b"privacy")] * 2)
 
     def test_the_key_of_the_link_never_leaves(self) -> None:
         (self.folder / "compte/index.html").write_text("public")

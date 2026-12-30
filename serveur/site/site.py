@@ -15,6 +15,7 @@ from pathlib import Path
 RELEASES_DIR, REVIEWS_DIR = Path("/publie"), Path("/avis")
 PAGES = {"": Path("/site/page.html"), "banc/": Path("/site/banc.html")}
 PUBLIC_DIR = Path("/site/compte")  # copied by hand from docs/developpeur/page, once read
+PRIVACY_PAGE = Path("/site/confidentialite.html")  # made by serveur/confidentialite.py
 SETTINGS_NAME = "reglages.json"  # only on the server: address of the Supabase project, publishable key, Google client id; none is secret
 PING_EVERY_S = 6 * 3600  # Supabase pauses a free project left unused
 MAX_BODY_BYTES, MAX_LINE_COUNT, MAX_REVIEW_FILE_BYTES = 200_000, 200, 200_000_000
@@ -138,6 +139,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         rest, address = self.get_rest(), self.path.partition("?")[0]
+        if address in ("/confidentialite", "/confidentialite/") and PRIVACY_PAGE.is_file():
+            return self.reply_public_file(PRIVACY_PAGE)
         if rest is None and (PUBLIC_DIR / "index.html").is_file():
             named = ACCOUNT_FILE_PATTERN.fullmatch(address)
             if address == "/" or named and (PUBLIC_DIR / named[1]).is_file():
