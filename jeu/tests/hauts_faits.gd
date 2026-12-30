@@ -1,5 +1,5 @@
 # The sheet of the book with 1, 6 and 600 feats: only those obtained, a row opens its detail, « Retour » gives the list back at the same row, the rail chooses a level when the finger leaves. The 600 are made here, they are not in the game.
-extends Node
+extends "res://tests/doigt.gd"
 
 const HOME := preload("res://accueil/accueil.tscn")
 const SHEET := preload("res://interface/feuille_hauts_faits.tscn")
@@ -9,7 +9,6 @@ const LEVEL_COUNT := 30
 const ROWS_BY_GROUP := 20  # with « N’importe quel niveau »: 620 rows
 const NO_ROW := Vector2i(-1, -1)
 
-var _failures := 0
 var _home: Home
 var _sheet: Sheet
 
@@ -20,39 +19,7 @@ func _ready() -> void:
 	await _check_first()
 	await _check_six()
 	await _check_many()
-	get_tree().quit(1 if _failures else 0)
-
-
-func _check(rule: String, is_true: bool) -> void:
-	if not is_true:
-		_failures += 1
-		printerr("ECHEC ", rule)
-
-
-func _wait(duration_s: float) -> void:
-	for i in ceili(duration_s * 60.0):
-		await get_tree().process_frame
-
-
-func _touch(at: Vector2, is_pressed: bool, is_canceled := false) -> void:
-	var event := InputEventScreenTouch.new()
-	event.position = at
-	event.pressed = is_pressed
-	event.canceled = is_canceled
-	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
-	await get_tree().process_frame
-
-
-func _drag(at: Vector2) -> void:
-	var event := InputEventScreenDrag.new()
-	event.position = at
-	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
-	await get_tree().process_frame
-
-
-func _tap(at: Vector2) -> void:
-	await _touch(at, true)
-	await _touch(at, false)
+	_quit()
 
 
 func _make_memory() -> GameMemory:

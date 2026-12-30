@@ -1,5 +1,5 @@
 # The home island, at both stages: the ball is never lost, hidden nor held, its way crosses nothing, real touches open each place, the card of the level comes when the ball rests on the islet, and « Jouer » opens the level.
-extends Node
+extends "res://tests/doigt.gd"
 
 const HOME := preload("res://accueil/accueil.tscn")
 const SIZES: Array[Vector2i] = [Vector2i(390, 844), Vector2i(390, 665), Vector2i(360, 640), Vector2i(300, 700), Vector2i(720, 800), Vector2i(932, 516)]
@@ -13,7 +13,6 @@ const SKIP_FRAME := 30
 const ISLET_HALF := Vector2(2.2, 1.8)
 const ROLL_FROM: Array[Vector2] = [Vector2.ZERO, Vector2(0.0, 1.0), Vector2(-1.0, 0.3), Vector2(1.0, 0.3)]  # pushed this way before « Jouer »
 
-var _failures := 0
 var _least_px := INF  # between the ball that rolls and the edge of the screen
 var _home: Home
 var _random := RandomNumberGenerator.new()
@@ -58,13 +57,7 @@ func _ready() -> void:
 	await _check_level(false)
 	await _check_level(true)
 	print("la boule qui roule reste à %.0f px du bord de l'écran au moins" % _least_px)
-	get_tree().quit(1 if _failures else 0)
-
-
-func _check(rule: String, is_true: bool) -> void:
-	if not is_true:
-		_failures += 1
-		printerr("ECHEC ", rule)
+	_quit()
 
 
 func _open(stage: int, has_friends := false) -> void:
@@ -81,31 +74,6 @@ func _open(stage: int, has_friends := false) -> void:
 	if has_friends:
 		_home._show_friends(true)
 	await _wait(0.1)
-
-
-func _wait(duration_s: float) -> void:
-	for i in ceili(duration_s * 60.0):
-		await get_tree().process_frame
-
-
-func _touch(at: Vector2, is_pressed: bool) -> void:
-	var event := InputEventScreenTouch.new()
-	event.position = at
-	event.pressed = is_pressed
-	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
-	await get_tree().process_frame
-
-
-func _drag(at: Vector2) -> void:
-	var event := InputEventScreenDrag.new()
-	event.position = at
-	Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
-	await get_tree().process_frame
-
-
-func _tap(at: Vector2) -> void:
-	await _touch(at, true)
-	await _touch(at, false)
 
 
 func _get_ball() -> HomeBall:
