@@ -27,10 +27,15 @@ M080 : tremplin du raccourci à 8 m (e282c5b) : rien n'empêche de publier. Page
 
 M085 : v10 (9bf4c8e) : rien n'empêche de publier. Page `docs/testeur/v10.md`. À regarder dans sa première partie en v10 : la durée du chargement au premier « Jouer », et les images par seconde au retour sur l'île (34 en v9).
 
+M087 : v11 (56d9305), grands écrans : page `docs/testeur/v11.md`. Un défaut à suivre : le doigt resté posé pendant que l'écran change de taille pousse la bille d'un coup (`bille.gd`, `accueil.gd` : place du doigt gardée en pixels du jeu). Corrigé ? Relancer `pliant.py DOSSIER doigt ile_doigt`. Sur son pliant, on ne sait pas si le doigt est levé par le téléphone.
+
 ## Outils (`jeu/essais/`)
+- `pliant.py` : plier, déplier, tourner au milieu de tout, et chaque bouton à six tailles (entier, 44 px au moins, rien qui se couvre). Même export que `menu.py`. La sonde donne `pousse.px` : ce que la bille reçoit du doigt, exact même quand la page est lente.
+- `memes_gestes.gd` : `taille=360x614`. Choisir une session qui commence dans le niveau (v6 : fdb3, 8ec6) : avec une session v8 ou plus, les premières minutes sont sur l'île, rien ne bouge, et « identique » ne prouve rien (chrono 0).
+- `triangles.tscn` compte aussi la pelouse.
 - `garde.gd` : parties d'affilée dans un seul programme, quittées de plusieurs façons, et ce qui reste au départ suivant. `panne=relais` doit sonner.
 - `cout.gd` : triangles et appels au plus pendant une partie du robot.
-- `menu.py` : `taille=360x614`, `vrai` (quatre parties jusqu'au mât), `attente_*` (doigts pendant le chargement), `lent_*` (3D dessinée).
+- `menu.py` : `plat` (photos sans 3D, quand la machine est chargée), `taille=360x614`, `vrai` (quatre parties jusqu'au mât), `attente_*` (doigts pendant le chargement), `lent_*` (3D dessinée).
 - `murs.gd`, options de M080 : `chemin=raccourci de=0 a=30` (un seul chemin, entre ces mètres), `pointe=1` (là où deux murs se rejoignent). Seuil `INSIDE_WALL_M` 0,25 m : sans lui, une bille arrêtée contre le bout d'un mur comptait comme traversée (21 fausses alertes).
 - `triangles.tscn` puis `deux_traces.py triangles` : ce qui change dans le sol solide, et où. À faire EN PREMIER quand le tracé change : 5 s, et ça dit où chercher.
 - `deux_traces.py gestes` : quand et où deux trajets se séparent.
@@ -96,3 +101,7 @@ M085 : v10 (9bf4c8e) : rien n'empêche de publier. Page `docs/testeur/v10.md`. �
 - `ile.gd traces` : entre deux parties, la ligne droite du mât au départ invente des chutes. Ne garder que celles entre `debut` et `reussite` ; et les vraies chutes, trop brèves, manquent souvent.
 - Une variable du même nom dans `robot.gd` empêche une scène fille de s'ouvrir, et le programme attend jusqu'à la fin du délai : essayer 30 images d'abord.
 - `tests/passage.tscn` : limite de 4 s au temps réel, trop juste ici (échoue une fois sur deux en M085, base seule comprise). Relancer un test avec les MÊMES options que `outils.jeu verifier` (`--fixed-fps 60`) avant de l'expliquer : sans elles, il passait 6 fois sur 6 et j'avais accusé la charge à tort.
+- `find()` et `zones` de `menu.py` sont en pixels de la page, plus en pixels du jeu : l'échelle du jeu va de 0,88 à 1,2.
+- Deux fois les mêmes gestes, même version : 0,001 mm d'écart parfois. Comparer avec un seuil (0,1 mm) et un témoin, pas avec `cmp`.
+- Machine occupée (charge 30 à 40) : le jeu passe sous 25 images par seconde même sans 3D. Le repli du lissage part alors à raison : le juger avec `tests/repli.tscn` (horloge simulée) ; au navigateur, garder seulement les arrêts de page.
+- Attendre un état (`until`), jamais 150 ms fixes : « le son ne revient pas » en 1280x800 venait de là.

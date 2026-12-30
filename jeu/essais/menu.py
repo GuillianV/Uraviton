@@ -1,5 +1,5 @@
 # Tries to break the menu of the game in a phone browser: the real level with the simulated thumb, the sheets with real touches. Exports a copy that the page can watch (menu_sonde.gd).
-# From the root: xvfb-run -a -s "-screen 0 1600x1600x24" python jeu/essais/menu.py DOSSIER [garde] [taille=360x614] [parcours ile jeu allers doigts relire singe1 vrai attente_tape ...]     no name: all of them, 5 at a time ; « garde » : the export of the last time ; taille: of the page, 390x665 if left out
+# From the root: xvfb-run -a -s "-screen 0 1600x1600x24" python jeu/essais/menu.py DOSSIER [garde] [plat] [taille=360x614] [parcours ile jeu allers doigts relire singe1 vrai attente_tape ...]     no name: all of them, 5 at a time ; « garde » : the export of the last time ; taille: of the page, 390x665 if left out ; plat: pictures without 3D
 # Writes pictures and the lines of the journal (DOSSIER/CAS.jsonl), that relire_menu.py plays again. Side effects: disk (DOSSIER), processes, a local server.
 import functools
 import http.server
@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 GAME = Path(__file__).resolve().parents[1]
 ARGUMENTS = ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
 SIZE = (390, 665)  # of the page; taille= changes it
-GAME_WIDTH = 390  # whatever the page is: the zones are told in this
+HAS_3D = True  # on the pictures; plat: no, when the computer is too busy for them
 WAIT_MS = 40_000
 GAME_MS = 100_000
 START = """window.recus = []; window.ordre = {sans_3d: true}; addEventListener('message', e => e.data.uraviton && recus.push(e.data.uraviton));
@@ -56,10 +56,11 @@ def export(folder: Path) -> Path:
 
 
 class Phone:
-    def __init__(self, playwright, url: str, folder: Path, name: str):
+    def __init__(self, playwright, url: str, folder: Path, name: str, size: tuple[int, int] | None = None):
         self.name, self.folder, self.problems, self.errors, self.held, self.console = name, folder, [], [], {}, Counter()
         self.browser = playwright.chromium.launch(executable_path="/usr/bin/chromium", args=ARGUMENTS, headless=False)
-        context = self.browser.new_context(viewport={"width": SIZE[0], "height": SIZE[1]}, has_touch=True, is_mobile=True)
+        width, height = size or SIZE
+        context = self.browser.new_context(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True)
         context.add_init_script(START)
         self.page = context.new_page()
         self.page.on("pageerror", lambda error: self.errors.append(f"page : {error}"))
@@ -94,10 +95,10 @@ class Phone:
         if not is_true:
             self.problems.append(rule)
 
-    def picture(self, name: str) -> None:
-        self.page.evaluate("ordre.sans_3d = false")
-        self.wait(1200)
-        self.page.screenshot(path=str(self.folder / f"{self.name}_{name}.png"))
+    def picture(self, name: str, has_3d: bool = True) -> None:
+        self.page.evaluate(f"ordre.sans_3d = {'false' if has_3d and HAS_3D else 'true'}")
+        self.wait(1200 if has_3d and HAS_3D else 200)
+        self.page.screenshot(path=str(self.folder / f"{self.name}_{name}.png"), timeout=90_000)
         self.page.evaluate("ordre.sans_3d = true")
 
     def weigh(self) -> dict:
@@ -121,8 +122,7 @@ class Phone:
         self.touch("End", (finger, *self.held.pop(finger)))
 
     def find(self, name: str) -> tuple[float, float]:
-        x, y, _ = self.read(f"zones.{name}")
-        return x * SIZE[0] / GAME_WIDTH, y * SIZE[0] / GAME_WIDTH
+        return tuple(self.read(f"zones.{name}")[:2])
 
     def tap_at(self, x: float, y: float, ms: int = 50) -> None:
         self.touch("Start", (0, x, y))
@@ -509,9 +509,9 @@ def monkey(p: Phone, seed: int) -> None:
     """Forty seconds of anything, ten times per second. The seed gives the same fingers, not the same images."""
     dice, ended_s, done = random.Random(seed), time.monotonic() + 40, Counter()
     while time.monotonic() < ended_s:
-        names = [name for name, zone in p.read("zones").items() if zone[2] and 0 < zone[0] < GAME_WIDTH and 0 < zone[1] < SIZE[1]] or ["son"]
+        names = [name for name, zone in p.read("zones").items() if zone[2] and 0 < zone[0] < SIZE[0] and 0 < zone[1] < SIZE[1]] or ["son"]
         name, other = dice.choice(names), dice.choice(names)
-        anywhere = (dice.uniform(5, 385), dice.uniform(5, 660))
+        anywhere = (dice.uniform(5, SIZE[0] - 5), dice.uniform(5, SIZE[1] - 5))
         act = dice.choices(["appui", "double", "glisse", "deux", "ailleurs", "mat"], [5, 2, 3, 2, 2, 2])[0]
         done[act] += 1
         if act == "appui":
@@ -521,7 +521,7 @@ def monkey(p: Phone, seed: int) -> None:
             p.tap_at(*at, 15)
             p.tap_at(*at)
         elif act == "glisse":
-            p.slide(p.find(name) if dice.random() < 0.5 else anywhere, (dice.uniform(5, 385), dice.uniform(5, 660)), dice.randint(2, 8))
+            p.slide(p.find(name) if dice.random() < 0.5 else anywhere, (dice.uniform(5, SIZE[0] - 5), dice.uniform(5, SIZE[1] - 5)), dice.randint(2, 8))
         elif act == "deux":
             p.down(0, *p.find(name))
             p.down(1, *(p.find(other) if other in p.read("zones") else anywhere))
@@ -586,11 +586,14 @@ def run(case: str, url: str, folder: Path) -> list[str]:
 
 
 def main() -> None:
-    global SIZE
+    global SIZE, HAS_3D
     folder, names = Path(sys.argv[1]).resolve(), sys.argv[2:]
     for name in [name for name in names if name.startswith("taille=")]:
         SIZE = tuple(int(side) for side in name.removeprefix("taille=").split("x"))
         names.remove(name)
+    if "plat" in names:
+        names.remove("plat")
+        HAS_3D = False
     folder.mkdir(parents=True, exist_ok=True)
     web = folder / "web"
     if "garde" in names:  # the export of the last time

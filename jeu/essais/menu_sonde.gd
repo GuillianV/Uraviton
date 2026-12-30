@@ -20,6 +20,9 @@ var _tick := 0
 var _before := Vector3.ZERO
 var _notice_at := -1  # when the thumb sees that the ball is back
 var _mast_m := INF
+var _lifts := 0  # the same, for a ball put in the air
+var _pushed := Vector2.ZERO  # all that the ball was given by a finger, in pixels of the phone
+var _pushed_px := 0.0  # the same, whatever the way
 var _masts := 0  # how many times the page asked for the end of the game
 var _most := {"niveaux": 0, "scenes": 0, "billes": 0}  # at the same time, since the page opened
 
@@ -36,25 +39,31 @@ func _process(_delta: float) -> void:
 	var zones := HOME_ZONES if is_home else GAME_ZONES
 	for name: String in zones:
 		var button: Control = scene.get_node(zones[name])
-		var at := button.get_global_rect().get_center()
-		state.zones[name] = [at.x, at.y, button.is_visible_in_tree()]
+		state.zones[name] = _tell_zone(button.get_global_rect(), button.is_visible_in_tree())
 	if is_home:
 		for name in Home.PLACES:
-			var at: Vector2 = scene.get_zone(name).get_center()
-			state.zones[name] = [at.x, at.y, not scene.place]
+			state.zones[name] = _tell_zone(scene.get_zone(name), not scene.place)
 		for tile in scene.get_node("FeuilleAtelier/Papier/Boules").get_children():
-			var at: Vector2 = tile.get_global_rect().get_center()
-			state.zones["boule_" + tile.id] = [at.x, at.y, tile.is_visible_in_tree()]
+			state.zones["boule_" + tile.id] = _tell_zone(tile.get_global_rect(), tile.is_visible_in_tree())
 		state.merge({"lieu": scene.place, "feuille": scene._sheet != null, "calme": scene.is_still(), "pret": scene.loader.is_ready, "etape": scene.memory.stage,
-			"boule": scene.memory.ball_id, "boules": scene.memory.balls, "succes": scene.memory.feats, "temps": scene.memory.best_times(1).map(func(kept: Dictionary) -> float: return kept.time_s)})
+			"boule_mps": scene._ball.speed.length(), "boule": scene.memory.ball_id, "boules": scene.memory.balls, "succes": scene.memory.feats, "temps": scene.memory.best_times(1).map(func(kept: Dictionary) -> float: return kept.time_s)})
 	else:
 		var ball: RigidBody3D = scene.get_node("Bille")
 		state.merge({"feuille": scene.get_node("Resultat").visible, "note": scene.get_node("Resultat")._note, "sourde": scene.get_node("Resultat")._is_deaf, "chrono": scene._time_s, "part": scene._is_running, "fini": scene._is_finished,
 			"bille": [ball.global_position.x, ball.global_position.y, ball.global_position.z], "vitesse": ball.linear_velocity.length(), "look": _find_look(ball.get_node("Dessin").get_active_material(0))})
 	_count()
-	state.merge({"plus": _most, "noeuds": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "objets": Performance.get_monitor(Performance.OBJECT_COUNT),
+	var push := {"px": _pushed_px, "x": _pushed.x, "y": _pushed.y}
+	state.merge({"msaa": get_window().msaa_3d, "toile": [get_window().size.x, get_window().size.y], "pousse": push, "plus": _most, "noeuds": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "objets": Performance.get_monitor(Performance.OBJECT_COUNT),
 		"ressources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), "video_mo": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, "par_seconde": Engine.get_frames_per_second()})
 	JavaScriptBridge.eval("window.etat = %s" % JSON.stringify(state), true)
+
+
+## In pixels of the page, whatever the screen: the middle, is it shown, the size.
+func _tell_zone(zone: Rect2, is_shown: bool) -> Array:
+	var on_page := get_window().get_final_transform() * zone
+	var density := DisplayServer.screen_get_scale()
+	var middle := on_page.get_center() / density
+	return [middle.x, middle.y, is_shown, on_page.size.x / density, on_page.size.y / density]
 
 
 ## The loading screen: "plein" while it takes the fingers, "fondu" while it goes away, "" without it.
@@ -86,6 +95,12 @@ func _find_look(look: Material) -> String:
 
 func _physics_process(_delta: float) -> void:
 	var scene := get_tree().current_scene
+	if scene and scene.has_node("Bille"):  # this node comes before the game: the ball has not taken it yet
+		_pushed += scene.get_node("Bille")._waiting_travel
+		_pushed_px += scene.get_node("Bille")._waiting_travel.length()
+	if int(_order.get("hauts", 0)) > _lifts and scene and not scene is Home:
+		_lifts = int(_order.hauts)
+		scene.get_node("Bille").global_position += Vector3.UP * float(_order.get("haut_m", 8.0))
 	if int(_order.get("mats", 0)) > _masts and scene and not scene is Home and scene._is_running:
 		_masts = int(_order.mats)
 		scene.get_node("Bille").go_to(scene.level.finish.place)  # to look at the end of a game without playing it
@@ -104,6 +119,10 @@ func _physics_process(_delta: float) -> void:
 		_tick = 0
 		_notice_at = -1
 		_mast_m = INF
+	var page := Vector2(get_window().size) / DisplayServer.screen_get_scale()  # the thumb stays on the glass, on its right side
+	var left := maxf(page.x - 370.0, 10.0)
+	_thumb.finger_area = Rect2(left, 60.0, minf(350.0, page.x - left - 10.0), minf(580.0, page.y - 85.0))
+	_thumb.screen_px = Vector2(minf(360.0, page.x - 30.0), minf(600.0, page.y - 65.0))
 	_tick += 1
 	if ball.global_position.distance_to(_before) > RETURN_M:
 		_thumb.remember_fall(Vector2(_before.x, _before.z))

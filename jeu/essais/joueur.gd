@@ -3,8 +3,6 @@
 extends RefCounted
 
 const TOUCHES_PER_S := 60.0
-const SCREEN_PX := Vector2(360, 600)  # the longest slide across, and up or down
-const FINGER_AREA := Rect2(20, 60, 350, 580)
 const FASTEST_FINGER_PX_PER_S := 3500.0
 const SMALLEST_FIX_PX := 40.0  # near the void, small swipes are worth it
 const DECISION_TOUCHES := 6  # finger down, it changes its mind every 0.1 s
@@ -41,6 +39,8 @@ const PROFILES := {
 		"straight_mps": 50.0, "straight_px": 460.0, "side_part": 0.54},
 }
 
+var screen_px := Vector2(360, 600)  # the longest slide across, and up or down
+var finger_area := Rect2(20, 60, 350, 580)
 var profile: Dictionary
 var is_down := false
 var finger := Vector2.ZERO
@@ -170,7 +170,7 @@ func play() -> Vector2:
 	var travel := _hold() if _is_holding else _swipe.pop_front() as Vector2
 	finger += travel
 	var ended := _hold_left <= 0 if _is_holding else _swipe.is_empty()
-	if ended or (_is_holding and not FINGER_AREA.has_point(finger)):
+	if ended or (_is_holding and not finger_area.has_point(finger)):
 		_lift()
 	_seen[-1].push = travel.rotated(-_ball.camera.get_push_heading()) * _get_mps_per_pixel()
 	_coming += _seen[-1].push * (1.0 - _ball.settings.push_direct_part)
@@ -455,7 +455,7 @@ func _get_missing(guess: Dictionary) -> Vector2:
 func _start_swipe(travel: Vector2) -> void:
 	var longest_px: float = profile.straight_px if _is_straight else profile.longest_px
 	travel = travel.limit_length(maxf(150.0, _dice.randfn(longest_px, profile.longest_spread_px)))
-	travel *= minf(1.0, minf(SCREEN_PX.x / maxf(absf(travel.x), 1.0), SCREEN_PX.y / maxf(absf(travel.y), 1.0)))
+	travel *= minf(1.0, minf(screen_px.x / maxf(absf(travel.x), 1.0), screen_px.y / maxf(absf(travel.y), 1.0)))
 	if travel.length() < (SMALLEST_FIX_PX if is_narrow or is_coming_back or _runs_to_void() else profile.shortest_px):
 		_rest = 4
 		return
@@ -483,4 +483,4 @@ func _hold() -> Vector2:
 
 func _choose_finger_place(travel: Vector2) -> Vector2:
 	var place := Vector2(_dice.randfn(250.0, 38.0), _dice.randfn(338.0, 52.0)) - travel * 0.2
-	return place.clamp(FINGER_AREA.position + Vector2(20, 20), FINGER_AREA.end - Vector2(20, 20))
+	return place.clamp(finger_area.position + Vector2(20, 20), finger_area.end - Vector2(20, 20))

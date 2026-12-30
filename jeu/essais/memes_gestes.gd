@@ -1,7 +1,7 @@
 # The recorded fingers of the user, given again as real touches (Input.parse_input_event), and the place of the ball at each physics step: to compare two versions of the game, or the ways into it.
 # godot --headless --path jeu --fixed-fps 60 res://essais/memes_gestes.tscn -- session=fdb364f1ffd8ae3e par=partie|recommencer|ile|retour sortie=/tmp/a.bin
 #   partie: principal.tscn alone. ile: through the home island, by taps. retour: the same, after a first game and « Retour ». Two files that are equal (cmp): the same way, to the last bit.
-#   Side effect: decale: metres, moves the ball aside before the first finger: how far a difference of nothing goes. tard: steps, all the gestures later (1 is 8 ms). duree: seconds of play.
+#   Side effect: decale: metres, moves the ball aside before the first finger: how far a difference of nothing goes. tard: steps, all the gestures later (1 is 8 ms). duree: seconds of play. taille: of the window.
 #   ile and retour write user://memoire.json; give a XDG_DATA_HOME of their own.
 extends Node
 
@@ -9,14 +9,15 @@ const FIRST_GESTURES := 60  # of the game before « Retour »; then the ball is 
 const TICKS_PER_S := 120.0
 const GESTURE_SIZE := 7
 
-var _values := {"session": "fdb364f1ffd8ae3e", "trace": "/avis/traces.jsonl", "par": "partie", "sortie": "/tmp/gestes.bin", "repos": "120", "decale": "0", "tard": "0", "duree": "120"}  # repos: steps before the first finger; the ball must not move
+var _values := {"session": "fdb364f1ffd8ae3e", "trace": "/avis/traces.jsonl", "par": "partie", "sortie": "/tmp/gestes.bin", "repos": "120", "decale": "0", "tard": "0", "duree": "120", "taille": "390x665"}  # repos: steps before the first finger; the ball must not move
 
 
 func _ready() -> void:
 	for argument in OS.get_cmdline_user_args():
 		var parts := argument.split("=")
 		_values[parts[0]] = parts[1]
-	get_window().size = Vector2i(390, 665)
+	var sides: PackedStringArray = _values.taille.split("x")
+	get_window().size = Vector2i(int(sides[0]), int(sides[1]))
 	var gestures := _read()
 	await get_tree().process_frame
 	var game := await _open_game()
