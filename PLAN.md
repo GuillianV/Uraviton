@@ -26,7 +26,8 @@ Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_am
 - Supabase en panne ou en pause : on joue quand même.
 - Aucune clé secrète dans le dépôt. **Google** : le bouton officiel dans la page, `signInWithIdToken` avec un nonce, sans code secret ; *pas essayé*. Si cela ne tient pas, on le dit à l'administrateur.
 - La connexion anonyme de Supabase reste coupée : elle donnerait à un invité les droits d'un compte.
-- À corriger en codant, en 932x476 : « Choisir ton Uravi » et « Tes hauts faits » trop proches ; la liste d'amis coupée pile entre deux lignes.
+
+**Tranché pendant le code** : depuis son lien avec clé, pas de page d'ouverture, il arrive droit sur l'île comme aujourd'hui et « Compte » mène à `/` (Google ne doit pas voir la clé). La feuille des amis est dans la page, pas dans Godot : il faut un vrai champ pour le clavier, et « copier ». La carte à trois onglets est dans le jeu, cachée jusqu'à ce que la page réponde. Un téléphone où rien n'est choisi prend l'Uravi du compte.
 
 **On sait que ça passe** : un faux temps plausible (15 s) peut entrer dans « Monde » ; on l'efface, on ne l'empêche pas. La date n'est montrée que pour ses propres records. Un ancien record garde un rond vide à la place de l'Uravi.
 
