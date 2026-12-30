@@ -24,13 +24,15 @@
 	"feat_first_finish": "Finir un niveau",
 	"feat_garden_minute": "Finir en moins d’une minute",
 	"feat_garden_no_fall": "Finir sans tomber",
-	"feat_mast_in_air": "Toucher le mât d’arrivée en plein saut",
-	"feat_over_wall": "Sauter un mur et\u00a0retomber sur le chemin",
-	"feat_long_jump": "Faire un saut de\u00a0plus\u00a0de\u00a040\u00a0mètres",
+	"feat_mast_in_air": "Toucher le mât en\u00a0plein\u00a0saut",
+	"feat_over_wall": "Sauter un mur sans\u00a0tomber",
+	"feat_long_jump": "Faire un saut de\u00a040\u00a0mètres",
 
 	"group_anywhere": "N’importe quel niveau",
 	"detail_best": "Ton record",
-	"detail_ball": "Uravi débloqué",
+	"detail_ball": "Uravi déverrouillé",
+
+	"card_unlocked": "Déverrouillé",
 
 	"day_today": "Aujourd’hui",
 	"day_yesterday": "Hier",

@@ -48,9 +48,9 @@ Pour des images seulement : rien n'est dans le jeu. Tout est aussi dans `hauts_f
 | Détail | | Le jardin | le niveau où il a été gagné, sans « Niveau : » |
 | Détail | `days` | 28 décembre | sans « Obtenu le ». « Aujourd’hui », « Hier », et l'année si ce n'est pas celle-ci |
 | Détail | `detail_best` | Ton record, puis 0:23,8 | les mots de l'arrivée |
-| Détail | `detail_ball` | Uravi débloqué, puis son image | sans les mots, on croit voir l'Uravi avec lequel on a joué. Pas son nom : l'image le montre |
+| Détail | `detail_ball` | Uravi déverrouillé, puis son image | sans les mots, on croit voir l'Uravi avec lequel on a joué. Pas son nom : l'image le montre |
 | Liste et détail | `back` | Retour | comme partout |
-| Fin de niveau | | l'icône avec une coche, et la phrase, rien d'autre | sans la coche, la phrase se lit comme une chose à faire (M123, `hauts_faits_ecrans.md`). S'il gagne un Uravi : « Uravi débloqué » et son image |
+| Fin de niveau | | l'icône avec une coche, et la phrase, rien d'autre | sans la coche, la phrase se lit comme une chose à faire (M123, `hauts_faits_ecrans.md`). S'il gagne un Uravi : « Uravi déverrouillé » et son image |
 
 Une ligne sans contenu ne s'écrit pas : pas de record pour « Toucher les deux blocs de pierre », pas d'Uravi si aucun n'est gagné. `details` donne quatre cas ; `level_53` a toutes les lignes, `level_38` presque aucune.
 
@@ -79,9 +79,9 @@ Mesure : `godot --headless --path jeu --script "$PWD/espace/textes/mesurer.gd" -
 | Nom dans le code | Groupe | Phrase | Record |
 |---|---|---|---|
 | `arrivee` | N’importe quel niveau | Finir un niveau | – |
-| `mat_en_vol` | N’importe quel niveau | Toucher le mât d’arrivée en plein saut | – |
-| `mur` | N’importe quel niveau | Sauter un mur et retomber sur le chemin | – |
-| `grand_vol` | N’importe quel niveau | Faire un saut de plus de 40 mètres | – |
+| `mat_en_vol` | N’importe quel niveau | Toucher le mât en plein saut | – |
+| `mur` | N’importe quel niveau | Sauter un mur sans tomber | – |
+| `grand_vol` | N’importe quel niveau | Faire un saut de 40 mètres | – |
 | `minute` | Le jardin | Finir en moins d’une minute | 0:51,8 |
 | `sans_chute` | Le jardin | Finir sans tomber | – |
 

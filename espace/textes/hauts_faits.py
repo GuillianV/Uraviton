@@ -81,17 +81,17 @@ for i, (name, count) in enumerate(zip(LEVELS, counts)):
     allowed = [feat["id"] for row, feat in zip(LEVEL, level) if i > 0 or row[0] not in NOT_IN_GARDEN]
     groups.append({"group": name, "feats": sorted((allowed[(i * 7 + j * 5) % len(allowed)] for j in range(count)), key=allowed.index)})  # a step of 5: a short list has all kinds
 data = {
-    "words": {"feats_title": "Tes hauts faits", "group_anywhere": "N’importe quel niveau", "detail_best": "Ton record", "detail_ball": "Uravi débloqué", "back": "Retour", "place_book": "Tes hauts faits"},
+    "words": {"feats_title": "Tes hauts faits", "group_anywhere": "N’importe quel niveau", "detail_best": "Ton record", "detail_ball": "Uravi déverrouillé", "back": "Retour", "place_book": "Tes hauts faits"},
     "max_characters": 40,
     "days": DAYS,
     "levels": [{"text": name, "example": i > 0} for i, name in enumerate(LEVELS)],
     "real_secret": [
         {"id": "arrivee", "group": "group_anywhere", "text": "Finir un niveau", "best": "", "ball": "jaune"},
-        {"id": "mat_en_vol", "group": "group_anywhere", "text": "Toucher le mât d’arrivée en plein saut", "best": "", "ball": "ballon"},
-        {"id": "mur", "group": "group_anywhere", "text": "Sauter un mur et retomber sur le chemin", "best": "", "ball": "agate"},
+        {"id": "mat_en_vol", "group": "group_anywhere", "text": "Toucher le mât en plein saut", "best": "", "ball": "ballon"},
+        {"id": "mur", "group": "group_anywhere", "text": "Sauter un mur sans tomber", "best": "", "ball": "agate"},
         {"id": "minute", "group": "Le jardin", "text": "Finir en moins d’une minute", "best": "0:51,8", "ball": "bleue"},
         {"id": "sans_chute", "group": "Le jardin", "text": "Finir sans tomber", "best": "", "ball": "pasteque"},
-        {"id": "grand_vol", "group": "group_anywhere", "text": "Faire un saut de plus de 40 mètres", "best": "", "ball": "galet"},
+        {"id": "grand_vol", "group": "group_anywhere", "text": "Faire un saut de 40 mètres", "best": "", "ball": "galet"},
     ],
     "examples_level": level,
     "examples_anywhere": anywhere,

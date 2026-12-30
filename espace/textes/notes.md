@@ -56,3 +56,9 @@ Pas encore vu par l'utilisateur. Raisons dans `docs/textes/hauts_faits.md`.
 Prêt. Pas encore vu par l'utilisateur.
 - Une phrase coupée en deux (carte de fin, détail) : le jeu coupe pour égaliser les lignes, seulement aux espaces ordinaires. Lier avec `\u00a0` dans `textes.json`, et lire chaque ligne seule : « Faire un saut de plus » voulait dire « encore un saut ».
 - Voir la carte de fin : `python -m outils.pc sh espace/ux/fin.sh /tmp/DOSSIER`. Le détail : `espace/developpeur2/ile.gd`, copié dans `prises/` d'une copie du jeu.
+
+## M164 (30/12/2026) : « Déverrouillé »
+- Le mot de l'utilisateur, le même partout : « Déverrouillé » (carte de fin), « Uravi déverrouillé » (détail). Plus de « débloqué ».
+- Trois titres raccourcis pour une seule ligne sur la carte (260 de large en 22). Pas encore vus par l'utilisateur.
+- Si l'artiste ou « ux » met l'Uravi à droite du titre, il reste moins de place : regarder de nouveau la coupe en deux lignes.
+- Voir vite les six cartes seules (6 s) : une scène qui crée six `FeatCard` avec `set_feat`, dans une copie de `jeu`. `outils.pc` n'a pas appliqué mon script de changement rangé dans /tmp : changer la copie avant.

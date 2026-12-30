@@ -3,7 +3,7 @@
 		"feats_title": "Tes hauts faits",
 		"group_anywhere": "N’importe quel niveau",
 		"detail_best": "Ton record",
-		"detail_ball": "Uravi débloqué",
+		"detail_ball": "Uravi déverrouillé",
 		"back": "Retour",
 		"place_book": "Tes hauts faits"
 	},
@@ -150,14 +150,14 @@
 		{
 			"id": "mat_en_vol",
 			"group": "group_anywhere",
-			"text": "Toucher le mât d’arrivée en plein saut",
+			"text": "Toucher le mât en plein saut",
 			"best": "",
 			"ball": "ballon"
 		},
 		{
 			"id": "mur",
 			"group": "group_anywhere",
-			"text": "Sauter un mur et retomber sur le chemin",
+			"text": "Sauter un mur sans tomber",
 			"best": "",
 			"ball": "agate"
 		},
@@ -178,7 +178,7 @@
 		{
 			"id": "grand_vol",
 			"group": "group_anywhere",
-			"text": "Faire un saut de plus de 40 mètres",
+			"text": "Faire un saut de 40 mètres",
 			"best": "",
 			"ball": "galet"
 		}
