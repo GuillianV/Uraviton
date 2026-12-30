@@ -130,3 +130,4 @@ M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte 
 - `FeatWatcher` compte les places : une bille déplacée par un test ou une sonde passe pour un vol. Appeler `begin()` ou `fall()` au déplacement, comme `partie.gd`.
 - Au navigateur, ne pas attendre `accueil.is_loading` : l'écran peut passer entre deux regards, et l'essai attend pour rien (M130, 932x516). Lire `images.some(image => image[3])`, le journal de chaque image.
 - `choc.tscn` a déjà la plus grande marge de dessin (`extra_cull_margin`), pour de bon.
+- Arrivée figée (M168) : `arrivee.py`, leçon et tableau dans `docs/developpeur/performance.md`. Une sonde qui coupe la physique et la remet laisse la vraie arrivée se jouer : vérifier d'abord un témoin où rien ne se passe. Un trou après le dernier appel WebGL est du travail de la carte graphique : `trace=1` le montre.

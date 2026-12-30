@@ -9,6 +9,10 @@ const BUTTON_WAIT_S := 0.6  # the thumb that was still driving touches nothing b
 const FEAST := preload("res://art/arrivee.gd")
 const CARDS_S := 0.3  # their way down
 
+## What is drawn for the first time makes the picture longer: one thing at a time, before it enters the screen.
+const BUTTON_STEP_S := 0.04
+const CARD_STEP_S := 0.1
+
 signal restart_pressed
 
 var _note: Array[String] = []
@@ -34,11 +38,20 @@ func show_result(time_s: float, record_s := 0.0, feats: Array[String] = []) -> v
 	$Papier/Temps.position.y = 14.0 if _is_screen_short() else 26.0
 	_open(78.0 if _is_screen_short() else 101.0, 22.0 if _is_screen_short() else BUTTONS_GAP)
 	_is_deaf = true
+	var drawing := create_tween()
+	for button: TouchButton in [_back, _main]:
+		button.hide()
+		drawing.tween_interval(BUTTON_STEP_S)
+		drawing.tween_callback(button.show)
 	_move.tween_interval(BUTTON_WAIT_S - RISE_S)
 	_move.tween_callback(func() -> void: _is_deaf = false)
 	_set_cards(feats)
 	if feats:
-		_move.tween_interval(FEAST.DURATION_S - BUTTON_WAIT_S)
+		for card: FeatCard in _cards.get_children():
+			card.hide()
+			_move.tween_interval(CARD_STEP_S)
+			_move.tween_callback(card.show)
+		_move.tween_interval(FEAST.DURATION_S - BUTTON_WAIT_S - feats.size() * CARD_STEP_S)
 		_move.tween_method(_slide_cards, 0.0, 1.0, CARDS_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 

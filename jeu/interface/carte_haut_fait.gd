@@ -2,18 +2,32 @@
 class_name FeatCard
 extends Control
 
+## Ready before the game begins: nothing heavy is made while it is played. Made by espace/developpeur/sondes/images_uravis.sh, again when a ball changes.
+const PICTURES := {
+	"jaune": preload("res://art/boules/images/jaune.png"),
+	"bleue": preload("res://art/boules/images/bleue.png"),
+	"pasteque": preload("res://art/boules/images/pasteque.png"),
+	"ballon": preload("res://art/boules/images/ballon.png"),
+	"agate": preload("res://art/boules/images/agate.png"),
+	"galet": preload("res://art/boules/images/galet.png"),
+}
+
 var feat := ""
 
 var _look := {}
 var _lines := PackedStringArray()
-var _picture: UraviPicture  # null when the feat gives no Uravi
+var _picture: TextureRect  # null when the feat gives no Uravi
 
 
 func _init(won: String) -> void:
 	feat = won
 	mouse_filter = MOUSE_FILTER_IGNORE
 	if Feats.ALL[feat].ball:
-		_picture = UraviPicture.new()
+		_picture = TextureRect.new()
+		_picture.texture = PICTURES[Feats.ALL[feat].ball]
+		_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_picture.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_picture.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(_picture)
 
 
@@ -24,7 +38,6 @@ func set_look(look: Dictionary) -> void:
 	if _picture:
 		_picture.size = Vector2.ONE * look.ball
 		_picture.position = Vector2(size.x - Style.CARD_BALL_SIDE - look.ball, (size.y - look.ball) / 2.0)
-		_picture.show_ball(Feats.ALL[feat].ball)
 	queue_redraw()
 
 
