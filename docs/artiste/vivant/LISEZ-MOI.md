@@ -18,6 +18,15 @@ Tout le tracé, les deux voies, au niveau du passage de M064 que l'utilisateur a
 - Contre la pierre d'un tremplin, aucun bord dessiné : le trou se lit comme avant.
 - Si le tracé bouge, `vivant.py refaire` refait le tout.
 
+## La lumière sans carte d'ombre (M101)
+Même image, moins de travail. Le soleil du jeu perd son ombre quand l'île vivante entre dans une partie (`ile_vivante.gd`, `_enter_game`) ; rien ne change sur l'île d'accueil ni dans l'atelier.
+- **Sol, murs, pelouse et mer** ne passent plus par la lumière de Godot : ils font le même calcul eux-mêmes (`lumiere.gdshaderinc`).
+- **Ombres de la bille, du mât et du drapeau** : calculées en chaque point du sol, d'après leur place. Elles sont donc justes au sol, sur un mur, en plein saut et au-dessus d'un trou. Celle du mât s'efface de 32 à 40 m, comme avant.
+- **La bille, le mât, le drapeau et les confettis** gardent la lumière du jeu, avec un petit ajout, car Godot dessine un soleil sans ombre un peu plus sombre (`au_soleil.gdshaderinc`).
+- **Si le mât, le drapeau ou la taille de la bille changent**, leurs mesures sont aussi dans `lumiere.gdshaderinc`. Une matière de sol neuve doit s'appeler comme les autres dans `bake_ground`, sinon elle n'aura pas d'ombre.
+- Gain compté : 4 224 triangles et 1 appel de moins partout, 4 808 et 3 près de l'arrivée. L'écart est juste (la bille et le mât ne sont pas des modèles répétés), mais les totaux de Godot sont trop bas, voir `PLAN.md`, version 13. **Le gain en images par seconde ne se mesure que sur le téléphone.**
+- Preuve : `m101_360x614.jpg` et `m101_932x516.jpg` (à gauche avant, à droite après, taille réelle), photos et écarts par `espace/artiste/pareil.py`, 19 endroits et sept parties d'affilée, en 360x614 et 932x516. Reste une différence : le bord des ombres, à moins d'un pixel.
+
 ## Ce que ça coûte
 Caméra du jeu, 390x665, bille posée. **Tableau de M067** ; les comptes à jour, au téléphone et sur un écran large, sont dans `docs/artiste/large/LISEZ-MOI.md`. 110 000 triangles n'est plus une limite, seulement un repère.
 

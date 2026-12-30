@@ -19,12 +19,15 @@ uniform vec3 sand : source_color = vec3(0.90, 0.82, 0.66);
 uniform float layer_m = 0.44;
 
 varying vec3 place;
+varying vec3 facing;
 
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	facing = MODEL_NORMAL_MATRIX * NORMAL;
 }
 
 void fragment() {
+	vec3 way = normalize(facing);
 	vec3 colour;
 	if (UV.y < 0.5) {
 		colour = texture(picture, place.xz / picture_m).rgb * tint;
@@ -42,11 +45,12 @@ void fragment() {
 		colour = mix(gash_top, gash_deep, smoothstep(0.2, 1.9, down));
 		colour = mix(gash_edge, colour, smoothstep(0.26, 0.34, down));
 		// The same light on every side: the wall in the shade was black.
-		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.8));
+		way = normalize(mix(way, vec3(0.0, 1.0, 0.0), 0.8));
 	} else {
 		colour = mix(rock_dark, rock_light, smoothstep(-0.1, 0.1, sin(place.y * 9.0 + 0.6 * sin((place.x + place.z) * 1.3))));
-		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.45));  // was blue slate in the shade
+		way = normalize(mix(way, vec3(0.0, 1.0, 0.0), 0.45));  // was blue slate in the shade
 	}
+	NORMAL = normalize((VIEW_MATRIX * vec4(way, 0.0)).xyz);
 	ALBEDO = colour;
 	ROUGHNESS = 1.0;
 }

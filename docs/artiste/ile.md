@@ -12,7 +12,7 @@ La première île (M037, M043) est refusée par l'utilisateur : le chemin y flot
    	if part.has_method("bake_ground"):
    		part.bake_ground(self)
    ```
-3. Il pose la lumière cuite, remplace l'image du chemin par la même en moins de triangles, et coupe les ombres de tout le niveau. Il ne touche ni la bille ni le mât, qui sont hors du niveau : comme dans la vitrine, le mât garde donc son ombre. Un objet ajouté au niveau après lui ferait encore une ombre.
+3. Il pose la lumière cuite, remplace l'image du chemin par la même en moins de triangles, et coupe les ombres de tout le niveau. Depuis M101, l'île ôte aussi l'ombre du soleil de la partie et dessine elle-même celles de la bille et du mât (`vivant/LISEZ-MOI.md`). Un autre objet n'aurait donc pas d'ombre.
 4. **Export** : la ligne exacte de `jeu/export_presets.cfg` est `include_filter="*.json, *.bin"`. Sans `*.bin`, `herbe.bin` manque et il n'y a pas d'herbe. Les images partent déjà, grâce à `importer="keep"` dans leurs `.import`, à garder.
 5. **`density`**, sur la racine de la scène : 1 toute l'herbe, 0,5 la moitié, 0 aucune. Se lit une fois, quand l'île entre dans l'arbre.
 6. **Temps ici**, sans carte graphique, trois passages, contre `ile.tscn` : lire 20 à 22 ms (6 à 7) ; entrer dans l'arbre, où l'herbe se sème, 354 à 389 ms (93 à 94), **d'un seul bloc** ; `bake_ground` 11 à 13 ms ; trois premières images 1,05 à 1,13 s (0,62 à 0,65). Pas mesuré sur un téléphone. Se refait avec `vitrines/temps.tscn`.

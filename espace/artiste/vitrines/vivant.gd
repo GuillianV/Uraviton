@@ -22,7 +22,6 @@ func _ready() -> void:
 			hidden = argument.get_slice("=", 1).split(",")
 		_rolls = _rolls or argument == "roule=1"
 	super()
-	_game.level.get_node("Ile").bake_ground(_game.level)
 	for name_start in hidden:
 		for part in _game.level.find_children(name_start + "*", "", true, false):
 			part.hide()

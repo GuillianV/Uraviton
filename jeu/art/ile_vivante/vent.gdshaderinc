@@ -4,9 +4,9 @@ const float GUST_M = 17.0;  // from one gust to the next
 const float GUST_MPS = 5.0;
 
 // 0 in the calm, 1 in the middle of a gust.
-float get_gust(vec2 at, float now) {
-	float along = dot(at, WIND);
-	float across = dot(at, vec2(-WIND.y, WIND.x));
+float get_gust(vec2 point, float now) {
+	float along = dot(point, WIND);
+	float across = dot(point, vec2(-WIND.y, WIND.x));
 	along += 2.6 * sin(across * 0.19 + now * 0.13) + 1.1 * sin(across * 0.47 - now * 0.21);  // its front is never straight
 	float wave = 0.5 + 0.5 * sin((along - now * GUST_MPS) * TAU / GUST_M);
 	return wave * wave * (0.72 + 0.28 * sin(along * 0.11 + across * 0.16 - now * 0.35));

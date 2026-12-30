@@ -1,4 +1,4 @@
-// The things of the island, in the same light as the game but without a pass for the sun. Leaves and flowers move a little, wood and stone do not.
+// The things of the island, in the same light as the game, worked out here. Leaves and flowers move a little, wood and stone do not.
 shader_type spatial;
 render_mode unshaded, world_vertex_coords;
 
@@ -43,6 +43,6 @@ void vertex() {
 
 void fragment() {
 	vec3 colour = to_light(texture(picture, UV).rgb);
-	// A sun with shadows is drawn in a second pass, added on the screen: brighter than a sum of lights. Same sum here.
+	// The game adds a sun with shadows on the screen: brighter than a sum of lights. Same sum here.
 	ALBEDO = min(to_screen(colour * calm_here) + to_screen(colour * sun_here), 1.0);
 }

@@ -56,7 +56,7 @@
 - Une image lue comme un dessin, pas comme une couleur : pas de `source_color`, sinon les seuils tombent à côté. Taches trop mouchetées : lire une copie réduite (`textureLod`).
 - Un plan de mer trop petit laisse une bande sombre sous l'horizon : 6 000 m.
 - 29/12/2026, M060 : essai de cuisson. Tout est dans `docs/artiste/cuisson/LISEZ-MOI.md`. Cuire le sol, pas les objets ; le gain de triangles vient des ombres du décor retirées, pas de la cuisson. Avant de vanter une technique, essayer la version sans elle.
-- Rendu Compatibility : `ALBEDO` y est lu comme une couleur d'écran, et un soleil avec ombre s'ajoute dans une seconde passe, à l'écran. Une lumière refaite à la main doit suivre ces deux règles (`objets_cuits.gdshader`), sinon elle est trop sombre.
+- Rendu Compatibility : `ALBEDO` y est lu comme une couleur d'écran, et un soleil avec ombre s'ajoute à l'écran, après conversion : `écran(ambiance) + écran(soleil)`. Une lumière refaite à la main doit suivre ces deux règles, sinon elle est trop sombre. **Corrigé en M101** : ce n'est pas une seconde passe, tout se fait dans un seul dessin (lu dans la source de Godot, vu aux appels).
 - Cuire un sapin point par point le noircit : les points sont à l'ombre de l'étage du dessus. Mesurer à l'intérieur des triangles.
 - Images lues par leurs octets : `importer="keep"` dans leur `.import` suffit à l'export (essayé en M071). Seul ce que Godot ne connaît pas (`*.bin`, `*.json`) doit être dans `include_filter`.
 - 29/12/2026, M064 : premier passage vivant. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`.
@@ -98,3 +98,8 @@
 - Une ligne de plus sur la feuille de fin cache la bille en 390x665 : une annonce à l'arrivée va en haut, à la place du chrono.
 - 30/12/2026, M097 : second panneau des hauts faits, `idee_1.jpg` (photo) et `idee_2.jpg` (trophée). Tout est dans `espace/artiste/hauts_faits.md`. Rien dans `jeu/`.
 - `hauts_faits_photo` : trois vues par passage au plus ; avec six, deux passages lancés à côté de trois autres rendus n'ont rien sorti.
+- 30/12/2026, M101 : le soleil du jeu n'a plus de carte d'ombre, le sol calcule lui-même les ombres de la bille et du mât. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`. Même image prouvée par `espace/artiste/pareil.py` : `photos JEU DOSSIER` sur une copie d'avant et sur `jeu`, puis `comparer AVANT APRES` ; `LIEUX=`, `TAILLES=`, `SCENE=pareil_suite` (sept parties d'affilée, puis la fête).
+- Lumière de Godot refaite à la main : diffusion de Lambert pour un shader, de Burley pour une matière standard ; l'inverse exacte de sa conversion est dans `au_soleil.gdshaderinc`, `to_light()` est faux dans le très sombre.
+- Remplacer la matière d'un objet d'un autre poste : `RenderingServer.instance_geometry_set_material_override`, sinon `get_active_material` ment au jeu et aux tests. La retirer avant de la jeter, sinon « material is null ».
+- Une ombre qui suit un objet animé se met à jour **après** lui (`process_priority`), sinon elle a une image de retard. Vu seulement pendant la fête.
+- `outils.jeu verifier` dure plus de 2 min (les tests passent un par un ; `accueil` et `coins` font 90 et 49 s à quatre de front) : le lancer en arrière-plan.

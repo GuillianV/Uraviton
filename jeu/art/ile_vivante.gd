@@ -1,4 +1,4 @@
-# The living island: ground baked by Cycles, no live shadow but that of the ball, full of plants and of grass that moves in the wind.
+# The living island: ground baked by Cycles, the shadow of the ball worked out by the ground itself, full of plants and of grass that moves in the wind.
 # Everything that moves does so in a shader, and nothing here touches the ball. Its files are written by espace/artiste/vivant.py.
 # For whoever shows it: docs/artiste/ile.md, « L'île vivante dans le jeu ».
 extends "res://art/ile.gd"
@@ -29,12 +29,14 @@ const WARMTH := Vector3(0.319, 0.163, 0.064)  # objets.tres
 const SWAYS := {"sapin": [0.16, 0.9, 5.0], "sapin_touffu": [0.16, 0.9, 5.5], "chene": [0.20, 1.6, 4.5], "chene_large": [0.20, 1.6, 5.0],
 	"buisson": [0.10, 0.1, 1.3], "fougere": [0.16, 0.05, 0.8], "fleurs": [0.13, 0.1, 1.3]}
 const SHADED := ["fougere", "fleurs", "pierres"]
-## Added to the shaders of the ground: the baked sun, sky and light sent back, instead of the live shadows. Its drawing does not change.
+## Added to the shaders of the ground, which leave the light of the game: the baked sun, sky and light sent back, the shadow of the ball and of
+## the finish. Its drawing does not change. shine: what the sky adds to a dull surface, which Godot adds too.
 const GROUND_CODE := """
+#include "res://art/ile_vivante/lumiere.gdshaderinc"
 uniform sampler2D baked_ground : filter_linear, repeat_disable;
 uniform vec4 baked_zone;
 uniform vec3 baked_back;
-varying float baked_sun;
+uniform vec3 shine;
 
 vec3 read_baked(vec3 at, vec3 way) {
 	vec2 spot = (at.xz + way.xz * 0.3 - baked_zone.xy) / baked_zone.zw;
@@ -43,10 +45,6 @@ vec3 read_baked(vec3 at, vec3 way) {
 	}
 	vec3 baked = texture(baked_ground, spot).rgb;
 	return baked * baked;
-}
-
-void light() {
-	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * baked_sun * LIGHT_COLOR / PI;
 }
 
 void fragment() {"""
@@ -87,9 +85,26 @@ uniform float grass_stripe_strength = 0.17;
 """
 const GROUND_END := """
 	vec3 baked = %s;
-	baked_sun = baked.r;
-	AO = baked.g;
-	EMISSION = ALBEDO * baked_back * baked.b;
+	vec3 own = to_light(ALBEDO);
+	vec3 calm = (own * sky + shine) * baked.g + to_light(ALBEDO * baked_back * baked.b);
+	ALBEDO = add_sun(calm, own * sun * max(dot(%s, sun_way), 0.0) * baked.r * get_sun(place + 0.015 * %s, -VERTEX.z));
+}"""
+## Added to the water: no baked light, but the same sun. Its surface is flat.
+const WATER_END := """
+	vec3 spot = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 own = to_light(ALBEDO);
+	ALBEDO = add_sun(own * sky + shine, own * sun * sun_way.y * get_sun(spot, -VERTEX.z));
+}"""
+const SKY_SHINE := Vector3(0.0004, 0.0055, 0.0148)  # measured in the dark of the holes
+## Added to what keeps the light of the game: the ball and the finish.
+const SUNLIT_CODE := """
+#include "res://art/ile_vivante/au_soleil.gdshaderinc"
+
+void fragment() {"""
+const SUNLIT_END := """
+	mirror = 0.16 * SPECULAR * SPECULAR;
+	glow = to_light(EMISSION);
+	sunny = get_sun((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, -VERTEX.z);
 }"""
 
 var _light: Dictionary
@@ -100,10 +115,22 @@ var _fringe: Texture2D
 var _colours: Texture2D
 var _materials := {}  # material of the ground -> the same, baked
 var _seen_materials := {}
+var _sunlit := {}  # file of a shader -> the same, with the difference of the sun
+var _light_values: Dictionary
+var _level: Node3D
+var _game: Node  # the one that plays the level now: the level outlives it
+var _ball: Node3D
+var _flag: Node3D
+var _flag_m := INF
+var _under_ball: Array[ShaderMaterial]  # what must know where the ball is
+var _under_mast: Array[ShaderMaterial]
+var _dressed: Array  # what has another look on the screen than its own
 
 
 func _ready() -> void:
+	process_priority = 1  # after the flag: it falls up to 30 cm in one picture, and its shadow with it
 	_light = _read("lumiere.json")
+	_light_values = _get_lights()
 	_ground = _open("lumiere_sol.webp")
 	_feet = _open("lumiere_pieds.webp")
 	_grass = _open("herbe.webp", true)
@@ -127,6 +154,89 @@ func _ready() -> void:
 	_add_butterflies()
 
 
+## After the game has moved everything, and before the picture is drawn.
+func _process(_delta: float) -> void:
+	if not _level:
+		return
+	if _level.get_parent() != _game:
+		_enter_game(_level.get_parent())
+	if _ball:
+		var place := _ball.get_global_transform_interpolated().origin
+		for material in _under_ball:
+			material.set_shader_parameter("ball", Vector4(place.x, place.y, place.z, Level.BALL_RADIUS_M))
+	if _flag and _flag.position.y != _flag_m:
+		_flag_m = _flag.position.y
+		for material in _under_mast:
+			material.set_shader_parameter("flag_m", _flag_m)
+
+
+## The sun loses its shadow, for this game only: the ground draws those of the ball and of the finish itself.
+func _enter_game(game: Node) -> void:
+	_game = game
+	_ball = game.get_node_or_null("Bille/Dessin")
+	_flag = null
+	_flag_m = INF
+	_under_ball.assign(_materials.values())
+	_under_mast.assign(_materials.values())
+	var sun: DirectionalLight3D = game.get_node_or_null("Soleil")
+	if not _ball or not sun:  # not the game: a test, a picture of the island
+		_ball = null
+		return
+	sun.shadow_enabled = false
+	_under_mast.append(_keep_look(_ball, true))
+	var finish: Node3D
+	for part in game.get_children():
+		if part.has_method("celebrate"):
+			finish = part
+	if finish:
+		_flag = finish.get_node("Modele/Drapeau")
+		var pole := _keep_look(finish.get_node("Modele/Mat"))
+		_under_ball.append(pole)
+		_under_mast.append(pole)
+		_keep_look(_flag)
+		_keep_look(finish.get_node("Confettis"))
+	for material in _under_mast:
+		var foot := finish.global_position if finish else Vector3.ZERO
+		var turn := finish.global_rotation.y if finish else 0.0
+		material.set_shader_parameter("mast", Vector4(foot.x, foot.y, foot.z, 1.0 if finish else 0.0))
+		material.set_shader_parameter("mast_turn", Vector2(cos(turn), sin(turn)))
+
+
+## Without its shadow the sun of Godot is a little darker: what stays in its light gets the difference back.
+func _keep_look(part: GeometryInstance3D, is_shared := false) -> ShaderMaterial:
+	var old := part.material_override if part.material_override else (part as MeshInstance3D).get_active_material(0)
+	var material := old as ShaderMaterial
+	if not material:
+		material = ShaderMaterial.new()
+		material.shader = preload("res://art/ile_vivante/mat.gdshader")
+		material.set_shader_parameter("picture", (old as BaseMaterial3D).albedo_texture)
+		material.set_shader_parameter("is_standard", true)
+	elif is_shared:
+		material = material.duplicate()
+	var file := material.shader.resource_path
+	if file not in _sunlit:
+		_sunlit[file] = Shader.new()
+		_sunlit[file].code = material.shader.code.strip_edges().replace("void fragment() {", SUNLIT_CODE).left(-1) + SUNLIT_END
+	material.shader = _sunlit[file]
+	material.set_shader_parameter("sun_way", _light_values.sun_way)
+	material.set_shader_parameter("sky", SKY)
+	if material != old:  # on the screen only: the part still tells its own look
+		RenderingServer.instance_geometry_set_material_override(part.get_instance(), material.get_rid())
+		_dressed.append(part)
+	return material
+
+
+## The parts of the game get their own look back before these ones are thrown away, or Godot complains.
+func _exit_tree() -> void:
+	for part: Variant in _dressed:
+		if is_instance_valid(part):
+			RenderingServer.instance_geometry_set_material_override(part.get_instance(), RID())
+	_dressed.clear()
+	_game = null
+	_ball = null
+	_flag = null
+
+
 func _read(file: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(HERE + file))
 
@@ -146,7 +256,7 @@ func _open(file: String, is_tiled := false) -> Texture2D:
 
 func _get_seen(file: String) -> ShaderMaterial:
 	if file not in _seen_materials:
-		var values := _get_lights()
+		var values := _light_values.duplicate()
 		values.merge({"picture": _colours, "feet": _feet, "warmth": WARMTH, "is_low": file in SHADED})
 		if file in SWAYS:
 			values.merge({"sway_m": SWAYS[file][0], "from_m": SWAYS[file][1], "top_m": SWAYS[file][2]})
@@ -181,7 +291,7 @@ func _make_material(shader: String, values: Dictionary) -> ShaderMaterial:
 ## herbe.bin is already what a MultiMesh takes: number of cells, [x, y, z, flower or not, clumps] of each, then the clumps.
 func _sow() -> void:
 	var numbers := FileAccess.get_file_as_bytes(HERE + "herbe.bin").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).to_float32_array()
-	var values := _get_lights()
+	var values := _light_values.duplicate()
 	values.merge({"baked_ground": _ground, "foot": FOOT, "fresh": FRESH, "dry": DRY, "seen_m": SEEN_M})
 	var material := _make_material("herbe", values)
 	var looks := [[_make_clump(5, true, false), _make_clump(4, false, false)], [_make_clump(3, true, true), _make_clump(3, false, true)]]
@@ -291,6 +401,7 @@ func _add_butterflies() -> void:
 ## The path takes its lighter picture (espace/artiste/vivant/chemin.gd). The old one stays, hidden: the ball reads there what it rolls on.
 ## Once, after the level has entered the tree: it looks for its lawn there, by the material that changes here. Nothing of the level casts a shadow any more.
 func bake_ground(level: Node3D) -> void:
+	_level = level
 	var road := level.find_child("Chemin", true, false)
 	var old: MeshInstance3D = road.find_child("Dessin", true, false) if road else null  # none in some tests
 	if old:
@@ -308,7 +419,7 @@ func bake_ground(level: Node3D) -> void:
 			continue
 		for i in picture.mesh.get_surface_count():
 			var material := picture.get_active_material(i) as ShaderMaterial
-			if material and material.shader.resource_path.get_file() in ["sol.gdshader", "ile.gdshader"]:
+			if material and material.shader.resource_path.get_file() in ["sol.gdshader", "ile.gdshader", "eau.gdshader"]:
 				picture.set_surface_override_material(i, _get_baked(material))
 
 
@@ -317,23 +428,26 @@ func _get_baked(old: ShaderMaterial) -> ShaderMaterial:
 	if old in _materials:
 		return _materials[old]
 	var is_lawn := old.shader.resource_path.get_file() == "ile.gdshader"
+	var is_water := old.shader.resource_path.get_file() == "eau.gdshader"
 	var matter := old.resource_path.get_file().get_basename()
+	var facing := "way" if is_lawn else "normalize(facing)"
 	var reading := "read_baked(place, facing.y > 0.5 ? vec3(0.0) : normalize(facing))"
 	if is_lawn:  # never black under the trees; holes, cliffs and rocks keep their light of today: they are seen by their own dark
 		reading = "UV.y < 0.5 || (UV.y > 1.5 && UV.y < 2.5) ? mix(vec3(0.0, 0.45, 0.0), vec3(1.0), read_baked(place, vec3(0.0))) : vec3(1.0, 1.0, 0.0)"
 	elif matter in ["quartz", "granit"]:  # a wall is seen from far: always in the sun, never as dark as the hole or the corner it stands in
 		reading = "(facing.y > 0.5 ? vec3(1.0, 1.0, 0.0) : mix(vec3(1.0, 1.0, 0.0), read_baked(place, normalize(facing)), vec3(0.0, 0.35, 1.0)))"
-	var code := old.shader.code.strip_edges().replace("void fragment() {", GROUND_CODE).left(-1) + GROUND_END % reading
+	var code := old.shader.code.strip_edges().replace("void fragment() {", GROUND_CODE).left(-1) + (WATER_END if is_water else GROUND_END % [reading, facing, facing])
+	code = code.replace("render_mode specular_schlick_ggx;", "render_mode unshaded;").replace("render_mode specular_disabled;", "render_mode unshaded;")
 	var is_loose := matter in ["bois", "plastique"]
 	if is_loose:
 		code = code.replace("\tALBEDO = colour;", FRINGE_CODE.trim_prefix("\n")).replace("varying vec3 place;", FRINGE_VALUES + "varying vec3 place;")
 	if is_lawn:
-		code = code.replace("render_mode specular_disabled;", "render_mode specular_disabled;\n#include \"%svent.gdshaderinc\"" % HERE)
 		code = code.replace("* tint;\n\t} else if (UV.y < 1.5)", "* tint;\n" + MEADOW_CODE + "\t} else if (UV.y < 1.5)")
 	var material: ShaderMaterial = old.duplicate()
 	material.shader = Shader.new()
 	material.shader.code = code
-	var values := {"baked_ground": _ground, "baked_zone": _get_zone(), "baked_back": _get_back("sol")}
+	var values := {"baked_ground": _ground, "baked_zone": _get_zone(), "baked_back": _get_back("sol"),
+		"sun_way": _light_values.sun_way, "sun": SUN, "sky": SKY, "shine": SKY_SHINE if is_lawn or is_water else Vector3.ZERO}
 	if is_lawn or matter == "herbe":
 		values.merge({"picture": _grass, "picture_m": GRASS_M})
 	if is_loose:
