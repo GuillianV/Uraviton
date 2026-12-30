@@ -30,3 +30,7 @@ Aucun étage n'échoue. Il n'y aura pas de troisième passage. Les prévisions 1
 ## Hauts faits, deux images (M103, 30 décembre 2026)
 Page : `docs/juge/hauts_faits.md`. Photos : comprises. Trophées : à moitié. Je garde les photos. Prévision (supposée) : l'utilisateur ne dira pas ce qu'il faut faire pour la photo de la forêt.
 Méthode : pour un regard neuf, la liste des derniers envois affichée au départ et le nom du dossier en disent déjà trop. Le signaler au chef.
+
+## Île d'accueil, trois objets (M120, 30 décembre 2026)
+Page : `docs/juge/ile_objets.md`. Livre : liste de niveaux avec étoiles, ou défis. Couronne : victoires, ou classement. Bouclier : insignes, ou protection. Le livre est le plus clair, sans être sûr. À comparer avec ce que l'utilisateur en dira.
+Méthode : écrire chaque réponse dans le fichier avant d'ouvrir l'image suivante. Mon regard n'était pas neuf à cause de M103.
