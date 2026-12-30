@@ -12,8 +12,8 @@ Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). **Rien n'est codé,
 5. **Aucune demande ne donne la liste des joueurs, ni celle des codes.** On voit ses amis et, dans « monde », le premier, celui juste devant soi, et soi. Un curieux peut lire plus de pseudos : voir les parties 1 et 2.
 6. La carte du niveau a trois listes : mes records, mes amis, monde. Une ligne : Uravi, pseudo, temps. La date, seulement pour ses propres records.
 7. Un faux temps possible, comme 15 s, passera dans « monde ». On refuse l'impossible, tu effaces le reste.
-8. « Supprimer mon compte » efface tout, tout de suite.
-9. **Deux pièges de l'offre gratuite** : une pause après 7 jours presque sans usage, et aucune copie promise. On s'occupe des deux.
+8. « Supprimer mon compte » efface tout de suite le compte et la progression. Le mail reste dans le journal des connexions de Supabase, pas encore coupé.
+9. **Deux pièges de l'offre gratuite** : une pause après 7 jours presque sans usage, et aucune copie promise. **Aujourd'hui, il n'y a encore aucune copie** (partie 5).
 10. Les tables sont écrites et essayées ici avec de faux joueurs, pas encore chez Supabase.
 
 ## Ce qui attend ton oui
@@ -46,8 +46,8 @@ Le téléphone, tant que le versus n'existe pas : un compte invité ne protège 
 | Les faux temps | on refuse l'impossible, tu effaces le reste, et jamais de prix à gagner |
 | L'Uravi de tes anciens records | un rond vide : le jeu ne l'a pas noté, on n'invente pas |
 | Les parties des joueurs | pas enregistrées, à la différence des tiennes |
-| La copie de la base | l'administrateur, chaque semaine, par une tâche automatique. Sans copie, une base perdue ou effacée par erreur ne revient pas |
-| Un compte qui ne sert plus | effacé après deux ans sans jouer |
+| La copie de la base | **aucune aujourd'hui**. Prévu : l'administrateur, chaque semaine, par une tâche automatique. Sans copie, une base perdue ou effacée par erreur ne revient pas |
+| Un compte qui ne sert plus | effacé après deux ans sans jouer, dans l'année qui suit ; arrêté avant le pseudo, effacé après 30 jours, une fois par mois (`3_sans_pseudo.sql`, à lancer par l'administrateur) |
 
 ## 1. Les tables, et qui lit quoi
 **Trois règles pour toutes :**
@@ -106,23 +106,24 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 **Plus tard, si la triche arrive** : garder le trajet des dix premiers, pour le regarder (39 à 75 Ko par partie, mesuré).
 
 ## 4. Supprimer son compte
-- Un bouton et une confirmation. **Tout part d'un coup** : compte chez Supabase (mail, nom, photo), pseudo, code, temps, hauts faits, amitiés des deux côtés. Le téléphone efface aussi sa copie, sinon elle recréerait tout.
+- Un bouton et une confirmation. Partent tout de suite : le compte chez Supabase (mail, nom, photo), pseudo, code, temps, hauts faits, amitiés des deux côtés. Le téléphone efface aussi sa copie, sinon elle recréerait tout.
 - **On ne peut supprimer que soi.** Une connexion encore ouverte sur un autre téléphone ne peut plus rien lire ni recréer (essayé ici).
-- **Reste un moment dans nos copies** : elles sont effacées au bout d'un mois. Si on remet une copie en place, les comptes supprimés depuis reviennent : il faut les effacer de nouveau. La page de confidentialité le dira.
+- **Restent après** : le journal des connexions de Supabase, avec le mail, tant que tu n'as pas dit oui pour le couper et le vider ; les journaux techniques, un jour ; ce que Claude a déjà lu en administrant. La page de confidentialité (`docs/textes/confidentialite.md`) le dit.
+- **Aucune copie de secours aujourd'hui**, donc rien n'y reste. Quand il y en aura : gardées un mois au plus, et si on en remet une en place, les comptes supprimés depuis reviennent, il faut les effacer de nouveau. La page changera ce jour-là.
 - **Aucune clé secrète n'est nécessaire** : c'est la base qui efface, pas un programme de plus.
-- Un parent peut écrire au mail du jeu : tu effaces le joueur dans « Authentication », « Users », et tout part aussi.
-- **Durée** : jusqu'à la suppression, ou deux ans sans jouer.
+- Un parent peut écrire au mail du jeu : tu effaces le joueur dans « Authentication », « Users », et les mêmes choses partent.
+- **Durée** : jusqu'à la suppression, ou deux ans sans jouer (effacé dans l'année qui suit). Celui qui s'arrête avant le pseudo a déjà un compte, avec son mail : effacé après 30 jours, quand l'administrateur lance `3_sans_pseudo.sql`, une fois par mois.
 - Ce bouton existe avant le premier joueur.
 
 ## 5. Les deux pièges de l'offre gratuite
 | | La pause | La copie |
 |---|---|---|
 | **Le problème** | après 7 jours presque sans usage, Supabase met le projet en pause. On joue encore, mais **personne ne peut se connecter**, « amis » et « monde » sont vides, aucun record ne part | l'offre gratuite n'en promet aucune. Base effacée par erreur = tout perdu |
-| **Ce qu'on fait** | notre serveur pose une petite question à la base quelques fois par jour. D'après leur page, cela suffit d'habitude | une copie par semaine, gardée un mois, hors de Supabase |
+| **Ce qu'on fait** (la copie : prévu, **pas encore fait**) | notre serveur pose une petite question à la base quelques fois par jour. D'après leur page, cela suffit d'habitude | une copie par semaine, gardée un mois, hors de Supabase |
 | **Qui** | **l'administrateur**, une fois, pour installer la tâche | **l'administrateur**. Il faut le mot de passe de la base : il le tient de toi, jamais par nous |
-| **Si ça arrive quand même** | Supabase envoie un mail environ une semaine avant. **Toi** : ouvre le projet, « Resume project ». Rien n'est perdu ; possible pendant un an | l'administrateur remet la dernière copie. On perd au pire une semaine, que chaque téléphone a encore en partie |
+| **Si ça arrive quand même** | Supabase envoie un mail environ une semaine avant. **Toi** : ouvre le projet, « Resume project ». Rien n'est perdu ; possible pendant un an | aujourd'hui, tout est perdu, sauf ce que chaque téléphone garde. Avec la copie, l'administrateur remet la dernière : on perd au pire une semaine, que chaque téléphone a encore en partie |
 
-**La copie contient les mails des joueurs** : elle va dans un dossier fermé, que nos postes d'IA ne peuvent pas lire, jamais dans la base du jeu, qui est publique. Il faut essayer une fois de la remettre, avant le premier joueur.
+**La copie contiendra les mails des joueurs** : elle ira dans un dossier fermé, que nos postes d'IA ne peuvent pas lire, jamais dans la base du jeu, qui est publique. Il faut essayer une fois de la remettre, avant le premier joueur.
 
 ## 6. Jouer en invité, ou se connecter
 **À la première ouverture.** Une page courte : une image, une phrase sur le jeu, « Continuer avec Google » avec la case « 15 ans ou plus, ou un parent est d'accord », jouer en invité, un lien « Confidentialité ». Avec Google : une petite fenêtre, le pseudo, puis le jeu se charge, une seule fois. En invité : il se charge tout de suite. C'est un appui de plus qu'aujourd'hui, la première fois.

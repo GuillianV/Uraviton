@@ -13,7 +13,7 @@ alter default privileges for role postgres in schema public grant all on tables 
 alter default privileges for role postgres in schema public grant all on functions to anon, authenticated, service_role;
 create schema auth authorization supabase_auth_admin;
 grant usage on schema auth to postgres, anon, authenticated, service_role;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (id uuid primary key, email text, created_at timestamptz);
 alter table auth.users owner to supabase_auth_admin;
 grant all on auth.users to postgres;
 create function auth.uid() returns uuid language sql stable as $$
