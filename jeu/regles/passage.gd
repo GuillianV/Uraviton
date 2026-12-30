@@ -10,7 +10,7 @@ const SMOOTH_MS := 50.0  # a picture that takes less is not a stop
 const SMOOTH_COUNT := 2
 const LONGEST_MS := 1000.0  # a slow phone never gets there: it plays all the same
 
-var _first := FirstDrawing.new()
+var _speck := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
 
 
 ## loader: finishes its work first. make: gives the new scene.
@@ -35,11 +35,9 @@ func _cross(old: Node, title: String, ball_id: String, loader: GameLoader, make:
 		await tree.process_frame
 	var scene: Node = make.call()
 	SceneSwap.replace(old, scene)
-	_first.begin(scene)
 	tree.root.move_child(self, -1)  # after the new scene, or else it would hear the fingers first
 	await tree.process_frame  # the first picture of the new scene, the longest
-	_first.wait_for_card()
-	_first.end()
+	_wait_for_card()
 	await _wait_smooth()
 	screen.close()
 	await screen.visibility_changed  # the end of the fade
@@ -52,10 +50,15 @@ func _wait_smooth() -> void:
 	var count := 0
 	while count < SMOOTH_COUNT and last_ms - began_ms < LONGEST_MS:
 		await get_tree().process_frame
-		_first.wait_for_card()
+		_wait_for_card()
 		var now_ms := _get_ms()
 		count = count + 1 if now_ms - last_ms < SMOOTH_MS else 0
 		last_ms = now_ms
+
+
+## Comes back once the card has drawn all it was given. Without this, the game is ahead of it and believes that the pictures are quick.
+func _wait_for_card() -> void:
+	_speck.get_image()  # one point, read back from the card
 
 
 ## Not delta: the engine shortens it when a picture is very long.

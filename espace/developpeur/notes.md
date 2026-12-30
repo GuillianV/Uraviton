@@ -53,7 +53,7 @@ M127 (version 13) : FXAA dans le jeu, à la place du 4x. `SMOOTHING` dans `regle
 
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
-M130 : `regles/premier_dessin.gd` (une chose de chaque sorte dessinée derrière l'écran de chargement) et `wait_for_card` (relire un point bloque jusqu'à ce que la carte ait fini). Tout, avec la commande de mesure `depart.py` et les chiffres : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique (demande D015 au chef). `navigateur_partie DOSSIER 932x516` : une seule taille.
+M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte graphique, `_wait_for_card` dans `regles/passage.gd` (relire un point bloque jusqu'à ce que la carte ait fini), 1 s au plus après la première image. Le dessin d'avance d'une chose de chaque sorte est enlevé, avec sa sonde. Commande de mesure `depart.py` et chiffres de M130 (pas remesuré depuis) : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique. `navigateur_partie DOSSIER 932x516` : une seule taille.
 
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.

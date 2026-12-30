@@ -73,16 +73,29 @@ func _check_way(title: String) -> void:
 	await _wait(1)
 	_check("%s : l'écran est là à l'image suivante" % title, _has_screen())
 	var began_ms := Time.get_ticks_msec()
+	var drawn_ms := 0  # the level is there, behind the screen
+	var hidden_ms := 0
+	var hidden_count := 0
 	while _has_screen() and Time.get_ticks_msec() - began_ms < LIMIT_MS:
 		_touch(Vector2(200.0, 600.0), true)
 		await _wait(1)
 		if _is_deaf():
 			_check("%s : le jeu n'entend rien" % title, _find_scene() is Home or _find_scene().get_node("Bille").since_finger_s == INF)
+		if _find_scene() is Home or hidden_ms:
+			continue
+		if not drawn_ms:
+			drawn_ms = Time.get_ticks_msec()
+		if _is_deaf():
+			hidden_count += 1
+		else:
+			hidden_ms = Time.get_ticks_msec() - drawn_ms
+	if _is_slow:  # never a smooth picture: only the limit lets the level begin. Counted in pictures, a busy server changes nothing
+		print("%s : niveau caché %d ms, %d images" % [title, hidden_ms, hidden_count])
+		_check("%s : l'écran attend jusqu'à la limite" % title, hidden_ms >= LoadingPassage.LONGEST_MS - SLOW_MS)
+		_check("%s : images toujours lentes, le niveau part quand même" % title, hidden_count <= LoadingPassage.LONGEST_MS / SLOW_MS + 3)
 	print("%s : écran parti après %d ms" % [title, Time.get_ticks_msec() - began_ms])
 	_check("%s : l'écran s'en va" % title, not _has_screen())
 	var game := _find_scene()
-	var parts := game.find_children("*", "GeometryInstance3D", true, false)
-	_check("%s : le premier dessin ne laisse rien de changé" % title, parts.all(func(part: GeometryInstance3D) -> bool: return part.get_parent().name == &"Choc" or part.extra_cull_margin < FirstDrawing.EVERYWHERE_M))  # the hit has it for good
 	_drag(Vector2(200.0, 600.0), Vector2(0.0, -20.0))
 	await _wait(4)
 	_check("%s : le jeu entend de nouveau" % title, game.get_node("Bille").since_finger_s < INF)
