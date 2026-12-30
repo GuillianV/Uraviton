@@ -18,6 +18,8 @@ class SiteTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         site.RELEASES_DIR, site.REVIEWS_DIR, site.PAGES = folder / "publie", folder / "avis", {name: Path(SPEC.origin).with_name(path.name) for name, path in site.PAGES.items()}
+        site.PUBLIC_PAGES = {name: folder / path.name for name, path in site.PUBLIC_PAGES.items()}
+        site.ACCOUNTS_FILE = folder / "comptes.json"
         (folder / "publie/v001").mkdir(parents=True)
         (folder / "avis").mkdir()
         (folder / "secret.txt").write_text("secret")
@@ -43,6 +45,21 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(self.ask("GET", "/j/cle/derniere.json"), (200, b'{"version": 0}'))
         self.assertEqual(self.ask("GET", "/j/cle/v001/index.js"), (200, b"plain"))
         self.assertEqual(self.ask("GET", "/j/cle/v001/index.js", Accept_Encoding="gzip"), (200, b"packed"))
+
+    def test_the_public_page_opens_with_its_file_and_accepts_nothing(self) -> None:
+        paths = ("/", "/confidentialite", "/derniere.json", "/comptes.json", "/v001/index.js")
+        (self.folder / "comptes.json").write_text("{}")
+        self.assertEqual([self.ask("GET", path)[0] for path in paths], [404] * 5)
+        self.assertEqual(self.ask("GET", "/j/cle/comptes.json"), (200, b"{}"))
+        for name in ("publique.html", "confidentialite.html"):
+            (self.folder / name).write_text(name)
+        (self.folder / "publie/banc1").mkdir()
+        (self.folder / "publie/banc1/index.js").write_text("plain")
+        self.assertEqual([self.ask("GET", path)[0] for path in paths], [200] * 5)
+        self.assertEqual(self.ask("GET", "/"), (200, b"publique.html"))
+        self.assertEqual([self.ask("GET", path)[0] for path in ("/banc/", "/banc1/index.js", "/j/autre/", "/j/", "/secret.txt", "/../secret.txt")], [404] * 6)
+        self.assertEqual([self.ask("POST", path, HEAD | {"opinion": "fun", "reasons": []})[0] for path in ("/avis", "/evenements")], [404] * 2)
+        self.assertNotEqual(self.ask("GET", "/j/cle/")[1], b"publique.html")
 
     def test_an_opinion_and_a_game_are_kept(self) -> None:
         self.assertEqual(self.ask("POST", "/j/cle/avis", HEAD | {"opinion": "fun", "reasons": ["la caméra"]})[0], 204)
