@@ -120,3 +120,7 @@
 - Dessin large sur une page courbe : `lay` de `m113_objets.py` le coupe en tranches tout seul, `ink` non. Rien de crème sur une page : elle coupe la forme en deux.
 - 30/12/2026, M126 : hauts faits, dernière passe. La coche fait partie de l'icône (`draw_medal` de `vitrines/m114/icones.gd`), la même dans la liste, le détail et la fin. `a_montrer.jpg` : la planche pour l'utilisateur, refaite par `m114.py A`, `m113_photos.sh B quatre deux`, puis `a_montrer.py A B`. Rien dans `jeu/`.
 - Une forme creuse ou en angle (coche) se remplit mal avec `lay` : la couper en morceaux pleins.
+- 30/12/2026, M132 : le livre choisi, ses derniers hauts faits à droite : `livre_0.jpg`, `livre_1.jpg`, `livre_3.jpg`, `livre.jpg` dans `docs/artiste/hauts_faits/`. Rien dans `jeu/`. Refaire : `python espace/artiste/livre.py DOSSIER` (33 s) ; le modèle, s'il change : `m113_objets.py -- livre`.
+- Les icônes y sont imprimées par le code de la liste (`vitrines/m113/page.gd`), pas remodelées : une icône qui change dans la liste change sur le livre. Le dernier gagné en grand, les deux d'avant dessous. Essayé et retiré : trois égales en colonne (étroit, page à moitié blanche, à peine plus grandes).
+- Un rond imprimé sur une page courbe devient un œuf : glisser l'image vers le lecteur là où la page monte (`LEAN`).
+- Plusieurs photos d'une même vitrine : une seule copie du jeu, importée une fois, comme `livre.py` ; `regarder.py` recommence les deux à chaque photo.

@@ -3,6 +3,7 @@ extends "res://art/accueil/ile_accueil.gd"
 
 const MIDDLE := Vector3(3.0, HomePlaces.GROUND_M, -2.9)
 const ROOM_M := 1.95
+const TURNED_DEG := -9.0
 const BEHIND_M := 2.0  # what stands behind would be read as a part of it
 
 var model := "un"
@@ -21,6 +22,6 @@ func _add_objects(stage: int, islet: Vector3) -> void:
 	for row in ISLET_DECOR:
 		_append(tool, row[0], _stand(islet + Vector3(row[1], 0.0, row[2]), row[3], row[4]))
 	_append(tool, "accueil/atelier", $Reperes/Atelier.transform)
-	_append(tool, "../vitrines/m113/" + model, _stand(MIDDLE, size, -9.0))
+	_append(tool, "../vitrines/m113/" + model, _stand(MIDDLE, size, TURNED_DEG))
 	tool.set_material(PAINT)
 	_add_shape(tool.commit())

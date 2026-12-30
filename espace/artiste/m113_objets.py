@@ -283,7 +283,7 @@ TICK = [  # two full strokes: one hollow outline would be filled
 ]
 
 
-def make_four() -> bpy.types.Object:
+def make_crowned_book() -> list:
     book = make_book()
     laurel = make_laurel(1.12, 6, 0.86, 0.5, 0.2)
     for part in laurel:
@@ -291,7 +291,11 @@ def make_four() -> bpy.types.Object:
             x, y, z = vertex.co
             x = -0.77 + 0.385 * x
             vertex.co = (x, -0.05 + 0.44 * z, get_height(x) + 0.07 - 0.85 * y)  # taller than wide: the page is seen leaning
-    book += laurel
+    return book + laurel
+
+
+def make_four() -> bpy.types.Object:
+    book = make_crowned_book()
     for row, shapes in enumerate((WATCH, BELL, PIN)):
         y = 0.66 - row * 0.64
         book += draw(shapes, 0.36, y)
@@ -300,7 +304,12 @@ def make_four() -> bpy.types.Object:
     return stand(book, "quatre")
 
 
-MAKERS = {"un": make_one, "deux": make_two, "trois": make_three, "quatre": make_four}
+# The one the user chose: its right page stays empty here, vitrines/m113/page.gd prints the last feats on it
+def make_chosen() -> bpy.types.Object:
+    return stand(make_crowned_book(), "livre")
+
+
+MAKERS = {"un": make_one, "deux": make_two, "trois": make_three, "quatre": make_four, "livre": make_chosen}
 kk.begin("m113", size=1.0)
 TARGET_DIR.mkdir(exist_ok=True)
 for name in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else MAKERS:

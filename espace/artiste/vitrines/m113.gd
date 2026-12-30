@@ -1,12 +1,12 @@
 # The home island as the game shows it, with one model of M113. Pictures put together by espace/artiste/m113.py.
-# TAILLES=1080x1842 python espace/artiste/regarder.py DOSSIER res://vitrines/m113.tscn 0.9 objet=un|deux|trois vue=ile|pres [taille=1.0]
+# TAILLES=1080x1842 python espace/artiste/regarder.py DOSSIER res://vitrines/m113.tscn 0.9 objet=un|deux|trois|quatre|livre vue=ile|pres [taille=1.0] [gagnes=time,finish,fall]
 extends Node3D
 
 @onready var _camera: HomeCamera = $Camera
 
 
 func _ready() -> void:
-	var options := {"objet": "un", "vue": "ile", "taille": "1.0"}
+	var options := {"objet": "un", "vue": "ile", "taille": "1.0", "gagnes": ""}
 	for argument in OS.get_cmdline_user_args():
 		options[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
 	GameScreen.density = 3.0  # one phone with fine pixels, not a large screen
@@ -17,6 +17,11 @@ func _ready() -> void:
 	add_child(home)
 	home.set_stage(1)
 	home.show_balls(["jaune"] as Array[String], "rouge")
+	if options.gagnes:
+		var page := BookPage.new()
+		add_child(page)
+		var kinds: PackedStringArray = options.gagnes.split(",")
+		page.show_feats(kinds, home._stand(home.MIDDLE, home.size, home.TURNED_DEG))
 	var places := HomePlaces.find_in(home)
 	var flat := Vector2(0.0, 0.8)
 	$Boule.position = places.put_on_ground(flat) + Vector3.UP * places.get_ball_radius(flat)
