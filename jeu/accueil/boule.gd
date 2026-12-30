@@ -5,7 +5,7 @@ extends MeshInstance3D
 
 signal arrived(islet: String)  # pushed there by the finger
 
-const PUSH_MPS_PER_PX := 0.09  # px: of a screen 390 wide
+const PUSH_MPS_PER_PX := 0.0975  # px: of the phone
 const MAX_MPS := 20.0
 const FRICTION_PER_S := 1.2
 const STEP_M := 0.1  # nothing is crossed between two pictures
@@ -42,7 +42,7 @@ func look(id: String) -> void:
 	material_override = Balls.get_look(id)
 
 
-## travel_px: how far the finger went on the screen.
+## travel_px: how far the finger went on the glass, in pixels of the phone.
 func push(travel_px: Vector2) -> void:
 	if not _road:
 		speed = (speed + travel_px * PUSH_MPS_PER_PX).limit_length(MAX_MPS)

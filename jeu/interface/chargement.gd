@@ -7,6 +7,7 @@ const FRAMES_TO_SHOW := 3  # asked, drawn, then really on the glass
 const ISLAND := preload("res://art/chargement/ile.webp")
 const BALL_PART := Rect2(0.12040, 0.44638, 0.45039, 0.19517)  # of the island picture: written by espace/artiste/affiche.py
 const TOP_SHARE := 0.35  # of what a short screen cuts, how much is sky
+const LYING_BALL_Y := 0.54  # of a screen that lies, where the middle of the ball is: the picture is drawn for an upright one
 const TITLE_Y := 78.0
 const TITLE_SIZE := 46
 const NOTE_Y := 121.0
@@ -82,14 +83,18 @@ func _draw_picture() -> void:
 	var whole := ISLAND.get_size()
 	whole *= maxf(screen.x / whole.x, screen.y / whole.y)
 	var place := Rect2(Vector2((screen.x - whole.x) / 2.0, (screen.y - whole.y) * TOP_SHARE), whole)
+	var middle_x := screen.x / 2.0
+	if GameScreen.is_lying():  # the whole ball on the left, the title on its right
+		place.position.y = clampf(screen.y * LYING_BALL_Y - BALL_PART.get_center().y * whole.y, screen.y - whole.y, 0.0)
+		middle_x = (place.position.x + BALL_PART.end.x * whole.x + screen.x) / 2.0
 	_picture.draw_texture_rect(ISLAND, place, false)
 	_picture.draw_texture_rect(_ball, Rect2(place.position + BALL_PART.position * whole, BALL_PART.size * whole), false)
-	_write_outlined(_title, TITLE_Y, TITLE_SIZE, OUTLINE)
-	_write_outlined("Un instant…", NOTE_Y, NOTE_SIZE, roundi(OUTLINE * 0.6))
+	_write_outlined(_title, middle_x, TITLE_Y, TITLE_SIZE, OUTLINE)
+	_write_outlined("Un instant…", middle_x, NOTE_Y, NOTE_SIZE, roundi(OUTLINE * 0.6))
 
 
-func _write_outlined(text: String, y: float, text_size: int, outline: int) -> void:
+func _write_outlined(text: String, middle_x: float, y: float, text_size: int, outline: int) -> void:
 	var font := TouchZone.FONT
-	var at := Vector2((_picture.size.x - _picture._measure(text, text_size)) / 2.0, y + (font.get_ascent(text_size) - font.get_descent(text_size)) / 2.0)
+	var at := Vector2(middle_x - _picture._measure(text, text_size) / 2.0, y + (font.get_ascent(text_size) - font.get_descent(text_size)) / 2.0)
 	_picture.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, outline, TouchZone.NIGHT)
 	_picture.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size, TouchZone.CREAM)

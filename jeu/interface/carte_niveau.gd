@@ -3,6 +3,7 @@ extends Sheet
 
 const CARD_HEIGHT := 104.0
 const BOTTOM_GAP := 14.0
+const SIDE_GAP := 12.0
 const RADIUS := 26.0
 const LEFT := 18.0
 const NAME_Y := 33.0
@@ -36,6 +37,10 @@ func show_level(level_name: String, times: Array[Dictionary]) -> void:
 func _place(shown: float) -> void:
 	super(shown)
 	_paper.offset_bottom -= BOTTOM_GAP
+
+
+func _lay_out() -> void:
+	GameScreen.lay_bar(_paper, SIDE_GAP)
 
 
 func _draw_paper() -> void:

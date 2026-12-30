@@ -16,7 +16,7 @@ CASES = [f"{size}:{stage}:{part}" for part in ("envoi", "lieux") for size in ("3
 WAIT_MS = 30_000
 AT_ONCE = 5
 PICTURE_MS = 1200  # the 3D is drawn for the pictures only
-GOOD_FLICKS = [(200, 0), (250, -15), (250, 15), (350, 6)]  # px of a screen 390 wide, degrees from straight up: his own are 150 to 350 px, almost straight
+GOOD_FLICKS = [(185, 0), (230, -15), (230, 15), (325, 6)]  # px of the phone, degrees from straight up: his own are 150 to 350 px, almost straight
 
 
 def play(url: str, folder: Path, case: str) -> list[str]:
@@ -69,7 +69,6 @@ def play(url: str, folder: Path, case: str) -> list[str]:
             pictures.append(path)
 
         def flick(length: float, angle_deg: float) -> None:
-            length *= width / 390
             x, y, angle = width * 0.5, height * 0.72, math.radians(angle_deg)
             touch("Start", x, y)
             for step in range(1, 7):
@@ -92,7 +91,7 @@ def play(url: str, folder: Path, case: str) -> list[str]:
                 check(is_there, f"{length} px à {angle_deg}° : la boule arrive et la feuille s'ouvre {page.evaluate('accueil.ball')}")
                 if not is_there:
                     return
-                if length == 200:
+                if length == 185:
                     page.wait_for_timeout(500)
                     picture("envoyee")
                 go_back()
@@ -105,8 +104,8 @@ def play(url: str, folder: Path, case: str) -> list[str]:
             wait("accueil.has_sheet && accueil.is_still")
             check(page.evaluate("accueil.way_s") < 0.5, "un appui passe")
             go_back()
-            flick(250, 75)
-            check(page.evaluate("accueil.place") == "", f"250 px à 75° : la boule reste sur l'île {page.evaluate('accueil.ball')}")
+            flick(230, 75)
+            check(page.evaluate("accueil.place") == "", f"230 px à 75° : la boule reste sur l'île {page.evaluate('accueil.ball')}")
             picture("a_cote")
             tap("jouer")
             wait("accueil.has_sheet && accueil.is_still")
@@ -114,7 +113,7 @@ def play(url: str, folder: Path, case: str) -> list[str]:
             page.reload()
             page.wait_for_function("window.accueil && accueil.is_home", timeout=tool.READY_TIMEOUT_MS)
             wait("accueil.is_ready")
-            flick(100 if stage == "0" else 150, 0)
+            flick(90 if stage == "0" else 140, 0)
             check(page.evaluate("accueil.place") == "", f"un geste trop court : la boule s'arrête avant {page.evaluate('accueil.ball')}")
             picture("en_route")
             flick(150, 0)

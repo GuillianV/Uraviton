@@ -6,10 +6,6 @@
 [node name="CarteNiveau" instance=ExtResource("feuille")]
 script = ExtResource("script")
 
-[node name="Papier" parent="."]
-offset_left = 12.0
-offset_right = -12.0
-
 [node name="Retour" parent="Papier"]
 visible = false
 

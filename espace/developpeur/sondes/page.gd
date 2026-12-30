@@ -29,7 +29,7 @@ func _process(_delta: float) -> void:
 	var scene := get_tree().current_scene
 	if not scene:
 		return
-	var told := {"is_home": scene is Home, "zones": {}, "is_mute": AudioServer.is_bus_mute(0)}
+	var told := {"is_home": scene is Home, "zones": {}, "is_mute": AudioServer.is_bus_mute(0), "msaa": get_window().msaa_3d}
 	if scene is Home:
 		var ball: Vector3 = scene.get_node("Boule").global_position
 		told.merge({

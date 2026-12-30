@@ -70,16 +70,21 @@ Réglages en haut de `boule.gd`. Cette boule est une image, sans lien avec `cond
 
 | | v8 | v9 |
 |---|---|---|
-| Vitesse par pixel (écran de 390) | 0,04 m/s | 0,09 m/s |
+| Vitesse par pixel d'un écran de 390 | 0,04 m/s | 0,09 m/s |
 | Vitesse la plus haute | 6 m/s | 20 m/s |
 | Frottement | 1,5 par s | 1,2 par s |
 
+**Depuis M081**, elle compte en pixels du téléphone : 0,0975 m/s par pixel, ce qui rend 0,09 sur son téléphone large de 360. Les longueurs de `tests/envoi.tscn` aussi : 185 à 325 px arrivent toujours, 55 px jamais.
+
 - **Aide** : si elle va déjà vers le chemin à moins de 40°, elle tourne peu à peu vers un point du chemin 2,5 m plus loin, et glisse le long des bords sans ralentir. Dans une autre direction, rien ne l'aide.
 - **Entrée du pont** : un entonnoir de 1,2 m. Sur le pont, elle reste à 0,15 m du milieu au plus. Elle passe de 0,78 à 0,55 m de rayon entre 2 m avant le pont et son bout.
-- **Mesuré depuis le rond**, par `tests/envoi.tscn` : de 200 à 350 px, et jusqu'à 15° de chaque côté, elle arrive toujours, aux deux étapes, à 60 et à 5 images par seconde. À 60 px, jamais. Entre les deux, elle peut s'arrêter sur le pont, et un second geste la fait repartir. Ses propres gestes de la v8 font 147 à 356 px.
+- **Mesuré depuis le rond**, par `tests/envoi.tscn` : de 200 à 350 px d'un écran de 390, et jusqu'à 15° de chaque côté, elle arrive toujours, aux deux étapes, à 60 et à 5 images par seconde. À 60 px, jamais. Entre les deux, elle peut s'arrêter sur le pont, et un second geste la fait repartir. Ses propres gestes de la v8 font 147 à 356 px.
 
 ## Ajouter un îlot
 Un nom, le même partout : `ISLETS`, `STAGES` (sa place), `BOXES` et `get_marker` dans `reperes.gd`, avec son repère dans `reperes.tscn` ; `LEVELS`, `PLACES` et `_sheets` dans `accueil.gd` ; `LOOKS` dans `camera.gd`. La boule choisit seule le chemin le plus proche, et l'îlot où elle arrive devient le niveau de « Jouer ». Pas essayé avec deux îlots. L'île ne dessine aujourd'hui que le premier chemin (`road`), et `get_mast` ne connaît que le premier mât.
+
+## Les grands écrans (M081)
+La règle est la même que dans le niveau : `conduite.md`, « Les tailles d'écran ». Écran couché : la feuille est à droite, et `aside_px` (`accueil/camera.gd`) décale l'image pour que le lieu reste visible à gauche. Deux noms de lieux qui se toucheraient s'écartent (`get_name_shift`), vérifié par `tests/accueil.tscn`.
 
 ## Regarder et essayer
 ```
@@ -90,4 +95,4 @@ python -m espace.developpeur.navigateur_partie DOSSIER vrai     # le vrai « Le 
 ```
 python -m outils.jeu photo /tmp/a.png --scene res://accueil/photo.tscn --instants 0.3 -- etape=1 vue=atelier
 ```
-`etape` : 0 ou 1. `vue` : `ile`, `roule` (la caméra pendant que la boule roule), `ilot`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. `roule` est la vue que la caméra vise à la fin du trajet : avec la boule encore sur le rond, elle peut être hors de l'image. En jeu, la caméra y glisse pendant que la boule avance ; `tests/accueil.tscn` vérifie qu'elle reste à l'écran sur tout le trajet, passé ou non (63 px du bord au moins, trois tailles, deux étapes, quatre départs). Les caméras sont celles du jeu, la feuille est à sa hauteur.
+`etape` : 0 ou 1. `vue` : `ile`, `roule` (la caméra pendant que la boule roule), `ilot`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. `roule` est la vue que la caméra vise à la fin du trajet : avec la boule encore sur le rond, elle peut être hors de l'image. En jeu, la caméra y glisse pendant que la boule avance ; `tests/accueil.tscn` vérifie qu'elle reste à l'écran sur tout le trajet, passé ou non (58 px du bord au moins, six tailles, deux étapes, quatre départs). Les caméras sont celles du jeu, la feuille est à sa hauteur.

@@ -31,7 +31,10 @@ M069 (version 9) : pont de l'accueil ouvert au doigt, îlot touché = boule envo
 
 M074 (version 10) : île vivante branchée, `regles/passage.gd` (écran de chargement), `GameLoader` voyage entre l'île et la partie avec le niveau. Tout est dans `docs/developpeur/accueil.md`. Chrono au navigateur : `chrono_echanges` (y mettre une copie de `jeu/` d'avant le changement). `navigateur_partie` coupe le dessin 3D pendant les poussées, sinon trop peu d'images ici ; son niveau court doit avoir quatre matières, `bake_ground` y pose l'image du vrai chemin.
 
+M081 (version 11) : grands écrans, lissage, repli, fréquence de l'écran, dans `regles/ecran.gd` (`GameScreen`). Tout est dans `conduite.md`, « Les tailles d'écran » et « La qualité de l'image ». Remplace M004 et la note du téléphone de M068. Au navigateur : `navigateur_tourner`. Demandes : D010 (filtre du sol, artiste), M086 (image de chargement large, artiste).
+
 ## À savoir avant de changer
+- Le moteur arrondit la surface du jeu au pixel : 0,3 % d'écart de vitesse d'une taille à l'autre est normal (`LARGEST_GAP` de `tests/tailles.gd`).
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.
 - Après le mât, `level.hold` freine la bille avant que `bille.gd` lise la vitesse : le parent passe avant l'enfant dans un pas. Un test qui déplace la bille après l'arrivée doit d'abord faire `_game.set_physics_process(false)`.

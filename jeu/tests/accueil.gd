@@ -2,7 +2,8 @@
 extends Node
 
 const HOME := preload("res://accueil/accueil.tscn")
-const SIZES: Array[Vector2i] = [Vector2i(390, 844), Vector2i(390, 665), Vector2i(360, 640)]
+const SIZES: Array[Vector2i] = [Vector2i(390, 844), Vector2i(390, 665), Vector2i(360, 640), Vector2i(300, 700), Vector2i(720, 800), Vector2i(932, 516)]
+const SLIDE_PX := 100.0  # of the phone
 const PUSH_COUNT := 60
 const GAP_M := 0.02
 const ROAD_GAP_M := 0.1  # around the round shape that stands for a place
@@ -24,6 +25,7 @@ func _ready() -> void:
 			get_window().size = size
 			await _open(stage)
 			_check_taps(stage, size)
+			_check_names(stage, size)
 			await _check_ball(stage, size)
 			_home.free()
 			for from in ROLL_FROM:
@@ -33,6 +35,8 @@ func _ready() -> void:
 	get_window().size = SIZES[2]
 	await _check_places()
 	await _check_slide()
+	await _check_force()
+	await _check_turn()
 	for stage in 2:
 		await _check_sent(stage)
 	await _check_level(false)
@@ -108,12 +112,16 @@ func _is_clear(flat: Vector2, stage: int, with_behind: bool, gap_m: float) -> bo
 	return true
 
 
-## Or in the mouth of the bridge.
+## Or in the mouth of the bridge, which is as wide on both sides of the point where the bridge begins.
 func _is_on_road(flat: Vector2) -> bool:
-	var near := _get_places().road.get_closest_point(Vector3(flat.x, HomePlaces.GROUND_M, flat.y))
-	var before_bridge: float = flat.y - HomePlaces.STAGES[_get_places().stage].north_m
-	var mouth := HomePlaces.MOUTH_M if before_bridge > 0.0 and before_bridge < 2.0 * HomePlaces.MOUTH_M else 0.0
-	return flat.distance_to(Vector2(near.x, near.z)) < HomePlaces.ROAD_HALF_M + mouth + GAP_M
+	var road := _get_places().road
+	var at := HomePlaces.STAGES[_get_places().stage]
+	var end := road.get_closest_point(Vector3(at.ilot.x, HomePlaces.GROUND_M, at.north_m + 0.25))
+	var into_land := flat.y - end.z
+	if into_land > -GAP_M and into_land < HomePlaces.MOUTH_M + GAP_M and absf(flat.x - end.x) < HomePlaces.ROAD_HALF_M + into_land + GAP_M:
+		return true
+	var near := road.get_closest_point(Vector3(flat.x, HomePlaces.GROUND_M, flat.y))
+	return flat.distance_to(Vector2(near.x, near.z)) < HomePlaces.ROAD_HALF_M + GAP_M
 
 
 func _go_back() -> void:
@@ -139,6 +147,18 @@ func _check_taps(stage: int, size: Vector2i) -> void:
 	_check("%s : la boule n'est pas un lieu" % title, _home.find_place(ring) == "")
 
 
+func _check_names(stage: int, size: Vector2i) -> void:
+	var names: PlaceNames = _home._buttons._names
+	var boxes: Array[Rect2] = []
+	for name: String in names._shown:
+		var box := names._get_box(name)
+		box.position += names.get_shift(name)
+		for other in boxes:
+			_check("étape %d, %s : les noms ne se touchent pas (%s, %s)" % [stage, size, box, other], not other.intersects(box))
+		_check("étape %d, %s : le nom de %s est dans l'écran (%s)" % [stage, size, name, box], get_viewport().get_visible_rect().encloses(box))
+		boxes.append(box)
+
+
 ## Pushed anywhere, hard, for a long time.
 func _check_ball(stage: int, size: Vector2i) -> void:
 	var title := "étape %d, %s" % [stage, size]
@@ -147,6 +167,8 @@ func _check_ball(stage: int, size: Vector2i) -> void:
 	var is_kept := true
 	var lowest := 0.0
 	var is_shown := true
+	var button: Rect2 = _home.get_node("AccueilBoutons/Jouer").get_global_rect()
+	var is_free := true
 	for i in PUSH_COUNT:
 		_get_ball().push(Vector2.from_angle(_random.randf() * TAU) * 200.0)
 		for frame in 40:
@@ -160,10 +182,11 @@ func _check_ball(stage: int, size: Vector2i) -> void:
 			var at := camera.unproject_position(middle)
 			var radius_px := camera.unproject_position(middle + Vector3.RIGHT * HomePlaces.BALL_RADIUS_M).distance_to(at)
 			lowest = maxf(lowest, at.y + radius_px)
+			is_free = is_free and not button.grow(radius_px).has_point(at)
 			is_shown = is_shown and at.x > radius_px and at.x < screen.x - radius_px
 	_check("%s : la boule reste sur l'herbe ou le chemin, jamais dans un lieu ni derrière" % title, is_kept)
 	_check("%s : la boule reste dans l'écran" % title, is_shown)
-	_check("%s : la boule ne passe pas sous « Jouer » (%.0f sur %.0f)" % [title, lowest, screen.y], lowest < screen.y - BUTTON_TOP_PX)
+	_check("%s : la boule ne passe pas sous « Jouer » (%.0f sur %.0f)" % [title, lowest, screen.y], is_free and (GameScreen.is_lying() or lowest < screen.y - BUTTON_TOP_PX))
 
 
 ## The whole ball is on the screen from « Jouer » to the sheet, above it at the end.
@@ -184,8 +207,8 @@ func _check_roll(stage: int, size: Vector2i, from: Vector2, is_skipped: bool) ->
 		var middle := _get_ball().global_position
 		var at := camera.unproject_position(middle)
 		var radius_px := camera.unproject_position(middle + camera.global_basis.x * _get_ball().scale.x).distance_to(at)
-		var bottom := screen.y - (_home._sheet.height if _home._sheet and _home.is_still() else 0.0)
-		var room := minf(minf(at.x, screen.x - at.x), minf(at.y, bottom - at.y)) - radius_px
+		var end := screen - (_home._sheet.covered if _home._sheet and _home.is_still() else Vector2.ZERO)
+		var room := minf(minf(at.x, end.x - at.x), minf(at.y, end.y - at.y)) - radius_px
 		if room < least:
 			least = room
 		await get_tree().process_frame
@@ -262,6 +285,44 @@ func _check_slide() -> void:
 	await _touch(at + Vector2(60.0, 60.0), false)
 	await _wait(1.0)
 	_check("un doigt qui glisse sur un lieu pousse la boule", _home.place == "" and _get_ball().global_position.distance_to(before) > 0.5)
+	_home.free()
+
+
+## The same gesture on the glass, the same speed, on every screen.
+func _check_force() -> void:
+	var speeds: Array[float] = []
+	for screen: Array in [[Vector2(390, 844), 1.0], [Vector2(360, 614), 3.0], [Vector2(300, 700), 1.0], [Vector2(932, 516), 2.63], [Vector2(1280, 800), 1.0]]:
+		get_window().size = Vector2i(screen[0] * screen[1])
+		GameScreen.density = screen[1]
+		await _open(1)
+		var from := get_viewport().get_visible_rect().size / 2.0
+		await _touch(from, true)
+		await _drag(from + Vector2(0.0, SLIDE_PX / GameScreen.get_phone_scale()))
+		speeds.append(_get_ball().speed.length())
+		await _touch(from, false)
+		_home.free()
+	_check("le même geste donne la même vitesse sur l'île (%s)" % [speeds], speeds.min() > 5.0 and speeds.max() / speeds.min() < 1.01)
+	GameScreen.density = 1.0
+	get_window().size = SIZES[2]
+
+
+## Turned with a sheet open, then turned back.
+func _check_turn() -> void:
+	await _open(1)
+	await _tap(_home.get_zone("atelier").get_center())
+	await _wait(Home.MOVE_S + 0.05)
+	var camera: HomeCamera = _home.get_node("Camera")
+	var paper: Control = _home._sheet.get_node("Papier")
+	var before := camera.get_view()
+	var rect := paper.get_global_rect()
+	get_window().size = Vector2i(932, 516)
+	await _wait(0.1)
+	var screen := get_viewport().get_visible_rect()
+	_check("tourné, la feuille est à droite, entière (%s)" % paper.get_global_rect(), _home.place == "atelier" and paper.size.x == GameScreen.WIDTH and is_equal_approx(paper.get_global_rect().end.x, screen.end.x) and screen.grow(1.0).encloses(paper.get_global_rect()))
+	_check("tourné, l'atelier est à gauche de la feuille", _home.get_zone("atelier").get_center().x < paper.global_position.x)
+	get_window().size = SIZES[2]
+	await _wait(0.1)
+	_check("remis debout, tout est comme avant", camera.get_view().place.is_equal_approx(before.place) and camera.get_view().aside_px == 0.0 and paper.get_global_rect().is_equal_approx(rect))
 	_home.free()
 
 

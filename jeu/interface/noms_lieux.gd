@@ -13,6 +13,7 @@ const POINTER := 9.0
 const MARGIN := 8.0
 const TOP := 72.0  # under the wheel
 const BOTTOM := 98.0  # over « Jouer »
+const GAP := 6.0  # between two names
 
 ## By place: the lines before the first finish, then after.
 const LINES := {
@@ -23,18 +24,71 @@ const BUBBLE_PLACE := "ilot"
 const BUBBLE_TEXT := "Touche un îlot pour y jouer"
 
 var _shown := {}  # place -> [where, stage]
+var _shifts := {}  # place -> how far it is moved, not to touch the others
 
 
 func show_place(place: String, at: Vector2, stage: int) -> void:
 	assert(place in LINES or place == BUBBLE_PLACE)
 	if _shown.get(place) != [at, stage]:
 		_shown[place] = [at, stage]
-		queue_redraw()
+		_keep_apart()
 
 
 func hide_place(place: String) -> void:
 	_shown.erase(place)
+	_keep_apart()
+
+
+func get_shift(place: String) -> Vector2:
+	return _shifts.get(place, Vector2.ZERO)
+
+
+## In the order of the list, each name goes to the nearest free place. A name that touches no other stays over its place.
+func _keep_apart() -> void:
+	_shifts.clear()
+	var taken: Array[Rect2] = []
+	for place: String in [BUBBLE_PLACE] + LINES.keys():
+		if place in _shown:
+			var box := _get_box(place)
+			var free := _find_free(box, taken)
+			_shifts[place] = free - box.position
+			taken.append(Rect2(free, box.size).grow(GAP))
 	queue_redraw()
+
+
+func _find_free(box: Rect2, taken: Array[Rect2]) -> Vector2:
+	var lefts: Array[float] = [box.position.x]
+	var tops: Array[float] = [box.position.y]
+	for other in taken:
+		lefts.append_array([other.position.x - box.size.x, other.end.x])
+		tops.append_array([other.position.y - box.size.y, other.end.y])
+	var screen := Rect2(MARGIN, TOP, size.x - 2.0 * MARGIN, size.y - TOP - BOTTOM)
+	var found := box.position
+	var nearest := INF
+	for left in lefts:
+		for top in tops:
+			var at := Rect2(Vector2(left, top), box.size)
+			var way := at.position.distance_to(box.position)
+			if way < nearest and (way == 0.0 or screen.encloses(at)) and not taken.any(func(other: Rect2) -> bool: return other.intersects(at)):
+				nearest = way
+				found = at.position
+	return found
+
+
+## What is written, once it is held in the screen.
+func _get_box(place: String) -> Rect2:
+	var at: Vector2 = _shown[place][0]
+	if place == BUBBLE_PLACE:
+		var foot := _hold_bubble(at)
+		var bubble := Vector2(_measure(BUBBLE_TEXT, BUBBLE_SIZE) + 2.0 * BUBBLE_SIDE, BUBBLE_HEIGHT + POINTER)
+		return Rect2(foot.x - bubble.x / 2.0, foot.y - BUBBLE_HEIGHT, bubble.x, bubble.y)
+	var lines := _get_lines(place)
+	var name_size := Vector2(_measure_widest(lines), lines.size() * NAME_LINE)
+	return Rect2(_hold_name(lines, at) - Vector2(name_size.x / 2.0, name_size.y), name_size)
+
+
+func _get_lines(place: String) -> Array:
+	return LINES[place][clampi(_shown[place][1], 0, 1)]
 
 
 func _draw() -> void:
@@ -43,15 +97,24 @@ func _draw() -> void:
 		if place == BUBBLE_PLACE:
 			_draw_pointed_bubble(at)
 		else:
-			_draw_name(LINES[place][clampi(_shown[place][1], 0, 1)], at)
+			var lines := _get_lines(place)
+			_draw_name(lines, _hold_name(lines, at) + get_shift(place))
 
 
-func _draw_name(lines: Array, at: Vector2) -> void:
+func _hold_name(lines: Array, at: Vector2) -> Vector2:
+	var width := _measure_widest(lines)
+	return Vector2(clampf(at.x, MARGIN + width / 2.0, size.x - MARGIN - width / 2.0), clampf(at.y, TOP + lines.size() * NAME_LINE, size.y - BOTTOM))
+
+
+func _measure_widest(lines: Array) -> float:
 	var width := 0.0
 	for line: String in lines:
 		width = maxf(width, _measure(line, NAME_SIZE))
-	at.x = clampf(at.x, MARGIN + width / 2.0, size.x - MARGIN - width / 2.0)
-	at.y = clampf(at.y, TOP + lines.size() * NAME_LINE, size.y - BOTTOM)
+	return width
+
+
+## at: the middle of its lower side.
+func _draw_name(lines: Array, at: Vector2) -> void:
 	for is_edge in [true, false]:  # the whole edge first: it never covers a letter
 		for i in lines.size():
 			var left := at + Vector2(-_measure(lines[i], NAME_SIZE) / 2.0, (i - lines.size()) * NAME_LINE + FONT.get_ascent(NAME_SIZE))
@@ -63,14 +126,21 @@ func _draw_name(lines: Array, at: Vector2) -> void:
 
 ## The bubble moves to stay in the screen, its point stays on the place.
 func _draw_pointed_bubble(at: Vector2) -> void:
-	at.y = clampf(at.y, TOP + BUBBLE_HEIGHT + POINTER, size.y - BOTTOM)
 	var width := _measure(BUBBLE_TEXT, BUBBLE_SIZE) + 2.0 * BUBBLE_SIDE
-	var middle := clampf(at.x + width / 2.0 - 31.0, MARGIN + width / 2.0, size.x - MARGIN - width / 2.0)
-	var foot := at.y - POINTER
+	var held := _hold_bubble(at)
+	var middle := held.x
+	var foot := held.y
+	at.y = foot + POINTER
 	draw_bubble(self, BUBBLE_TEXT, Vector2(middle, foot))
 	var x := clampf(at.x, middle - width / 2.0 + 24.0, middle + width / 2.0 - 24.0)
 	draw_colored_polygon([Vector2(x - POINTER, foot - 3.0), Vector2(x + POINTER, foot - 3.0), Vector2(x + POINTER, foot - 2.0), Vector2(x, at.y), Vector2(x - POINTER, foot - 2.0)], TouchZone.CREAM)
 	draw_polyline([Vector2(x - POINTER, foot - 1.5), Vector2(x, at.y), Vector2(x + POINTER, foot - 1.5)], TouchZone.NIGHT, 2.0, true)
+
+
+## The middle of its lower side, without the point.
+func _hold_bubble(at: Vector2) -> Vector2:
+	var width := _measure(BUBBLE_TEXT, BUBBLE_SIZE) + 2.0 * BUBBLE_SIDE
+	return Vector2(clampf(at.x + width / 2.0 - 31.0, MARGIN + width / 2.0, size.x - MARGIN - width / 2.0), clampf(at.y, TOP + BUBBLE_HEIGHT + POINTER, size.y - BOTTOM) - POINTER)
 
 
 ## foot: the middle of its lower side.

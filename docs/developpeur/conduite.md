@@ -228,13 +228,58 @@ Chaque doigt pousse selon son propre déplacement, compté par le jeu entre deux
 **Depuis la version 2** : la poussée arrive en partie après le geste. Une vitesse se lit donc 0,3 s plus tard. `repart_seule`, qui n'attend que 14 pas, se déclenche 1 717 fois sur 90 parties, et `essais/jointures.gd` lance la bille d'une seule grande poussée : les deux sont à adapter par le testeur.
 
 ## Pour l'artiste
-L'écran du jeu fait toujours 390 de large, et sa hauteur change avec la page : 693 pour une page de 360 x 640, 845 pour 430 x 932. La conduite, elle, compte en pixels du téléphone (M041).
+Sur un téléphone debout, l'écran du jeu fait 390 de large, et sa hauteur change avec la page : 693 pour une page de 360 x 640, 845 pour 430 x 932. Sur un écran plus large, il fait plus de 390 : placer par les ancres, et une barre ou une feuille avec `GameScreen.lay_bar`. La conduite, elle, compte en pixels du téléphone (M041).
 
 ## Les tailles d'écran
-- `project.godot` : `keep_width` avec une base **carrée** de 390 x 390. Avec 844 de haut, une page moins haute avait des bandes à gauche et à droite. Il n'en reste que si la page est plus large que haute.
+Refait en M081 (version 11). Tout est dans `jeu/regles/ecran.gd` (`GameScreen`), pour le niveau et pour l'île.
+- **L'image** remplit l'écran à toutes les tailles. Téléphone debout : 390 de large, et la hauteur suit, comme avant. Écran plus large, en proportion, que 390 x 665 : on voit la hauteur de 390 x 665, et seule la largeur grandit. Les deux règles se rejoignent à 390 x 665, sans saut.
+- **Les boutons** gardent la taille d'un pouce : au plus 1,2 pixel du téléphone pour un du jeu (`LARGEST_SCALE`). Écran couché : « Jouer » et les feuilles vont à droite, 390 de large au plus, et la caméra décale l'image pour laisser le sujet à gauche.
+- **Le geste** compte en pixels du téléphone, dans le niveau et maintenant sur l'île.
+- Plier, déplier ou tourner en pleine partie : la partie et le chrono continuent, une feuille ouverte le reste.
 - `window_width_override` et `window_height_override` donnent la taille de la fenêtre et des images de `outils.jeu photo` : 390 x 844. Elles ne changent rien sur le téléphone.
-- La caméra garde la même **largeur** de vue partout. Sur une page moins haute, on perd du ciel en haut et de l'herbe en bas, et la bille garde sa taille. `camera_fov_deg` reste l'angle du haut au bas d'un écran de 390 x 844, et l'image y est la même qu'avant.
 
+![932 x 516 : île, niveau, fin](grands_ecrans.jpg)
+
+| Mesuré | Résultat |
+|---|---|
+| Téléphone debout, avant et après, lissage coupé (390x844, 390x665, 360x614, 300x700, dix vues chacun) | 0 pixel différent sur 40 images |
+| Même geste, douze tailles de 300x700 à 1280x800, densités 1 et 3 | 2,757 à 2,764 m/s |
+| Bille, téléphone debout | 18,5 % de la largeur partout |
+
+```
+godot --headless --path jeu --fixed-fps 60 res://tests/tailles.tscn     # vitesse, bille, boutons
+python -m espace.developpeur.navigateur_tourner DOSSIER                 # plier et tourner, au navigateur
+python -m espace.developpeur.navigateur_partie DOSSIER                  # la visite entière, 932x516 compris
+```
+
+## La qualité de l'image (M081)
+- **Bords lissés 4x** (`anti_aliasing/quality/msaa_3d` dans `project.godot`, un seul réglage : 0 aucun, 1 = 2x, 2 = 4x), choisi sur des images agrandies : murs, mât, bille et arbres y sont plus nets qu'à 2x.
+- **Filtre 16x** pour le sol vu de biais (`anisotropic_filtering_level`). Il n'agit que sur les matières qui le demandent (`filter_linear_mipmap_anisotropic`) ; celles du sol sont à l'artiste, demande D010.
+- **Pleine finesse** partout, jamais baissée.
+- **Repli** (`watch_pace`) : cinq secondes de suite sous **25 images par seconde**, pendant une partie, et les bords ne sont plus lissés, jusqu'à la prochaine ouverture du jeu. Seuil bas exprès : au-dessus, le jeu reste jouable et la beauté passe avant ; au-dessous, le geste se voit tard, et sous 15 la physique elle-même ralentit. Un arrêt de plus d'une seconde (chargement, page cachée) remet le compte à zéro : un jeu à moins d'une image par seconde ne le déclenche donc pas. Essais : `tests/repli.tscn` (lenteur simulée) et `navigateur_tourner` (lenteur réelle d'ici : coupé une fois, jamais rallumé).
+
+**Coût du dessin à 932 x 516**, pour l'optimisation d'après. Le temps qu'il prend, lissage compris, ne se mesure pas ici, sans carte graphique.
+
+| Vue | Triangles avant | Après | Appels avant | Après |
+|---|---|---|---|---|
+| Île | 39 027 | 38 707 | 34 | 34 |
+| Atelier | 70 377 | 74 033 | 46 | 49 |
+| Niveau, au départ | 78 351 | 110 745 | 83 | 143 |
+| Niveau, à 60 m | pas compté | 88 048 | pas compté | 102 |
+| Fin | pas compté | 77 688 | pas compté | 97 |
+
+### Ce que le site reçoit
+| Ligne | Champ | Sens |
+|---|---|---|
+| second `pret`, une fois par ouverture, 2 à 10 s après | `largeur`, `hauteur` | taille de la page, en pixels du téléphone |
+| | `x` | pixels de l'écran pour un pixel du jeu |
+| | `y` | densité : pixels de l'écran pour un pixel du téléphone |
+| | `z` | images par seconde de l'écran ; absent si inconnu |
+| `images` avec `x` = 0 | `par_seconde` | le lissage vient d'être coupé ; moyenne des cinq secondes lentes |
+
+Le navigateur ne donne pas la fréquence de l'écran. `z` est mesuré : le plus petit temps entre deux images qui revient au moins 20 fois. **C'est donc le rythme le plus rapide que la page a atteint pendant ces secondes** : l'écran fait au moins cela. Si le jeu ne suit jamais un écran de 120, `z` dit 60. Une page fermée avant la mesure n'envoie pas cette ligne.
+
+### Mesures d'avant (M004)
 Mesuré avant M041, avec la poussée de la version 1, quand un geste comptait en part de la largeur. Depuis M041, un geste de 290 pixels du téléphone donne 2,31 m/s sur les cinq tailles, en densité 1 et 3.
 
 | Page | Vitesse après un geste d'un quart de la largeur, avant | Maintenant | Largeur de la bille, en part de l'écran, avant | Maintenant |
@@ -253,7 +298,8 @@ sh espace/developpeur/tailles.sh /tmp/tailles.png 1                   # les cinq
 ## Limites
 - Les délais mesurés sont ceux du jeu. Ceux de l'écran tactile et du navigateur s'y ajoutent, et ne se mesurent pas ici. Le lissage de l'image ajoute aussi jusqu'à un pas de physique (8 ms).
 - Les images par seconde ne se jugent que sur le téléphone.
-- Le Journal note les gestes dans l'écran du jeu, large de 390, et pas la largeur du téléphone : les gestes d'un joueur sur un autre écran que 390 ne peuvent pas être rejoués à leur juste force.
+- Le Journal note les gestes dans l'écran du jeu. `outils/rejeu.py` les rejoue à la bonne force pour ses deux appareils ; pas pour un écran où l'échelle est plafonnée à 1,2 (tablette debout de plus de 468 de large).
+- Fenêtre presque carrée et basse (560 x 516) : la feuille de fin peut couvrir la bille.
 - Un mur qui dévie la bille de plus de 60° ne fait pas tourner la caméra tant que le joueur ne pousse pas dans la nouvelle direction.
 - Pendant le demi-tour, la bille roule encore vers le joueur : 1,1 s entre le début de la rotation et la caméra derrière elle.
 - **Une pause de plus de 0,35 s change le sens d'un geste vers soi** après le demi-tour : il freine. Dans sa partie, 5 à 10 % des pauses entre deux gestes vers soi sont plus longues que cela. À regarder dans sa prochaine partie.

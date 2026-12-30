@@ -23,10 +23,16 @@ var _goes_as_wanted := false  # fast enough, and where the finger sends it: neit
 
 
 func _ready() -> void:
-	# The width of the view is fixed: on a page less high, the ball and the path keep their size.
 	keep_aspect = KEEP_WIDTH
-	fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(settings.camera_fov_deg) / 2.0) * REFERENCE_SCREEN.aspect()))
+	get_window().size_changed.connect(_fit_screen)
+	_fit_screen()
 	place_behind(0.0)
+
+
+## The width of the view is the same on every upright phone: on a page less high, the ball and the path keep their size. A wide screen shows more on its sides.
+func _fit_screen() -> void:
+	var half_width := tan(deg_to_rad(settings.camera_fov_deg) / 2.0) * REFERENCE_SCREEN.aspect()
+	fov = rad_to_deg(2.0 * atan(half_width * GameScreen.get_frame().x / REFERENCE_SCREEN.x))
 
 
 func place_behind(new_heading: float) -> void:

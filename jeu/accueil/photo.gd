@@ -17,12 +17,11 @@ func _ready() -> void:
 	$Boule.position = places.put_on_ground(flat) + Vector3.UP * places.get_ball_radius(flat)
 	$Boule.scale = Vector3.ONE * places.get_ball_radius(flat) / HomePlaces.BALL_RADIUS_M
 	var camera: HomeCamera = $Camera
-	var height_px := get_viewport().get_visible_rect().size.y
 	match options.vue:
 		"ile":
-			camera.use(camera.get_island_view(height_px))
+			camera.use(camera.get_island_view())
 		"roule":
-			camera.use(camera.get_roll_view(places, "ilot", height_px))
+			camera.use(camera.get_roll_view(places, "ilot"))
 		_:
-			camera.use(camera.get_place_view(places, options.vue, height_px, SHEET_PX[options.vue]))
+			camera.use(camera.get_place_view(places, options.vue, Vector2(0.0, SHEET_PX[options.vue])))
 			$Feuille/Papier.offset_top = -SHEET_PX[options.vue]

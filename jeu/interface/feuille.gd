@@ -16,8 +16,12 @@ const SHORT_SCREEN := 760.0  # below, the picture above the sheet needs the room
 
 signal back_pressed
 
-## Of the paper once it is up: the camera keeps what it shows above it.
+## Of the paper once it is up.
 var height := 0.0
+## What it covers once it is up, on the right side of a screen that lies, or at the bottom: the camera shows its place in the rest.
+var covered: Vector2:
+	get:
+		return Vector2(GameScreen.WIDTH, 0.0) if GameScreen.is_lying() else Vector2(0.0, height)
 
 var _is_deaf := true
 var _move: Tween
@@ -31,6 +35,8 @@ func _ready() -> void:
 	hide()
 	_paper.draw.connect(_draw_paper)
 	_back.tapped.connect(_answer.bind(back_pressed))
+	get_window().size_changed.connect(_lay_out)
+	_lay_out()
 
 
 ## The paper goes back down.
@@ -64,6 +70,11 @@ func _place(shown: float) -> void:
 	_paper.offset_bottom = height - shown
 
 
+## The sheet stays as wide as on a phone.
+func _lay_out() -> void:
+	GameScreen.lay_bar(_paper, 0.0)
+
+
 func _is_screen_short() -> bool:
 	return get_viewport().get_visible_rect().size.y < SHORT_SCREEN
 
@@ -78,6 +89,9 @@ func _draw_paper() -> void:
 	_paper.draw_rect(Rect2(Vector2.ZERO, _paper.size), TouchZone.CREAM)
 	_draw_content()
 	_paper.draw_rect(Rect2(0.0, 0.0, _paper.size.x, 2.0), TouchZone.NIGHT)
+	if _paper.position.x > 0.0:  # the picture goes on beside it
+		_paper.draw_rect(Rect2(0.0, 0.0, 2.0, _paper.size.y), TouchZone.NIGHT)
+		_paper.draw_rect(Rect2(_paper.size.x - 2.0, 0.0, 2.0, _paper.size.y), TouchZone.NIGHT)
 
 
 ## On _paper, with its _write.

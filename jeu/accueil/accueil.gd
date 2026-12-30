@@ -66,7 +66,7 @@ func _ready() -> void:
 	$FeuilleNiveau.play_pressed.connect(func() -> void: _open_level.call_deferred())  # after the answer of the sheet to this tap
 	$FeuilleAtelier.ball_shown.connect(_show_ball)
 	$FeuilleAtelier.ball_chosen.connect(memory.choose_ball)
-	_from_view = _camera.get_island_view(_get_height_px())
+	_from_view = _camera.get_island_view()
 	_since_s = MOVE_S
 	_show_home()
 	_move_camera()
@@ -81,19 +81,10 @@ func _process(delta: float) -> void:
 		_write_names()
 	_frames += 1
 	if not _is_phone_noted and _frames >= FRAMES_BEFORE_LOADING:  # the page has given its size to the window
-		_note_phone()
+		_is_phone_noted = true
+		GameScreen.note_phone()
 	if not loader.is_ready and _frames > FRAMES_BEFORE_LOADING and is_still():
 		loader.do_step()
-
-
-## The site only takes the names it knows: x is the scale (pixels of the screen in one of the game), y the density (pixels of the screen in one of the phone).
-## largeur and hauteur are in pixels of the phone, unlike those of the traces, which are in pixels of the game.
-func _note_phone() -> void:
-	_is_phone_noted = true
-	var scale := get_viewport().get_final_transform().get_scale().x
-	var density := DisplayServer.screen_get_scale()
-	var size := Vector2(get_window().size) / density
-	Journal.note("pret", {"largeur": roundf(size.x), "hauteur": roundf(size.y), "x": snappedf(scale, 0.01), "y": snappedf(density, 0.01)})
 
 
 ## Nothing moves and no finger is down: the time to load without being seen.
@@ -122,7 +113,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_is_sliding = _is_sliding or event.position.distance_to(_pressed_at) >= TouchZone.TAP_SLIP
 		if _is_sliding:
-			_ball.push(event.position - _finger_at)
+			_ball.push((event.position - _finger_at) * GameScreen.get_phone_scale())
 			_finger_at = event.position
 
 
@@ -151,7 +142,7 @@ func get_zone(name: String) -> Rect2:
 
 
 func _get_name_zone(name: String) -> Rect2:
-	return Rect2(_get_name_point(name) + NAME_PX.position, NAME_PX.size)
+	return Rect2(_get_name_point(name) + _buttons.get_name_shift(name) + NAME_PX.position, NAME_PX.size)
 
 
 func _get_name_point(name: String) -> Vector2:
@@ -260,7 +251,7 @@ func _start_move(way_s: float) -> void:
 func _move_camera() -> void:
 	var from := _from_view
 	if _way_s:
-		from = HomeCamera.mix(from, _camera.get_roll_view(_places, _islet, _get_height_px()), smoothstep(0.0, _way_s, _since_s))
+		from = HomeCamera.mix(from, _camera.get_roll_view(_places, _islet), smoothstep(0.0, _way_s, _since_s))
 	var end_s := maxf(_way_s, MOVE_S)
 	var share := smoothstep(end_s - MOVE_S, end_s, _since_s)
 	if share == 0.0:
@@ -272,9 +263,5 @@ func _move_camera() -> void:
 ## Read at each frame: the screen may change its height when the phone hides its bars.
 func _get_view() -> Dictionary:
 	if place:
-		return _camera.get_place_view(_places, place, _get_height_px(), _sheet.height)
-	return _camera.get_island_view(_get_height_px())
-
-
-func _get_height_px() -> float:
-	return get_viewport().get_visible_rect().size.y
+		return _camera.get_place_view(_places, place, _sheet.covered)
+	return _camera.get_island_view()

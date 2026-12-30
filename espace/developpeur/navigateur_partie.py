@@ -1,4 +1,4 @@
-# Plays a whole first visit in a phone browser with real touches, at two sizes: the island, the level, a fall, the mast, once more in one tap, back to the island,
+# Plays a whole first visit in a phone browser with real touches, at three sizes: the island, the level, a fall, the mast, once more in one tap, back to the island,
 # another ball, the level with it; then the page is closed and opened again, and everything must still be there.
 # On a copy of the game that the page can watch (copie_page.py), whose first level is the first straight line of the real one, on its island, so that slides are enough; with "vrai", only opens the real first level from the island.
 # Side effects: disk (DOSSIER, temporary), processes. From the root: python -m espace.developpeur.navigateur_partie DOSSIER [vrai]
@@ -13,7 +13,7 @@ from playwright.sync_api import Page, sync_playwright
 from espace.developpeur.copie_page import serve_copy
 from outils import jeu as tool
 
-SIZES = [(390, 844), (360, 614)]
+SIZES = [(390, 844), (360, 614), (932, 516)]
 WAIT_MS = 30_000
 PLAY_S = 90
 KEEP_MS = 5000  # the browser writes its files a little after the game: navigateur_memoire.py looks at a page closed at once

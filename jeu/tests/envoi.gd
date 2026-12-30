@@ -1,8 +1,8 @@
 # The ball that the finger sends to the islet: a good gesture from the ring arrives, a small one does not, the ball is never over the water, and it can be pushed on from the bridge.
 extends Node
 
-const GOOD_PX: Array[float] = [200.0, 250.0, 350.0]  # his own on the island: 150 to 350
-const SMALL_PX := 60.0
+const GOOD_PX: Array[float] = [185.0, 230.0, 325.0]  # of the phone. His own on the island: 135 to 330
+const SMALL_PX := 55.0
 const GOOD_DEG := 15
 const ANGLES_DEG: Array[int] = [-90, -60, -40, -30, -15, -10, -5, 0, 5, 10, 15, 30, 40, 60, 90]
 const GESTURE_FRAMES := 9  # 0.15 s, like his

@@ -4,7 +4,7 @@ extends Node
 
 const HOME := preload("res://accueil/accueil.tscn")
 const SLOW_MS := 70  # a picture of a slow phone
-const LIMIT_MS := 4000
+const LIMIT_MS := 20000  # a busy server takes up to 5 s
 
 var _failures := 0
 var _memory_path := "user://passage_%d.json" % OS.get_process_id()

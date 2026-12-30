@@ -7,6 +7,8 @@ const SOUND_PATH := "user://son.cfg"  # the same as ecran_jeu.gd: one choice for
 signal play_pressed
 signal skip_pressed
 
+const PLAY_SIDE_GAP := 24.0
+
 var _is_muted := false
 
 @onready var _play: TouchButton = $Jouer
@@ -19,6 +21,8 @@ var _is_muted := false
 func _ready() -> void:
 	close()
 	_skip.draw.connect(_draw_skip)
+	get_window().size_changed.connect(_lay_out)
+	_lay_out()
 	_play.tapped.connect(func() -> void:
 		close()  # a second tap starts nothing more
 		play_pressed.emit())
@@ -61,6 +65,15 @@ func show_place(place: String, at: Vector2, stage: int) -> void:
 ## For good, once it was touched.
 func hide_place(place: String) -> void:
 	_names.hide_place(place)
+
+
+## How far its name was moved, not to touch the others.
+func get_name_shift(place: String) -> Vector2:
+	return _names.get_shift(place)
+
+
+func _lay_out() -> void:
+	GameScreen.lay_bar(_play, PLAY_SIDE_GAP)
 
 
 func _open_sound(is_open: bool) -> void:
