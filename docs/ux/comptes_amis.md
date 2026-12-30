@@ -17,6 +17,24 @@ Dans l'ordre, ligne par ligne :
 - la carte du niveau : toi, amis, monde, et sans aucun ami ;
 - la roue ouverte ; ton compte ; changer de pseudo ; supprimer son compte.
 
+## Le bouton Google (M182, point 5)
+**Le bouton officiel, dessiné par Google dans la page. Il a la même allure que sur les planches : la mise en page ne change pas.**
+
+```js
+google.accounts.id.renderButton(boite, {type: "standard", theme: "outline_dark", shape: "pill",
+  size: "large", text: "continue_with", logo_alignment: "left", width: "190", locale: "fr"})
+```
+- **Ce que Google permet** ([réglages](https://developers.google.com/identity/gsi/web/reference/js-reference)) : trois hauteurs, 40, 32 ou 20 px ; largeur demandée de 400 px au plus ; coins droits ou pilule ; quatre couleurs ; quatre textes à lui, « Continuer avec Google » est l'un d'eux. `outline_dark` a exactement notre fond `131314` et notre bord `8E918F`.
+- **Largeur 190, exprès** : sous 200, Google n'écrit pas le nom et le mail du joueur dans le bouton ([règle](https://developers.google.com/identity/gsi/web/guides/personalized-button)). Le bouton prend quand même la place de son texte : 217 x 40 px mesurés ici, un peu moins ou plus selon la police du téléphone.
+- **L'agrandir reste permis** ([marque](https://developers.google.com/identity/branding-guidelines) : garder les proportions). On agrandit la boîte entière avec `transform: scale(e)`, jamais la hauteur ou la largeur seule.
+- **Quelle taille** : `u` = pixels de la page pour une unité du jeu = le plus petit de largeur / 390, hauteur / 480 et 1,2 (`jeu/regles/ecran.gd`). Une fois le bouton dessiné, mesurer sa largeur `l` et sa hauteur `h`, puis `e` = le plus petit de `64u / h` et `342u / l`. En 360x614 : 316 x 58 px.
+- **Où** : centré dans une place réservée de 342 x 64 unités, au bas du papier de Google (à 12 du bord), et dans la feuille pour se connecter (18 au-dessus de « Retour »). La place est gardée avant que le bouton arrive : rien ne saute.
+- **Ces deux papiers sont donc dans la page, pas dans le jeu** : papier, case, bouton, « Retour », « Confidentialité ». Le même bloc sert aux deux endroits. Un bouton Google ne peut pas être dessiné par Godot.
+- **Case vide** : on ne peut pas arrêter un appui une fois qu'il est dans le bouton. Mettre `inert` sur la boîte du bouton, et écouter l'appui sur la place autour : le bord de la case passe de 2 à 4. Case cochée : enlever `inert`. Le bouton ne pâlit pas.
+- **Le bouton n'arrive pas** (pas de réseau, bloqueur) : après 5 s, une ligne de 17 à sa place, mots à « textes ». « Jouer en invité » et « Retour » marchent toujours.
+
+**Vu**, dans Chromium en 360x614 avec un faux identifiant : l'allure, les tailles, l'agrandissement net, les trois appuis arrêtés case vide, la fenêtre de Google ouverte case cochée. **Supposé** : le même résultat avec le vrai identifiant, sur iPhone et sur son pliant.
+
 ## Nos choix, sauf si tu dis non
 - **L'invité a le même jeu que les autres** : même île, mêmes records, mêmes Uravi. Rien n'est grisé, aucun cadenas. Google n'est proposé que s'il touche les amis, « Amis », « Monde » ou « Compte ».
 - **La case « 15 ans ou plus » ne vaut que pour Google.** L'invité ne coche rien.
@@ -57,7 +75,7 @@ Dans l'ordre, ligne par ligne :
 | Papier de Google | 366 x 138, à 12 au-dessus ; case de 28, zone d'appui de toute la ligne, 60 de haut ; lettres 17 |
 | Feuille pour se connecter | 327 de haut ; titre 28, promesse 17 ; 18 entre Google et « Retour » ; « Confidentialité » 17, souligné, zone d'appui de 48 de haut |
 | « Se connecter », sur la carte | 48 de haut, lettres 20, le même que « Ajouter un ami » |
-| Bouton Google | 327 x 64 : le bouton officiel de 40, agrandi 1,6 fois |
+| Bouton Google | place de 342 x 64 ; le bouton officiel de 40 px, agrandi pour la remplir sans se déformer |
 | Petites boules | rayons 0,50, 0,42 et 0,36 m, autour de (2,95 ; 1,20) sur l'île ; zone d'appui de 64 au moins |
 | Feuille des amis | « Ton code » 20, le code 36 dans un bouton de 56 de haut, bande de 36, lignes de 52, image de 36 ; « Retirer » 96 x 40, zone d'appui de 52 |
 | Champ | 64 de haut, 56 couché ; lettres 36 ; bord de 2, de 4 après une erreur |
@@ -84,7 +102,7 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 
 ## Pour le développeur et l'artiste
 - Le champ doit être un vrai champ de la page, sinon le clavier du téléphone risque de ne pas s'ouvrir (**supposé**). Coller, minuscules, espaces et tirets acceptés. Six signes, montrés trois par trois ; pseudo de 3 à 12 lettres ou chiffres (`docs/developpeur/multijoueur.md`).
-- **Bouton Google** : pilule sombre, choisie parce qu'elle ressemble le plus à nos boutons. Fond `131314`, bord `8E918F` de 1, lettres `E3E3E3` en Google Sans Medium 14, 12 avant le « G », 10 après, 12 à la fin ; tout grandit ensemble. Le « G » vient de [leur paquet](https://developers.google.com/static/identity/images/signin-assets.zip), jamais redessiné ([règles](https://developers.google.com/identity/branding-guidelines)). Seule exception à notre police et à nos couleurs.
+- **Bouton Google** : voir plus haut. Seule exception à notre police et à nos couleurs.
 - **Se connecter ne perd rien** : les records, hauts faits et Uravi du téléphone et ceux du compte se réunissent, le meilleur temps gagne. Sans cela, « Tu gardes toute ta progression » est faux et ne doit pas s'afficher. La copie du téléphone reste tant que la base n'a pas répondu.
 - **Au retour de Google**, le jeu s'est rechargé : le pseudo si c'est la première fois, puis l'endroit d'où il venait (les amis, l'onglet touché, ou « Compte »). Il faut donc le noter avant de partir.
 - **Si les données de l'invité vont un jour dans la base**, « Compte » devra aussi permettre de les effacer. Tant qu'elles restent dans le téléphone, le dessin suffit.
@@ -101,5 +119,5 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 - **Vu** sur images seulement, dans les deux tailles ; rien n'a été essayé au doigt.
 - Debout, la carte pleine cache le bas des petites boules. La bille sur l'îlot reste visible.
 - **Supposé** : que l'invité comprenne que la case ne le concerne pas, et que « progression » dise bien records, hauts faits et Uravi.
-- **Supposé** aussi : qu'on cherche son compte derrière la roue, qu'on pense à toucher un ami pour le retirer, et que deux feuilles se lisent « copier ». Google n'a pas relu le bouton.
+- **Supposé** aussi : qu'on cherche son compte derrière la roue, qu'on pense à toucher un ami pour le retirer, et que deux feuilles se lisent « copier ».
 - Refaire les images, 1 min : `python -m outils.pc sh espace/ux/amis.sh /tmp/m178`, puis `python3 -I espace/ux/amis_planche.py /tmp/m178 docs/ux/comptes_amis`.
