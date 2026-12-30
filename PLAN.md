@@ -7,7 +7,7 @@
 
 **Étape 1, le MVP** : menu, un niveau, choix de l'Uravi, le tout solide. Ce qui est en file y suffit, **rien ne s'y ajoute** : v10 (île vivante, chargement, tremplin en terre, Uravi), v11 (grands écrans), v12 (caméra des virages, carte d'îlot). Seul lui dit que le MVP est bon.
 
-**ÉTAPE 1 VALIDÉE** (l'utilisateur, 30/12, 15:00 UTC) : « On est d'accord, on a quand même un bon MVP. » Dit sur les v18 et v19 : conduite de la v18, niveau 1, menus. Les cartes de fin (v20) se terminent, puis on attend : la suite se décide avec lui, rien de nouveau ne se lance.
+**ÉTAPE 1 VALIDÉE** (l'utilisateur, 30/12, 15:00 UTC) : « On est d'accord, on a quand même un bon MVP. » Dit sur les v18 et v19 : conduite de la v18, niveau 1, menus. Les cartes de fin sont publiées (v20), on attend : la suite se décide avec lui, rien de nouveau ne se lance.
 
 **Étape 2 : le jeu le plus beau possible.** « L'objectif, c'est de rendre le jeu le plus beau possible, dans un premier temps. Et une fois qu'on a la beauté du jeu, on va optimiser toutes les performances au maximum. C'est pas pareil. » (22:52 UTC) Avec elle, un premier niveau « un peu fun, un peu intriguant ».
 
@@ -248,7 +248,7 @@ Aussi : neuf chutes, dont sept entre 96 et 129 s au même endroit, vers (-17 ; -
 2. **Cartes de fin** : une pour chaque haut fait gagné, toutes visibles, avec médaille, « Déverrouillé », titre et image de l'Uravi gagné, sans son nom. « ux » décide la disposition (un, trois, six) et « textes » pose le mot, puis le développeur code et publie.
 Il joue en écran large : 932x476 dans sa dernière partie. C'est la taille à regarder, avec 360x614.
 **v19, les feuilles sur toute la hauteur : publiée le 30/12, vers 14:55 UTC** par le deuxième développeur (M162) : atelier, hauts faits et détail ; « Retour » en bas ; l'Uravi touché se voit en grand sur la feuille, car debout elle cache le présentoir. *Regardé par lui* en 360x614 et 932x476. *Pas vérifié* : un vrai téléphone, le geste retour sous un vrai doigt, plier l'écran feuille ouverte. Question posée : les feuilles lui vont-elles à cette hauteur ? *En réserve* : en 932x476, son écran, la liste s'arrête pile entre deux lignes, rien ne montre que « Finir sans tomber » est plus bas (déjà ainsi avant).
-**Cartes de fin** : disposition d'« ux » acceptée (`docs/ux/cartes_fin.md`), chez le développeur (M165), pour la v20.
+**v20, une carte par haut fait gagné : publiée le 30/12, vers 15:02 UTC** (M163 ux, M164 textes, M165 développeur ; `docs/ux/cartes_fin.md`). Médaille, « Déverrouillé », titre, image de l'Uravi ; le plus rare d'abord ; de une à six, temps et boutons toujours visibles. *Regardé par le chef* sur les images du développeur, en 932x476 et 360x614, avec une, trois et six. Trois titres raccourcis, pas encore vus par lui ; le jeu compte plus de 40 mètres, le titre dit 40. *Pas vérifié* : un vrai téléphone, un à-coup possible quand six Uravi se dessinent ensemble, tourner l'écran pendant que les cartes descendent. Debout, six cartes cachent la bille : accepté. À redessiner au septième haut fait. Question posée : voit-il d'un coup d'œil tout ce qu'il vient de gagner ?
 **Pour après, sans mission** : une caméra qui s'adapte à un virage sans fin. « Pour l'instant fixe le bug, la caméra on verra après. »
 
 ## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
