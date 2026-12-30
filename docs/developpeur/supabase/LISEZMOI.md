@@ -10,12 +10,12 @@ Aucun poste d'IA n'a besoin d'un mot de passe ni d'une clé secrète. N'en mets 
    - « ESSAI BON : 84 sur 84 » : c'est bon ;
    - « ESSAI RATÉ » et une liste, ou une autre erreur : n'ouvre pas le jeu, envoie-nous le texte.
 3. Vérifie que `private` n'est pas dans la liste « Exposed schemas » des réglages de l'API.
-4. « Authentication » : seul Google est ouvert ; ni mail, ni téléphone, ni connexion anonyme.
+4. « Authentication » : seul Google est ouvert ; ni mail, ni téléphone, ni connexion anonyme. **Celle-ci compte** : pour nos règles, un compte anonyme est un joueur comme un autre, avec amis et « monde ». L'invité du jeu n'a pas de compte et n'a droit qu'à `ping` (essayé ici, `invite.sql`). Si l'utilisateur choisit un compte invité dans Supabase, n'applique pas ces tables : elles changent d'abord.
 5. Regarde « Advisors », « Security » : une alerte sur nos tables nous intéresse.
 
 ## Les deux tâches
 - **Contre la pause**, quatre fois par jour : `POST https://….supabase.co/rest/v1/rpc/ping` avec l'en-tête `apikey` et la clé **publishable**. Réponse attendue : `1`. C'est la seule demande ouverte sans compte, et elle ne lit rien.
-- **La copie**, chaque semaine : les commandes de la [page de Supabase](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore). Elle contient les mails des joueurs : dossier fermé, hors de `/base`, de `/partage` et du site ; les copies de plus d'un mois s'effacent. Remets-en une dans un projet vide avant le premier invité, et vérifie que `auth.users` y est.
+- **La copie**, chaque semaine : les commandes de la [page de Supabase](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore). Elle contient les mails des joueurs : dossier fermé, hors de `/base`, de `/partage` et du site ; les copies de plus d'un mois s'effacent. Remets-en une dans un projet vide avant le premier joueur, et vérifie que `auth.users` y est.
 
 ## Plus tard, à la main
 | Besoin | Où |

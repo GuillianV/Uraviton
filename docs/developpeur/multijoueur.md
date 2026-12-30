@@ -1,12 +1,12 @@
-# Comptes, amis, records avec Supabase : étude (M172 à M176, 30/12/2026)
+# Comptes, amis, records avec Supabase : étude (M172 à M179, 30/12/2026)
 
 Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). **Rien n'est codé, rien n'est appliqué** : tu valides d'abord. La course en direct est gardée tout en bas, « En attente ».
 
-**Déjà décidé par toi** : Supabase, avec ton projet « Uraviton », gratuit, vide, en Irlande ; connexion avec Google seul ; un pseudo choisi à la première connexion, jamais le nom Google ni le mail ; l'adresse `https://uraviton.guillian.net/`, sans ta clé, et un compte Google fait pour le jeu ; une case « 15 ans ou plus, ou un parent est d'accord ».
+**Déjà décidé par toi** : Supabase, avec ton projet « Uraviton », gratuit, vide, en Irlande ; on joue **avec Google ou en invité** ; amis et « monde » demandent Google, seule connexion possible ; un pseudo choisi à la première connexion, jamais le nom Google ni le mail ; l'adresse `https://uraviton.guillian.net/`, sans ta clé, et un compte Google fait pour le jeu ; une case « 15 ans ou plus, ou un parent est d'accord ».
 
 ## En dix lignes
 1. **C'est faisable, sans rien payer au départ.** Google sert à se connecter, Supabase garde comptes, amis et records.
-2. La première fois : « Continuer avec Google », un pseudo, et on joue. Ensuite, le jeu s'ouvre comme aujourd'hui.
+2. La première fois : « Continuer avec Google » et un pseudo, ou jouer en invité. **L'invité joue et voit ses records.** Toucher « amis » ou « monde » lui propose Google ; s'il se connecte, il garde sa progression.
 3. Les autres voient ton pseudo, ton Uravi et ton record, rien d'autre.
 4. Chacun a un code ami de six signes. Tu tapes celui d'un ami : vous êtes amis tous les deux, tout de suite.
 5. **Aucune demande ne donne la liste des joueurs, ni celle des codes.** On voit ses amis et, dans « monde », le premier, celui juste devant soi, et soi. Un curieux peut lire plus de pseudos : voir les parties 1 et 2.
@@ -17,20 +17,32 @@ Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). **Rien n'est codé,
 10. Les tables sont écrites et essayées ici avec de faux joueurs, pas encore chez Supabase.
 
 ## Ce qui attend ton oui
-**1. Les tables** : ce qu'on garde, et qui lit quoi (partie 1 juste dessous). Après ton oui, l'administrateur les applique.
+**1. Une question : où garder ce que fait un invité ?**
 
-**2. Nos choix, sauf si tu dis non**
+| | Dans son téléphone (**notre conseil**) | Un compte invité dans Supabase |
+|---|---|---|
+| Il change de téléphone ou vide son navigateur | il perd tout. Un iPhone le vide seul après 7 jours sans jouer | **pareil** : rien ne permet de le reconnaître (lu) |
+| Ce qu'on garde sur lui | rien chez nous ; pas de case « 15 ans » pour lui | un numéro, ses temps, ses hauts faits : page de confidentialité, suppression et sans doute la case, dès la première partie |
+| Ce que ça coûte | rien | des faux comptes faciles, 30 par heure et par adresse Internet (lu), à effacer nous-mêmes ; chacun compte sans doute dans les 50 000 joueurs gratuits |
+| Un versus un jour | sur le même téléphone, rien à ajouter ; à distance, il faudra lui donner un numéro ce jour-là | il a déjà ce numéro ; tout le reste du versus est à faire |
+
+Le téléphone, tant que le versus n'existe pas : un compte invité ne protège pas mieux sa progression, et on pourra l'ajouter plus tard sans rien perdre. Si tu préfères Supabase, les tables changent un peu : telles quelles, elles donneraient à l'invité les amis et « monde ».
+
+**2. Les tables** : ce qu'on garde, et qui lit quoi (partie 1 juste dessous). Après ton oui, l'administrateur les applique.
+
+**3. Nos choix, sauf si tu dis non**
 
 | Sujet | Ce qu'on fera |
 |---|---|
-| Se connecter | sur une page courte, avant le chargement du jeu |
+| Se connecter | à l'ouverture, sur une page courte avant le chargement ; ou plus tard, depuis l'île, jamais pendant une partie |
+| Invité ou Google | demandé une seule fois ; ensuite, le jeu s'ouvre droit sur l'île |
 | Ton pseudo | 3 à 12 lettres ou chiffres, sans espace, modifiable ; un seul joueur par pseudo |
 | Ton code ami | six signes, sans voyelles, pour qu'aucun code ne forme un mot |
 | Ajouter un ami | tout de suite, des deux côtés, sans attendre qu'il accepte ; avec « Retirer » ; 100 amis au plus |
 | « Mes amis » et « monde » | trois lignes : le premier, celui juste devant toi, toi. Si tu es dans les trois premiers : 1, 2, 3 |
 | La date d'un record | seulement pour les tiens |
-| Sans réseau | on joue si on s'est déjà connecté sur ce téléphone ; le temps part plus tard |
-| Ta progression actuelle | réunie au premier compte ouvert sur le téléphone, une seule fois |
+| Si le réseau coupe | on joue, avec ou sans compte ; le temps d'un compte part plus tard |
+| La progression déjà dans le téléphone | réunie au premier compte ouvert dessus, une seule fois |
 | Les faux temps | on refuse l'impossible, tu effaces le reste, et jamais de prix à gagner |
 | L'Uravi de tes anciens records | un rond vide : le jeu ne l'a pas noté, on n'invente pas |
 | Les parties des joueurs | pas enregistrées, à la différence des tiennes |
@@ -39,7 +51,7 @@ Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). **Rien n'est codé,
 
 ## 1. Les tables, et qui lit quoi
 **Trois règles pour toutes :**
-- **Sans être connecté, on ne lit rien et on n'écrit rien.**
+- **Sans être connecté, donc en invité, on ne lit rien et on n'écrit rien.**
 - **Le jeu n'écrit jamais dans une table, même dans ses propres lignes.** Il demande (« ajoute ce temps ») ; la base vérifie, puis écrit elle-même.
 - **On ne peut rien demander au nom d'un autre.** La base sait qui parle grâce à la connexion, le jeu ne le dit pas.
 
@@ -68,7 +80,7 @@ Le jeu envoie le code tapé ; la base répond un seul mot : ajouté, déjà ami,
 - **Pas de devinette** : 10 essais par heure et par compte. Il y a 387 millions de codes. Avec 1 000 joueurs, un compte qui essaie sans arrêt mettrait en moyenne plus de quatre ans à tomber sur quelqu'un (calculé). Il aurait alors un pseudo et un record, rien d'autre.
 - **Le code** : six signes parmi 27, des chiffres et des consonnes. Ni voyelle ni Y, pour qu'aucun code ne forme un mot ; ni 0, 1 et L, qui se confondent.
 - **Un ami retiré peut revenir** s'il a gardé ton code. « Nouveau code » l'empêche : l'ancien ne marche plus, tes autres amis restent.
-- **Ce qu'on peut savoir quand même** : qu'un pseudo existe, en essayant de le prendre (20 essais par heure). Et, avec de faux temps de plus en plus courts, on remonte « monde » en lisant à chaque fois celui de devant : 180 pseudos par heure et par compte au plus (calculé), avec leur Uravi et leur record. Jamais un code, un mail ou une date.
+- **Ce qu'on peut savoir quand même** : qu'un pseudo existe, en essayant de le prendre. Et, avec de faux temps de plus en plus courts, on remonte « monde » un joueur à la fois : 180 par heure et par compte au plus (calculé), pseudo, Uravi et record. Jamais un code, un mail ou une date.
 
 ## 3. Un record : ce qui est vérifié, ce qui passe
 **Le risque** : le temps est calculé par le téléphone. On ne peut pas prouver qu'il est vrai.
@@ -91,7 +103,7 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 
 **Ce que tu peux faire**, dans Supabase : effacer la ligne du temps, ou cocher « caché » (`hidden`) chez le joueur. Il disparaît alors de « monde », même avec un nouveau temps, et reste visible pour ses amis. Un nouveau compte repart à zéro. « Mes amis » reste la liste sûre : tu connais les gens.
 
-**Plus tard, si la triche arrive** : garder le trajet des dix premiers, pour le regarder (39 à 75 Ko par partie, mesuré). Rejouer chaque partie sur un serveur : non, trop de travail, et rien ne prouve que deux appareils donnent le même trajet.
+**Plus tard, si la triche arrive** : garder le trajet des dix premiers, pour le regarder (39 à 75 Ko par partie, mesuré).
 
 ## 4. Supprimer son compte
 - Un bouton et une confirmation. **Tout part d'un coup** : compte chez Supabase (mail, nom, photo), pseudo, code, temps, hauts faits, amitiés des deux côtés. Le téléphone efface aussi sa copie, sinon elle recréerait tout.
@@ -100,33 +112,38 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 - **Aucune clé secrète n'est nécessaire** : c'est la base qui efface, pas un programme de plus.
 - Un parent peut écrire au mail du jeu : tu effaces le joueur dans « Authentication », « Users », et tout part aussi.
 - **Durée** : jusqu'à la suppression, ou deux ans sans jouer.
-- Ce bouton existe avant le premier invité.
+- Ce bouton existe avant le premier joueur.
 
 ## 5. Les deux pièges de l'offre gratuite
 | | La pause | La copie |
 |---|---|---|
-| **Le problème** | après 7 jours presque sans usage, Supabase met le projet en pause. Avec un compte obligatoire, **plus aucun nouveau joueur n'entre**, et aucun record ne part | l'offre gratuite n'en promet aucune. Base effacée par erreur = tout perdu |
+| **Le problème** | après 7 jours presque sans usage, Supabase met le projet en pause. On joue encore, mais **personne ne peut se connecter**, « amis » et « monde » sont vides, aucun record ne part | l'offre gratuite n'en promet aucune. Base effacée par erreur = tout perdu |
 | **Ce qu'on fait** | notre serveur pose une petite question à la base quelques fois par jour. D'après leur page, cela suffit d'habitude | une copie par semaine, gardée un mois, hors de Supabase |
 | **Qui** | **l'administrateur**, une fois, pour installer la tâche | **l'administrateur**. Il faut le mot de passe de la base : il le tient de toi, jamais par nous |
 | **Si ça arrive quand même** | Supabase envoie un mail environ une semaine avant. **Toi** : ouvre le projet, « Resume project ». Rien n'est perdu ; possible pendant un an | l'administrateur remet la dernière copie. On perd au pire une semaine, que chaque téléphone a encore en partie |
 
-**La copie contient les mails des joueurs** : elle va dans un dossier fermé, que nos postes d'IA ne peuvent pas lire, jamais dans la base du jeu, qui est publique. Il faut essayer une fois de la remettre, avant le premier invité.
+**La copie contient les mails des joueurs** : elle va dans un dossier fermé, que nos postes d'IA ne peuvent pas lire, jamais dans la base du jeu, qui est publique. Il faut essayer une fois de la remettre, avant le premier joueur.
 
-## 6. Compte obligatoire
-**Première ouverture.** Une page courte : une image, une phrase sur le jeu, « Continuer avec Google », la case « 15 ans ou plus, ou un parent est d'accord », un lien « Confidentialité ». Google, retour, pseudo, puis le jeu se charge. La connexion passe **avant** le chargement, car Google fait quitter la page : sinon le jeu se chargerait deux fois. Notre règle « jouer en moins de 2 appuis » ne tient donc plus la première fois ; elle tient ensuite.
+## 6. Jouer en invité, ou se connecter
+**À la première ouverture.** Une page courte : une image, une phrase sur le jeu, « Continuer avec Google » avec la case « 15 ans ou plus, ou un parent est d'accord », jouer en invité, un lien « Confidentialité ». Avec Google : retour, pseudo, puis le jeu se charge, une seule fois. En invité : il se charge tout de suite. C'est un appui de plus qu'aujourd'hui, la première fois.
+
+**Plus tard, depuis l'île.** L'invité touche les petites boules, « amis » ou « monde » : une invitation courte, la case, le bouton Google. **Google fait quitter la page : le jeu se ferme, puis se recharge au retour**, environ 7 s jusqu'à l'île (mesuré ici, pas sur un téléphone). Donc :
+- jamais pendant une partie : elle serait perdue ;
+- avant de partir, le jeu attend que la progression soit bien écrite dans le téléphone ;
+- au retour, le pseudo d'abord, puis l'île s'ouvre sur ce qu'il voulait voir ;
+- s'il renonce chez Google, il revient en invité et n'a rien perdu, sauf ces secondes.
 
 | Ce qui arrive | Ce que voit le joueur |
 |---|---|
 | Pas de réseau en ouvrant la page | rien ne s'ouvre, comme aujourd'hui |
-| Première fois, Supabase ne répond pas ou est en pause | « Réessaie dans un moment ». Il ne peut pas jouer |
-| Déjà connecté sur ce téléphone, Supabase ne répond pas | il joue ; « mes records » marche, « amis » et « monde » disent qu'il faut le réseau |
-| Le réseau coupe en pleine partie | rien ne change ; le temps attend dans le téléphone et part au retour |
-| iPhone, 7 jours sans jouer | Safari a tout effacé : il se reconnecte et retrouve tout, sauf un temps jamais parti |
-| Lien ouvert dans une application (Instagram, Messenger...) | Google peut refuser la connexion : la page dit « Ouvre-moi dans ton navigateur » |
+| Supabase ne répond pas ou est en pause | il joue, invité ou déjà connecté, avec « mes records ». Pour se connecter, ou voir « amis » et « monde » : « Réessaie dans un moment » |
+| Le réseau coupe en pleine partie | rien ne change ; le temps d'un compte attend dans le téléphone et part au retour |
+| iPhone, 7 jours sans jouer | Safari a tout effacé. Avec un compte, il se reconnecte et retrouve tout, sauf un temps jamais parti. **Un invité a tout perdu** |
+| Lien ouvert dans une application (Instagram, Messenger...) | Google peut refuser : la page dit « Ouvre-moi dans ton navigateur ». En invité, on joue, mais la progression reste sans doute dans cette application |
 
-## 7. Ta progression réunie à ton compte
-- À la première connexion : les trois meilleurs temps des deux côtés, tous les hauts faits, les Uravi qu'ils donnent, l'Uravi choisi.
-- **Une seule fois, et pour le premier compte.** Si un ami se connecte ensuite sur ton téléphone, il ne reçoit pas tes records.
+## 7. La progression réunie au compte
+- À la première connexion, invité ou non avant : les trois meilleurs temps des deux côtés, tous les hauts faits, les Uravi qu'ils donnent, l'Uravi choisi.
+- **Une seule fois, et pour le premier compte.** Si un ami se connecte ensuite sur ton téléphone, il ne reçoit pas tes records. Mais deux invités sur un même téléphone partagent la même progression, et le premier qui se connecte la prend.
 - Le téléphone garde sa copie, et l'original n'est effacé qu'une fois le compte relu et complet.
 - Tes deux téléphones se réunissent dans le même compte, chacun à sa première connexion.
 - **À faire tôt** : le jeu note le temps et le jour, pas l'Uravi. Tant que ce n'est pas ajouté, chaque nouveau record aura aussi un rond vide.
@@ -140,10 +157,9 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 ## 9. Confidentialité et moins de 15 ans
 Je ne suis pas juriste : voici ce que disent les pages lues.
 
-- **La page de confidentialité** dit : qui tu es et comment te joindre, ce qu'on garde et pourquoi, que le compte est obligatoire pour jouer, qui le reçoit (Google et Supabase), où c'est gardé, combien de temps, les droits de chacun, et qu'on peut se plaindre à la CNIL. Nous l'écrivons, tu la valides. Il y faut ton nom : c'est toi le responsable.
-- **L'Irlande au lieu de Paris** : c'est aussi l'Union européenne, donc les mêmes règles. Seul le lieu écrit dans la page change : « gardé en Irlande ». Une phrase est nécessaire dans les deux cas : Supabase garde la base et ses propres copies en Irlande, mais peut traiter ailleurs ses journaux techniques et ses demandes d'aide, avec les clauses types européennes. La CNIL demande de dire qu'un tel envoi hors d'Europe existe, et ce qui le protège. Pour Google, à lire au moment d'écrire la page.
-- **Moins de 15 ans** : si on s'appuie sur le consentement, il faut l'accord de l'enfant et d'un parent. Pour un compte de jeu, la CNIL trouve cohérent qu'un jeune s'inscrive seul à partir de 15 ans, si l'information est claire et si un parent peut faire supprimer le compte. En France, Google demande aussi 15 ans, sauf compte géré par un parent. D'où la case ; elle ne prouve rien, mais elle est honnête et ne garde aucun âge.
-- **Le nom** : avec le nom Google, un enfant ou un ami serait affiché à tous sous son vrai nom. D'où le pseudo.
+- **La page de confidentialité** dit : qui tu es et comment te joindre, ce qu'on garde et pourquoi, que le compte sert aux amis et à « monde », pas à jouer, que la progression d'un invité reste dans son téléphone, qui le reçoit (Google et Supabase), où c'est gardé, combien de temps, les droits de chacun, et qu'on peut se plaindre à la CNIL. Nous l'écrivons, tu la valides. Il y faut ton nom : c'est toi le responsable.
+- **L'Irlande** : c'est l'Union européenne, mêmes règles qu'à Paris. La page dira « gardé en Irlande », et que Supabase peut traiter ailleurs ses journaux techniques et ses demandes d'aide, avec les clauses types européennes. Pour Google, à lire en écrivant la page.
+- **Moins de 15 ans** : la CNIL trouve cohérent qu'un jeune ouvre seul un compte de jeu à partir de 15 ans, si l'information est claire et si un parent peut le faire supprimer ; avant, il faut l'accord d'un parent. En France, Google demande aussi 15 ans, sauf compte géré par un parent. D'où la case, avec Google seulement ; elle ne prouve rien, et ne garde aucun âge.
 
 ## 10. Ce qui reste à faire
 Le projet Supabase est créé, en Irlande (`eu-west-1`), vide et en marche : rien à y refaire.
@@ -159,7 +175,7 @@ Les noms de boutons peuvent avoir un peu changé. **Rien de payant : si on te de
 | 4 | Accès aux données : seulement `openid`, mail et profil. Rien d'autre, sinon Google demande un long contrôle |
 | 5 | « Clients », nouveau client, **Web application**. Origine JavaScript : `https://uraviton.guillian.net`. Adresse de retour : celle copiée en 2 |
 | 6 | Google donne un **identifiant** et un **secret** : les coller tous les deux dans la page Supabase laissée ouverte, activer, enregistrer |
-| 7 | Dans Supabase : couper la connexion par mail, laisser coupées les connexions par téléphone et anonyme ; « URL Configuration », Site URL et Redirect URL : `https://uraviton.guillian.net/` |
+| 7 | Dans Supabase : couper la connexion par mail, laisser coupées celles par téléphone et **anonyme** (sinon un invité aurait les droits d'un compte) ; « URL Configuration », Site URL et Redirect URL : `https://uraviton.guillian.net/` |
 | 8 | Plus tard, quand la page de confidentialité est en ligne : donner à Google son adresse et celle du jeu, puis **« In production »** |
 | 9 | Plus tard, si tu veux : faire vérifier le nom. Sans cela, Google montre l'adresse de Supabase au lieu de « Uraviton ». Il faut prouver que le domaine est à toi |
 
@@ -184,36 +200,39 @@ Rien ne commence sans ton oui. Chaque étape s'essaie sur tes deux téléphones 
 1. **Noter l'Uravi avec chaque temps** dans le téléphone. Ne dépend de rien.
 2. **Les tables appliquées** et essayées chez Supabase (administrateur).
 3. **L'adresse publique** et la page de confidentialité (administrateur, textes).
-4. **Connexion, pseudo, suppression du compte**, dans la page autour du jeu.
+4. **Invité ou Google, pseudo, suppression du compte**, dans la page autour du jeu.
 5. **Progression réunie**, temps envoyés, temps en attente quand le réseau manque.
 6. **La carte du niveau** : mes records, mes amis, monde.
 7. **Les amis sur l'île** : mon code, ajouter, la liste, retirer, nouveau code.
 8. **Ouvrir à tes amis.**
 
-Les écrans suivent les croquis de ux (`docs/ux/comptes_amis.md`), une fois validés.
+Les écrans suivent les croquis de ux, une fois validés (`docs/ux/comptes_amis.md`).
 
 ## D'où ça vient
 **Lu**
 - Supabase gratuit : 50 000 joueurs par mois, 500 Mo, 5 Go envoyés, 2 projets ; ensuite 25 $ par mois ([prix](https://supabase.com/pricing)).
 - Pause après 7 jours de faible usage, mail environ une semaine avant, un an pour relancer, données gardées ; quelques demandes par jour à la base suffisent d'habitude ([pause](https://supabase.com/docs/guides/platform/free-project-pausing)).
-- Copies de chaque jour : offres payantes seulement ; aux projets gratuits, on conseille d'en faire soi-même, ailleurs ([copies](https://supabase.com/docs/guides/platform/backups), [comment](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)). `eu-west-1` est l'Irlande, et une région ne se change plus ([régions](https://supabase.com/docs/guides/platform/regions)). Base et copies dans la région choisie, journaux et aide peut-être ailleurs, clauses types européennes ([contrat](https://supabase.com/legal/dpa), articles 6.1 et 12).
-- Clés : la « publishable » peut être vue, la « secret » jamais ([clés](https://supabase.com/docs/guides/api/api-keys)). Table fermée tant qu'aucune règle ne l'ouvre, et les fonctions qui ont plus de droits que le joueur se rangent à part, hors de l'API ([règles](https://supabase.com/docs/guides/database/postgres/row-level-security), [fonctions](https://supabase.com/docs/guides/database/functions)). Une fonction nouvelle est ouverte à tous tant qu'on ne la ferme pas ([protection](https://supabase.com/docs/guides/api/securing-your-api)) ; les tables nouvelles, elles, ne sont plus ouvertes d'office depuis 2026 ([changement](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)).
+- Copies de chaque jour : offres payantes seulement ; aux projets gratuits d'en faire eux-mêmes ([copies](https://supabase.com/docs/guides/platform/backups), [comment](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)). `eu-west-1` est l'Irlande ([régions](https://supabase.com/docs/guides/platform/regions)). Ce qui peut être traité ailleurs : [contrat](https://supabase.com/legal/dpa), articles 6.1 et 12.
+- Clés : la « publishable » peut être vue, la « secret » jamais ([clés](https://supabase.com/docs/guides/api/api-keys)). Table fermée tant qu'aucune règle ne l'ouvre ([règles](https://supabase.com/docs/guides/database/postgres/row-level-security)) ; fonction nouvelle ouverte à tous tant qu'on ne la ferme pas ([protection](https://supabase.com/docs/guides/api/securing-your-api), [fonctions](https://supabase.com/docs/guides/database/functions)).
 - Connexion Google par Supabase ([guide](https://supabase.com/docs/guides/auth/social-login/auth-google)), adresses de retour exactes ([retour](https://supabase.com/docs/guides/auth/redirect-urls)), connexion sans date de fin ([sessions](https://supabase.com/docs/guides/auth/sessions)).
+- Compte invité : perdu si on change d'appareil ou vide le navigateur, mêmes droits de base qu'un vrai compte, 30 créations par heure et par adresse, jamais effacé tout seul ([invités](https://supabase.com/docs/guides/auth/auth-anonymous)).
 - Compte supprimé : tout ce qui y est lié peut partir avec lui, mais une connexion ouverte reste valable jusqu'à la fin de son jeton ([comptes](https://supabase.com/docs/guides/auth/managing-user-data)).
-- Google : pas de connexion dans la page intégrée d'une application ([erreurs](https://developers.google.com/identity/protocols/oauth2/web-server)). Page d'accueil qui décrit le jeu et mène à la confidentialité, mail d'aide montré à tous, nom visible après vérification ([marque](https://support.google.com/cloud/answer/15549049)). « En test » : 100 personnes, limite levée si on ne demande que nom, mail et profil ([public](https://support.google.com/cloud/answer/15549945)). La vérification prend « quelques minutes » d'après Google, « quelques jours ouvrés » d'après Supabase.
+- Google : pas de connexion dans la page intégrée d'une application ([erreurs](https://developers.google.com/identity/protocols/oauth2/web-server)). Page d'accueil qui décrit le jeu, nom visible après vérification ([marque](https://support.google.com/cloud/answer/15549049)). « En test » : 100 personnes, limite levée si on ne demande que nom, mail et profil ([public](https://support.google.com/cloud/answer/15549945)).
 - 15 ans : [accord d'un parent](https://www.cnil.fr/fr/node/319), [compte ouvert seul](https://www.cnil.fr/fr/recommandation-1-encadrer-la-capacite-dagir-des-mineurs-en-ligne), [âge chez Google](https://support.google.com/accounts/answer/1350409?hl=fr). [Ce que la page doit dire](https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence).
 - Safari efface tout après 7 jours sans toucher au site, sauf si le jeu est sur l'écran d'accueil ([WebKit](https://webkit.org/tracking-prevention/)).
 - Dans notre code : `/` ne répond rien (`serveur/site/site.py`) ; un temps gardé = secondes et jour, sans Uravi (`jeu/regles/memoire.gd`).
 
 **Mesuré**
-- **Les tables et leurs règles : 84 vérifications sur 84**, avec trois faux joueurs, et 60 de plus pour la place au-delà des 50, sur une base PostgreSQL 18 d'ici et une imitation de ce que Supabase met autour : `sh espace/developpeur/sondes/supabase/essai.sh DOSSIER_NEUF`. Avec une règle cassée exprès, l'essai le voit : essayé pour la date des autres et pour celui de devant.
+- **Les tables et leurs règles : 84 vérifications sur 84**, avec trois faux joueurs, sur une base PostgreSQL 18 d'ici et une imitation de ce que Supabase met autour : `sh espace/developpeur/sondes/supabase/essai.sh DOSSIER_NEUF`. Une règle cassée exprès, l'essai le voit.
+- **Un invité n'a droit qu'à la petite question contre la pause** : les 9 autres demandes et 4 écritures directes, toutes refusées, avec les tables telles quelles. Un compte invité de Supabase, lui, prend un pseudo et entre dans « monde » : même commande, suivie de `espace/developpeur/sondes/supabase/invite.sql`.
+- L'île revient en 6,6 à 7,4 s (v22, M170), dans un navigateur sans carte graphique.
 - Avec 10 000 faux joueurs et 30 000 temps, au même endroit : la liste « monde » en 0,04 s et moins de 5 Ko pour le 3 322e ; la base entière 16 Mo (M174).
 - La page de connexion de Google refuse de s'ouvrir dans un cadre (M167) : le bouton va dans la page autour du jeu.
 - Progression relue depuis une autre page du même site, absente depuis un autre sous-domaine : `python espace/developpeur/sondes/meme_adresse.py`, dans Chromium, avec de petites pages à la place du jeu.
 - Jardin : 264 m en ligne droite du départ au mât, vitesse la plus haute vue 35,5 m/s, ton record 18,12 s.
-- Un trajet enregistré : 39 à 75 Ko pour tes parties de 19 à 35 s (v16 à v20).
 
 **Supposé, à vérifier**
+- Qu'un compte invité compte dans les 50 000 : dit sur leur forum, pas dans leur page de prix. Que le jeu ne se retélécharge pas au retour de Google. Que rien d'autre ne soit exigé pour un invité gardé dans son téléphone.
 - **Que les tables marchent pareil chez Supabase** : pas essayé là-bas. Surtout la suppression du compte par la base : des développeurs le font, je n'ai pas trouvé de page officielle qui le promet. L'essai de l'administrateur le dira.
 - Qu'une petite question de notre serveur compte bien comme un usage contre la pause.
 - Que la copie contienne aussi les comptes, pas seulement nos tables : l'essai de la remettre le dira.
@@ -225,46 +244,33 @@ Les écrans suivent les croquis de ux (`docs/ux/comptes_amis.md`), une fois vali
 ---
 
 # En attente : jouer ensemble en direct (étude M167)
-Tu as dit « je sais pas encore trop » : personne n'y travaille. L'essai du 31 décembre attend aussi. Les façons de jouer et la technique sont gardées ici telles quelles ; les coûts et les étapes d'alors sont dans l'ancienne version (565779c).
+Tu as dit « je sais pas encore trop » : personne n'y travaille. L'essai du 31 décembre attend aussi. L'essentiel est gardé ici ; les détails, les coûts et les étapes d'alors sont dans l'ancienne version (565779c).
 
 **À décider ce jour-là**, avec le conseil d'alors : à quoi on joue (course ensemble), combien au début (quatre), par où passent les positions (notre programme sur ton serveur). Les comptes, le pseudo et la liste d'amis serviront aussi à s'inviter.
 
 ### Les façons de jouer
 **A. La course ensemble.** On ouvre une salle, on envoie le lien, on voit qui est là. « 3, 2, 1 », tout le monde part. Les autres Uravi sont transparents, avec leur nom. À la fin, le classement et « Rejouer » pour tous.
-- Deux à quatre joueurs, huit plus tard.
-- Quelqu'un coupe : son Uravi s'efface, les autres continuent. S'il revient vite, il reprend sa place. Si le réseau tombe, chacun finit sa course seul.
-- On arrive en retard : on attend la course suivante, qui est courte (tes bonnes parties : 19 à 35 s, mesuré).
-- Un seul changement de règle, dans ce mode : le chrono part au signal, pas à la première poussée.
+- Deux à quatre joueurs, huit plus tard. Le chrono part au signal, pas à la première poussée.
+- Quelqu'un coupe : son Uravi s'efface, les autres continuent. En retard : on attend la course suivante.
 
-**B. Les billes qui se cognent.** On se pousse dans le vide. C'est la plus proche d'une bagarre, et la plus risquée : à cause du délai, les deux téléphones ne voient pas le choc au même endroit (voir plus bas), et un choc venu d'ailleurs change ta conduite. À n'essayer qu'à part, plus tard.
+**B. Les billes qui se cognent.** La plus risquée : à cause du délai, les deux téléphones ne voient pas le choc au même endroit, et il change ta conduite. À n'essayer qu'à part, plus tard.
 
-**C. Chacun son tour.** Sur le même téléphone, on se le passe ; le jeu garde le classement de la soirée. Deux à huit joueurs, aucun réseau après le chargement, personne ne peut couper. Plus tard, la même idée par lien : « bats mon temps », avec l'Uravi transparent de celui qui l'envoie.
+**C. Chacun son tour.** On se passe le même téléphone, de deux à huit ; le jeu garde le classement de la soirée. Aucun réseau après le chargement. Plus tard, par lien : « bats mon temps ».
 
-**D. La course avec coups bas.** A, plus des objets à ramasser qui gênent les autres. C'est l'esprit de Super Battle Golf : un à huit joueurs, tous en même temps, avec des objets pour empêcher les amis de marquer ([lu](https://store.steampowered.com/app/4069520/Super_Battle_Golf/)). Se construit sur A sans rien jeter. Chaque objet est à inventer et à te montrer.
+**D. La course avec coups bas.** A, plus des objets à ramasser qui gênent les autres, dans l'esprit de [Super Battle Golf](https://store.steampowered.com/app/4069520/Super_Battle_Golf/). Se construit sur A sans rien jeter.
 
-**Se rejoindre** : un bouton « Jouer à plusieurs », puis « Inviter » qui ouvre le partage du téléphone. Le lien contient le code de la salle ; quatre lettres s'affichent aussi, pour les dicter.
+**Se rejoindre** : « Inviter » partage un lien avec le code de la salle.
 
 ### La technique
 #### Par où passent les positions
 | | Notre programme (WebSocket, dans Docker) | Supabase Realtime, gratuit | De téléphone à téléphone (WebRTC) |
 |---|---|---|---|
 | Limite | celle du serveur ; huit joueurs ne sont rien pour lui (supposé) | 200 connexions et **100 messages par seconde**, toutes salles réunies ([lu](https://supabase.com/docs/guides/realtime/limits)) ; 2 millions par mois ([lu](https://supabase.com/docs/guides/realtime/pricing)) | aucune entre téléphones |
-| Au-delà | ralentit | les connexions sont coupées (lu, même page) | |
-| À installer | un petit programme et sa route, par toi ou l'administrateur | un projet Supabase, par toi | un programme pour se trouver, et un relais de secours |
 | Faiblesse | un paquet perdu retarde les suivants ([lu](https://docs.godotengine.org/en/stable/tutorials/networking/webrtc.html)) | la même, et la limite est vite atteinte | 22 % des appels avaient besoin du relais ([lu](https://webrtchacks.com/usage-stats/), 2015-2016 ; rien de récent trouvé) |
 
-**Supabase compte chaque message envoyé, plus un par personne qui le reçoit** ([lu](https://supabase.com/docs/guides/platform/manage-your-usage/realtime-messages)). Calculé d'après cette règle :
+**Supabase compte chaque message envoyé, plus un par personne qui le reçoit** ([lu](https://supabase.com/docs/guides/platform/manage-your-usage/realtime-messages)) : à quatre et 5 positions par seconde, 80 messages par seconde, et les 2 millions partent en 7 h de jeu par mois (calculé). Un dépannage pour une salle, pas une base.
 
-| Joueurs | 5 positions par seconde | 10 par seconde |
-|---|---|---|
-| 2 | 20 messages/s | 40 |
-| 3 | 45 | 90 |
-| 4 | **80** | 160, trop |
-| 5 | 125, trop | 250, trop |
-
-À quatre et 5 par seconde, les 2 millions partent en 7 h de jeu par mois. Supabase peut donc servir de dépannage pour une salle de quatre, pas de base pour la suite.
-
-Le WebRTC est le plus rapide sur un mauvais réseau, mais il demande deux programmes au lieu d'un. À garder pour B.
+Le WebRTC est le plus rapide sur un mauvais réseau, mais il demande deux programmes. À garder pour B.
 
 #### Le délai
 Mesuré sur tes parties enregistrées (v12 à v19), avec `python espace/developpeur2/fantomes.py` :
@@ -276,17 +282,13 @@ Mesuré sur tes parties enregistrées (v12 à v19), avec `python espace/developp
 | Bille **devinée** 0,2 s en avance : écart | 38 cm | 1,1 m | 7 m |
 
 - **5 positions par seconde suffisent** pour un joli mouvement, si on dessine les autres un peu en retard. Deviner les ferait passer à travers les murs.
-- Prix du retard : avec environ 0,3 s en tout (supposé, le vrai réseau n'est pas mesuré), l'autre est en vérité 3,5 m plus loin que ce que tu vois, 8 m quand il va vite (calculé). **Sans choc, cela ne gêne pas.** Avec des chocs, la bille ne fait qu'un mètre de large : c'est ce qui rend B difficile.
+- Prix du retard : avec environ 0,3 s en tout (supposé), l'autre est en vérité 3,5 m plus loin que ce que tu vois, 8 m quand il va vite (calculé). **Sans choc, cela ne gêne pas** ; avec des chocs, c'est ce qui rend B difficile.
 
 #### Qui a raison, et la triche
 - Chaque téléphone a raison pour sa propre bille et son propre temps. Le classement se fait sur les temps, pas sur ce qu'on voit : le délai n'avantage personne.
-- Un tricheur peut envoyer un faux temps. Entre amis, on l'accepte. **Pas de classement mondial** sur cette base : il faudrait refaire chaque partie sur le serveur.
-- Notre programme refuse le reste : messages trop gros ou trop fréquents, salles trop pleines, salles oubliées. Il ne garde rien.
-
-#### Les images par seconde
-Trois Uravi de plus, sans ombre ni calcul de choc : coût supposé petit, **pas mesuré**. À lire sur tes deux téléphones avant d'aller à huit. Le jeu s'arrête quand on change d'application ([lu](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)) : on compte alors le joueur comme absent.
+- Un tricheur peut envoyer un faux temps. Entre amis, on l'accepte.
 
 ### Ce qu'on ne sait pas
 - Le vrai délai entre deux téléphones, chez toi et en 4G, et le jeu à plusieurs dans Safari.
-- Combien de salles notre programme tient : pas essayé.
+- Combien de salles notre programme tient, et le coût de trois Uravi de plus à l'écran.
 - Si c'est amusant : toi seul le diras.
