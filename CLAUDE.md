@@ -1,6 +1,6 @@
 # Uraviton, le jeu de la bille
 
-But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plus) et **une première partie jouable** : un niveau tutoriel, un chrono, une arrivée, sur téléphone par un simple lien. Rien d'autre pour cette étape. Six IA travaillent ici, chacune à un poste. **Seul l'utilisateur dit si c'est amusant** : il joue sur son téléphone et appuie sur « Fun », « Frustrant » ou « Nul ».
+But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plus) et **une première partie jouable** : un niveau tutoriel, un chrono, une arrivée, sur téléphone par un simple lien. Rien d'autre pour cette étape. Sept IA travaillent ici, chacune à un poste. **Seul l'utilisateur dit si c'est amusant** : il joue sur son téléphone et appuie sur « Fun », « Frustrant » ou « Nul ».
 
 | Poste | Fiche | En un mot |
 |---|---|---|
@@ -10,6 +10,7 @@ But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plu
 | developpeur | `roles/developpeur.md` | bille, caméra, règles, chrono |
 | testeur | `roles/testeur.md` | robot joueur et mesures |
 | juge | `roles/juge.md` | dit si un niveau est prêt, sans l'avoir dessiné |
+| textes | `roles/textes.md` | chaque mot que le joueur lit |
 
 `REGLES.md` vaut pour tous. Au début d'une mission et après chaque compactage, relis ta fiche et ce qu'elle met dans « À lire » : ta conversation peut être remplacée par un résumé, la mémoire est dans les fichiers.
 
