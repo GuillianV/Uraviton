@@ -383,6 +383,7 @@ class Box:
         for start in range(0, len(missing), CHUNK_BYTES):
             self.send({"t": "manque", "id": number, "fin": start + CHUNK_BYTES >= len(missing)}, missing[start:start + CHUNK_BYTES])
         opened: dict[str, object] = {}
+        changed: dict[str, str] = {}  # a file written while it travelled, such as the journal: its newer content serves
         while True:
             header, body = self.take(inbox)
             if header["t"] == "pret":
@@ -396,10 +397,8 @@ class Box:
             opened[value].write(body)
             if header["fin"]:
                 opened.pop(value).close()
-                if compute_hash(str(partial)) == value:
-                    partial.replace(STORE_DIR / value)  # a file changed while it was sent is missing below: the server does the work
-                else:
-                    partial.unlink()
+                changed[value] = compute_hash(str(partial))
+                partial.replace(STORE_DIR / changed[value])
         for name in (*BOX_FOLDERS, MARKS.lstrip("/")):
             (folder / name).mkdir(parents=True, exist_ok=True)
         for parent in order["parents"]:
@@ -413,7 +412,8 @@ class Box:
             if link is not None:
                 target.symlink_to(link)
                 continue
-            source = STORE_DIR / order["empreintes"][path]
+            value = order["empreintes"][path]
+            source = STORE_DIR / changed.get(value, value)
             shutil.copyfile(source, target)
             os.utime(source)  # the oldest used leave first
             target.chmod(mode)
