@@ -43,6 +43,7 @@ const SIDE_BUTTON_TOP := 93.0
 const SIDE_BUTTON_HEIGHT := 52.0
 const SIDE_BUTTON_SIZE := 20
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"  # of a player's name
+const MORE_LETTERS := "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ…"  # too, at the size of the names only
 
 signal play_pressed
 ## FRIENDS or WORLD: their list is wanted. Also when the tab was already open: that is how to try again.
@@ -123,7 +124,8 @@ func draw_ahead() -> void:
 		for picture: Texture2D in UraviPicture.PICTURES.values():
 			sample.draw_texture_rect(picture, Rect2(0.0, 0.0, BALL_SIZE, BALL_SIZE), false)
 		for text_size: int in [RANK_SIZE, TIME_SIZE, SIDE_BUTTON_SIZE]:
-			sample.draw_string(TouchZone.FONT, Vector2(0.0, BALL_SIZE), LETTERS, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size))
+			sample.draw_string(TouchZone.FONT, Vector2(0.0, BALL_SIZE), LETTERS, HORIZONTAL_ALIGNMENT_LEFT, -1, text_size)
+		sample.draw_string(TouchZone.FONT, Vector2(0.0, BALL_SIZE), MORE_LETTERS, HORIZONTAL_ALIGNMENT_LEFT, -1, TIME_SIZE))
 	_paper.add_child(sample)
 	await super()
 	sample.queue_free()
