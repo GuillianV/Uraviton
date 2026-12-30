@@ -9,7 +9,7 @@ signal screen_asked(screen: String)
 const ISLAND := preload("res://art/accueil/ile_accueil.tscn")
 ## By islet (HomePlaces.ISLETS). name: its text.
 const LEVELS := {"ilot": {"number": 1, "name": "level_garden", "path": GameLoader.FIRST_LEVEL}}
-const PLACES: Array[String] = ["ilot", "atelier", "arbre"]  # arbre: the book of the feats
+const PLACES: Array[String] = ["ilot", "atelier", "arbre", "amis"]  # arbre: the book of the feats. amis: three small balls, whose sheet is in the page around the game
 ## Under what name a place is kept in the memory once it was touched, when it is not its own. Those who touched the tree have not touched the book that took its place.
 const TOUCHED_AS := {"arbre": "livre"}
 const MOVE_S := 0.4  # the camera and the sheet, together
@@ -20,6 +20,8 @@ const REST_S := 0.5  # a ball almost still on an islet opens its card
 const REST_MPS := 0.5
 const SMALLEST_TOUCH_PX := 64.0
 const NAME_PX := Rect2(-75.0, -46.0, 150.0, 46.0)  # what a name covers, from the point just above its place
+const FRIENDS_NAME_PX := Rect2(-45.0, -46.0, 90.0, 46.0)  # shorter, and beside the ball at rest, which is not a place
+const FRAMES_TO_DRAW := 2
 const FRAMES_BEFORE_LOADING := 2  # the island is on the screen first
 
 static var _is_phone_noted := false  # once for each opening of the game, not at each return to the island
@@ -83,14 +85,18 @@ func _ready() -> void:
 	AccountPage.tell({"type": "pret"})
 
 
-## Behind the loading screen: each sheet is filled and drawn once, so that none is when it opens.
+## Behind the loading screen: each sheet is filled and drawn once, so that none is when it opens. The friends too: the page may answer later.
 func prepare() -> void:
 	for name in PLACES:
-		if _is_unlocked(name):
+		if name in _sheets and _is_unlocked(name):
 			var sheet: Sheet = _sheets[name]
 			_fill_sheet(name)
 			await sheet.draw_ahead()
 			sheet.put_away()
+	_island.show_friends(true)
+	for i in FRAMES_TO_DRAW:
+		await get_tree().process_frame
+	_show_friends(AccountPage.is_there)
 	_is_prepared = true
 
 
@@ -147,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_skip()
 		elif touched in LEVELS:
 			_roll_to(touched)
+		elif touched == "amis":
+			_open_friends()
 		elif touched:
 			_go_to(touched)
 	elif event is InputEventScreenDrag and event.index == _finger:
@@ -183,9 +191,9 @@ func find_place(at: Vector2) -> String:
 	return found
 
 
-## Before the first finish, which is the first feat too, the workshop is empty and there is no book: they are not named and a touch opens nothing.
+## Before the first finish, which is the first feat too, the workshop is empty and there is no book: they are not named and a touch opens nothing. Nor are the friends, there only once the page has answered.
 func _is_unlocked(name: String) -> bool:
-	return name in LEVELS or memory.stage > 0
+	return name in LEVELS or memory.stage > 0 and _places.is_there(name)
 
 
 ## Until it was touched. An islet has none.
@@ -205,7 +213,8 @@ func get_zone(name: String) -> Rect2:
 
 
 func _get_name_zone(name: String) -> Rect2:
-	return Rect2(_get_name_point(name) + _buttons.get_name_shift(name) + NAME_PX.position, NAME_PX.size)
+	var covered := FRIENDS_NAME_PX if name == "amis" else NAME_PX
+	return Rect2(_get_name_point(name) + _buttons.get_name_shift(name) + covered.position, covered.size)
 
 
 func _get_name_point(name: String) -> Vector2:
@@ -339,11 +348,27 @@ func open_account(screen: String) -> bool:
 	return true
 
 
+## Their picture, their name and what stops the ball come together. All was made with the island.
+func _show_friends(are_shown: bool) -> void:
+	_places.has_friends = are_shown
+	_island.show_friends(are_shown)
+
+
+## The camera does not move: the page puts its sheet over the island, for a guest too.
+func _open_friends() -> void:
+	if open_account("amis"):
+		memory.touch_place("amis")
+		_buttons.hide_place("amis")
+
+
 func _follow_page() -> void:
 	if _hear_page():
 		_is_leaving = true
 		LoadingPassage.cross(self, Texts.read("loading"), memory.ball_id, loader, _make_again)
-	elif AccountPage.asked_screen:
+		return
+	if AccountPage.is_there and not _places.has_friends and _places.has_room_for_friends(_ball.get_place()):
+		_show_friends(true)
+	if AccountPage.asked_screen:
 		var screen: String = AccountPage.asked_screen
 		AccountPage.asked_screen = ""
 		screen_asked.emit(screen)

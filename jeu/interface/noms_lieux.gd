@@ -12,7 +12,7 @@ const BOTTOM := 98.0  # over « Jouer »
 const GAP := 16.0  # between two names
 
 ## place -> its text
-const NAMES := {"atelier": "place_workshop", "arbre": "place_tree"}
+const NAMES := {"atelier": "place_workshop", "arbre": "place_tree", "amis": "place_friends"}
 
 var _shown := {}  # place -> where
 var _shifts := {}  # place -> how far it is moved, not to touch the others

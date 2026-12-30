@@ -75,6 +75,8 @@ M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série »
 
 M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte graphique, `_wait_for_card` dans `regles/passage.gd` (relire un point bloque jusqu'à ce que la carte ait fini), 1 s au plus après la première image. Le dessin d'avance d'une chose de chaque sorte est enlevé, avec sa sonde. Commande de mesure `depart.py` et chiffres de M130 (pas remesuré depuis) : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique. `navigateur_partie DOSSIER 932x516` : une seule taille.
 
+M191 : les amis sur l'île, cachés tant que la page ne répond pas (« Les amis » dans `docs/developpeur/accueil.md`). `outils.jeu photo --taille` rogne l'accueil : le film garde 390x844. Pour une vraie taille, une scène jetable qui met `get_window().size` et enregistre l'image de la fenêtre.
+
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
 - Attendre après chaque choc rend la caméra aussi lente qu'avant : ses demi-tours passent par les murs. N'attendre que si le mur écarte la bille de `aim`.

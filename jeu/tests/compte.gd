@@ -6,6 +6,7 @@ extends Node
 const HOME := preload("res://accueil/accueil.tscn")
 const GAME := preload("res://principal.tscn")
 const SECOND := "_test%d"
+const BESIDE_FRIENDS := Vector2(2.4, 1.2)  # on the land at both stages, too near them for the ball
 const LIMIT_MS := 20000
 ## As version 22 wrote it: what the user has on the phone.
 const OLDER := "{\"ball\":\"jaune\",\"feat_infos\":{\"mur\":{\"day\":\"2026-12-30\",\"level\":1}},\"feats\":[\"arrivee\",\"mur\"],\"times\":{\"1\":[{\"day\":\"2026-12-29\",\"time_s\":27.13},{\"day\":\"2026-12-30\",\"time_s\":31.5}]},\"touched\":[\"livre\"]}"
@@ -22,6 +23,7 @@ var _failures := PackedStringArray()
 func _ready() -> void:
 	AccountPage.told.connect(func(message: Dictionary) -> void: _told.append(message))
 	await _check_silence()
+	await _check_friends()
 	_check_older_file()
 	_check_added()
 	_check_ball()
@@ -44,9 +46,54 @@ func _check_silence() -> void:
 	_check("sans réponse : l'île dit « pret » et rien d'autre", _told == ([{"type": "pret"}] as Array[Dictionary]))
 	_check("sans réponse : aucune feuille de la page ne s'ouvre", not home.open_account("amis") and _told.size() == 1)
 	_check("sans réponse : même île, même mémoire, même fichier", home.is_inside_tree() and home.memory == memory and _read_file() == OLDER)
+	_check("sans réponse : pas d'amis, ni image, ni nom, ni rien qui arrête la boule", not _has_friends(home) and not _has_friends_name(home) and _keeps_friends_place(home))
 	AccountPage.tell_progress(memory)
 	_check("sans réponse : la progression ne part pas", _told.size() == 1)
 	home.free()
+
+
+## The page answers late, to a guest, while the ball is where the friends stand.
+func _check_friends() -> void:
+	var home := _open(_get_older())
+	await home.prepare()
+	var ball: HomeBall = home.get_node("Boule")
+	ball._place = BESIDE_FRIENDS
+	_say(GUEST)
+	await _wait(10)
+	_check("amis : la boule est à leur place, ils attendent", AccountPage.is_there and not _has_friends(home) and _keeps_friends_place(home))
+	ball._place = Vector2.ZERO
+	await _wait(3)
+	_check("amis : la boule partie, ils sont là avec leur nom et l'arrêtent", _has_friends(home) and _has_friends_name(home) and not _keeps_friends_place(home))
+	_told.clear()
+	var zone := home.get_zone("amis")
+	for is_pressed: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = zone.get_center()
+		event.pressed = is_pressed
+		Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
+		await _wait(1)
+	await _wait(3)
+	_check("amis : un appui demande leur feuille à la page, pour l'invité aussi, et l'île ne bouge pas", _told == ([{"type": "ouvrir", "ecran": "amis"}] as Array[Dictionary]) and home.place == "" and home.is_still())
+	_check("amis : leur nom part au premier appui, pas eux", _has_friends(home) and not _has_friends_name(home) and home.memory.is_touched("amis"))
+	home.free()
+	var first_day := _open(_get_memory("{}"))
+	await first_day.prepare()
+	await _wait(3)
+	_check("amis : rien le premier jour", not _has_friends_name(first_day) and _keeps_friends_place(first_day) and first_day.find_place(first_day.get_zone("amis").get_center()) == "")
+	first_day.free()
+
+
+func _has_friends(home: Home) -> bool:
+	return home._island._friends.visible
+
+
+func _has_friends_name(home: Home) -> bool:
+	return "amis" in home._buttons._names._shown
+
+
+## True when the ball can be there.
+func _keeps_friends_place(home: Home) -> bool:
+	return home._places.keep_in(BESIDE_FRIENDS) == BESIDE_FRIENDS
 
 
 func _check_older_file() -> void:

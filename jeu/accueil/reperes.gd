@@ -29,27 +29,30 @@ const AIM_M := 2.5  # how far ahead on the road the help looks
 ## The places that have a level, each with its road.
 const ISLETS: Array[String] = ["ilot"]
 ## arbre: where the book of the feats stands, open on its stump. Its name is older than the book. Nothing is there the first day.
+## amis: the three balls of the friends, FRIENDS_AT of the island. There only once the page around the game has answered (has_friends).
 ## middle, half: the land, an ellipse. room: the ellipse where the middle of the ball stays. north_m: the end of the land, where the bridge begins.
 const STAGES: Array[Dictionary] = [
 	{
 		"middle": Vector2(0.0, -0.5), "half": Vector2(4.3, 4.9), "room": Vector2(3.1, 3.6), "north_m": -5.1,
-		"atelier": Vector2(-2.55, -1.9), "atelier_deg": 14.0, "arbre": Vector2(2.4, -2.5), "ilot": Vector2(-1.0, -9.2),
+		"atelier": Vector2(-2.55, -1.9), "atelier_deg": 14.0, "amis": Vector2(2.95, 1.2), "arbre": Vector2(2.4, -2.5), "ilot": Vector2(-1.0, -9.2),
 	},
 	{
 		"middle": Vector2(0.0, -1.7), "half": Vector2(5.0, 6.6), "room": Vector2(3.8, 5.2), "north_m": -8.0,
-		"atelier": Vector2(-2.95, -2.3), "atelier_deg": 21.8, "arbre": Vector2(2.85, -3.9), "ilot": Vector2(-1.4, -12.4),
+		"atelier": Vector2(-2.95, -2.3), "atelier_deg": 21.8, "amis": Vector2(2.95, 1.2), "arbre": Vector2(2.85, -3.9), "ilot": Vector2(-1.4, -12.4),
 	},
 ]
 ## What stands on each place, from its marker: a tap on the picture of this box touches the place.
 const BOXES := {
 	"atelier": [AABB(Vector3(-1.2, 0.0, -0.6), Vector3(2.4, 0.7, 1.2)), AABB(Vector3(-2.1, 0.0, -1.3), Vector3(4.2, 3.1, 3.5))],
 	"arbre": [AABB(), AABB(Vector3(-1.95, 0.0, -1.4), Vector3(3.9, 2.75, 2.9))],
+	"amis": [AABB(), AABB(Vector3(-0.95, -0.25, -0.9), Vector3(1.9, 1.3, 1.8))],
 	"ilot": [AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6)), AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6))],
 }
 ## What stops the ball on each place, at each stage: this far around a rectangle of the ground, from its marker. Empty: nothing is there.
 const SOLIDS := {
 	"atelier": [{"foot": Rect2(), "radius_m": 1.1}, {"foot": Rect2(), "radius_m": 2.1}],
 	"arbre": [{}, {"foot": Rect2(-1.1, 0.0, 2.3, 0.6), "radius_m": 0.8}],  # as near as the ball touches the picture of the book
+	"amis": [{}, {"foot": Rect2(), "radius_m": 0.95}],
 }
 ## The same behind it, to the north, where the ball would be hidden.
 const HIDDEN := {
@@ -65,6 +68,8 @@ const ROUNDS: Array[Array] = [
 const ISLET_ROUNDS: Array[Vector3] = [Vector3(-0.5, -0.85, 0.7), Vector3(1.4, -0.55, 1.15), Vector3(-1.6, 0.45, 0.8)]
 
 var stage := 0
+## The balls of the friends are on the grass, from the second stage on.
+var has_friends := false
 ## By islet: from the ring of the ball to the foot of its mast, on the ground.
 var roads := {}
 ## The one of the first islet, that the island draws.
@@ -87,14 +92,25 @@ func set_stage(value: int) -> void:
 	$Atelier.position = _on(at.atelier, GROUND_M)
 	$Atelier.rotation_degrees.y = at.atelier_deg
 	$Arbre.position = _on(at.arbre, GROUND_M)
+	$Amis.position = _on(at.amis, GROUND_M)
 	$Ilot1.position = _on(at.ilot, ISLET_M)
 	for islet in ISLETS:
 		roads[islet] = _make_road(at[islet], at.north_m)
 	$Chemin.curve = road
 
 
+func is_there(place: String) -> bool:
+	return place != "amis" or has_friends
+
+
+## False when the ball is where the friends would stand: they wait until it has left.
+func has_room_for_friends(ball: Vector2) -> bool:
+	var solid: Dictionary = SOLIDS.amis[stage]
+	return not solid or ball.distance_to(STAGES[stage].amis) >= solid.radius_m + BALL_RADIUS_M
+
+
 func get_marker(place: String) -> Marker3D:
-	return {"atelier": $Atelier, "arbre": $Arbre, "ilot": $Ilot1}[place]
+	return {"atelier": $Atelier, "arbre": $Arbre, "amis": $Amis, "ilot": $Ilot1}[place]
 
 
 func get_box(place: String) -> AABB:
@@ -236,7 +252,7 @@ func _keep_in_once(place: Vector2) -> Vector2:
 	for solids: Dictionary in [HIDDEN, SOLIDS]:
 		for name: String in solids:
 			var solid: Dictionary = solids[name][stage]
-			if solid:
+			if solid and is_there(name):
 				place = _push_out(place, find_nearest(solid, at[name], place), solid.radius_m + BALL_RADIUS_M)
 	for solid: Vector3 in ROUNDS[stage]:
 		place = _push_out(place, Vector2(solid.x, solid.y), solid.z + BALL_RADIUS_M)

@@ -19,7 +19,7 @@ CHANGES = {
     "accueil/reperes.tscn": [('[node name="Chemin"', '[node name="Ilot2" type="Marker3D" parent="."]\n\n[node name="Chemin"')],
     "accueil/accueil.gd": [
         ('GameLoader.FIRST_LEVEL}}', 'GameLoader.FIRST_LEVEL}, "ilot2": {"number": 2, "name": "La falaise", "path": GameLoader.FIRST_LEVEL}}'),
-        ('["ilot", "atelier", "arbre"]', '["ilot", "ilot2", "atelier", "arbre"]'),
+        ('["ilot", "atelier", "arbre"', '["ilot", "ilot2", "atelier", "arbre"'),
         ('{"ilot": $FeuilleNiveau, ', '{"ilot": $FeuilleNiveau, "ilot2": $FeuilleNiveau, '),
         ('\t_places = HomePlaces.find_in(_island)\n', '\t_places = HomePlaces.find_in(_island)\n\t_draw_second()\n'),
         ('\n# --- The finger\n', '''

@@ -33,7 +33,18 @@ func _ready() -> void:
 				await _check_roll(stage, size, from, false)
 				await _check_roll(stage, size, from, true)
 		await _check_ways(stage)
+	for size in SIZES:
+		get_window().size = size
+		await _open(1, true)
+		_check_taps(1, size)
+		_check_names(1, size)
+		_home.free()
 	get_window().size = SIZES[2]
+	await _open(1, true)
+	await _check_ball(1, SIZES[2])
+	_home.free()
+	await _check_ways(1, true)
+	await _check_reach()
 	await _check_places()
 	await _check_book()
 	await _check_gesture()
@@ -56,7 +67,7 @@ func _check(rule: String, is_true: bool) -> void:
 		printerr("ECHEC ", rule)
 
 
-func _open(stage: int) -> void:
+func _open(stage: int, has_friends := false) -> void:
 	var path := "user://accueil_%d.json" % OS.get_process_id()
 	DirAccess.remove_absolute(path)
 	var memory := GameMemory.new(path)
@@ -67,6 +78,8 @@ func _open(stage: int) -> void:
 	_home.memory = memory
 	add_child(_home)
 	DirAccess.remove_absolute(path)
+	if has_friends:
+		_home._show_friends(true)
 	await _wait(0.1)
 
 
@@ -108,7 +121,7 @@ func _is_clear(flat: Vector2, stage: int, with_behind: bool, gap_m: float) -> bo
 	for solids: Dictionary in [HomePlaces.SOLIDS, HomePlaces.HIDDEN] if with_behind else [HomePlaces.SOLIDS]:
 		for name: String in solids:
 			var solid: Dictionary = solids[name][stage]
-			if solid and flat.distance_to(HomePlaces.find_nearest(solid, HomePlaces.STAGES[stage][name], flat)) < solid.radius_m + HomePlaces.BALL_RADIUS_M - gap_m:
+			if solid and _get_places().is_there(name) and flat.distance_to(HomePlaces.find_nearest(solid, HomePlaces.STAGES[stage][name], flat)) < solid.radius_m + HomePlaces.BALL_RADIUS_M - gap_m:
 				return false
 	for solid: Vector3 in HomePlaces.ROUNDS[stage]:
 		if flat.distance_to(Vector2(solid.x, solid.y)) < solid.z + HomePlaces.BALL_RADIUS_M - gap_m:
@@ -161,6 +174,9 @@ func _check_taps(stage: int, size: Vector2i) -> void:
 		if not stage and name == "arbre":
 			_check("%s : pas de livre, rien à toucher à sa place" % title, _home.find_place(zone.get_center()) == "")
 			continue
+		if name == "amis" and not _get_places().has_friends:
+			_check("%s : pas d'amis, rien à toucher à leur place" % title, _home.find_place(zone.get_center()) == "")
+			continue
 		_check("%s : %s se touche au pouce (%s)" % [title, name, zone.size], minf(zone.size.x, zone.size.y) >= Home.SMALLEST_TOUCH_PX - 0.1)
 		_check("%s : %s est dans l'écran (%s)" % [title, name, zone], get_viewport().get_visible_rect().encloses(zone.grow(-4.0)))
 		_check("%s : le milieu de %s le touche, sauf vide" % [title, name], _home.find_place(zone.get_center()) == (name if stage or name == "ilot" else ""))
@@ -171,7 +187,10 @@ func _check_taps(stage: int, size: Vector2i) -> void:
 func _check_names(stage: int, size: Vector2i) -> void:
 	var names: PlaceNames = _home._buttons._names
 	var boxes: Array[Rect2] = []
-	_check("étape %d, %s : l'atelier et le livre ont leur nom, sauf le premier jour" % [stage, size], names._shown.keys() == (["atelier", "arbre"] if stage else []))
+	var expected := ["atelier", "arbre"] if stage else []
+	if _get_places().has_friends:
+		expected.append("amis")
+	_check("étape %d, %s : l'atelier et le livre ont leur nom, sauf le premier jour ; les amis quand ils sont là" % [stage, size], names._shown.keys() == expected)
 	for name: String in names._shown:
 		var box := names._get_box(name)
 		box.position += names.get_shift(name)
@@ -248,8 +267,48 @@ func _check_roll(stage: int, size: Vector2i, from: Vector2, is_skipped: bool) ->
 	_home.free()
 
 
-func _check_ways(stage: int) -> void:
-	await _open(stage)
+## With the friends: from the ring, the ball goes everywhere it can stand, no corner is closed, and it stands everywhere it did without them but near them.
+func _check_reach() -> void:
+	await _open(1, true)
+	var places := _get_places()
+	var at := HomePlaces.STAGES[1]
+	var with_friends := _get_free_places(places)
+	places.has_friends = false
+	var without := _get_free_places(places)
+	places.has_friends = true
+	var lost := 0
+	for cell: Vector2i in without:
+		if cell not in with_friends:
+			lost += 1
+			_check("amis : %s est perdu loin d'eux" % (Vector2(cell) / 10.0), (Vector2(cell) / 10.0).distance_to(at.amis) < HomePlaces.SOLIDS.amis[1].radius_m + HomePlaces.BALL_RADIUS_M)
+	var reached := {Vector2i(0, 8): true}  # the ring
+	var queue: Array[Vector2i] = [Vector2i(0, 8)]
+	while queue:
+		var cell: Vector2i = queue.pop_back()
+		for x in range(-1, 2):
+			for z in range(-1, 2):
+				var next := cell + Vector2i(x, z)
+				if next in with_friends and next not in reached:
+					reached[next] = true
+					queue.append(next)
+	_check("amis : la boule va partout où elle peut se tenir (%d sur %d)" % [reached.size(), with_friends.size()], reached.size() == with_friends.size())
+	print("amis : %d places de moins sur %d" % [lost, without.size()])
+	_home.free()
+
+
+## Every 0.1 m on the land, in tenths of a metre.
+func _get_free_places(places: HomePlaces) -> Dictionary:
+	var found := {}
+	for x in range(-50, 51):
+		for z in range(-80, 51):
+			var place := Vector2(x, z) / 10.0
+			if places.is_on_land(place) and places.keep_in(place).distance_to(place) < 0.001:
+				found[Vector2i(x, z)] = true
+	return found
+
+
+func _check_ways(stage: int, has_friends := false) -> void:
+	await _open(stage, has_friends)
 	var places := _get_places()
 	var at := HomePlaces.STAGES[stage]
 	var foot := places.road.get_point_position(places.road.point_count - 1)

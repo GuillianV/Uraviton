@@ -59,6 +59,11 @@ func get_way_m(islet: String) -> float:
 	return _places.make_way(_place, islet).get_baked_length()
 
 
+## x, z.
+func get_place() -> Vector2:
+	return _place
+
+
 ## The one where it is, its bridge not included. Empty elsewhere.
 func get_islet() -> String:
 	return _places.find_islet(_place)

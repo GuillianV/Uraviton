@@ -12,6 +12,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0.8)
 
 [node name="Arbre" type="Marker3D" parent="."]
 
+[node name="Amis" type="Marker3D" parent="."]
+
 [node name="Ilot1" type="Marker3D" parent="."]
 
 [node name="Mat" type="Marker3D" parent="Ilot1"]

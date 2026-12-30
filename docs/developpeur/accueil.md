@@ -42,6 +42,14 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 - **Une carte ouverte n'empêche rien** : l'atelier, le livre ou un autre îlot répondent à un appui.
 - **Le niveau se construit derrière l'écran de chargement de l'ouverture** (M170), une étape par image. Quand l'île se montre, tout est prêt : le niveau, et chaque feuille déjà remplie et dessinée une fois.
 
+## Les amis (M191)
+Trois petites boules à (2,95 ; 1,20), à l'étape 1 seulement, et seulement quand la page du compte a répondu (`AccountPage.is_there`). Sans réponse, l'île est celle de la v24 : ni image, ni nom, ni zone, ni rien qui arrête la boule.
+- `_show_friends` (`accueil.gd`) met tout ensemble : l'image de l'artiste (`show_friends`), le nom, la zone et le solide (`has_friends` dans `reperes.gd`).
+- Leur premier dessin se fait dans `prepare()`, derrière l'écran de chargement, même sans réponse. Si la page répond plus tard, elles viennent sur l'île au repos. Si la boule est à leur place, elles attendent qu'elle soit partie.
+- Un appui appelle `open_account("amis")`, pour l'invité aussi. La caméra et la carte ouverte ne bougent pas. Le nom part au premier appui (`amis` dans la mémoire).
+- Solide de 0,95 m : la boule s'arrête au bord de la bleue, 1,73 m entre les milieux.
+- La zone de leur nom est plus étroite (`FRIENDS_NAME_PX`) : en 932x516, celle des autres noms couvrait la boule au départ.
+
 ## Le geste retour du téléphone (M153)
 `jeu/accueil/retour.gd` (`BackGesture`), dans un navigateur seulement. Le geste ferme la feuille de l'atelier ou du livre, l'île reste. Rien d'ouvert, carte d'un îlot, partie, fin : il fait ce qu'il a toujours fait, il quitte la page du jeu.
 
