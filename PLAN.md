@@ -158,7 +158,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | Modèles de loin (sept objets, trois modèles chacun), compteur corrigé | artiste, M110 | fait : habituel 651 000 → 542 000 triangles, Z Fold 679 000 → 552 000 ; 141 000 et 219 000 attendus avec des cases de 24 m |
 | **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer (`docs/testeur/lissage/`). 2x : pas de différence vue à taille réelle ; sans : herbe hachée, marches sur les murs et les clôtures. Mouvement non jugé | testeur, M116 | fait ; **il choisit** |
 | **Un lissage moins cher, vérifié dans Godot 4.8 sur le web** : trouvé, FXAA (bords doux comme en 4x ; brins d'herbe hachés presque comme sans ; prix inconnu, `docs/developpeur/lissage.md`). Puis banc2 : 2x, FXAA, « Tout » trois fois | développeur, M115 ; planches et vidéos à quatre réglages : testeur, M124 | fait |
-| **Le FXAA remplace le 4x** (décidé, 10:39 UTC), repli automatique compris | développeur, M127 | après M115 |
+| **Le FXAA remplace le 4x** (décidé, 10:39 UTC), repli automatique compris | développeur, M127 | fait, chrono et boutons nets ; une partie entière au navigateur reste à jouer, sur la v13 complète |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
 | Matières dessinées derrière le chargement, pour un départ sans saccade | développeur, M130 | après M127 |
 | Textes branchés, puis raccords des murs | **deuxième développeur** (en service depuis 10:49 UTC), M134 puis M135 | en même temps que M127 et M130 ; chacun a ses fichiers, nommés dans sa mission |
