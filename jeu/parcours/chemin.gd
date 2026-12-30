@@ -38,7 +38,7 @@ class Slice:
 		return atan2(-way.x, -way.z)
 
 var name: String
-var points: Array[Dictionary] = []  # complete, with at_m, radius_m, turn_rad and bend_m (length of the vertical curve)
+var points: Array[Dictionary] = []  # complete, with at_m, flat (seen from above), turn_rad, half_arc_m and bend_m (length of the vertical curve)
 var slices: Array[Slice] = []
 var widest_half_m := 0.0
 var longest_step_m := NEAREST_CUTS_M  # between two slices that follow each other
@@ -91,11 +91,12 @@ func _read(rows: Array) -> void:
 		for key: String in row:
 			if key not in KEPT and key not in OWN:
 				_complain(point, "mot inconnu « %s »" % key)
-			elif typeof(row[key]) != typeof({}.merged(OWN).merged(KEPT)[key]):
+			elif typeof(row[key]) != typeof(KEPT.get(key, OWN.get(key))):
 				_complain(point, "« %s » n'est pas du bon genre" % key)
 		if point.en is not Array or point.en.size() != 3:
 			_complain(point, "« en » doit donner [x, y, z]")
 			return
+		point.flat = Vector2(point.en[0], point.en[2])
 		for choice: Array in [["gauche", EDGES], ["droite", EDGES], ["matiere", MATTERS], ["role", ROLES]]:
 			if point[choice[0]] not in choice[1]:
 				_complain(point, "« %s » : choisir parmi %s" % [choice[0], ", ".join(choice[1])])
@@ -105,22 +106,18 @@ func _read(rows: Array) -> void:
 
 # --- Seen from above: straight lines, joined by arcs of circle
 
-func _flat(i: int) -> Vector2:
-	return Vector2(points[i].en[0], points[i].en[2])
-
-
 func _lay_plan() -> void:
 	var last := points.size() - 1
 	for i in points.size():
 		var point := points[i]
-		point.flat = _flat(i)
 		point.turn_rad = 0.0
+		point.half_arc_m = 0.0
 		point.cut_m = 0.0  # from the corner to where the arc begins
 		if i < last:
-			if _flat(i).distance_to(_flat(i + 1)) < STEP_M:
+			if points[i].flat.distance_to(points[i + 1].flat) < STEP_M:
 				_complain(point, "le point suivant est à moins de %.1f m, vu de dessus" % STEP_M)
 				return
-			point.way = _flat(i).direction_to(_flat(i + 1))
+			point.way = point.flat.direction_to(points[i + 1].flat)
 		if i == 0 or i == last:
 			continue
 		var turn: float = points[i - 1].way.angle_to(point.way)
@@ -132,17 +129,18 @@ func _lay_plan() -> void:
 			if point.rayon < point.largeur / 2.0 + INNER_EDGE_M:
 				_complain(point, "rayon %.1f trop petit pour une largeur de %.1f : %.1f au moins" % [point.rayon, point.largeur, point.largeur / 2.0 + INNER_EDGE_M])
 		point.turn_rad = turn
+		point.half_arc_m = absf(turn) * point.rayon / 2.0
 		point.cut_m = point.rayon * tan(absf(turn) / 2.0)
 	var at_m := 0.0
 	points[0].at_m = 0.0
 	for i in last:
-		var length := _flat(i).distance_to(_flat(i + 1))
+		var length: float = points[i].flat.distance_to(points[i + 1].flat)
 		var next := points[i + 1]
 		var straight: float = length - points[i].cut_m - next.cut_m
 		if straight < -0.001:
 			_complain(next, "le virage ne tient pas : %.1f m manquent entre ce point et le précédent (écarter les points ou baisser « rayon »)" % -straight)
 			return
-		at_m += absf(points[i].turn_rad) * points[i].rayon / 2.0 + maxf(straight, 0.0) + absf(next.turn_rad) * next.rayon / 2.0
+		at_m += points[i].half_arc_m + maxf(straight, 0.0) + next.half_arc_m
 		next.at_m = at_m
 
 
@@ -152,14 +150,13 @@ func _get_flat(at_m: float) -> Array:
 	for near: int in [i, i + 1]:
 		var point := points[near]
 		var from_middle: float = at_m - point.at_m
-		var half_arc: float = absf(point.turn_rad) * point.rayon / 2.0
-		if absf(from_middle) < half_arc:
+		if absf(from_middle) < point.half_arc_m:
 			var way_in: Vector2 = points[near - 1].way
-			var turned: float = signf(point.turn_rad) * (from_middle + half_arc) / point.rayon
+			var turned: float = signf(point.turn_rad) * (from_middle + point.half_arc_m) / point.rayon
 			var to_centre: Vector2 = way_in.rotated(signf(point.turn_rad) * PI / 2.0) * point.rayon
 			var centre: Vector2 = point.flat - way_in * point.cut_m + to_centre
 			return [centre - to_centre.rotated(turned), way_in.rotated(turned)]
-	var after_arc: float = at_m - points[i].at_m - absf(points[i].turn_rad) * points[i].rayon / 2.0
+	var after_arc: float = at_m - points[i].at_m - points[i].half_arc_m
 	return [points[i].flat + points[i].way * (points[i].cut_m + after_arc), points[i].way]
 
 
@@ -212,7 +209,7 @@ func _cut() -> void:
 		var next := points[i + 1]
 		var cuts: Array[float] = [point.at_m]
 		var bends: Array[float] = [
-			point.at_m + absf(point.turn_rad) * point.rayon / 2.0, next.at_m - absf(next.turn_rad) * next.rayon / 2.0,
+			point.at_m + point.half_arc_m, next.at_m - next.half_arc_m,
 			point.at_m + point.bend_m / 2.0, next.at_m - next.bend_m / 2.0]
 		bends.sort()
 		for bend in bends:
@@ -223,7 +220,7 @@ func _cut() -> void:
 			var middle := (cuts[k] + cuts[k + 1]) / 2.0
 			var step := STEP_M
 			for turning: Dictionary in [point, next]:
-				if absf(middle - turning.at_m) < absf(turning.turn_rad) * turning.rayon / 2.0:
+				if absf(middle - turning.at_m) < turning.half_arc_m:
 					step = minf(step, turning.rayon * TURN_STEP_RAD)
 				if absf(middle - turning.at_m) < turning.bend_m / 2.0:
 					step = minf(step, BEND_STEP_M)
