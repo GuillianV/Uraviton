@@ -189,11 +189,12 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 
 **Sa réponse sur le livre (10:30 UTC)** : « pas mal, j'aime bien l'idée », et il aime que les couleurs reprennent celles du jeu. **Le livre est choisi** : forme et couleurs gardées, plus d'autre objet. La montre lui va ; la cloche et la quille, non : elles n'existent pas dans le jeu. **Règle : aucun dessin d'une chose qui n'est pas dans le jeu**, ni sur le livre, ni dans la liste, ni dans le détail. À essayer en image : la page de droite montre ses derniers hauts faits gagnés, trois au plus, donc moins s'il en a moins. Exemples refaits par « textes » (M131), puis les images par l'artiste.
 
-2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. Images refaites (M126, M132, M133), seulement avec des choses du jeu, regardées par moi : `docs/artiste/hauts_faits/a_montrer.jpg`, montrée à l'utilisateur le 30/12 à 11:02 UTC. **On attend sa réponse, rien à coder avant.** Seuls les noms des autres niveaux, dans la liste de 600, sont inventés.
+2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. Images refaites (M126, M132, M133), seulement avec des choses du jeu, regardées par moi : `docs/artiste/hauts_faits/a_montrer.jpg`. Signalée dans la conversation à 11:02 UTC, avant l'arrivée du poste « ux » : **il la vérifie d'abord (M137)**, corrections, puis elle est montrée pour de bon. Rien à coder avant la réponse de l'utilisateur. Seuls les noms des autres niveaux, dans la liste de 600, sont inventés.
 
 Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de mettre une description en dessous, c'est que c'est nul ».
 
-**Police et dessin des boutons : v14**, on n'y touche pas.
+## Version 14 : la police et les boutons
+Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
 
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
