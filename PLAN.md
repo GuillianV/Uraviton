@@ -154,18 +154,30 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | Quoi | Qui | Quand |
 |---|---|---|
 | Banc d'essai (`docs/developpeur/banc.md`) | développeur, M098 | fait, essayé sur ses deux téléphones |
-| Décor par cases carrées, au banc : 48, 24 et 16 m | développeur, M106 | fait, cases de 24 m dans le jeu, *à confirmer au banc*. Avec les modèles de loin, vrais triangles : habituel 146 000, Z Fold 224 000 (avant les deux : 651 000 et 679 000) ; appels 132 et 226 (avant : 70 et 100) |
+| Décor par cases carrées, au banc : 48, 24 et 16 m | développeur, M106 | fait, cases de 24 m dans le jeu, **gardées** (il tranche, 10:39 UTC). Avec les modèles de loin, vrais triangles : habituel 146 000, Z Fold 224 000 (avant les deux : 651 000 et 679 000) ; appels 132 et 226 (avant : 70 et 100) |
 | Modèles de loin (sept objets, trois modèles chacun), compteur corrigé | artiste, M110 | fait : habituel 651 000 → 542 000 triangles, Z Fold 679 000 → 552 000 ; 141 000 et 219 000 attendus avec des cases de 24 m |
 | **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer (`docs/testeur/lissage/`). 2x : pas de différence vue à taille réelle ; sans : herbe hachée, marches sur les murs et les clôtures. Mouvement non jugé | testeur, M116 | fait ; **il choisit** |
-| **Un lissage moins cher, vérifié dans Godot 4.8 sur le web** : trouvé, FXAA (bords doux comme en 4x ; brins d'herbe hachés presque comme sans ; prix inconnu, `docs/developpeur/lissage.md`). Puis banc2 : 2x, FXAA, « Tout » trois fois | développeur, M115 ; planches et vidéos à quatre réglages : testeur, M124 | en cours, pas dans le jeu avant son choix |
-| **Lissage : il choisit le FXAA, si les performances suivent** (10:30 UTC, « regarde les performances surtout »). Il ne remplace le 4x dans la v13 que si banc2 montre un vrai gain sur ses téléphones. Branchement préparé, éteint, repli automatique compris | développeur, M127 | après M115 |
+| **Un lissage moins cher, vérifié dans Godot 4.8 sur le web** : trouvé, FXAA (bords doux comme en 4x ; brins d'herbe hachés presque comme sans ; prix inconnu, `docs/developpeur/lissage.md`). Puis banc2 : 2x, FXAA, « Tout » trois fois | développeur, M115 ; planches et vidéos à quatre réglages : testeur, M124 | banc2 fait, planches en cours |
+| **Le FXAA remplace le 4x** (décidé, 10:39 UTC), repli automatique compris | développeur, M127 | après M115 |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
 | Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M128, M129, M130 | après le lissage |
-| Distance de disparition selon la taille | artiste | après le lissage, si le banc2 montre qu'il en faut encore |
+| Distance de disparition selon la taille, et tout autre travail sur les objets | personne | **coupé pour la v13** (sa décision, 10:39 UTC) |
+| Pourquoi le Z Fold ralentit au fil de l'essai | à donner | après la v13 |
 | Chemin en morceaux ; mer, ciel et herbe allégés | personne | **coupé** : 1 ms au plus à gagner d'après le banc |
 | Résolution | personne | dernier recours |
 
-Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
+**Le banc2 sur ses deux téléphones** (30/12, un dessin, en ms) :
+
+| | Tout, début / milieu / fin | 2x | **FXAA** | sans lissage | résolution 0,75 | sans objets | paquets d'avant | cases 48 m | cases 16 m |
+|---|---|---|---|---|---|---|---|---|---|
+| Habituel, 360x666 (but : 16,7) | 15,1 / 15,1 / 15,1 | 10,2 | **8,0** | 5,0 | 10,4 | 14,6 | 17,8 | 15,7 | 15,0 |
+| Z Fold ouvert, 932x568 (but : 8,3) | 7,0 / 9,1 / 10,5 | 5,0 | **4,0** | 2,9 | 5,8 | 8,4 | 9,8 | 9,1 | 9,4 |
+
+- **Mesuré** : le FXAA divise presque le dessin par deux sur les deux. **Il remplace le 4x dans la v13.** Le calcul de la bille ne coûte rien de mesurable.
+- Le Z Fold ralentit pendant l'essai : ses chiffres ne se comparent qu'au « Tout » le plus proche. *Supposé* : la chaleur. À comprendre après la v13.
+- **Avant de publier** : l'herbe en mouvement, le chrono et les boutons nets, le repli automatique. Si l'herbe scintille de façon gênante, on le lui dit avec une vidéo ; on ne revient pas au 4x sans lui.
+
+**Au plus court vers la publication** : FXAA, murs, textes, démarrage sans saccade. Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
 
 **Hauts faits** (sa réponse, 07:28 UTC ; images seulement, rien à coder, après les performances). Photo et trophées un par un écartés : « quand il y en aura 600, comment est-ce que tu vas gérer ? » ; « le problème de la photo, c'est que c'est un peu touchy ». Voulu : « quelque chose qui rappelle les hauts faits et quand on clique dessus, on a une liste. Avec peut-être plus de détails quand on clique sur un haut fait ».
 1. **Un seul objet sur l'île**, le même avec 1 ou 600 : trois propositions ; celles que le juge comprend mal ne partent pas. Rendues (M113), jugées (M120) : la **couronne de laurier** dit « mes victoires », bon sens mais peut passer pour une statue ; le **livre** montre une liste, mais lue d'abord comme celle des niveaux ; le **bouclier** se comprend mal, écarté. *Mon choix* : le livre refait avec la couronne sur sa page, puis le livre et la couronne lui sont montrés.
