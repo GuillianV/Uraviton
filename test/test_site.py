@@ -18,8 +18,8 @@ class SiteTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         site.RELEASES_DIR, site.REVIEWS_DIR, site.PAGES = folder / "publie", folder / "avis", {name: Path(SPEC.origin).with_name(path.name) for name, path in site.PAGES.items()}
-        site.PUBLIC_PAGES = {name: folder / path.name for name, path in site.PUBLIC_PAGES.items()}
-        site.ACCOUNTS_FILE = folder / "comptes.json"
+        site.PUBLIC_DIR = folder / "compte"
+        site.PUBLIC_DIR.mkdir()
         (folder / "publie/v001").mkdir(parents=True)
         (folder / "avis").mkdir()
         (folder / "secret.txt").write_text("secret")
@@ -47,19 +47,29 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(self.ask("GET", "/j/cle/v001/index.js", Accept_Encoding="gzip"), (200, b"packed"))
 
     def test_the_public_page_opens_with_its_file_and_accepts_nothing(self) -> None:
-        paths = ("/", "/confidentialite", "/derniere.json", "/comptes.json", "/v001/index.js")
-        (self.folder / "comptes.json").write_text("{}")
+        paths = ("/", "/compte/compte.js", "/compte/reglages.json", "/derniere.json", "/v001/index.js")
+        for name in ("compte.js", "reglages.json", "notes.md"):
+            (self.folder / "compte" / name).write_text(name)
         self.assertEqual([self.ask("GET", path)[0] for path in paths], [404] * 5)
-        self.assertEqual(self.ask("GET", "/j/cle/comptes.json"), (200, b"{}"))
-        for name in ("publique.html", "confidentialite.html"):
-            (self.folder / name).write_text(name)
+        (self.folder / "compte/index.html").write_text("public")
         (self.folder / "publie/banc1").mkdir()
         (self.folder / "publie/banc1/index.js").write_text("plain")
         self.assertEqual([self.ask("GET", path)[0] for path in paths], [200] * 5)
-        self.assertEqual(self.ask("GET", "/"), (200, b"publique.html"))
-        self.assertEqual([self.ask("GET", path)[0] for path in ("/banc/", "/banc1/index.js", "/j/autre/", "/j/", "/secret.txt", "/../secret.txt")], [404] * 6)
+        self.assertEqual(self.ask("GET", "/?code=1"), (200, b"public"))
+        closed = ("/banc/", "/banc1/index.js", "/j/autre/", "/j/", "/secret.txt", "/compte/", "/compte/notes.md", "/compte/../secret.txt", "/compte/%2e%2e/secret.txt", "/compte/autre.js")
+        self.assertEqual([self.ask("GET", path)[0] for path in closed], [404] * len(closed))
         self.assertEqual([self.ask("POST", path, HEAD | {"opinion": "fun", "reasons": []})[0] for path in ("/avis", "/evenements")], [404] * 2)
-        self.assertNotEqual(self.ask("GET", "/j/cle/")[1], b"publique.html")
+        self.assertNotEqual(self.ask("GET", "/j/cle/")[1], b"public")
+
+    def test_the_key_of_the_link_never_leaves(self) -> None:
+        (self.folder / "compte/index.html").write_text("public")
+        found = []
+        for path in ("/j/cle/", "/"):
+            connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+            connection.request("GET", path)
+            found.append(connection.getresponse().getheader("Referrer-Policy"))
+            connection.close()
+        self.assertEqual(found, ["no-referrer", "strict-origin-when-cross-origin"])
 
     def test_an_opinion_and_a_game_are_kept(self) -> None:
         self.assertEqual(self.ask("POST", "/j/cle/avis", HEAD | {"opinion": "fun", "reasons": ["la caméra"]})[0], 204)

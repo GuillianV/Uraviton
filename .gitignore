@@ -4,4 +4,4 @@ __pycache__/
 .env
 /partage
 /original
-serveur/site/comptes.json
+serveur/site/compte/reglages.json
