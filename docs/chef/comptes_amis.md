@@ -36,3 +36,13 @@ Closes, à ne pas lui reposer.
 **Attendent encore son oui** : les croquis, les tables, et les lignes « Nos choix, sauf si tu dis non », qu'il n'a pas encore vues.
 
 Supabase, vérifié par l'administrateur : projet « Uraviton » en marche, vide, offre gratuite, région eu-west-1 (Irlande, pas Paris). L'administrateur y a accès ; aucun poste n'en a besoin.
+
+## CHANGEMENT, 30/12, 16:17 UTC (relayé par l'administrateur) : on peut jouer en invité
+**Remplace « compte obligatoire »**, partout dans cette page. Ses mots, dictés : « il faut qu'on fasse une connexion invitée et que, pour ajouter des amis ou pour accéder au classement mondial, en mode, bah, connectez-vous avec Google. Dans le sens où on devrait pouvoir faire des versus et des choses comme ça. […] si demain tu as pas de compte Google […] faudrait pouvoir faire une connexion en mode invité. »
+1. L'écran de connexion a deux choix : « Continuer avec Google », et jouer en invité.
+2. L'invité joue et voit ses propres records.
+3. Les amis et le classement monde demandent Google : au toucher, une invitation courte à se connecter.
+4. Un invité qui se connecte ensuite garde sa progression.
+
+**Pas tranché, à lui demander** : l'invité a-t-il un compte invité dans Supabase, ou tout reste-t-il dans son téléphone ? *Conseil du chef, pas une décision* : dans son téléphone, tant que le versus n'existe pas.
+**Le versus reste en attente** : il dit seulement qu'un invité devrait pouvoir en faire un jour. Le reste de ses quatre réponses tient toujours.
