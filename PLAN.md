@@ -228,6 +228,10 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 
 Pour chacune, une photo de ce qui a changé, puis publication. Pas de testeur : ni la conduite ni les murs ne bougent. **Prochain grand contrôle** (*mon choix*) : quand les premières îles seront finies, son exemple.
 
+**Son avis sur la v14** (30/12, 14:15 UTC, session 7771b3e21d98d882, « pénible » à 152 et 166 s) : « si je continue de tourner sur la droite, la bille ne tourne plus sur la droite, elle continue d'aller tout droit. » *Vu dans sa partie* (relevé de l'administrateur) : la bille tourne d'environ 80 à 90 degrés, puis son cap se bloque alors que le doigt continue. *Cause lue dans le code, à confirmer* : depuis la v12, un geste de côté garde le cap du début. **Retouche donnée tout de suite**, sa propre version : tant que le doigt va d'un côté, la bille tourne de ce côté. La conduite n'est rouverte que pour ce défaut ; ses réglages ne bougent pas.
+
+**v15, la liste et le détail** : « ux » les dit prêts (M157). Peut attendre : dans la liste, le haut du livre touche le bord de l'écran.
+
 ## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
 Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
 
