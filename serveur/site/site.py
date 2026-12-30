@@ -19,7 +19,7 @@ REASONS = ("la bille", "la caméra", "trop dur", "trop facile", "les niveaux", "
 KINDS = ("pret", "debut", "chute", "reussite", "abandon", "images", "quitte", "moment_bien", "moment_penible", "trace", "banc")
 FILES_BY_KIND = {"trace": "traces.jsonl", "banc": "bancs.jsonl"}  # the others: parties.jsonl
 NUMBER_NAMES = ("t", "niveau", "x", "y", "z", "duree", "par_seconde", "largeur", "hauteur",
-                "essai", "images", "moyenne", "mediane", "p95", "pire", "processeur", "carte", "triangles", "appels", "dessins", "doigt")
+                "essai", "images", "moyenne", "mediane", "p95", "pire", "processeur", "carte", "triangles", "appels", "dessins", "doigt", "mesures")
 TRACE_ROW_SIZES = {"poses": 11, "gestes": 7}  # numbers per row, see jeu/journal/journal.gd
 SESSION_PATTERN = re.compile(r"[a-z0-9]{8,32}")
 SETTING_PATTERN = re.compile(r"[a-z][a-z0-9_]{0,49}")

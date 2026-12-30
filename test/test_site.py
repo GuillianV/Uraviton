@@ -17,7 +17,7 @@ HEAD = {"session": "0123456789abcdef", "version": 1}
 class SiteTest(unittest.TestCase):
     def setUp(self) -> None:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        site.RELEASES_DIR, site.REVIEWS_DIR, site.PAGE_PATH = folder / "publie", folder / "avis", SPEC.origin and Path(SPEC.origin).with_name("page.html")
+        site.RELEASES_DIR, site.REVIEWS_DIR, site.PAGES = folder / "publie", folder / "avis", {name: Path(SPEC.origin).with_name(path.name) for name, path in site.PAGES.items()}
         (folder / "publie/v001").mkdir(parents=True)
         (folder / "avis").mkdir()
         (folder / "secret.txt").write_text("secret")
@@ -50,6 +50,13 @@ class SiteTest(unittest.TestCase):
         opinion, line = (json.loads((self.folder / "avis" / name).read_text()) for name in ("avis.jsonl", "parties.jsonl"))
         self.assertEqual((opinion["opinion"], opinion["reasons"]), ("fun", ["la caméra"]))
         self.assertEqual({name: line[name] for name in line if name != "at_s"}, HEAD | {"kind": "chute", "t": 3.14, "niveau": 1, "x": 2})
+
+    def test_the_phone_test_has_its_page_and_its_file(self) -> None:
+        self.assertEqual(self.ask("GET", "/j/cle/banc/")[0], 200)
+        line = {"kind": "banc", "t": 1, "essai": 2, "moyenne": 8.333, "carte": 4.5, "doigt": 1, "mesures": 2}
+        self.assertEqual(self.ask("POST", "/j/cle/evenements", HEAD | {"lines": [line]})[0], 204)
+        self.assertEqual([path.name for path in (self.folder / "avis").iterdir()], ["bancs.jsonl"])
+        self.assertEqual(json.loads((self.folder / "avis/bancs.jsonl").read_text())["moyenne"], 8.33)
 
     def test_a_recording_goes_to_its_own_file(self) -> None:
         trace = {"kind": "trace", "t": 1, "largeur": 390, "hauteur": 760, "poses": [0.5] * 11, "gestes": [1] * 14}

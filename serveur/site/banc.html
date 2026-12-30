@@ -11,15 +11,27 @@
 </style>
 </head>
 <body>
-<iframe src="../banc1/index.html" title="L'essai" allow="autoplay; fullscreen"></iframe>
+<iframe src="../banc2/index.html" title="L'essai" allow="autoplay; fullscreen"></iframe>
 <script>
 // The phone test, not a play: only its « banc » lines go to the site, in their own file. How to read them: docs/developpeur/banc.md.
-const VERSION = 12;  // of the game inside
+const VERSION = 2;  // of the test, not of the game: the meaning of « essai » changes with it. The first one was sent with 12.
+const TRIAL_2X = 2;
 const RETRY_MS = 3000;
 const session = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
 let lines = [], sending = false;
+// A card may give 4 samples when asked for 2: « mesures » says what this one does.
+function countSamples() {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  if (!gl) return 0;
+  gl.bindRenderbuffer(gl.RENDERBUFFER, gl.createRenderbuffer());
+  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 2, gl.RGBA8, 16, 16);
+  const found = gl.getRenderbufferParameter(gl.RENDERBUFFER, gl.RENDERBUFFER_SAMPLES);
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return found;
+}
 addEventListener("message", event => {
-  if (event.origin === location.origin && event.data?.uraviton?.kind === "banc") lines.push(event.data.uraviton);
+  const line = event.origin === location.origin && event.data?.uraviton;
+  if (line?.kind === "banc") lines.push(line.essai === TRIAL_2X ? { ...line, mesures: countSamples() } : line);
 });
 setInterval(async () => {
   if (sending || !lines.length) return;
