@@ -16,6 +16,8 @@
   #barre.attente { display: none; }
   #barre { display: flex; align-items: center; gap: 8px; padding: 4px 12px calc(4px + env(safe-area-inset-bottom)); background: #1d232a; }
   .moment { flex: 1; background: #2c343d; border-radius: 10px; min-height: 44px; padding: 0 8px; font-size: 15px; }
+  #numero { color: #aeb8c2; font-size: 13px; white-space: nowrap; }
+  #nouvelle { background: #4fb477; color: #08160d; font-weight: 700; border-radius: 0; width: 100%; padding: 0 16px; }
   #version { color: #aeb8c2; font-size: 14px; font-weight: 400; }
   textarea { width: 100%; font: inherit; color: inherit; background: #14181d; border: 1px solid #3d4854; border-radius: 12px; padding: 10px 12px; margin-top: 16px; resize: none; user-select: text; -webkit-user-select: text; }
   #donner { background: #e8eef4; color: #14181d; font-weight: 600; border-radius: 10px; padding: 0 20px; min-height: 44px; }
@@ -36,7 +38,8 @@
 </head>
 <body>
 <div id="vide">Chargement…</div>
-<div id="barre" class="attente"><button class="moment" data-kind="moment_bien">Là, bien</button><button class="moment" data-kind="moment_penible">Là, pénible</button><button id="donner">Mon avis</button></div>
+<button id="nouvelle" hidden>Nouvelle version : appuie pour l'ouvrir</button>
+<div id="barre" class="attente"><span id="numero"></span><button class="moment" data-kind="moment_bien">Là, bien</button><button class="moment" data-kind="moment_penible">Là, pénible</button><button id="donner">Mon avis</button></div>
 <dialog id="avis">
   <h1>Alors, c'était comment ? <span id="version"></span></h1>
   <div class="choix" id="opinions"></div>
@@ -88,6 +91,24 @@ document.addEventListener("visibilitychange", () => {
   sendEvents();
 });
 
+// A phone brings back a page left open without asking the server: the player would stay on an old version for days.
+const LONG_AWAY_MS = 10 * 60 * 1000;
+let leftAt = 0;
+const openLatest = () => { sendEvents(); location.reload(); };
+async function lookForNewVersion(awayMs) {
+  const latest = await fetch("derniere.json", { cache: "no-store" }).then(answer => answer.json()).catch(() => null);
+  if (!version || !latest || latest.version <= version) return;
+  if (awayMs >= LONG_AWAY_MS && !get("avis").open) openLatest();
+  else get("nouvelle").hidden = false;  // never cut a game that is going on
+}
+get("nouvelle").onclick = openLatest;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") leftAt = Date.now();
+  else lookForNewVersion(leftAt ? Date.now() - leftAt : 0);
+});
+addEventListener("pageshow", event => { if (event.persisted) lookForNewVersion(LONG_AWAY_MS); });
+setInterval(() => { if (document.visibilityState === "visible") lookForNewVersion(0); }, 5 * 60 * 1000);
+
 function addButton(parent, text, press) {
   const button = Object.assign(document.createElement("button"), { textContent: text, type: "button" });
   button.setAttribute("aria-pressed", "false");
@@ -130,6 +151,7 @@ fetch("derniere.json").then(answer => answer.json()).then(latest => {
   const frame = Object.assign(document.createElement("iframe"), { src: name + "/index.html", title: "Le jeu", allow: "autoplay; fullscreen; gyroscope; accelerometer" });
   get("vide").replaceWith(frame);
   get("version").textContent = "version " + version;
+  get("numero").textContent = "v" + version;
   get("barre").classList.remove("attente");
 }).catch(() => { get("vide").textContent = "Le jeu ne se charge pas. Réessaie dans un moment."; });
 </script>
