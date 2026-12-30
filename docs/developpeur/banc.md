@@ -38,11 +38,11 @@ La page sort dans `/base/developpeur/espace/developpeur/banc/export` (40 Mo), qu
 ## Une ligne « banc »
 La page en envoie douze, une par essai, toutes à la fin, par le même chemin que le journal du jeu :
 ```
-{"kind":"banc","t":173.64,"essai":1,"largeur":360,"hauteur":614,"doigt":1,"dessins":1,"triangles":174884,"appels":140,"images":7,"moyenne":716.63,"mediane":783.3,"p95":816.6,"pire":816.6,"processeur":720.27,"carte":834.8}
+{"kind":"banc","t":164.75,"essai":1,"largeur":360,"hauteur":614,"doigt":1,"dessins":1,"triangles":108333,"appels":144,"images":9,"moyenne":603.68,"mediane":533.4,"p95":833.3,"pire":833.3,"processeur":601.51,"carte":636.03}
 ```
 Que des nombres, sauf `kind`. Temps en millièmes de seconde. `carte` manque si le navigateur ne la donne pas. **Sans image à mesurer**, `images` vaut 0 et les temps comme `appels` manquent :
 ```
-{"kind":"banc","t":219.54,"essai":3,"largeur":360,"hauteur":614,"doigt":1,"dessins":1,"triangles":286043,"images":0}
+{"kind":"banc","t":165.55,"essai":7,"largeur":360,"hauteur":614,"doigt":1,"dessins":1,"triangles":89511,"images":0}
 ```
 Les noms sont ceux de M098, aucun ne s'ajoute. **Les numéros `essai`, eux, ont changé de sens** :
 
@@ -73,19 +73,27 @@ Part des pixels qui changent par rapport à « Tout », vent et mer figés, à u
 
 | Essai | 360 x 614 | 932 x 516 |
 |---|---|---|
-| paquets d'avant / 48 m / 16 m | 0,8 / 0,6 / 0,04 % | 1,2 / 0,8 / 0,05 % |
-| mer unie, ciel uni | 2,3 %, 3,5 % | 5,5 %, 4,0 % |
+| paquets d'avant / 48 m / 16 m | 9,1 / 6,4 / 0,2 % | 5,3 / 4,8 / 2,7 % |
+| mer unie, ciel uni | 2,4 %, 3,5 % | 5,5 %, 4,0 % |
 | sans herbe, sans objets | 4,4 %, 16 % | 12 %, 19 % |
-| sans lissage, résolution 0,75 | 5,5 %, 42 % | 9,1 %, 41 % |
+| sans lissage, résolution 0,75 | 5,4 %, 42 % | 9,0 %, 41 % |
 | presque rien | 57 % | 63 % |
 | tout, encore | 0 % | 0 % |
 
+Les paquets et les cases changent l'image parce qu'ils ne passent pas aux modèles de loin (M110) au même moment : plus le groupe est grand, plus le modèle proche reste.
+
 ## Les cases du décor (M106)
-Vrais triangles et appels, moyenne des 13 endroits de sa partie, aux vrais pixels de ses téléphones (sonde de l'utilisateur) :
+Vrais triangles et appels, moyenne des 13 endroits de sa partie, aux vrais pixels de ses téléphones (`sondes/compte.gd`), avec les modèles de loin de M110 :
 
-| Cases | Habituel | Pliant |
+| Objets groupés | Habituel | Pliant |
 |---|---|---|
-| paquets d'avant | 651 000 / 70 | 679 000 / 100 |
-| 24 m, dans le jeu | 258 000 / 127 | 393 000 / 220 |
+| paquets d'avant | 546 000 / 75 | 557 000 / 106 |
+| 48 m | 259 000 / 99 | 303 000 / 152 |
+| **24 m, dans le jeu** | **146 000 / 132** | **224 000 / 226** |
+| 16 m | 129 000 / 158 | 206 000 / 280 |
 
-Au plus : 743 000 -> 414 000, et 764 000 -> 584 000. Images avant et après aux 13 endroits : `sondes/cases.py`. Moins de 0,25 % des pixels changent nettement. Seule différence trouvée à l'œil : vers 95 m, quelques touffes de fleurs apparaissent ou disparaissent un peu plus tôt ou plus tard, car la distance se mesure au milieu de la case, plus petite qu'avant.
+Passer de 24 à 16 m n'enlève plus que 8 à 12 % des triangles, pour 20 à 24 % d'appels en plus. Avant M110, mêmes endroits, sonde de l'utilisateur : 651 000 -> 258 000 et 679 000 -> 393 000 avec les cases de 24 m.
+
+Images avant et après aux 13 endroits : `sondes/cases.py`.
+- **Les cases seules** (avant M110) : 0,22 % des pixels au plus changent nettement (plus de 24 sur 255). Seule différence trouvée à l'œil : vers 95 m, quelques touffes de fleurs apparaissent ou disparaissent un peu plus tôt ou plus tard, car la distance se mesure au milieu de la case, plus petite qu'avant.
+- **Avec les modèles de M110** : 1,1 % au plus. Ces modèles ne servaient presque pas avec les grands paquets, les cases les font apparaître. Ce sont les arbres, fleurs et fougères au loin ; aux trois endroits où l'écart est le plus grand, aucune différence vue à taille réelle.
