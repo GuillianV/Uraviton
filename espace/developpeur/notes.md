@@ -57,6 +57,8 @@ M159 : les gestes de côté poussent selon la vue, en continu (`_is_sideways` da
 
 M160 : après un demi-tour, la série vers soi finit sans repos (`TURNED_DEG`) ; en biais, la poussée suit la vue (`_is_leaning`). Voir `conduite.md`. `recul.py` joue sur le terrain d'essai, pas sur le niveau : ses parties récentes y tombent ou touchent des murs qui n'existent pas. Robot pas rejoué.
 
+M161 : la poussée = doigt tourné par `camera.heading`, rien d'autre. Séries, retenue des premiers pixels et `get_push_heading` enlevés (avis v17) : ne pas les remettre. La caméra lit `aim`. Ce qui parle de série dans ces notes (M082, M093, M159, M160, M090) est de l'histoire. `jeu/essais/` remis d'accord ; robot pas rejoué.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte graphique, `_wait_for_card` dans `regles/passage.gd` (relire un point bloque jusqu'à ce que la carte ait fini), 1 s au plus après la première image. Le dessin d'avance d'une chose de chaque sorte est enlevé, avec sa sonde. Commande de mesure `depart.py` et chiffres de M130 (pas remesuré depuis) : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique. `navigateur_partie DOSSIER 932x516` : une seule taille.
@@ -76,7 +78,6 @@ M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte 
 - Le doigt s'ajoute dans `push()` et sert au pas de physique suivant. Ne pas le lire dans `_process` : la vitesse dépendrait des images par seconde.
 - `aim` (bille.gd) = vitesse demandée par le doigt, jamais tournée par un rebond. C'est ce qui permet à la caméra d'ignorer les rebonds.
 - `camera_wait_after_pull_s` : à 0,25 s, tirer plusieurs fois vers soi accélère beaucoup moins (0,65 m/s au lieu de 2,4 au troisième geste).
-- La série (`_series_heading`) garde le sens des gestes. Elle doit finir aussi contre un mur, sinon tirer colle la bille au mur (vu par le robot, cas « mur » de `tests/demi_tour.gd`).
 - La caméra garde une direction choisie (`_way`). Sans elle, le demi-tour s'arrêtait à 105° quand la bille ralentissait.
 - `jeu/terrain/terrain_essai.tscn` se change à la main ou dans l'éditeur. « Bordures » est dessiné, sans collision.
 

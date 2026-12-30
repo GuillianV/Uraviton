@@ -424,7 +424,7 @@ func _push(travel: Vector2) -> void:
 	_last_push_tick = _tick
 	_still_px += travel.length()
 	_penned_px += travel.length()
-	_penned_ways[posmod(roundi(travel.rotated(-_camera.get_push_heading()).angle() / (PI / 4.0)), 8)] = true
+	_penned_ways[posmod(roundi(travel.rotated(-_camera.heading).angle() / (PI / 4.0)), 8)] = true
 
 
 # --- Watching

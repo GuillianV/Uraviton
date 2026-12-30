@@ -30,9 +30,6 @@ const TICKS_PER_S := 120
 class Eye extends Camera3D:
 	var heading := 0.0
 
-	func get_push_heading() -> float:
-		return heading
-
 
 var _scene := "res://principal.tscn"
 var _image := ""

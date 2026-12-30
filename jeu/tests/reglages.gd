@@ -100,7 +100,7 @@ func _check_unbroken(title: String) -> void:
 		var fastest := 0.0
 		for tick in 240:
 			if tick % 60 < 24:
-				_ball.push(Vector2(way.x, way.z).rotated(_camera.get_push_heading()) * 15.0)
+				_ball.push(Vector2(way.x, way.z).rotated(_camera.heading) * 15.0)
 			await get_tree().physics_frame
 			fastest = maxf(fastest, _get_speed())
 			var place := _ball.global_position

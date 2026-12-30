@@ -53,7 +53,7 @@ func _play(play: Dictionary) -> Array:
 			_ball.gravity_scale = _ball.settings.gravity_factor
 		await get_tree().physics_frame
 		var here := _ball.global_position
-		rows.append([snappedf(at_s, 1e-7), snappedf(here.x, 0.001), snappedf(here.z, 0.001), snappedf(_camera.heading, 1e-8), snappedf(_camera.get_push_heading(), 1e-8)])
+		rows.append([snappedf(at_s, 1e-7), snappedf(here.x, 0.001), snappedf(here.z, 0.001), snappedf(_camera.heading, 1e-8), snappedf(_camera.heading, 1e-8)])
 	return rows
 
 

@@ -72,7 +72,7 @@ func _throw(asked: Dictionary) -> Dictionary:
 			return {"fin": "touche", "loin": snappedf(far, 0.1), "haut": snappedf(high, 0.01), "t": tick / 120.0}
 		if tick < 120 * FINGERS[asked.doigt]:
 			if tick % EVERY_TICKS == 1:
-				travel = Vector2(way.x, way.z).rotated(_ball.camera.get_push_heading()) * FLICK_PX
+				travel = Vector2(way.x, way.z).rotated(_ball.camera.heading) * FLICK_PX
 			if tick % EVERY_TICKS < TOUCHES * 2 and tick % 2 == 1:
 				_ball.push(travel / TOUCHES)
 		elif speed < 0.05:

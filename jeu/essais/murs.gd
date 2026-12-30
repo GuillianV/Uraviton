@@ -112,7 +112,7 @@ func _throw(road: LevelRoad, i: int, side: float, sense: float, speed: float, an
 
 func _push(way: Vector3) -> void:
 	if finger_px <= 0.0: return
-	var local := way.rotated(Vector3.UP, -c.get_push_heading())
+	var local := way.rotated(Vector3.UP, -c.heading)
 	b.push(Vector2(local.x, local.z).normalized() * finger_px)
 	var side := b.linear_velocity.dot(way)
 	pushed_mps = maxf(pushed_mps, side)

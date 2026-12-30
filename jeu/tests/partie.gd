@@ -160,7 +160,7 @@ func _check_miss(miss: Array) -> void:
 		var gap: Vector3 = _ball.global_position - finish.place
 		farthest = maxf(farthest, gap.dot(finish.way))
 		var wanted := (-gap * Vector3(1, 0, 1)).normalized() * RETURN_MPS - _ball.linear_velocity * Vector3(1, 0, 1)
-		var travel := wanted.normalized().rotated(Vector3.UP, -_camera.get_push_heading()) * minf(THUMB_PX, wanted.length() * THUMB_PX)
+		var travel := wanted.normalized().rotated(Vector3.UP, -_camera.heading) * minf(THUMB_PX, wanted.length() * THUMB_PX)
 		_ball.push(Vector2(travel.x, travel.z))
 		await get_tree().physics_frame
 		ticks += 1

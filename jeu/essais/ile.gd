@@ -26,8 +26,7 @@ const TRACE_STEP_M := 0.05
 
 
 class Eye extends Camera3D:
-	func get_push_heading() -> float:
-		return 0.0
+	var heading := 0.0
 
 
 var _values := {"niveau": "", "quoi": "marges", "sortie": "", "part": "0/1", "graine": "1", "pas": "3", "trace": "/avis/traces.jsonl", "session": "", "monte": "0", "tirs": "", "suivi": "0"}

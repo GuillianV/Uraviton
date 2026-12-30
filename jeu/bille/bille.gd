@@ -5,10 +5,6 @@ const RADIUS_M := 0.5
 const SMALLEST_AIM_MPS := 0.01
 const STEEPEST_WALL_NORMAL := 0.3  # height of the normal of a contact: under this it is a wall, over this a floor or an edge
 const STEEPEST_HIT_NORMAL := 0.7  # the top edge of a wall can be hit too; over this the ball lands
-const FINGER_MEMORY_S := 0.3  # longer than a quick gesture: its end often slides back a little
-const NEW_GESTURE_S := 0.06  # a finger that slides is never still so long, even with few images per second
-const CLEAR_WAY_PX := 10.0  # the first pixels of a gesture point anywhere: after these, nearly always within 15 degrees of its way
-const LONGEST_HOLD_S := 0.05
 const NEW_HIT_AFTER_S := 0.1  # without touching that wall: a ball that rolls along it hits it once
 const SAME_WALL_COS := 0.9
 
@@ -25,16 +21,8 @@ var screen_density := DisplayServer.screen_get_scale()
 var aim := Vector3.ZERO
 var since_pull_s := INF
 var since_finger_s := INF
-## The last pixels of the finger, forgotten little by little: which way it slides, without its trembling. Zero between two gestures.
-var finger_way := Vector2.ZERO
-## Set by the camera between two gestures: the next one can push in two ways far apart, and only its own way on the screen will tell which.
-var is_way_unclear := false
-## The first pixels of such a gesture wait here, some hundredths of a second, to push the right way all together.
-var is_holding := false
 
 var _waiting_travel := Vector2.ZERO
-var _held_travel := Vector2.ZERO
-var _held_s := 0.0
 var _coming_push := Vector3.ZERO  # what the finger gave and the ball has not taken yet: a heavy ball takes it slowly
 var _sent := Vector3.ZERO  # the speed on the ground plane before the last step: a wall already changed the present one
 var _sent_up_mps := 0.0
@@ -86,7 +74,6 @@ func push(travel: Vector2) -> void:
 func ignore_finger() -> void:
 	_deaf_s = INF
 	_waiting_travel = Vector2.ZERO
-	_held_travel = Vector2.ZERO
 	_coming_push = Vector3.ZERO
 
 
@@ -97,11 +84,7 @@ func go_to(place: Vector3) -> void:
 	aim = Vector3.ZERO
 	since_pull_s = INF
 	since_finger_s = INF
-	finger_way = Vector2.ZERO
-	is_way_unclear = false
-	is_holding = false
 	_waiting_travel = Vector2.ZERO
-	_held_travel = Vector2.ZERO
 	_coming_push = Vector3.ZERO
 	_sent = Vector3.ZERO
 	_sent_up_mps = 0.0
@@ -130,15 +113,8 @@ func _physics_process(delta: float) -> void:
 	_deaf_s -= delta
 	since_pull_s = 0.0 if _waiting_travel.y > absf(_waiting_travel.x) else since_pull_s + delta
 	since_finger_s = 0.0 if _waiting_travel else since_finger_s + delta
-	finger_way = finger_way * exp(-delta / FINGER_MEMORY_S) + _waiting_travel if since_finger_s < NEW_GESTURE_S else Vector2.ZERO
-	_held_s = _held_s + delta if _held_travel else 0.0
-	_held_travel += _waiting_travel
+	var travel := Vector3(_waiting_travel.x, 0.0, _waiting_travel.y).rotated(Vector3.UP, camera.heading)
 	_waiting_travel = Vector2.ZERO
-	is_holding = is_way_unclear and _held_travel != Vector2.ZERO and finger_way.length() < CLEAR_WAY_PX and _held_s < LONGEST_HOLD_S
-	var travel := Vector3.ZERO
-	if _held_travel and not is_holding:
-		travel = Vector3(_held_travel.x, 0.0, _held_travel.y).rotated(Vector3.UP, camera.get_push_heading())
-		_held_travel = Vector2.ZERO
 
 	var before := _bounce(Vector3(linear_velocity.x, 0.0, linear_velocity.z))
 	_tell_hit(before, delta)

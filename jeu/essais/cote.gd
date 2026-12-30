@@ -91,7 +91,7 @@ func _slide(on_screen: float) -> Dictionary:
 		var step := way * length / images
 		_ball.push(step)
 		await _look(1.0 / 60.0)
-		push += step.rotated(-_camera.get_push_heading())
+		push += step.rotated(-_camera.heading)
 	var rest_s := USER_REST_S * exp(_dice.randfn(0.0, PAUSE_SPREAD))
 	await _look(rest_s)
 	return {"push": push, "seconds": USER_SWIPE_S + rest_s}

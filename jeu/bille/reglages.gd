@@ -56,7 +56,6 @@ extends Resource
 ## How much one pixel of finger travel, in pixels of the phone, counts in the way the player wants. Apart from the push, so that a heavier ball keeps the same camera.
 @export var camera_aim_mps_per_pixel: float
 ## With a slow ball, the camera waits this long after the finger pulled towards the player.
-## After a turn, the finger must rest this long before a gesture in the same way counts in the new view.
 @export var camera_wait_after_pull_s: float
 ## After a hard bounce, the camera follows the ball for this long only if it goes nearly where the finger asks.
 @export var camera_wait_after_hit_s: float

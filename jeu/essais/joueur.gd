@@ -77,7 +77,7 @@ var _last_gap_m := 0.0
 func setup(name: String, dice: RandomNumberGenerator, ball: RigidBody3D) -> void:
 	profile = PROFILES[name].duplicate()
 	profile.thumb_mps_per_pixel = 0.0  # what it believes one pixel gives. 0: it knows the ball. Give the old value for a thumb not used to a new push yet
-	profile.sees_view = 0.0  # 1: it aims with what the screen shows, as a player does. 2: it also expects the view to go on turning. 0: it knows which way the push will go
+	profile.sees_view = 0.0  # 0 or 1: it aims with what the screen shows, as a player does. 2: it also expects the view to go on turning
 	_dice = dice
 	_ball = ball
 	_rest = roundi(profile.reaction_s * TOUCHES_PER_S)
@@ -159,7 +159,7 @@ func come_back_to_end() -> void:
 func play() -> Vector2:
 	_touch += 1
 	_note_push()
-	_seen.append({"place": _ball.global_position, "speed": _flat(_ball.linear_velocity), "heading": _ball.camera.heading if profile.sees_view > 0.0 else _ball.camera.get_push_heading(), "coming": _coming, "push": Vector2.ZERO})
+	_seen.append({"place": _ball.global_position, "speed": _flat(_ball.linear_velocity), "heading": _ball.camera.heading, "coming": _coming, "push": Vector2.ZERO})
 	_coming *= exp(-1.0 / TOUCHES_PER_S / maxf(_ball.settings.push_spread_s, 0.001))
 	if _seen.size() > roundi(profile.reaction_s * TOUCHES_PER_S) + 1:
 		_seen.pop_front()
@@ -180,12 +180,11 @@ func play() -> Vector2:
 	return travel
 
 
-## Which way the last touches really pushed. The ball chooses it after them, and can keep the first pixels of a gesture (is_holding):
-## read before, it is still the way of the series, and the thumb is wrong about the speed of the ball.
+## Which way the last touches really pushed.
 func _note_push() -> void:
-	if not _given or _ball.get("is_holding"):
+	if not _given:
 		return
-	var push := _given.rotated(-_ball.camera.get_push_heading()) * _get_mps_per_pixel()
+	var push := _given.rotated(-_ball.camera.heading) * _get_mps_per_pixel()
 	_given = Vector2.ZERO
 	_seen[-1].push = push
 	_coming += push * (1.0 - _ball.settings.push_direct_part)
