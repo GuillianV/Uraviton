@@ -90,7 +90,8 @@ def open_conversation(post: str, *, account: str, prompt: str) -> None:
     workspace = config.WORKSPACES_DIR / post
     arguments = [
         "claude", "--model", "opus", "--effort", "high", "--permission-mode", "auto",
-        "--autocompact", "150000", "--settings", "/outillage/settings.json", "--remote-control", post, "--name", post,
+        "--autocompact", "150000", "--settings", "/outillage/settings.json", "--name", post,
+        *([] if account in config.NO_REMOTE_CONTROL_ACCOUNTS else ["--remote-control", post]),
         "--tools", TOOL_NAMES, "--strict-mcp-config", "--disable-slash-commands",
         "--append-system-prompt", (workspace / "roles" / f"{post}.md").read_text(), prompt,
     ]

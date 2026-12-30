@@ -3,7 +3,8 @@ import os
 from pathlib import Path
 
 ACCOUNTS_DIR = Path("/comptes")  # one Claude folder per account
-ACCOUNTS = ("compte-1", "compte-2", "compte-3")  # never the fourth one: it is the user's work account
+ACCOUNTS = ("compte-1", "compte-2", "compte-3", "compte-4")  # the fourth one is the user's work account: lent on 30 December 2026, closed again at the first word
+NO_REMOTE_CONTROL_ACCOUNTS = frozenset({"compte-3", "compte-4"})  # as the user asked
 WORKSPACES_DIR = Path("/base")  # one clone of the common base per post
 SHARED_DIR = Path(os.environ.get("EQUIPE_PARTAGE", "/partage"))
 STATE_DIR = SHARED_DIR / "etat"

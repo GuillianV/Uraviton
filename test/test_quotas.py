@@ -55,10 +55,10 @@ class QuotasTest(unittest.TestCase):
 class AccountsTest(unittest.TestCase):
     def test_only_signed_in_accounts_of_the_team_are_used(self) -> None:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for number in (1, 2, 4):  # the fourth one is the work account of the user
+        for number in (1, 2, 4):  # the third one is signed out
             (folder / f"compte-{number}").mkdir()
             (folder / f"compte-{number}/.credentials.json").touch()
         (folder / "ferme_compte-2").touch()
         (folder / "compte-1.json").write_text(json.dumps(build_usage(week=40, hours_left=5)))
         with patch.multiple(config, ACCOUNTS_DIR=folder, STATE_DIR=folder, QUOTA_DIR=folder):
-            self.assertEqual([(use.account, use.week_percent) for use in load_account_uses(NOW_S)], [("compte-1", 40)])
+            self.assertEqual([(use.account, use.week_percent) for use in load_account_uses(NOW_S)], [("compte-1", 40), ("compte-4", 0)])
