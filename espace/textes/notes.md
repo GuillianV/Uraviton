@@ -15,3 +15,8 @@ Pas encore vu par l'utilisateur. Liste et raisons : `docs/textes/textes.md`.
 ## Méthode
 - Voir un texte à sa place avant le branchement : copier `jeu` dans un dossier temporaire, appliquer le changement, puis `JEU=copie/jeu TAILLES=360x640 python espace/artiste/regarder.py DOSSIER res://vitrines/menu.tscn 0.8,1.8`. `menu` a les feuilles, `attente` la vraie île, la carte et le chargement. Une taille par commande, lancées ensemble. Découper les images larges avant de les lire.
 - Ce qu'un haut fait compte vraiment est dans `jeu/regles/succes.gd` : le lire avant d'écrire.
+
+## M104 (30/12/2026) : relecture de `docs/artiste/hauts_faits/idee_1.jpg`
+- « Ton record », « Retour », « Recommencer » : les mots de M102, lisibles à 360 de large. Aucune légende à ajouter.
+- Photos de la barrière et de la forêt : le geste ne se voit pas, à refaire en image. Le panneau vu de près n'a pas de « Retour ».
+- Si l'idée est prise : revoir `feats_title`, `place_tree` et les six `feat_*`, qui supposent une liste écrite.
