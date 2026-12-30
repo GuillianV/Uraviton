@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vitrines/m188.gd" id="1"]
+
+[node name="M188" type="Node3D"]
+script = ExtResource("1")

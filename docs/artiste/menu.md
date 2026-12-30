@@ -29,6 +29,20 @@ C'est une feuille comme les autres (`Sheet`), sans « Retour » : `show_level`, 
 - Rappeler `show_level` quand elle est déjà ouverte change son contenu sans la refermer. Pour deux îlots : la même carte.
 - Trois temps de plus de dix minutes ne tiennent pas : elle écrit alors les deux meilleurs.
 
+**Les trois onglets (M188), cachés** : `Accounts.are_shown` (`interface/reglage_amis.gd`) les montre, avec « Compte ». Éteint, la carte est celle d'avant, au pixel près. À régler avant d'ouvrir la carte ou la roue.
+```
+card.show_level("Le jardin", memory_times)                                     # {time_s, day, ball}
+card.show_list(LevelCard.Tab.FRIENDS, LevelCard.State.LIST, rows)              # {rank, name, ball, time_s, me}, trois au plus
+```
+- **`show_level` d'abord** : pour un autre niveau, ou une carte refermée, il remet « Toi » et les deux listes en « Chargement ». Puis `show_list` pour `FRIENDS` et pour `WORLD`, dans n'importe quel ordre.
+- États : `GUEST`, `LOADING`, `LIST`, `NO_FRIEND` (donner la ligne du joueur), `NO_NETWORK`, `NO_ANSWER`.
+- `tab_opened(tab)` part pour « Amis » et « Monde », aussi quand l'onglet est déjà ouvert : c'est la façon de réessayer. `sign_in_pressed` et `add_friend_pressed` laissent la carte ouverte ; `play_pressed` ne change pas.
+- Sans temps à soi, la petite carte ; si les amis en ont, elle grandit, ouverte sur « Amis ».
+- Allumée, seuls ses boutons prennent le doigt, le reste va à la bille (`docs/ux/comptes_amis.md`). Éteinte, tout son papier le prend, comme avant.
+- `show_tab(tab)` ouvre un onglet sans signal, au retour de la connexion par exemple.
+- Chaque état en image : `menu/onglets_360.jpg` et `menu/onglets_932.jpg`.
+- Tout regarder, avec de fausses lignes : vitrine `m188` ; « doigt » essaie les appuis, « roue » montre « Compte ».
+
 ## L'écran de chargement
 Une seule image, déjà prête : ni 3D, ni shader, ni mouvement. Il reste entier si le jeu se fige.
 ```
@@ -52,7 +66,7 @@ Il est à un seul endroit, `WORD` dans `interface/mot.gd` : singulier, pluriel, 
 `show_place(place, at, memory.stage)` pour `ilot`, `atelier` ou `arbre`. `at` est le point de l'écran juste au-dessus du lieu (`Camera3D.unproject_position`) ; on peut l'appeler à chaque image. Le nom reste toujours dans l'écran. Une fois le lieu touché : `hide_place(place)` et `memory.touch_place(place)`.
 
 ## Le son
-La roue ouvre une pastille, « Son » ou « Son coupé », rien d'autre. Elle garde le choix au même endroit que le bouton du jeu, `user://son.cfg`. **Limite** : `ecran_jeu.gd` ne relit ce fichier qu'à sa création. Si la scène du jeu est créée avant l'accueil, son icône peut être fausse.
+La roue ouvre une pastille, « Son » ou « Son coupé », et « Compte » dessous quand `Accounts.are_shown` est allumé (signal `account_pressed`, la roue se referme). Elle garde le choix au même endroit que le bouton du jeu, `user://son.cfg`. **Limite** : `ecran_jeu.gd` ne relit ce fichier qu'à sa création. Si la scène du jeu est créée avant l'accueil, son icône peut être fausse.
 
 ## Les boules
 `Balls.get_look(id)` (`res://art/boules/boules.gd`) donne la matière, `Balls.NAMES` les noms, à passer par `BallWord.fill`. Sept matières calculées, sans image. Chacune a un trait clair ou des taches qui montrent qu'elle roule : `menu/boules_sols.jpg` (herbe, terre, pierre, sable) et `menu/boules_roulent.jpg` (20 m/s).
