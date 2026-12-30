@@ -117,7 +117,7 @@ function offerGoogle(block, onAccount) {
 function name(account, onEnd) {
 	const keep = pseudo => { kept.keepPlayer(account.id, pseudo); onEnd(); };
 	if (account.pseudo) return keep(account.pseudo);
-	openLevel(screens.openName(true, "", pseudo => sendName(pseudo, async () => { await closeLevels(1); keep(pseudo); }), () => closeLevels(1)), link.leaveUnnamed);
+	openLevel(screens.openName(true, "", pseudo => sendName(pseudo, async () => { await back(); keep(pseudo); }), back), link.leaveUnnamed);
 }
 
 /** The name of an error, or null once onDone is over. */
@@ -154,10 +154,10 @@ function tell(after) {
 
 function hear(event) {
 	if (event.origin !== location.origin || event.source !== getGame() || !event.data?.compte) return;
-	const { type, ecran } = event.data.compte;
+	const told = event.data.compte, { type, ecran, laquelle } = told;
 	if (type === "pret") tell(kept.takeAfter());
-	else if (type === "progression") bring(event.data.compte);
-	else if (type === "liste" && ["amis", "monde"].includes(event.data.compte.laquelle)) answerList(event.data.compte);
+	else if (type === "progression") bring(told);
+	else if (type === "liste" && ["amis", "monde"].includes(laquelle)) answerList(told);
 	else if (type === "ouvrir" && SCREENS.includes(ecran) && !levels.length) open(ecran);
 }
 
@@ -187,15 +187,12 @@ async function bringAll() {
 /** Always answers, and in time: the card shows "loading" until then. */
 async function answerList({ laquelle, niveau, parcours }) {
 	const id = kept.getPlayer()?.id;
-	let timer;
-	const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new link.Failure(link.getSilence())), LIST_WAIT_MS); });
 	let answer;
-	try { answer = await Promise.race([findList(id, laquelle === "amis", niveau, parcours), late]); }
+	try { answer = await link.inTime(findList(id, laquelle === "amis", niveau, parcours), LIST_WAIT_MS); }
 	catch (failure) {
 		answer = { resultat: failure.words === "no_network" ? "reseau" : "panne", lignes: [] };
 		if (failure.words === "connect_failed") verify();  // perhaps the account is gone
 	}
-	clearTimeout(timer);
 	if (kept.getPlayer()?.id !== id) answer = { resultat: "panne", lignes: [] };  // the list of another player
 	say({ type: "liste", laquelle, niveau, parcours, ...answer });
 }
@@ -216,13 +213,12 @@ function open(screen) {
 		return screen === "amis" ? openFriends() : tell(screen);
 	}
 	if (!isPublic) return leave(screen);
-	const sheet = screens.openSignIn(getTitle(screen), () => closeLevels(1));
+	const sheet = screens.openSignIn(getTitle(screen), back);
 	openLevel(sheet);
 	offerGoogle(sheet.google, account => name(account, async () => { await closeLevels(levels.length); tell(screen); }));
 }
 
 function openAccount() {
-	const back = () => closeLevels(1);
 	const account = screens.openAccount(kept.getPlayer().pseudo, () => {
 		const { id, pseudo } = kept.getPlayer();
 		openLevel(screens.openName(false, pseudo, changed => changed === pseudo ? back().then(() => null) : sendName(changed, async () => {
@@ -236,7 +232,7 @@ function openAccount() {
 }
 
 function openFriends() {
-	const { id, code } = kept.getPlayer(), back = () => closeLevels(1);
+	const { id, code } = kept.getPlayer();
 	const load = async () => {
 		try {
 			const found = await link.readFriends(id);
@@ -300,6 +296,8 @@ function openLevel(sheet, onLeft = null) {
 	levels.push({ sheet, onLeft, hasEntry: !!getGame() });
 	if (getGame()) history.pushState({ ...history.state, compte: levels.length }, "");
 }
+
+const back = () => closeLevels(1);
 
 function closeLevels(count) {
 	if (!levels.at(-1)?.hasEntry) return dropLevels(levels.length - count);

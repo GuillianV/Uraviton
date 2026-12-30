@@ -130,6 +130,5 @@ function take(name) {
 }
 
 /** Random, in hexadecimal. */
-export function makeName(byteCount) {
-	return Array.from(crypto.getRandomValues(new Uint8Array(byteCount)), byte => byte.toString(16).padStart(2, "0")).join("");
-}
+export const makeName = byteCount => toHex(crypto.getRandomValues(new Uint8Array(byteCount)));
+export const toHex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");

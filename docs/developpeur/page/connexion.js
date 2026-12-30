@@ -1,6 +1,6 @@
 // Google and Supabase. Everything that fails throws a Failure, which carries the name of its words in mots.json.
 // No secret here: the settings are public, and Google proves who the player is with a signed answer made for one nonce.
-import { dropSession, makeName, sessionPlace } from "./garde.js";
+import { dropSession, makeName, sessionPlace, toHex } from "./garde.js";
 
 const GOOGLE = "https://accounts.google.com/gsi/client";
 const SETTINGS_WAIT_MS = 4000, ANSWER_WAIT_MS = 15000, BUTTON_WAIT_MS = 5000;
@@ -53,26 +53,31 @@ async function getClient() {
 }
 
 /** No answer at all: whose fault. onLine may be wrong, so it only chooses the words. */
-export const getSilence = () => navigator.onLine ? "no_answer" : "no_network";
+const getSilence = () => navigator.onLine ? "no_answer" : "no_network";
 
-/** status: of the answer, 0 or nothing without one. */
-function check({ error, status }, refused = "connect_failed") {
-	if (!error) return;
+/** The work, or a Failure when it takes too long. */
+export async function inTime(work, waitMs) {
+	let timer;
+	const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Failure(getSilence())), waitMs); });
+	try { return await Promise.race([work, late]); } finally { clearTimeout(timer); }
+}
+
+/** The data of an answer. status: 0 or nothing when none came. */
+function check({ data, error, status }) {
+	if (!error) return data;
 	const code = error.status ?? status;
-	throw new Failure(!code ? getSilence() : code >= 500 ? "no_answer" : refused);
+	throw new Failure(!code ? getSilence() : code >= 500 ? "no_answer" : "connect_failed");
 }
 
 /** Draws the button of Google in the box. A new nonce each time: Supabase takes it once. */
 export async function drawGoogle(box, onProof) {
 	if (!settings) throw new Failure(getSilence());
-	let timer;
-	const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Failure(getSilence())), BUTTON_WAIT_MS); });
-	try { await Promise.race([loadScript(GOOGLE), late]); } finally { clearTimeout(timer); }
+	await inTime(loadScript(GOOGLE), BUTTON_WAIT_MS);
 	const nonce = makeName(16);
 	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
 	google.accounts.id.initialize({
 		client_id: settings.google, ux_mode: "popup", auto_select: false,
-		nonce: Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join(""),
+		nonce: toHex(new Uint8Array(digest)),
 		callback: answer => onProof(answer.credential, nonce),
 	});
 	box.replaceChildren();
@@ -82,8 +87,7 @@ export async function drawGoogle(box, onProof) {
 /** The account of this proof: {id, pseudo}, with pseudo null the first time. */
 export async function signIn(proof, nonce) {
 	const { auth } = await getClient();
-	const answer = await auth.signInWithIdToken({ provider: "google", token: proof, nonce });
-	check(answer);
+	check(await auth.signInWithIdToken({ provider: "google", token: proof, nonce }));
 	return readAccount();
 }
 
@@ -97,15 +101,13 @@ async function getUserId(base) {
 export async function readAccount() {
 	const base = await getClient(), id = await getUserId(base);
 	if (!id) return null;
-	const answer = await base.from("players").select("pseudo").eq("id", id).maybeSingle();
-	check(answer);
-	return { id, pseudo: answer.data?.pseudo ?? null };
+	const player = check(await base.from("players").select("pseudo").eq("id", id).maybeSingle());
+	return { id, pseudo: player?.pseudo ?? null };
 }
 
 export async function setPseudo(pseudo) {
-	const answer = await (await getClient()).rpc("set_pseudo", { p_pseudo: pseudo });
-	check(answer);
-	if (answer.data !== "ok") throw new Failure(NAME_WORDS[answer.data] ?? "connect_failed");
+	const word = check(await (await getClient()).rpc("set_pseudo", { p_pseudo: pseudo }));
+	if (word !== "ok") throw new Failure(NAME_WORDS[word] ?? "connect_failed");
 }
 
 /** All that this account keeps, with the names of the tables. null: this phone is no longer signed in to it, or it is gone. */
@@ -117,21 +119,17 @@ export async function readProgress(id) {
 		base.from("records").select("level,course,time_cs,ball,day"),
 		base.from("player_feats").select("feat,level,day"),
 	]);
-	answers.forEach(answer => check(answer));
-	const [player, times, feats] = answers.map(answer => answer.data);
+	const [player, times, feats] = answers.map(check);
 	return player && { ball: player.ball, times, feats };
 }
 
 /** The best time of each, in order, as the function board of the base gives them. isAlone: no friend at all, not only friends without a time. */
 export async function readBoard(id, isFriends, level, course) {
 	const base = await getClientOf(id);
-	const answer = await base.rpc("board", { p_level: level, p_course: course, p_friends: isFriends });
-	check(answer);
-	const rows = answer.data;
+	const rows = check(await base.rpc("board", { p_level: level, p_course: course, p_friends: isFriends }));
 	if (!isFriends || rows.some(row => !row.is_me)) return { rows, isAlone: false };
-	const friends = await base.from("friendships").select("player_a").limit(1);
-	check(friends);
-	return { rows, isAlone: !friends.data.length };
+	const friends = check(await base.from("friendships").select("player_a").limit(1));
+	return { rows, isAlone: !friends.length };
 }
 
 async function getClientOf(id) {
@@ -147,17 +145,15 @@ export async function readFriends(id) {
 		base.from("friend_codes").select("code").eq("player_id", id).maybeSingle(),
 		base.from("players").select("pseudo,ball").neq("id", id),  // the base shows only the player and their friends
 	]);
-	answers.forEach(answer => check(answer));
-	const [mine, friends] = answers.map(answer => answer.data);
+	const [mine, friends] = answers.map(check);
 	if (!mine) throw new Failure("connect_failed");
 	return { code: mine.code, friends: friends.sort((one, other) => one.pseudo.localeCompare(other.pseudo, "fr")) };
 }
 
 /** Friends at once, on both sides. Gives the name of an error, or null. */
 export async function addFriend(id, code) {
-	const answer = await (await getClientOf(id)).rpc("add_friend", { p_code: code });
-	check(answer);
-	return answer.data === "added" ? null : CODE_WORDS[answer.data] ?? "connect_failed";
+	const word = check(await (await getClientOf(id)).rpc("add_friend", { p_code: code }));
+	return word === "added" ? null : CODE_WORDS[word] ?? "connect_failed";
 }
 
 /** "unknown" is fine too: they are no longer friends. */
@@ -168,9 +164,7 @@ export async function removeFriend(id, pseudo) {
 /** One line of the progress, by add_record, add_feat or choose_ball. Gives the word of the base; "refused" too for a line that it cannot read. */
 export async function sendLine(action, line) {
 	const answer = await (await getClient()).rpc(action, line);
-	if (answer.status === 400) return "refused";
-	check(answer);
-	return answer.data;
+	return answer.status === 400 ? "refused" : check(answer);
 }
 
 export async function deleteAccount() {
