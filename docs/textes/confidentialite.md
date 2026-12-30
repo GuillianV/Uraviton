@@ -1,22 +1,52 @@
-# Page de confidentialité (M183)
+# Page de confidentialité (M183, corrigée en M190)
 
-**Pas encore validée.** L'utilisateur la lit et la valide avant le premier invité. Écrite d'après `docs/developpeur/multijoueur.md`, `docs/developpeur/page/CONTRAT.md`, les tables et les pages de Google, Supabase et de la CNIL. Nous ne sommes pas juristes.
+**Pas encore validée.** L'utilisateur la lit et la valide avant le premier invité. Écrite d'après `docs/developpeur/multijoueur.md`, `docs/developpeur/page/CONTRAT.md`, les tables, les réponses de l'administrateur (30/12/2026, 16:56 UTC) et les pages de Google, Supabase, Anthropic et de la CNIL. Nous ne sommes pas juristes.
+
+La page dit ce qui est vrai **aujourd'hui**. Quand une chose est réglée, on change la phrase avec « Phrases prêtes ».
 
 ## Avant de l'ouvrir
-### À remplir
-| Dans la page | Qui le sait |
-|---|---|
-| [NOM], [MAIL DU JEU], [DATE] | l'utilisateur |
-| [HÉBERGEUR ET PAYS DU SERVEUR] | l'administrateur : le serveur qui envoie le jeu et garde les copies |
+### À remplir par l'utilisateur
+[NOM], [MAIL DU JEU], [DATE].
 
-### À régler, sinon la page ment
-| Ce que dit la page | Ce qui manque aujourd'hui | Qui |
+### À régler
+| Aujourd'hui | Ce qu'il faut faire | Qui |
 |---|---|---|
-| le mail est effacé avec le compte | Supabase peut écrire chaque connexion, **avec le mail**, dans un journal de la base (`auth.audit_log_entries`) que la suppression du compte ne vide pas. À couper **avant le premier compte** : « Authentication », « Audit Logs », « Write audit logs to the database » | administrateur |
-| un compte qui ne sert plus est effacé | celui qui se connecte avec Google puis s'arrête avant le pseudo a un compte, avec son mail, mais pas de ligne dans `players` : la commande des deux ans ne le voit jamais | developpeur, `docs/developpeur/supabase/LISEZMOI.md` |
-| notre serveur ne note pas les visites | vrai pour le programme du site (`serveur/site/site.py`) ; pas vérifié pour ce qui est devant lui (Traefik) ni chez l'hébergeur | administrateur |
-| les journaux techniques restent un jour | c'est la durée de l'offre gratuite, lue dans la [page de Supabase](https://supabase.com/docs/guides/telemetry/logs). À changer si l'offre change | administrateur |
-| deux personnes peuvent tout lire | c'est ce que dit l'étude. Si quelqu'un d'autre, ou une IA, peut lire la base ou les copies, il faut l'écrire | utilisateur |
+| Le journal des connexions garde le mail, même quand le compte est supprimé. La page le dit | Dire oui ou non pour le couper. Si oui : « Authentication », « Audit Logs », « Write audit logs to the database », puis **vider ce qui est déjà écrit** (`auth.audit_log_entries`) : la page de Supabase ne dit pas que couper efface les anciennes lignes. Ensuite, phrases 1 | utilisateur, puis administrateur |
+| Aucune copie de secours. La page le dit | Faire la copie et la remettre une fois en place. Ensuite, phrases 2 | administrateur |
+| Un compte arrêté avant le pseudo n'est jamais effacé. La page le dit | M189, puis la commande appliquée. Ensuite, phrase 3 | developpeur, puis administrateur |
+| Anthropic garde 30 jours, ou 5 ans si le réglage qui sert à améliorer Claude est allumé. On ne sait pas s'il l'est : la page donne les deux durées | Regarder le [réglage](https://claude.ai/settings/data-privacy-controls) du compte Claude qui administre. Je conseille de l'éteindre. Ensuite, phrase 4 | utilisateur |
+| On ne sait pas si ce compte Claude est personnel ou professionnel. Le contrat d'Anthropic pour les données des autres (avec les contrats types européens) va avec ses [offres professionnelles](https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa) | Dire lequel. S'il est personnel, demander à un juriste s'il peut lire les mails des joueurs, ou lui retirer cet accès | utilisateur |
+| Claude Code garde aussi ses conversations sur l'ordinateur où il tourne, 30 jours d'habitude. La page dit « peut aussi rester chez nous » | Dire si l'IA qui administre fait pareil, et combien de temps | administrateur |
+
+Réglé : le serveur est chez OVH, à Roubaix, et ne note pas les visites ; [NOM] et Claude sont les seuls à lire la base. Ce qu'OVH note sur son réseau reste inconnu, la page le dit.
+
+À surveiller : « un jour » pour les journaux techniques est la durée de l'offre gratuite de [Supabase](https://supabase.com/docs/guides/telemetry/logs). À changer si l'offre change. Le chemin « la roue, Compte, Supprimer mon compte » est celui des croquis : à relire quand l'écran est dans le jeu.
+
+### Phrases prêtes
+**1. Une fois le journal coupé et vidé**
+
+| Où | Aujourd'hui | Après |
+|---|---|---|
+| « Ce qui sert à la sécurité » | un journal de tes connexions, avec ton adresse mail ; | ligne enlevée |
+| « Supprimer ton compte » | Ton compte, ton pseudo, tes amis, tes temps et tes hauts faits sont effacés tout de suite, chez Supabase | Ton compte, ton adresse mail, ton pseudo, tes amis, tes temps et tes hauts faits sont effacés tout de suite, chez Supabase |
+| « Après, il reste » | le journal de tes connexions, avec ton adresse mail, chez Supabase. Nous n'avons pas encore fixé quand nous l'effaçons ; | ligne enlevée |
+
+**2. Une fois la copie de secours en place et essayée**
+
+| Où | Aujourd'hui | Après |
+|---|---|---|
+| « Supprimer ton compte » | Nous ne faisons pas encore de copie de secours. | Nous faisons une copie de secours par semaine, gardée un mois au plus. Tes informations y restent jusque-là. Si nous devons nous servir d'une copie, nous effaçons de nouveau les comptes supprimés. |
+| OVH, si la copie est sur ce serveur | OVH nous loue le serveur qui envoie le jeu à ton téléphone. | OVH nous loue le serveur qui envoie le jeu à ton téléphone et garde nos copies de secours. |
+
+**3. Une fois M189 appliquée**, dans « Combien de temps » : « Si tu t'arrêtes avant de choisir un pseudo… » est à réécrire avec la durée choisie en M189.
+
+**4. Une fois le réglage de Claude connu**, dans « Anthropic »
+
+| Aujourd'hui | Réglage éteint | Réglage allumé |
+|---|---|---|
+| c'est gardé 30 jours en général, ou 5 ans si nous acceptons que cela serve à améliorer Claude. | c'est gardé 30 jours en général. | c'est gardé 5 ans en général, et cela sert à améliorer Claude. |
+
+« En général » reste : Anthropic garde plus longtemps ce qui enfreint ses règles ou ce que la loi demande ([durées](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)).
 
 ### À décider par l'utilisateur
 - **La raison donnée par la loi.** La CNIL demande de l'écrire. J'ai mis « l'exécution d'un contrat » pour le compte et « l'intérêt légitime » pour la protection contre les abus : c'est le choix qui me paraît juste, un juriste peut en préférer un autre.
@@ -51,6 +81,7 @@ Tu la perds si tu vides ton navigateur ou si tu changes de téléphone. Safari p
 
 **Ce qui sert à la sécurité** :
 - l'adresse Internet et le navigateur de tes connexions ;
+- un journal de tes connexions, avec ton adresse mail ;
 - combien de fois tu as envoyé quelque chose récemment, par exemple un temps ou un code ;
 - si nous t'avons retiré du classement mondial pour triche.
 
@@ -71,17 +102,28 @@ Tes amis les voient. Dans le classement mondial, tous les joueurs connectés peu
 ## Qui reçoit tes informations
 - **Supabase** garde les comptes pour nous, en Irlande, donc dans l'Union européenne. Ses journaux techniques et ses demandes d'aide peuvent être traités dans d'autres pays, avec un contrat type de la Commission européenne. [Ce contrat](https://supabase.com/legal/dpa)
 - **Google** sait que tu te connectes à Uraviton. Quand son bouton s'affiche, Google voit ton adresse Internet, même si tu joues ensuite en invité. Google a des serveurs dans le monde entier et peut traiter tes informations hors d'Europe. Il suit pour cela l'accord entre l'Union européenne et les États-Unis, et ailleurs des contrats types de la Commission européenne. [Ce que fait Google](https://policies.google.com/privacy?hl=fr), [hors d'Europe](https://policies.google.com/privacy/frameworks?hl=fr)
-- **[HÉBERGEUR ET PAYS DU SERVEUR]** : le serveur qui envoie le jeu à ton téléphone et garde nos copies. Il ne note pas tes visites.
+- **OVH** nous loue le serveur qui envoie le jeu à ton téléphone. Il est à Roubaix, en France. Notre serveur ne note pas tes visites. Nous ne savons pas ce qu'OVH note sur son réseau.
+- **Anthropic**, une entreprise américaine, reçoit ce que lit Claude, son IA, quand elle administre le jeu. D'après Anthropic, c'est gardé 30 jours en général, ou 5 ans si nous acceptons que cela serve à améliorer Claude. Anthropic peut le traiter aux États-Unis et dans d'autres pays hors d'Europe. Elle suit pour cela des décisions ou des contrats types de la Commission européenne. [Combien de temps](https://code.claude.com/docs/en/data-usage), [hors d'Europe](https://www.anthropic.com/legal/privacy) (pages en anglais)
 
-[NOM] et l'administrateur du serveur peuvent lire tout ce que garde le jeu. Personne d'autre chez nous.
+## Qui peut lire tes informations chez nous
+[NOM], et Claude, une intelligence artificielle. Claude administre le jeu et elle est reliée à la base où sont les comptes. Les deux peuvent lire tout ce que garde le jeu, et aussi ton adresse mail, ton nom et ta photo.
+
+Personne d'autre chez nous.
 
 ## Combien de temps
 Jusqu'à ce que tu supprimes ton compte. Si tu ne joues pas pendant deux ans, nous le supprimons dans l'année qui suit.
 
-## Supprimer ton compte
-Dans le jeu : la roue, « Compte », « Supprimer mon compte ». Tout est effacé tout de suite, chez Supabase et dans le téléphone où tu le fais. On ne peut pas revenir en arrière. Seuls les journaux techniques de Supabase restent encore un jour.
+Si tu t'arrêtes avant de choisir un pseudo, ton compte existe déjà, avec ton adresse mail. Il reste jusqu'à ce que tu nous écrives.
 
-Nous faisons une copie de secours par semaine, gardée un mois au plus. Tes informations y restent jusque-là. Si nous devons nous servir d'une copie, nous effaçons de nouveau les comptes supprimés.
+## Supprimer ton compte
+Dans le jeu : la roue, « Compte », « Supprimer mon compte ». Ton compte, ton pseudo, tes amis, tes temps et tes hauts faits sont effacés tout de suite, chez Supabase et dans le téléphone où tu le fais. On ne peut pas revenir en arrière.
+
+Après, il reste :
+- le journal de tes connexions, avec ton adresse mail, chez Supabase. Nous n'avons pas encore fixé quand nous l'effaçons ;
+- des journaux techniques, pendant un jour, chez Supabase ;
+- ce que Claude a déjà lu, chez Anthropic, pour la durée écrite plus haut. Cela peut aussi rester chez nous, dans l'historique de Claude.
+
+Nous ne faisons pas encore de copie de secours.
 
 Ton compte Google ne change pas. Tu peux y retirer Uraviton dans [tes applications connectées](https://myaccount.google.com/connections).
 

@@ -70,3 +70,8 @@ Pas encore vu par l'utilisateur. Mots et raisons : `docs/textes/page_connexion.m
 - Feuille : 350 de place pour une ligne, à 360 de large comme couché.
 - Une phrase de confidentialité se vérifie dans le code et les tables, pas dans l'étude : elle disait « tout part », or le journal de connexion de Supabase garde le mail.
 - Un nom de fichier `comptes.json` est refusé par le garde des dossiers privés.
+
+## M190 (30/12/2026) : confidentialité, vrai aujourd'hui
+Pas encore vu par l'utilisateur.
+- La page ne dit que ce qui est vrai aujourd'hui. Les phrases d'après (journal coupé, copie faite, M189, réglage de Claude) sont dans « Phrases prêtes » : les échanger une fois la chose faite, pas quand elle est promise.
+- « Seul » et « tout » sont les mots qui mentent dans une telle page : chercher ce qui reste ailleurs (journal, Anthropic, historique de Claude) avant de les écrire.
