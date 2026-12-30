@@ -1,4 +1,4 @@
-# The home island: a tap on a place brings the camera and its sheet, a finger that slides rolls the ball. The ball that reaches an islet opens the sheet of its level: pushed there, or sent by « Jouer » or by a tap on the islet.
+# The home island: a tap on a place brings the camera and its sheet, a finger that slides rolls the ball. The ball that stops on an islet, or that « Jouer » or a tap sent there, opens the card of its level: the finger still pushes it, and the card goes.
 # The places come from the island (reperes.gd), the sheets and the buttons from interface/. How to use it: docs/developpeur/accueil.md.
 class_name Home
 extends Node3D
@@ -9,10 +9,10 @@ const LEVELS := {"ilot": {"number": 1, "name": "Le jardin", "path": GameLoader.F
 const PLACES: Array[String] = ["ilot", "atelier", "arbre"]
 const MOVE_S := 0.4  # the camera and the sheet, together
 const ROLL_MPS := 7.0
-const SHORTEST_ROLL_S := 1.2
+const SHORTEST_ROLL_S := 0.5  # the ball may already be on the islet
 const LONGEST_ROLL_S := 1.9
-const SHORTEST_ARRIVAL_S := 0.5  # from the end of the bridge to the mast, for a ball that was pushed
-const LONGEST_ARRIVAL_S := 0.9
+const REST_S := 0.5  # a ball almost still on an islet opens its card
+const REST_MPS := 0.5
 const SMALLEST_TOUCH_PX := 64.0
 const NAME_PX := Rect2(-75.0, -46.0, 150.0, 46.0)  # what a name covers, from the point just above its place
 const MAST_TOP_M := 4.4
@@ -24,16 +24,17 @@ static var _is_phone_noted := false  # once for each opening of the game, not at
 var memory: GameMemory
 ## With the level of the game that has just been left, or else a new one is made here. Before adding this scene too.
 var loader: GameLoader
-## The place whose sheet is open, or on its way. Empty on the island.
+## The place whose sheet or card is open, or on its way. Empty on the island.
 var place := ""
 
 var _island: Node3D
 var _places: HomePlaces
 var _islet := ""  # the one of the chosen level
-var _sheet: Sheet  # null while the ball still rolls to it
+var _sheet: Sheet  # the card for an islet. Null while the ball still rolls to it
 var _from_view := {}  # where the camera was when it began to move
 var _since_s := 0.0  # it began to move
-var _way_s := 0.0  # until the ball is on the islet: the camera follows it, then goes to the place with the sheet
+var _way_s := 0.0  # until the ball that was sent is on the islet
+var _rest_s := 0.0  # since the ball is almost still on an islet
 var _frames := 0
 var _finger := -1
 var _pressed_at := Vector2.ZERO
@@ -57,12 +58,11 @@ func _ready() -> void:
 	_places = HomePlaces.find_in(_island)
 	_choose_islet(HomePlaces.ISLETS[0])
 	_ball.begin(_places)
-	_ball.arrived.connect(_arrive)
 	_show_ball(memory.ball_id)
 	_buttons.play_pressed.connect(func() -> void: _roll_to(_islet))
-	_buttons.skip_pressed.connect(_skip)
-	for name: String in _sheets:
-		_sheets[name].back_pressed.connect(_go_back)
+	$AccueilBoutons/Passer.set_process_input(false)  # it only writes: the finger still pushes the ball that rolls
+	$FeuilleAtelier.back_pressed.connect(_go_back)
+	$FeuilleArbre.back_pressed.connect(_go_back)
 	$FeuilleNiveau.play_pressed.connect(func() -> void: _open_level.call_deferred())  # after the answer of the sheet to this tap
 	$FeuilleAtelier.ball_shown.connect(_show_ball)
 	$FeuilleAtelier.ball_chosen.connect(memory.choose_ball)
@@ -74,10 +74,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_since_s += delta
+	var islet := _ball.get_islet()
+	_rest_s = _rest_s + delta if islet and _ball.speed.length() < REST_MPS else 0.0
+	if not place and _finger == -1 and _rest_s >= REST_S:
+		_choose_islet(islet)
+		_go_to(islet)
 	if place and not _sheet and _since_s >= _way_s - MOVE_S:
 		_open_sheet()
 	_move_camera()
-	if not place:
+	if _is_on_island():
 		_write_names()
 	_frames += 1
 	if not _is_phone_noted and _frames >= FRAMES_BEFORE_LOADING:  # the page has given its size to the window
@@ -85,6 +90,11 @@ func _process(delta: float) -> void:
 		GameScreen.note_phone()
 	if not loader.is_ready and _frames > FRAMES_BEFORE_LOADING and is_still():
 		loader.do_step()
+
+
+## The whole island is shown and the finger pushes the ball: not in the sheet of the workshop, nor in the one of the tree.
+func _is_on_island() -> bool:
+	return not place or place in LEVELS
 
 
 ## Nothing moves and no finger is down: the time to load without being seen.
@@ -95,7 +105,7 @@ func is_still() -> bool:
 # --- The finger
 
 func _unhandled_input(event: InputEvent) -> void:
-	if place:
+	if not _is_on_island():
 		_finger = -1
 	elif event is InputEventScreenTouch and event.pressed and _finger == -1:
 		_finger = event.index
@@ -105,14 +115,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch and not event.pressed and event.index == _finger:
 		_finger = -1
 		var touched := find_place(event.position)
-		if touched and not _is_sliding and not event.canceled:
-			if touched in LEVELS:
-				_roll_to(touched)
-			else:
-				_go_to(touched)
+		if _is_sliding or event.canceled:
+			return
+		if place and not _sheet:
+			_skip()
+		elif touched in LEVELS:
+			_roll_to(touched)
+		elif touched:
+			_go_to(touched)
 	elif event is InputEventScreenDrag and event.index == _finger:
 		_is_sliding = _is_sliding or event.position.distance_to(_pressed_at) >= TouchZone.TAP_SLIP
 		if _is_sliding:
+			_free_ball()
 			_ball.push((event.position - _finger_at) * GameScreen.get_phone_scale())
 			_finger_at = event.position
 
@@ -167,6 +181,7 @@ func _show_home() -> void:
 
 ## way_s: how long the ball rolls before the place is there.
 func _go_to(name: String, way_s := 0.0) -> void:
+	_close_sheet()
 	_buttons.close()
 	_buttons.hide_place(name)
 	memory.touch_place(name)
@@ -174,7 +189,10 @@ func _go_to(name: String, way_s := 0.0) -> void:
 	_start_move(way_s)
 
 
+## Nothing to do when its card is already open.
 func _roll_to(islet: String) -> void:
+	if islet == place:
+		return
 	var way_s := clampf(_ball.get_way_m(islet) / ROLL_MPS, SHORTEST_ROLL_S, LONGEST_ROLL_S)
 	_choose_islet(islet)
 	_go_to(islet, way_s)
@@ -182,13 +200,13 @@ func _roll_to(islet: String) -> void:
 	_buttons.show_skip()
 
 
-## The finger pushed the ball over the bridge.
-func _arrive(islet: String) -> void:
-	var mps := _ball.speed.length()
-	var way_s := clampf(2.0 * _ball.get_way_m(islet) / maxf(mps, 0.1), SHORTEST_ARRIVAL_S, LONGEST_ARRIVAL_S)
-	_choose_islet(islet)
-	_go_to(islet, way_s)
-	_ball.roll_to_islet(islet, way_s, mps)
+## The finger pushes the ball: its card goes, or the end of its way.
+func _free_ball() -> void:
+	_rest_s = 0.0
+	if place:
+		_close_sheet()
+		place = ""
+		_show_home()
 
 
 func _choose_islet(islet: String) -> void:
@@ -197,27 +215,32 @@ func _choose_islet(islet: String) -> void:
 		loader = GameLoader.new(LEVELS[islet].path)
 
 
+## The ball ends its way soon.
 func _skip() -> void:
-	if not _sheet:
-		_start_move(MOVE_S)
-		_ball.roll_to_islet(_islet, MOVE_S)
+	_start_move(MOVE_S)
+	_ball.roll_to_islet(_islet, MOVE_S)
 
 
 func _go_back() -> void:
-	_sheet.close()
-	_sheet = null
+	_close_sheet()
 	place = ""
 	_show_ball(memory.ball_id)
-	_ball.roll_back(MOVE_S)
 	_start_move(0.0)
 	_show_home()
 
 
+func _close_sheet() -> void:
+	if _sheet:
+		_sheet.close()
+		_sheet = null
+
+
 func _open_sheet() -> void:
-	_buttons.close()
 	_sheet = _sheets[place]
 	match place:
 		_islet:
+			_show_home()
+			$AccueilBoutons/Jouer.hide()  # the one of the card takes its place
 			_sheet.show_level(LEVELS[_islet].name, memory.best_times(LEVELS[_islet].number))
 		"atelier":
 			_sheet.show_balls(memory.balls, memory.ball_id)
@@ -248,20 +271,7 @@ func _start_move(way_s: float) -> void:
 	_way_s = way_s
 
 
+## The view to reach is read at each frame: the screen may change its height when the phone hides its bars.
 func _move_camera() -> void:
-	var from := _from_view
-	if _way_s:
-		from = HomeCamera.mix(from, _camera.get_roll_view(_places, _islet), smoothstep(0.0, _way_s, _since_s))
-	var end_s := maxf(_way_s, MOVE_S)
-	var share := smoothstep(end_s - MOVE_S, end_s, _since_s)
-	if share == 0.0:
-		_camera.use(from)
-	else:
-		_camera.use(HomeCamera.mix(from, _get_view(), share))
-
-
-## Read at each frame: the screen may change its height when the phone hides its bars.
-func _get_view() -> Dictionary:
-	if place:
-		return _camera.get_place_view(_places, place, _sheet.covered)
-	return _camera.get_island_view()
+	var view := _camera.get_island_view() if _is_on_island() else _camera.get_place_view(_places, place, _sheet.covered)
+	_camera.use(HomeCamera.mix(_from_view, view, smoothstep(0.0, MOVE_S, _since_s)))

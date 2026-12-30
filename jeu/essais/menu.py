@@ -160,6 +160,22 @@ class Phone:
         self.tap("fin_retour")
         self.until("etat.ile && etat.pret && etat.calme")
 
+    def close_place(self) -> None:
+        """« Retour ». The card of an islet has none: the finger brings the ball back over the bridge."""
+        if self.read("lieu") != "ilot":
+            self.tap(f"{self.read('lieu')}_retour")
+            self.until("!etat.lieu && etat.calme")
+            return
+        top = self.page.viewport_size["height"] * 0.35
+        for _gesture in range(6):
+            self.slide((195, top), (210, top + 150))
+            self.wait(300)
+            self.until("etat.calme")
+            self.wait(1500)  # the card comes back if the ball is still on the islet
+            if not self.read("lieu"):
+                return
+        raise RuntimeError("la boule ne revient pas de l'îlot")
+
     def end_game(self) -> None:
         """A push, then the ball is put on the mast."""
         won = self.count("reussite")
@@ -177,8 +193,7 @@ class Phone:
                 if self.read("lieu"):
                     self.until("etat.feuille", 5000)
                     self.wait(450)
-                    self.tap({"ilot": "ilot_retour", "atelier": "atelier_retour", "arbre": "arbre_retour"}[self.read("lieu")])
-                    self.until("!etat.lieu && etat.calme", 5000)
+                    self.close_place()
                 self.open_level()
             if not self.read("fini"):
                 self.wait(400)
@@ -250,14 +265,14 @@ def hurry_home(p: Phone) -> None:
     p.wait(300)
     p.check(p.read("lieu") == "", "glisser vers « Jouer » ne joue pas")
     p.until("etat.calme")
-    for name in ("atelier", "arbre", "ilot"):
+    for name in ("atelier", "arbre"):
         for _again in range(4):  # « Retour » at once, while the sheet comes up
             p.tap(name)
             p.wait(60)
             p.tap(f"{name}_retour")
             p.wait(60)
             p.tap(f"{name}_retour")
-    p.is_alive("Retour aussitôt, 12 fois")
+    p.is_alive("Retour aussitôt, 8 fois")
     a, b = p.find("jouer"), p.find("atelier")
     p.down(0, *a)
     p.down(1, *b)

@@ -6,7 +6,7 @@
 [ext_resource type="Environment" path="res://art/ambiance.tres" id="4"]
 [ext_resource type="PackedScene" path="res://art/soleil.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://interface/accueil_boutons.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://interface/feuille_niveau.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://interface/carte_niveau.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://interface/feuille_atelier.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://interface/feuille_arbre.tscn" id="9"]
 

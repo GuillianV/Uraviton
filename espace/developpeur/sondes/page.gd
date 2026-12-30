@@ -6,7 +6,7 @@ extends Node
 const TIMES: Array[float] = [52.4, 53.1, 55.7]
 const HOME_BUTTONS := {
 	"jouer": "AccueilBoutons/Jouer", "roue": "AccueilBoutons/Roue", "son": "AccueilBoutons/Son",
-	"ilot_jouer": "FeuilleNiveau/Papier/Principal", "ilot_retour": "FeuilleNiveau/Papier/Retour",
+	"ilot_jouer": "FeuilleNiveau/Papier/Principal",
 	"atelier_choisir": "FeuilleAtelier/Papier/Principal", "atelier_retour": "FeuilleAtelier/Papier/Retour", "arbre_retour": "FeuilleArbre/Papier/Retour",
 }
 const GAME_BUTTONS := {"son": "EcranJeu/Son", "recommencer": "EcranJeu/Recommencer", "fin_recommencer": "Resultat/Papier/Principal", "fin_retour": "Resultat/Papier/Retour"}
@@ -34,9 +34,13 @@ func _process(_delta: float) -> void:
 		var ball: Vector3 = scene.get_node("Boule").global_position
 		told.merge({
 			"place": scene.place, "is_still": scene.is_still(), "is_ready": scene.get("loader" if "loader" in scene else "_loader").is_ready, "has_sheet": scene._sheet != null, "ball": [ball.x, ball.z], "way_s": scene._way_s,
+			"islet": scene._ball.get_islet(), "card": scene.get_node("FeuilleNiveau")._level_name if scene._sheet else "", "is_play_shown": scene.get_node("AccueilBoutons/Jouer").visible,
 			"ball_id": scene.memory.ball_id, "balls": scene.memory.balls, "times": scene.memory.best_times(1).map(func(kept: Dictionary) -> float: return kept.time_s),
 			"stage": scene.memory.stage, "look": _find_look(scene.get_node("Boule").material_override), "sound_off": scene.get_node("AccueilBoutons/Son").is_off,
 		})
+		told.doors = {}  # x of the bridge of each islet
+		for islet in HomePlaces.ISLETS:
+			told.doors[islet] = HomePlaces.STAGES[scene.memory.stage][islet].x + HomePlaces.BRIDGE_SIDE_M
 		for name in Home.PLACES:
 			_tell_zone(told.zones, name, scene.get_zone(name).get_center())
 		for tile in scene.get_node("FeuilleAtelier/Papier/Boules").get_children():

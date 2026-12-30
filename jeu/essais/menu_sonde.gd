@@ -7,7 +7,7 @@ const TICKS_PER_TOUCH := 2
 const RETURN_M := 1.0  # further than this in one step: the ball was put back
 const MAST_AWAY_M := 1.5
 const HOME_ZONES := {
-	"jouer": "AccueilBoutons/Jouer", "roue": "AccueilBoutons/Roue", "son": "AccueilBoutons/Son", "ilot_jouer": "FeuilleNiveau/Papier/Principal", "ilot_retour": "FeuilleNiveau/Papier/Retour",
+	"jouer": "AccueilBoutons/Jouer", "roue": "AccueilBoutons/Roue", "son": "AccueilBoutons/Son", "ilot_jouer": "FeuilleNiveau/Papier/Principal",
 	"atelier_choisir": "FeuilleAtelier/Papier/Principal", "atelier_retour": "FeuilleAtelier/Papier/Retour", "arbre_retour": "FeuilleArbre/Papier/Retour",
 }
 const GAME_ZONES := {"son": "EcranJeu/Son", "recommencer": "EcranJeu/Recommencer", "fin_recommencer": "Resultat/Papier/Principal", "fin_retour": "Resultat/Papier/Retour"}

@@ -1,4 +1,4 @@
-# The home island, at both stages: the ball is never lost nor hidden, its way crosses nothing, real touches open each place and « Jouer » opens the level.
+# The home island, at both stages: the ball is never lost, hidden nor held, its way crosses nothing, real touches open each place, the card of the level comes when the ball rests on the islet, and « Jouer » opens the level.
 extends Node
 
 const HOME := preload("res://accueil/accueil.tscn")
@@ -10,6 +10,7 @@ const ROAD_GAP_M := 0.1  # around the round shape that stands for a place
 const BUTTON_TOP_PX := 95.0  # « Jouer », from the bottom of the screen
 const LONGEST_JUMP_M := 1.0
 const SKIP_FRAME := 30
+const ISLET_HALF := Vector2(2.2, 1.8)
 const ROLL_FROM: Array[Vector2] = [Vector2.ZERO, Vector2(0.0, 1.0), Vector2(-1.0, 0.3), Vector2(1.0, 0.3)]  # pushed this way before « Jouer »
 
 var _failures := 0
@@ -39,6 +40,8 @@ func _ready() -> void:
 	await _check_turn()
 	for stage in 2:
 		await _check_sent(stage)
+		await _check_free(stage)
+		await _check_crossed(stage)
 	await _check_level(false)
 	await _check_level(true)
 	print("la boule qui roule reste à %.0f px du bord de l'écran au moins" % _least_px)
@@ -112,10 +115,15 @@ func _is_clear(flat: Vector2, stage: int, with_behind: bool, gap_m: float) -> bo
 	return true
 
 
-## Or in the mouth of the bridge, which is as wide on both sides of the point where the bridge begins.
+## Or on the islet, or in the mouth of the bridge, which is as wide on both sides of the point where the bridge begins.
 func _is_on_road(flat: Vector2) -> bool:
 	var road := _get_places().road
 	var at := HomePlaces.STAGES[_get_places().stage]
+	if ((flat - at.ilot) / ISLET_HALF).length() < 1.0:
+		return true
+	var from_islet: Vector2 = flat - at.ilot
+	if from_islet.y > 0.0 and from_islet.y < HomePlaces.BRIDGE_END_M and absf(from_islet.x - HomePlaces.BRIDGE_SIDE_M) < HomePlaces.BRIDGE_WIDTH_M / 2.0:  # the end of the planks
+		return true
 	var end := road.get_closest_point(Vector3(at.ilot.x, HomePlaces.GROUND_M, at.north_m + 0.25))
 	var into_land := flat.y - end.z
 	if into_land > -GAP_M and into_land < HomePlaces.MOUTH_M + GAP_M and absf(flat.x - end.x) < HomePlaces.ROAD_HALF_M + into_land + GAP_M:
@@ -124,11 +132,20 @@ func _is_on_road(flat: Vector2) -> bool:
 	return flat.distance_to(Vector2(near.x, near.z)) < HomePlaces.ROAD_HALF_M + GAP_M
 
 
-func _go_back() -> void:
-	while not _home.is_still() or not _home._sheet:
-		await get_tree().process_frame
-	await _tap(_home._sheet.get_node("Papier/Retour").get_global_rect().get_center())
-	await _wait(Home.MOVE_S + 0.05)
+## A finger that slides from here, in 0.15 s. px: of the screen.
+func _flick(from: Vector2, travel_px: Vector2) -> void:
+	await _touch(from, true)
+	for i in 9:
+		await _drag(from + travel_px * (i + 1) / 9.0)
+	await _touch(from + travel_px, false)
+
+
+func _is_card_open() -> bool:
+	return _home.place == "ilot" and _home._sheet == _home.get_node("FeuilleNiveau") and _home._sheet.visible
+
+
+func _get_flat() -> Vector2:
+	return Vector2(_get_ball().global_position.x, _get_ball().global_position.z)
 
 
 func _is_on_land(flat: Vector2, stage: int) -> bool:
@@ -167,6 +184,7 @@ func _check_ball(stage: int, size: Vector2i) -> void:
 	var is_kept := true
 	var lowest := 0.0
 	var is_shown := true
+	var card: Sheet = _home.get_node("FeuilleNiveau")
 	var button: Rect2 = _home.get_node("AccueilBoutons/Jouer").get_global_rect()
 	var is_free := true
 	for i in PUSH_COUNT:
@@ -174,19 +192,18 @@ func _check_ball(stage: int, size: Vector2i) -> void:
 		for frame in 40:
 			await get_tree().process_frame
 			var middle := _get_ball().global_position
-			if _home.place:  # it reached the islet: back on its ring
-				await _go_back()
-				break
 			var flat := Vector2(middle.x, middle.z)
 			is_kept = is_kept and (_is_clear(flat, stage, true, GAP_M) and _is_on_land(flat, stage) or _is_on_road(flat))
 			var at := camera.unproject_position(middle)
 			var radius_px := camera.unproject_position(middle + Vector3.RIGHT * HomePlaces.BALL_RADIUS_M).distance_to(at)
 			lowest = maxf(lowest, at.y + radius_px)
+			if card.visible:
+				is_free = is_free and not (card.get_node("Papier") as Control).get_global_rect().grow(radius_px).has_point(at)
 			is_free = is_free and not button.grow(radius_px).has_point(at)
 			is_shown = is_shown and at.x > radius_px and at.x < screen.x - radius_px
 	_check("%s : la boule reste sur l'herbe ou le chemin, jamais dans un lieu ni derrière" % title, is_kept)
 	_check("%s : la boule reste dans l'écran" % title, is_shown)
-	_check("%s : la boule ne passe pas sous « Jouer » (%.0f sur %.0f)" % [title, lowest, screen.y], is_free and (GameScreen.is_lying() or lowest < screen.y - BUTTON_TOP_PX))
+	_check("%s : la boule ne passe pas sous « Jouer » ni sous la carte (%.0f sur %.0f)" % [title, lowest, screen.y], is_free and (GameScreen.is_lying() or lowest < screen.y - BUTTON_TOP_PX))
 
 
 ## The whole ball is on the screen from « Jouer » to the sheet, above it at the end.
@@ -227,8 +244,10 @@ func _check_ways(stage: int) -> void:
 	var foot := places.road.get_point_position(places.road.point_count - 1)
 	var longest := 0.0
 	for x in range(-10, 11):
-		for z in range(-10, 11):
+		for z in range(-10, 21):  # the islet and its bridge too
 			var from: Vector2 = at.middle + Vector2(x, z) / 10.0 * at.room
+			if z > 10:
+				from = at.ilot + Vector2(x * 0.15, (z - 11) * 0.4 - 1.2)
 			if places.keep_in(from).distance_to(from) > 0.001:
 				continue
 			var way := places.make_way(from, "ilot")
@@ -252,15 +271,12 @@ func _check_places() -> void:
 	await _open(1)
 	var camera: HomeCamera = _home.get_node("Camera")
 	var before := camera.global_transform
-	for name in Home.PLACES:
+	for name: String in ["atelier", "arbre"]:
 		var sheet: Sheet = _home._sheets[name]
 		await _tap(_home.get_zone(name).get_center())
-		if name in Home.LEVELS:
-			_check("un appui sur %s y envoie la boule" % name, _home.place == name and _home._way_s >= Home.SHORTEST_ROLL_S and not sheet.visible)
-			await _tap(get_viewport().get_visible_rect().size / 2.0)
 		await _wait(Home.MOVE_S + 0.05)
 		_check("un appui ouvre %s" % name, _home.place == name and sheet.visible)
-		_check("%s : la caméra et la feuille sont arrivées" % name, _home._since_s < Home.MOVE_S + 0.1 and _home.is_still() and is_equal_approx(-sheet.get_node("Papier").offset_top, sheet.height))
+		_check("%s : la caméra et la feuille sont arrivées" % name, _home.is_still() and is_equal_approx(-sheet.get_node("Papier").offset_top, sheet.height))
 		var top := get_viewport().get_visible_rect().size.y - sheet.height
 		_check("%s : au milieu de ce que la feuille laisse" % name, _home.get_zone(name).get_center().y < top)
 		_check("%s : son nom ne revient plus" % name, _home.memory.is_touched(name))
@@ -326,25 +342,81 @@ func _check_turn() -> void:
 	_home.free()
 
 
-## Pushed over the bridge by the finger: the sheet opens, the level does not begin; « Retour » brings the ball on its ring and nothing opens again.
+## Pushed over the bridge by the finger: the card opens half a second after the ball stops, the level does not begin, a push closes the card and the ball goes back over the bridge.
 func _check_sent(stage: int) -> void:
 	var title := "étape %d, envoyée au doigt" % stage
 	await _open(stage)
-	var from := Vector2(195.0, 420.0)
-	await _touch(from, true)
-	for i in 9:
-		await _drag(from + Vector2(2.0, -26.0) * (i + 1))
-	await _touch(from + Vector2(18.0, -234.0), false)
-	await _wait(2.5)
-	var foot := _get_places().road.get_point_position(_get_places().road.point_count - 1)
-	_check("%s : au pied du mât, la feuille est montée" % title, _home.place == "ilot" and _home._sheet == _home.get_node("FeuilleNiveau") and _home.is_still() and _get_ball().global_position.distance_to(foot + Vector3.UP * HomePlaces.BALL_RADIUS_ON_ISLET_M) < 0.05)
-	await _go_back()
+	var camera: Camera3D = _home.get_node("Camera")
+	var view := camera.global_transform
+	await _flick(Vector2(180.0, 420.0), Vector2(18.0, -234.0))
+	var rest_s := 0.0
+	var wait_s := 0.0
+	for i in 360:
+		await get_tree().process_frame
+		if _is_card_open():
+			break
+		wait_s += 1.0 / 60.0
+		rest_s = rest_s + 1.0 / 60.0 if _get_places().find_islet(_get_flat()) and _get_ball().speed.length() < Home.REST_MPS else 0.0
+	print("%s : la carte s'ouvre %.1f s après le geste" % [title, wait_s])
+	_check("%s : la carte s'ouvre, %.2f s après l'arrêt" % [title, rest_s], _is_card_open() and absf(rest_s - Home.REST_S) < 0.05)
+	await _wait(Home.MOVE_S + 0.1)
+	var before := _get_ball().global_position
+	_check("%s : on voit toujours l'île" % title, camera.global_transform.is_equal_approx(view))
+	await _flick(Vector2(180.0, 200.0), Vector2(0.0, 26.0))
+	_check("%s : repousser referme la carte" % title, _home.place == "" and not _home._sheet and _home.get_node("AccueilBoutons/Jouer").visible)
+	await _wait(0.1)
+	_check("%s : la boule bouge" % title, _get_ball().global_position.distance_to(before) > 0.05)
+	await _wait(2.0)
+	_check("%s : arrêtée encore sur l'îlot, la carte revient" % title, _is_card_open())
+	for i in 3:
+		await _flick(Vector2(180.0, 200.0), Vector2(18.0, 200.0))
+		await _wait(0.6)
 	await _wait(1.0)
-	var ring := _get_places().get_ring() + Vector3.UP * HomePlaces.BALL_RADIUS_M
-	_check("%s : retour sur le rond, la feuille reste fermée" % title, _home.place == "" and not _home._sheet and _get_ball().global_position.distance_to(ring) < 0.05)
-	_get_ball().push(Vector2(0.0, 60.0))
+	_check("%s : trois gestes la ramènent sur l'île, carte fermée" % title, _get_places().is_on_land(_get_flat()) and _home.place == "" and not _home.get_node("FeuilleNiveau").visible)
+	_home.free()
+
+
+## The ball that « Jouer » or a tap sent, or that rests on the islet: the finger and the other places still answer.
+func _check_free(stage: int) -> void:
+	var title := "étape %d, boule libre" % stage
+	await _open(stage)
+	await _tap(_home.get_node("AccueilBoutons/Jouer").get_global_rect().get_center())
 	await _wait(0.5)
-	_check("%s : elle se pousse encore" % title, _get_ball().global_position.distance_to(ring) > 0.5)
+	_check("%s : elle roule vers l'îlot, sans carte" % title, _home.place == "ilot" and not _home._sheet)
+	await _flick(Vector2(180.0, 300.0), Vector2(0.0, 200.0))
+	var z := _get_ball().global_position.z
+	await _wait(0.3)
+	_check("%s : un glissé pendant l'envoi la reprend" % title, _home.place == "" and _get_ball().global_position.z > z)
+	await _wait(2.0)
+	_check("%s : et rien ne s'ouvre" % title, _home.place == "" and not _home.get_node("FeuilleNiveau").visible)
+	await _tap(_home.get_zone("ilot").get_center())
+	await _wait(_home._way_s + 0.1)
+	_check("%s : toucher l'îlot l'y envoie, la carte est ouverte" % title, _is_card_open() and _home.is_still())
+	await _tap(_home.get_zone("ilot").get_center())
+	await _wait(0.1)
+	_check("%s : le toucher encore ne change rien" % title, _is_card_open() and _home.is_still())
+	await _tap(_home.get_zone("atelier").get_center())
+	await _wait(Home.MOVE_S + 0.05)
+	_check("%s : l'atelier s'ouvre à la place de la carte" % title, _home.place == "atelier" and not _home.get_node("FeuilleNiveau").visible)
+	await _tap(_home._sheet.get_node("Papier/Retour").get_global_rect().get_center())
+	await _wait(0.1)
+	_check("%s : « Retour », et la carte revient" % title, _is_card_open())
+	_home.free()
+
+
+## Fast from one end to the other, and out again: no card on the way.
+func _check_crossed(stage: int) -> void:
+	await _open(stage)
+	var middle: Vector2 = HomePlaces.STAGES[stage].ilot
+	_get_ball()._place = middle + Vector2(HomePlaces.BRIDGE_SIDE_M, 1.5)
+	var was_opened := false
+	var was_there := false
+	for i in 8:
+		_get_ball().push(Vector2(0.0, -60.0 if i % 2 == 0 else 60.0))
+		await _wait(0.25)
+		was_there = was_there or _get_ball().get_islet() == "ilot"
+		was_opened = was_opened or _home.place != ""
+	_check("étape %d : rouler sur l'îlot sans s'arrêter n'ouvre rien" % stage, was_there and not was_opened)
 	_home.free()
 
 
@@ -361,18 +433,12 @@ func _check_level(is_skipped: bool) -> void:
 	var way_s := _home._way_s
 	_check("%s : la boule roule 1 à 2 s (%.1f)" % [title, way_s], way_s >= 1.0 and way_s <= 2.0)
 	await _wait(0.3)
-	_check("%s : pas encore de feuille" % title, not sheet.visible)
+	_check("%s : pas encore de carte" % title, not sheet.visible)
 	if is_skipped:
 		await _tap(screen / 2.0)
 	await _wait(Home.MOVE_S + 0.05 if is_skipped else way_s - 0.2)
 	var foot := _get_places().road.get_point_position(_get_places().road.point_count - 1)
-	_check("%s : la boule est au pied du mât, la feuille est montée" % title, sheet.visible and _home.is_still() and _get_ball().global_position.distance_to(foot + Vector3.UP * HomePlaces.BALL_RADIUS_ON_ISLET_M) < 0.05)
-	if not is_skipped:  # back, and again
-		await _tap(sheet.get_node("Papier/Retour").get_global_rect().get_center())
-		await _wait(Home.MOVE_S + 0.05)
-		_check("retour : la boule est revenue sur son rond", _get_ball().global_position.distance_to(_get_places().get_ring() + Vector3.UP * HomePlaces.BALL_RADIUS_M) < 0.05)
-		await _tap(_home.get_zone("ilot").get_center())
-		await _wait(_home._way_s + 0.1)
+	_check("%s : la boule est au pied du mât, la carte est montée" % title, sheet.visible and _home.is_still() and _get_ball().global_position.distance_to(foot + Vector3.UP * HomePlaces.BALL_RADIUS_ON_ISLET_M) < 0.05)
 	await _tap(sheet.get_node("Papier/Principal").get_global_rect().get_center())
 	await _wait(0.1)
 	while get_tree().root.has_node(LoadingPassage.NAME):

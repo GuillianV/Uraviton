@@ -160,8 +160,7 @@ def island_finger(p) -> None:
         p.until("etat.calme")
         if p.read("lieu"):
             p.wait(500)
-            p.tap(f"{p.read('lieu')}_retour" if p.read("lieu") != "ilot" else "ilot_retour")
-            p.until("!etat.lieu && etat.calme")
+            p.close_place()
     p.is_alive("plis sur l'île, doigt posé")
 
 
@@ -233,8 +232,7 @@ def sheets(p) -> None:
             p.check(p.read("lieu") == place, f"feuille {place} gardée en {size[0]}x{size[1]}")
             look(p, BUTTONS[place], f"feuille {place}")
         p.picture(place)
-        p.tap(f"{place}_retour")
-        p.until("!etat.lieu && etat.calme")
+        p.close_place()
     p.is_alive("plis, feuilles de l'île ouvertes")
 
 
@@ -322,8 +320,7 @@ def buttons(p) -> None:
         balls = [name for name in p.read("zones") if name.startswith("boule_")] if place == "atelier" else []
         look(p, BUTTONS[place] + balls, f"feuille {place}")
         p.picture(f"2_{place}")
-        p.tap(f"{place}_retour")
-        p.until("!etat.lieu && etat.calme")
+        p.close_place()
     p.open_level()
     p.wait(600)
     look(p, BUTTONS["niveau"], "niveau")

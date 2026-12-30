@@ -1,4 +1,4 @@
-# The camera of the home island: one view of the whole island, one of each place above its sheet, and the ways between them.
+# The camera of the home island: one view of the whole island, one of the workshop and of the tree above their sheets, and the ways between them. The ball rolls to an islet in the view of the whole island.
 # Sizes in pixels are those of GameScreen.get_frame(), 390 wide on an upright phone. A view: {place: Transform3D, focal_px: float, aside_px: float}.
 # aside_px: how far the picture is moved to the left, beside a sheet. It slides: nothing in it is turned or stretched.
 class_name HomeCamera
@@ -10,9 +10,6 @@ const ISLAND_FROM := Vector3(0.0, 21.2, 21.5)
 const HEIGHTS_PX: Array[float] = [665.0, 844.0]
 const ISLAND_PITCH_DEG: Array[float] = [39.5, 38.0]
 const ISLAND_FOCAL_PX: Array[float] = [815.0, 905.0]
-## Behind the ball that rolls: from the marker of the islet.
-const ROLL := {"from": Vector3(1.7, 7.95, 18.2), "to": Vector3(0.6, 0.95, 4.2), "focal_px": 760.0}
-const ROLL_SHOWN_PART := 1.04
 ## From the marker of the place, at each stage.
 const LOOKS := {
 	"atelier": [
@@ -22,10 +19,6 @@ const LOOKS := {
 	"arbre": [
 		{"from": Vector3(-1.0, 4.2, 7.5), "to": Vector3(0.0, 0.8, 0.0), "focal_px": 780.0},
 		{"from": Vector3(-1.85, 7.25, 14.2), "to": Vector3(-0.3, 2.0, 0.0), "focal_px": 780.0},
-	],
-	"ilot": [
-		{"from": Vector3(1.4, 9.75, 13.2), "to": Vector3(0.0, 1.5, 0.2), "focal_px": 740.0},
-		{"from": Vector3(1.4, 9.75, 13.2), "to": Vector3(0.0, 1.5, 0.2), "focal_px": 740.0},
 	],
 }
 
@@ -50,10 +43,6 @@ func get_place_view(places: HomePlaces, place: String, covered: Vector2) -> Dict
 	var view := _look(places.get_marker(place).global_position, look, look.focal_px * minf(shown_px / SHOWN_PX, 1.0), shown_px)
 	view.aside_px = covered.x / 2.0
 	return view
-
-
-func get_roll_view(places: HomePlaces, islet: String) -> Dictionary:
-	return _look(places.get_marker(islet).global_position, ROLL, ROLL.focal_px, GameScreen.get_frame().y * ROLL_SHOWN_PART)
 
 
 static func mix(a: Dictionary, b: Dictionary, share: float) -> Dictionary:

@@ -1,7 +1,7 @@
-# Shows the home island as the game does, for our pictures only: -- etape=0|1 vue=ile|atelier|arbre|ilot|roule [boule=x,z] (docs/developpeur/accueil.md).
+# Shows the home island as the game does, for our pictures only: -- etape=0|1 vue=ile|atelier|arbre [boule=x,z] (docs/developpeur/accueil.md).
 extends Node3D
 
-const SHEET_PX := {"atelier": 420.0, "arbre": 458.0, "ilot": 420.0}
+const SHEET_PX := {"atelier": 420.0, "arbre": 458.0}
 
 
 func _ready() -> void:
@@ -20,8 +20,6 @@ func _ready() -> void:
 	match options.vue:
 		"ile":
 			camera.use(camera.get_island_view())
-		"roule":
-			camera.use(camera.get_roll_view(places, "ilot"))
 		_:
 			camera.use(camera.get_place_view(places, options.vue, Vector2(0.0, SHEET_PX[options.vue])))
 			$Feuille/Papier.offset_top = -SHEET_PX[options.vue]

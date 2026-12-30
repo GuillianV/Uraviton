@@ -27,13 +27,15 @@ M066 : `Journal` passe dernier sous la racine (`SceneSwap.put_journal_last`, app
 
 M068 (version 9) : poussée 0,0162, visée de la caméra 0,0758. Une fois par ouverture, `accueil.gd` envoie un second `pret` avec le téléphone : `largeur` et `hauteur` en pixels du téléphone, `x` = échelle, `y` = densité (le site n'accepte pas d'autres noms). `largeur` = 390 x `x` / `y`.
 
-M069 (version 9) : pont de l'accueil ouvert au doigt, îlot touché = boule envoyée, niveaux par îlot (`LEVELS`). Tout est dans `docs/developpeur/accueil.md`. Tests : `envoi.tscn` (gestes sur la boule seule) et `accueil.tscn`. Au navigateur : `navigateur_accueil`, parties `envoi` et `lieux`.
+M069 (version 9) : pont de l'accueil ouvert au doigt, îlot touché = boule envoyée, niveaux par îlot (`LEVELS`). Tout est dans `docs/developpeur/accueil.md`. Tests : `envoi.tscn` (gestes sur la boule seule) et `accueil.tscn`. Au navigateur : `navigateur_accueil`, parties `envoi`, `lieux` et `deux`.
 
 M074 (version 10) : île vivante branchée, `regles/passage.gd` (écran de chargement), `GameLoader` voyage entre l'île et la partie avec le niveau. Tout est dans `docs/developpeur/accueil.md`. Chrono au navigateur : `chrono_echanges` (y mettre une copie de `jeu/` d'avant le changement). `navigateur_partie` coupe le dessin 3D pendant les poussées, sinon trop peu d'images ici ; son niveau court doit avoir quatre matières, `bake_ground` y pose l'image du vrai chemin.
 
 M081 (version 11) : grands écrans, lissage, repli, fréquence de l'écran, dans `regles/ecran.gd` (`GameScreen`). Tout est dans `conduite.md`, « Les tailles d'écran » et « La qualité de l'image ». Remplace M004 et la note du téléphone de M068. Au navigateur : `navigateur_tourner`. Demandes : D010 (filtre du sol, artiste), M086 (image de chargement large, artiste).
 
 M082 : caméra deux fois plus prompte et série de gestes qui garde sa direction (« Comment la caméra choisit » dans `conduite.md`). Films avant et après sur ses vraies places : `sondes/film_camera.py` (mode d'emploi en tête).
+
+M083 : petite carte à l'arrêt sur un îlot, boule jamais bloquée. Tout est dans `docs/developpeur/accueil.md`. `place` d'`accueil.gd` = lieu dont la feuille ou la carte est ouverte ou en route ; vide sur l'île. Deux îlots : `deux_ilots.py` fait la copie, `navigateur_accueil DOSSIER 390x844:0:deux` la joue. Quel îlot un geste atteint : `sondes/fourche.gd`. L'aide choisit le chemin d'après `_wanted` (`boule.gd`), le geste, pas d'après la vitesse déjà déviée par un bord. Ses remplacements (`deux_ilots.py`) s'arrêtent si le texte d'`accueil.gd` ou `reperes.gd` change : les remettre d'accord.
 
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
