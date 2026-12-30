@@ -1,5 +1,7 @@
 # Hauts faits : les mots des images de M114, relus (M123)
 
+**Depuis M131, les phrases de ces images sont remplacées** : elles parlaient de choses absentes du jeu. Les nouvelles sont dans `hauts_faits.md`. Les remarques sur la coche et l'Uravi bleu valent toujours.
+
 Les 15 images `docs/artiste/hauts_faits/liste_*.jpg`, sauf `liste_icones`. Je les ai regardées une par une.
 
 **À refaire avant de les montrer : 11 images sur 15.** Le plus grave : l'Uravi bleu, sur quatre images, dévoile un vrai haut fait caché.

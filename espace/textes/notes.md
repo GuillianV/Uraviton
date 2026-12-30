@@ -33,3 +33,9 @@ Pas encore vu par l'utilisateur. Tout est dans `docs/textes/hauts_faits_ecrans.m
 - Fin de niveau : la phrase seule se lit comme une chose à faire. Une coche sur l'icône suffit ; « Réussi » si un mot est voulu.
 - Une image peut dévoiler un haut fait caché sans le dire : l'Uravi bleu avec un chrono dans Le jardin. Comparer les récompenses des exemples à `FEATS` (`jeu/regles/memoire.gd`) ; le jaune ne dévoile rien.
 - Une phrase coupée en deux lignes : la regarder, et lier par une insécable ce qui va ensemble (`keep_together` dans `hauts_faits.py`).
+
+## M131 (30/12/2026) : hauts faits, seulement ce qui existe
+- L'utilisateur a vu le livre et ne comprend ni la cloche ni la quille : rien de tel dans le jeu. Règle : aucun exemple d'une chose qui n'est pas dans le jeu.
+- Sortir du chemin est une chute : jamais de phrase sur un rocher, un arbre, l'herbe à côté. Le chemin est en herbe et il y a des trous à sauter : « sans rouler sur l'herbe » et « sans saut » sont impossibles.
+- Chiffres vérifiés dans `/avis` : une arrivée de l'utilisateur fait 66 à 178 poussées. Compter les gestes de genre 1 de `traces.jsonl` entre `debut` et `reussite`.
+- `grand_vol` manquait dans mes vrais hauts faits cachés : comparer chaque fois à `FEATS` (`jeu/regles/memoire.gd`).

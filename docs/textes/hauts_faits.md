@@ -1,4 +1,37 @@
-# Hauts faits : les mots du prochain panneau (M111)
+# Hauts faits : les mots du prochain panneau (M111, exemples refaits en M131)
+
+## Les choses réelles, une par dessin
+**Aucun exemple ne parle d'une chose qui n'est pas dans le jeu.** Tout vient du vrai niveau, regardé en photos, et de `docs/niveaux/tutoriel.md`. Le nom de gauche est écrit dans `hauts_faits.json`, dans `thing` de chaque exemple : l'icône peut se choisir avec lui, sans liste d'identifiants.
+
+| `thing` | Chose | Ce qu'on en voit | Exemples |
+|---|---|---|---|
+| `chrono` | Le chrono | le temps de la partie, le record | `level_1`, `level_2`, `level_3`, `level_30`, `level_31`, `level_32`, `any_4`, `any_6`, `any_7` |
+| `mat` | Le mât d’arrivée | blanc, drapeau jaune à étoile, un mur derrière | `level_33`, `level_34` |
+| `mur` | Un mur | en pierre, bas, au bord du chemin | `level_5`, `level_35`, `level_36`, `level_37`, `any_15` |
+| `bloc` | Les deux blocs de pierre | blancs, plats, un passage étroit entre eux, après le premier tremplin | `level_38`, `level_39` |
+| `trou` | Un trou | le chemin s’arrête, puis reprend plus loin | `level_40`, `any_9`, `any_16` |
+| `tremplin` | Un tremplin | en terre, bande blanche en haut ; il y en a 4 | `level_42`, `level_43` |
+| `montee` | La grande montée | en terre, longue ; en haut, le sommet | `level_44`, `level_45` |
+| `descente` | Une descente | en terre ; la plus longue part du sommet | `level_46` |
+| `virage` | Un virage | le chemin tourne, entre deux murs | `level_47`, `any_17` |
+| `etroit` | Le chemin étroit | en terre, sans mur, le vide des deux côtés | `level_48`, `level_49` |
+| `raccourci` | Le raccourci | le chemin se sépare en deux : tout droit, ou à droite par le tremplin | `level_50`, `level_51` |
+| `uravi` | Un Uravi | la boule du joueur | `level_52`, `any_5` |
+| `doigt` | Le doigt | une poussée sur l’écran | `level_53`, `level_54`, `level_55`, `any_18` |
+| `chute` | Une chute | l’Uravi tombe du chemin | `level_56`, `any_12` |
+| `distance` | La distance | les mètres roulés | `level_57`, `any_13` |
+| `calendrier` | Le calendrier | le jour où l’on joue | `any_19`, `any_14` |
+
+**Dans le jeu, mais aucune phrase n'en parle :**
+- Sapins, chênes, buissons, fleurs, rochers, souches, troncs, clôtures, ruines, papillons, lac, mer : ils sont hors du chemin, et sortir du chemin compte comme une chute. Le joueur ne peut rien y faire.
+- L'île (abri, arbre, petit pont, mât) : il n'y a pas de partie sur l'île, donc rien à y réussir.
+
+**Pour l'artiste, ce qui change :**
+- Identifiants enlevés : `level_4`, `level_6` à `level_29`, `any_1`, `any_2`, `any_3`, `any_8`, `any_10`, `any_11`. Un identifiant gardé garde sa phrase ; les phrases nouvelles vont de `level_30` à `level_57` et de `any_15` à `any_19`.
+- `level_2`, `level_15` et `level_19`, utilisés dans `m114.gd` et `m114_fin.gd`, sont à remplacer : `level_53` (avec l'Uravi **jaune**) et `level_38`, tous les deux du jardin.
+- `icones.gd` : les dessins « cloche » et « quille » ne servent plus.
+
+---
 
 Pour des images seulement : rien n'est dans le jeu. Tout est aussi dans `hauts_faits.json`, à lire par programme.
 
@@ -18,7 +51,7 @@ Pour des images seulement : rien n'est dans le jeu. Tout est aussi dans `hauts_f
 | Liste et détail | `back` | Retour | comme partout |
 | Fin de niveau | | l'icône avec une coche, et la phrase, rien d'autre | sans la coche, la phrase se lit comme une chose à faire (M123, `hauts_faits_ecrans.md`). S'il gagne un Uravi : « Uravi débloqué » et son image |
 
-Une ligne sans contenu ne s'écrit pas : pas de record pour « Passer sous le pont », pas d'Uravi si aucun n'est gagné. `details` donne quatre cas ; `level_2` a toutes les lignes, `level_19` presque aucune.
+Une ligne sans contenu ne s'écrit pas : pas de record pour « Toucher les deux blocs de pierre », pas d'Uravi si aucun n'est gagné. `details` donne quatre cas ; `level_53` a toutes les lignes, `level_38` presque aucune.
 
 Pas de texte pour une liste vide (l'objet n'ouvre rien avant le premier haut fait), ni « 12 sur 20 » : on ne montre que les gagnés. Un niveau sans haut fait gagné n'est pas dans la liste.
 
@@ -28,75 +61,81 @@ Le groupe commun, trois versions :
 3. « Partout » : plus court, mais on ne sait pas de quoi on parle.
 
 ## 2. La règle d'une phrase
-1. Elle commence par un verbe : Finir, Passer, Monter, Toucher.
-2. On sait sans hésiter si c'est réussi : un chiffre, ou un objet qu'on reconnaît. Jamais « vite », « bien », « presque ».
+1. Elle commence par un verbe : Finir, Passer, Sauter, Toucher.
+2. On sait sans hésiter si c'est réussi : un chiffre, ou une chose de la liste du haut. Jamais « vite », « bien », « presque ».
 3. Elle ne répète pas le nom du niveau : il est juste au-dessus dans la liste, et juste dessous dans le détail.
 4. Les mots du jeu : Uravi, niveau, haut fait, saut, mur, chemin, mât d'arrivée. Secondes : « 25 s ». Pas de point à la fin.
-5. **Une ligne, 40 lettres au plus, espaces compris, et 304 de large** dans la taille de la liste actuelle (17, avec l'icône à gauche). Le jeu fait toujours 390 de large sur un téléphone debout, donc 360 donne la même coupe, en plus petit. La plus large ici fait 286. Dans le fichier, une espace insécable lie un chiffre à son unité, pour ne jamais couper « 50 / s ». Une flèche à droite de la ligne ne doit pas prendre plus de 18, marge comprise.
+5. **Une ligne, 40 lettres au plus, espaces compris, et 304 de large** dans la taille de la liste actuelle (17, avec l'icône à gauche). Le jeu fait toujours 390 de large sur un téléphone debout, donc 360 donne la même coupe, en plus petit. Le plus large des exemples fait 282, et 286 avec les vrais. Dans le fichier, une espace insécable lie un chiffre à son unité, pour ne jamais couper « 50 / s ». Une flèche à droite de la ligne ne doit pas prendre plus de 18, marge comprise.
 
 Mesure : `godot --headless --path jeu --script "$PWD/espace/textes/mesurer.gd" -- "$PWD/docs/textes/hauts_faits.json"`
 
-## 3. Cinq vrais hauts faits, cachés
+## 3. Les six vrais hauts faits, cachés
 | Nom dans le code | Groupe | Phrase | Record |
 |---|---|---|---|
 | `arrivee` | N’importe quel niveau | Finir un niveau | – |
 | `mat_en_vol` | N’importe quel niveau | Toucher le mât d’arrivée en plein saut | – |
 | `mur` | N’importe quel niveau | Sauter un mur et retomber sur le chemin | – |
+| `grand_vol` | N’importe quel niveau | Faire un saut de plus de 40 mètres | – |
 | `minute` | Le jardin | Finir en moins d’une minute | 0:51,8 |
 | `sans_chute` | Le jardin | Finir sans tomber | – |
 
 Deux sont plus courts que dans `textes.json`, où ils contiennent « Le jardin » (règle 3). À changer là-bas seulement si le panneau est choisi. Les records et les dates sont inventés.
 
-## 4. Exemples, tous inventés
+**Pour ne pas les faire deviner**, aucun exemple ne parle de finir sans tomber, de passer par-dessus un mur, de toucher le mât en l'air ni de la longueur d'un saut. Dans Le jardin, aucun temps à battre. Le seul Uravi montré en récompense est le jaune, gagné à la première arrivée ; le bleu, la pastèque, le ballon, l'agate et le galet viennent chacun d'un haut fait caché.
+
+## 4. Exemples
+Les choses sont vraies, les hauts faits sont inventés. Les chiffres suivent les 22 arrivées de l'utilisateur dans `/avis` : de 18 à 45 s et de 66 à 135 poussées, sauf une partie de 116 s et 178 poussées. Je n'ai pas essayé chaque phrase en jouant.
+
 ### Dans un niveau
 | Exemple | Phrase | Record |
 |---|---|---|
-| `level_1` | Finir en moins de 25 s | 0:23,8 |
-| `level_2` | Finir en moins de 40 s | 0:23,8 |
-| `level_3` | Finir en moins de 1 min 30 s | 0:23,8 |
-| `level_4` | Finir en moins de 50 s malgré une chute | 0:23,8 |
+| `level_1` | Finir en moins de 25 s | 0:23,8 |
+| `level_2` | Finir en moins de 40 s | 0:38,2 |
+| `level_3` | Finir en moins de 1 min 30 s | 1:12,4 |
+| `level_30` | Finir en moins de 50 s | 0:47,6 |
+| `level_31` | Finir entre 38 s et 39 s | – |
+| `level_32` | Battre ton record 3 fois de suite | – |
+| `level_33` | Faire 3 tours du mât sans le toucher | 4 tours |
+| `level_34` | Toucher le mur du fond avant le mât | – |
 | `level_5` | Finir sans toucher un seul mur | – |
-| `level_6` | Finir sans faire de saut | – |
-| `level_7` | Finir en poussant moins de 10 fois | 8 poussées |
-| `level_8` | Finir sans rouler sur l’herbe | – |
-| `level_9` | Finir sans rouler sur le sable | – |
-| `level_10` | Finir avec l’Uravi rouge | – |
-| `level_11` | Traverser le pont sans toucher les bords | – |
-| `level_12` | Sauter par-dessus la rivière | – |
-| `level_13` | Traverser le lac en un seul saut | – |
-| `level_14` | Sauter de la falaise jusqu’au pont | – |
-| `level_15` | Passer sous le pont | – |
-| `level_16` | Passer entre les deux grands sapins | – |
-| `level_17` | Passer dans les 4 anneaux | – |
-| `level_18` | Passer derrière la cascade | – |
-| `level_19` | Monter sur le plus haut rocher | – |
-| `level_20` | Monter sur le toit de la cabane | – |
-| `level_21` | Rester 5 s sur le toit du moulin | 7,2 s |
-| `level_22` | Rouler 10 s sur le haut d’un mur | 11,4 s |
-| `level_23` | Descendre l’escalier sans toucher un mur | – |
-| `level_24` | Faire 3 fois le tour du puits | 4 tours |
-| `level_25` | Faire tomber les 6 quilles | – |
-| `level_26` | Renverser 10 tonneaux avant l’arrivée | 12 tonneaux |
-| `level_27` | Pousser un tonneau jusqu’à l’arrivée | – |
-| `level_28` | Toucher les 3 cloches avant l’arrivée | – |
-| `level_29` | Rouler sur les 8 dalles rouges | – |
+| `level_35` | Toucher 10 murs avant l’arrivée | 12 murs |
+| `level_36` | Toucher 20 murs avant l’arrivée | 23 murs |
+| `level_37` | Toucher 3 murs en moins de 2 s | 4 murs |
+| `level_38` | Toucher les deux blocs de pierre | – |
+| `level_39` | Passer entre les blocs sans les toucher | – |
+| `level_40` | Sauter un trou sans toucher l’écran | – |
+| `level_42` | Faire demi-tour sur un tremplin | – |
+| `level_43` | Sauter 4 tremplins dans la même partie | – |
+| `level_44` | Passer la grande montée en moins de 3 s | 2,4 s |
+| `level_45` | S’arrêter en haut de la grande montée | – |
+| `level_46` | Passer une descente sans pousser | – |
+| `level_47` | Passer 3 virages sans toucher un mur | 5 virages |
+| `level_48` | Passer le chemin étroit en moins de 2 s | 1,6 s |
+| `level_49` | S’arrêter sur le chemin étroit | – |
+| `level_50` | Finir par le raccourci | – |
+| `level_51` | Finir sans prendre le raccourci | – |
+| `level_52` | Finir avec l’Uravi jaune | – |
+| `level_53` | Finir en moins de 80 poussées | 68 poussées |
+| `level_54` | Finir en moins de 60 poussées | 57 poussées |
+| `level_55` | Rouler 3 s sans toucher l’écran | 4,1 s |
+| `level_56` | Tomber 3 fois dans la même partie | 5 chutes |
+| `level_57` | Rouler 500 m avant l’arrivée | 612 m |
 
 ### N’importe quel niveau
 | Exemple | Phrase | Record |
 |---|---|---|
-| `any_1` | Finir 10 niveaux | – |
-| `any_2` | Finir 5 niveaux de suite sans tomber | 6 niveaux |
-| `any_3` | Finir 100 parties | – |
 | `any_4` | Finir deux fois avec le même temps | – |
-| `any_5` | Finir avec 5 Uravis différents | – |
-| `any_6` | Battre ton record de moins de 0,1 s | – |
+| `any_6` | Battre ton record de moins de 0,1 s | – |
 | `any_7` | Battre ton record dans 5 niveaux | – |
-| `any_8` | Recommencer 10 fois le même niveau | – |
-| `any_9` | Faire 3 sauts en moins de 10 s | 5 sauts |
-| `any_10` | Toucher 4 murs pendant un seul saut | 5 murs |
-| `any_11` | Renverser 100 tonneaux en tout | – |
+| `any_15` | Toucher 1 000 murs en tout | – |
+| `any_9` | Faire 3 sauts en moins de 10 s | 5 sauts |
+| `any_16` | Sauter 500 trous en tout | – |
+| `any_17` | Passer 1 000 virages en tout | – |
+| `any_5` | Finir avec 5 Uravis différents | – |
+| `any_18` | Pousser 10 000 fois en tout | – |
 | `any_12` | Tomber 100 fois en tout | – |
-| `any_13` | Rouler 10 km en tout | – |
+| `any_13` | Rouler 10 km en tout | – |
+| `any_19` | Jouer 7 jours de suite | – |
 | `any_14` | Jouer un 29 février | – |
 
 Un total (« Tomber 100 fois en tout ») n'a pas de record.
@@ -111,7 +150,7 @@ Un total (« Tomber 100 fois en tout ») n'a pas de record.
 Chaque ligne est un `id` à chercher dans `examples_level` ou `examples_anywhere`. Pour refaire le fichier : `python espace/textes/hauts_faits.py`.
 
 ## Regardé
-Une copie du jeu avec la feuille actuelle, en 360x640 et 932x516 : liste à deux groupes et détail complet, avec des textes parmi les plus larges. Rien de coupé.
+Les écrans de l'artiste (M114) dans une copie du jeu, avec ces phrases. En 360x640 : la liste de 5, le début de celle de 600, un détail et une fin de niveau. En 932x516 : la liste de 5. Rien de coupé. Les icônes y étaient les anciennes, choisies à peu près.
 
 ## À savoir
 - **Artiste** : « Retour » porte aujourd'hui le dessin de l'île. Depuis le détail, il ramène à la liste : ce dessin y serait faux.
