@@ -23,7 +23,7 @@ STOP_S = 270
 FLIGHT_LONG_M = 10.0
 FLIGHT_HIGH_M = 1.0
 CUT_M = 5.0
-ALERTS = ("coincee", "enfermee", "abandon", "change_de_voie", "bille_cachee", "saute_seule", "repart_seule", "trop_bas", "saut_de_place", "hors_du_sol_3s")
+ALERTS = ("coincee", "enfermee", "abandon", "change_de_voie", "bille_cachee", "demi_tour", "saute_seule", "repart_seule", "trop_bas", "saut_de_place", "hors_du_sol_3s")
 
 
 def run_all(copy: Path, folder: Path, level: str, road: str, games: int, others: list[str]) -> tuple[list[str], bool]:

@@ -1,6 +1,7 @@
 """How late is the camera in his turns, and does the ball go where his finger asked? His real play, then the same play given again to one or several copies of the game.
 python jeu/essais/virages.py                        # his play, and the game as it is
 python jeu/essais/virages.py 29bbf20 jeu            # his play, the game of a git version, and the game as it is
+vue=1: what he asks is read with the view of the camera that is judged, not with the one he saw. Same gestures, on the screen of the new game
 detail=1: every turn, every series of gestures, every bounce. Page: docs/testeur/virages.md
 """
 import bisect
@@ -300,7 +301,7 @@ def main() -> None:
         for example in EXAMPLES:
             near = [turn for turn in turns if abs(turn[0] - example) < 0.3]
             cells[f"virage à {example} s : temps, plus grand écart"] = f"{near[0][1]:.2f} s, {near[0][2]:.0f}°" if near and near[0][1] else f"pas fini, {near[0][2]:.0f}°" if near else "-"
-        judged = [judge(slides, gestures, track, seen[number]) for (number, slides), track in zip(asked, free)]
+        judged = [judge(slides, gestures, track, track if "vue=1" in sys.argv else seen[number]) for (number, slides), track in zip(asked, free)]
         for many, word in ((False, "geste"), (True, "série")):
             for kind in ("vers l'avant", "de côté", "vers soi"):
                 some = [one for one, is_many in zip(judged, is_series) if is_many == many and one["kind"] == kind]

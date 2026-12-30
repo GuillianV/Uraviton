@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://essais/cote.gd" id="cote"]
+
+[node name="Cote" type="Node3D"]
+script = ExtResource("cote")

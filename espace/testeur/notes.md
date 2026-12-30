@@ -29,7 +29,13 @@ M085 : v10 (9bf4c8e) : rien n'empêche de publier. Page `docs/testeur/v10.md`. �
 
 M087 : v11 (56d9305), grands écrans : page `docs/testeur/v11.md`. Un défaut à suivre : le doigt resté posé pendant que l'écran change de taille pousse la bille d'un coup (`bille.gd`, `accueil.gd` : place du doigt gardée en pixels du jeu). Corrigé ? Relancer `pliant.py DOSSIER doigt ile_doigt`. Sur son pliant, on ne sait pas si le doigt est levé par le téléphone.
 
+M089 : nouvelle caméra (e0f8fb1) pour la v12 : rien n'empêche, page `docs/testeur/v12_camera.md`. À regarder dans sa première partie en v12 : le bord du vide (rapide, graine 109, 12,1 s : la poussée garde la direction du premier geste pendant que la vue tourne de 115°), et s'il répète ou corrige ses gestes. Si le développeur change la garde de série : refaire rapide ET débutant, 96 parties chacun ; enlever la garde de côté aide l'un (29 -> 15) et perd l'autre (85 -> 166).
+
 ## Outils (`jeu/essais/`)
+- `sees_view` (`joueur.gd`) : 1, le pouce vise avec ce que montre l'écran, à prendre pour juger une caméra ; 2, il prévoit en plus que la vue tourne ; 0 (par défaut), il connaît le cap de la poussée, ce qu'aucun joueur ne sait. Depuis M082 ce cap saute quand la série change : le débutant à 0 tombe deux fois plus. Donc `mesurer.py ... sees_view=1` à partir de la v12, et ne pas comparer à d'anciens chiffres faits à 0.
+- `cote.gd` : sol plat sans mur, de côté puis vers soi, même geste répété ou corrigé. 40 graines.
+- `virages.py vue=1` : ses gestes lus dans la vue de la caméra jugée.
+- Alerte `demi_tour` (`robot.gd`) : la bille part à l'envers du chemin sans que le pouce l'ait voulu.
 - `pliant.py` : plier, déplier, tourner au milieu de tout, et chaque bouton à six tailles (entier, 44 px au moins, rien qui se couvre). Même export que `menu.py`. La sonde donne `pousse.px` : ce que la bille reçoit du doigt, exact même quand la page est lente.
 - `memes_gestes.gd` : `taille=360x614`. Choisir une session qui commence dans le niveau (v6 : fdb3, 8ec6) : avec une session v8 ou plus, les premières minutes sont sur l'île, rien ne bouge, et « identique » ne prouve rien (chrono 0).
 - `triangles.tscn` compte aussi la pelouse.
@@ -60,6 +66,9 @@ M087 : v11 (56d9305), grands écrans : page `docs/testeur/v11.md`. Un défaut à
 - `joueur.gd` : le pouce et ses trois sortes. `comparer.py` : robot et vraies parties côte à côte. `enfermee.tscn` : les creux fermés.
 
 ## Pièges
+- M089 : 24 parties disaient débutant 27 -> 40 chutes ; 96 disent 105 -> 85. Pour un joueur, 96 au moins.
+- `demi_tour` sonnait à tort dans les virages serrés, où le chemin lui-même revient en arrière : corrigé. Regarder une graine avant de croire une alerte neuve.
+- Une moyenne égale peut cacher un endroit nouveau : le rapide fait 28 -> 29 chutes en tout, mais 0 -> 8 au bord du vide 2. Toujours comparer les chutes endroit par endroit.
 - Avant d'écrire « ça monte », tester l'écart : la planche à 47 / 103 contre 28 / 83 semble nette et ne l'est pas (z = 1,6).
 - Une alerte à 0 ne prouve rien tant qu'on ne l'a pas vue sonner : ajouter la panne exprès dans une copie. Une attente fixe après le geste avait rendu `repart_seule` muette avec la bille lourde.
 - `repart_seule` lit `_coming_push` de `bille.gd` : si ce nom change, elle recommence à sonner sans raison.

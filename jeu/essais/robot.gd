@@ -16,6 +16,10 @@ const PENNED_S := 8.0
 const PENNED_M := 3.0
 const MAST_NEAR_M := 10.0  # going away from nearer than this without a touch is a missed mast
 const MAST_AWAY_M := 1.5
+const LOST_DEG := 100.0  # the camera looks further than this from the path: the player no longer sees where to go
+const FOUND_DEG := 60.0
+const LOST_TURN_DEG := 45.0  # and it is the camera that turned away, in one second, not the path that bends
+const LOST_AHEAD_M := 6.0
 
 ## Places (x, z) of the test ground, and where one can go from each. 18 and 19: jumps down from the plateau, as the user does.
 const PLACES := [
@@ -86,6 +90,8 @@ var _must_notice_return := false
 var _off_ground_ticks := 0
 var _backwards_ticks := 0
 var _hidden_ticks := 0
+var _looks: Array[float] = []  # where the camera looked, 10 times per second, for one second
+var _is_lost := false
 var _still_from := Vector3.ZERO
 var _still_tick := 0
 var _still_px := 0.0
@@ -162,6 +168,8 @@ func _begin() -> void:
 	_off_ground_ticks = 0
 	_backwards_ticks = 0
 	_hidden_ticks = 0
+	_looks.clear()
+	_is_lost = false
 	_still_from = _start
 	_still_tick = 0
 	_still_px = 0.0
@@ -462,6 +470,7 @@ func _watch() -> void:
 	_watch_pen(place)
 	_watch_camera(place, speed, flat_mps)
 	if _level:
+		_watch_u_turn(place, flat_mps)
 		_watch_mast(place, flat_mps)
 		_note_flight(_flights.look(_tick / float(TICKS_PER_S), place, flat_mps))
 	if _tick % 60 == 0:
@@ -594,6 +603,37 @@ func _watch_camera(place: Vector3, speed: Vector3, flat_mps: float) -> void:
 		if _backwards_ticks > 2 * TICKS_PER_S:
 			_note("a_l_envers", {"duree": _backwards_ticks / float(TICKS_PER_S)}, place)
 		_backwards_ticks = 0
+
+
+## A U-turn that nobody asked for: the thumb wants to go along the path, and the camera turns to look back.
+func _watch_u_turn(place: Vector3, flat_mps: float) -> void:
+	if _tick - _back_tick < TICKS_PER_S or _thumb.is_panicking or _thumb.is_coming_back or _thumb.get_distance_to_end() < LOST_AHEAD_M:
+		_looks.clear()
+		_is_lost = false
+		return
+	if _tick % 12:
+		return
+	_looks.append(_camera.heading)
+	if _looks.size() > 11:
+		_looks.pop_front()
+	var gap := _get_lost_deg(_camera.heading)
+	var least := gap
+	for look in _looks:
+		least = minf(least, _get_lost_deg(look))
+	if _is_lost:
+		_is_lost = gap > FOUND_DEG
+	elif gap > LOST_DEG and gap - least > LOST_TURN_DEG:
+		_is_lost = true
+		_note("demi_tour", {"degres": gap, "tourne": gap - least, "v": flat_mps, "mur_depuis": (_tick - _last_wall_tick) / float(TICKS_PER_S)}, place)
+
+
+## How far this look is from the path: the part under the ball or the part ahead, the nearer one. In a sharp corner the two differ, and either is a good look.
+func _get_lost_deg(look: float) -> float:
+	var least := 180.0
+	for ahead: float in [0.0, LOST_AHEAD_M]:
+		var way := _thumb._get_ahead(ahead + 1.0) - _thumb._get_ahead(ahead)
+		least = minf(least, absf(rad_to_deg(angle_difference(look, atan2(-way.x, -way.y)))))
+	return least
 
 
 # --- Writing

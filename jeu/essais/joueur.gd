@@ -76,6 +76,7 @@ var _last_gap_m := 0.0
 func setup(name: String, dice: RandomNumberGenerator, ball: RigidBody3D) -> void:
 	profile = PROFILES[name].duplicate()
 	profile.thumb_mps_per_pixel = 0.0  # what it believes one pixel gives. 0: it knows the ball. Give the old value for a thumb not used to a new push yet
+	profile.sees_view = 0.0  # 1: it aims with what the screen shows, as a player does. 2: it also expects the view to go on turning. 0: it knows which way the push will go
 	_dice = dice
 	_ball = ball
 	_rest = roundi(profile.reaction_s * TOUCHES_PER_S)
@@ -155,7 +156,7 @@ func come_back_to_end() -> void:
 ## One touch of the screen, 60 per second: how far the finger slides, in pixels.
 func play() -> Vector2:
 	_touch += 1
-	_seen.append({"place": _ball.global_position, "speed": _flat(_ball.linear_velocity), "heading": _ball.camera.get_push_heading(), "coming": _coming, "push": Vector2.ZERO})
+	_seen.append({"place": _ball.global_position, "speed": _flat(_ball.linear_velocity), "heading": _ball.camera.heading if profile.sees_view > 0.0 else _ball.camera.get_push_heading(), "coming": _coming, "push": Vector2.ZERO})
 	_coming *= exp(-1.0 / TOUCHES_PER_S / maxf(_ball.settings.push_spread_s, 0.001))
 	if _seen.size() > roundi(profile.reaction_s * TOUCHES_PER_S) + 1:
 		_seen.pop_front()
@@ -202,7 +203,10 @@ func _guess() -> Dictionary:
 	for moment in _seen:
 		speed += moment.push * profile.foresight
 	speed = speed.limit_length(_ball.settings.max_speed_mps) * exp(-_ball.settings.drag_per_s * late_s)
-	return {"place": _flat(seen.place) + (seen.speed + speed) / 2.0 * late_s, "speed": speed, "heading": seen.heading, "y": _get_floor_y(seen.place)}
+	var heading: float = seen.heading
+	if profile.sees_view > 1.0 and _seen.size() > 1:
+		heading += angle_difference(seen.heading, _seen[1].heading) * TOUCHES_PER_S * late_s
+	return {"place": _flat(seen.place) + (seen.speed + speed) / 2.0 * late_s, "speed": speed, "heading": heading, "y": _get_floor_y(seen.place)}
 
 
 ## High in the air, the ground to look for is that of the path.
