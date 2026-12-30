@@ -18,11 +18,12 @@ Dans l'ordre, ligne par ligne :
 ## Nos choix, sauf si tu dis non
 - **On entre ton code : vous êtes amis tout de suite**, des deux côtés. Donner son code, c'est déjà dire oui.
 - **La date, seulement pour tes propres records.** Pour les amis et le monde, le pseudo prend la place.
+- **« Amis » et « Monde » montrent trois lignes** : le premier, celui juste devant toi, toi.
 - **Un ancien record a un rond vide** à la place de l'Uravi : le jeu ne l'a pas noté.
 - **Retirer un ami ne demande pas « sûr ? »** : un bouton « Annuler » prend la place de « Retirer » tant que la feuille est ouverte.
 
 ## Ce que je choisis, et pourquoi
-- **Trois petites boules, toujours trois**, même avec 600 amis. Elles arrivent avec l'atelier et le livre. Leur nom part au premier appui, comme les deux autres.
+- **Trois petites boules, toujours trois**, même avec 100 amis, la limite de l'étude. Elles arrivent avec l'atelier et le livre. Leur nom part au premier appui, comme les deux autres.
 - **« Jouer » ne bouge pas** : même place sur l'île, sur la carte vide et sur la carte pleine. Deux appuis au même endroit lancent la partie. La carte grandit vers le haut, de 104 à 240.
 - **Trois lignes, pas la liste entière** : le premier, celui juste devant toi, toi. Si tu es dans les trois premiers : 1, 2, 3. La carte garde sa taille avec 5 amis ou 1 204 joueurs. L'autre forme, une longue liste qui défile, cacherait l'île.
 - **La carte s'ouvre sur « Toi »** : on ne se compare aux autres que si on le demande.
@@ -65,6 +66,6 @@ Clavier **supposé** : 44 % de la hauteur debout, 48 % couché. Le champ, l'erre
 ## Limites
 - **Vu** sur images seulement, dans les deux tailles ; rien n'a été essayé au doigt.
 - Debout, la carte pleine cache le bas des petites boules. La bille sur l'îlot reste visible.
-- **Pas accordé avec l'étude** : elle montre les 50 premiers du monde, puis ta place ; la carte en montre trois. Je garde trois ; au chef de dire si une longue liste est voulue.
+- **Pas dessiné** : où changer son pseudo, que l'étude dit modifiable.
 - **Supposé** : qu'on pense à toucher un ami pour le retirer, et que deux feuilles se lisent « copier ». Google n'a pas relu le bouton.
 - Refaire les images, 1 min : `python -m outils.pc sh espace/ux/amis.sh /tmp/m171`, puis `python3 -I espace/ux/amis_planche.py /tmp/m171 docs/ux/comptes_amis`.
