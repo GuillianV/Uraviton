@@ -17,3 +17,8 @@ Course en direct, versus, coups bas, chacun son tour, programme WebSocket, essai
 
 ## Suggestion de l'administrateur, pas une demande de l'utilisateur
 Supabase gratuit, déjà recommandé par l'étude.
+
+## Précision (reçue à 15:50 UTC)
+« il y a un système, au moins pour les records des îles, il va falloir faire un système sur le serveur pour enregistrer les records. » Les records sont donc gardés sur le serveur, plus seulement sur le téléphone.
+
+L'administrateur demande de comparer deux façons, avec un conseil : a) comptes, amis et records dans Supabase gratuit ; b) connexion Google, puis comptes, amis et records dans un petit programme à nous sur le serveur de l'utilisateur (l'administrateur l'installe), sans Supabase. Pour chacune : ce que l'utilisateur doit créer, sauvegardes, risque de panne ou de pause, faux temps.
