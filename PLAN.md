@@ -119,7 +119,15 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 
 **Gardé pour l'étape 2** : ravins au fond noir uni, plus visibles en large ; décor de loin trop simplifié (`jeu/art/ile.gd:9`) ; drapeau qui cache presque la bille à l'arrivée.
 
-**Ensuite : les hauts faits.** Proposition : un petit arbre par îlot pour les siens, le grand arbre pour les généraux. Une planche de l'artiste, avec deux îlots et 30 hauts faits ou plus, faite le 30/12 (M095, `docs/artiste/hauts_faits/planche.jpg`), image seule. *Mon conseil* : un petit arbre par îlot, 12 places par arbre, et des bourgeons pour ceux qui restent à trouver (sans nom ni indice). À lui de dire : avec ou sans bourgeons ; rien à coder avant son accord, et rien de plus dans l'étape 1.
+**Son avis sur la v12** (30/12, 06:46 UTC) : le niveau, « j'aime bien » : on n'y change rien de visible.
+
+## Version 13 : l'île sans textes, puis les performances
+1. **Île au premier jour** (M096) : « on va rien mettre du tout, on va juste laisser le bouton jouer ». Une chose qui n'existe pas encore ne s'annonce pas. *Mon choix* : la roue du son reste, ce n'est pas un texte ; les noms reviennent quand la chose est débloquée.
+2. **Performances** : la demande arrive dans un second message de l'utilisateur. Développeur et artiste gardés disponibles. Mesuré chez lui en v12, par tranches de 10 s : téléphone habituel 46 et 47 au début du niveau puis 55 à 60 ; pliant ouvert 60 à 84, pour 120 voulues.
+
+**Hauts faits : premier panneau refusé** (îles côte à côte, bourgeons, médailles sur l'arbre). Gardé : montrer le haut fait gagné à la fin du niveau. Les îles se suivent en **une seule chaîne**, où le joueur choisit son niveau. Sa règle : « si t'as besoin de mettre une description en dessous, c'est que c'est nul ». Nouveau panneau de 2 ou 3 idées sans un mot (M097) ; le juge dit ce qu'il comprend sans explication, les idées mal comprises ne partent pas, puis l'utilisateur choisit. Rien à coder.
+
+**Textes** : « soit concis, soit précis ». Un poste « textes » arrive ; d'ici là, personne n'ajoute de texte affiché. **Police et dessin des boutons : v14**, on n'y touche pas.
 
 ## Règles du niveau
 - **L'effet « waouh » réservé aux experts**, pour tous les niveaux. Mot de l'utilisateur, 15:25 UTC : « C'est le but du level designe l'effet woaw et unique que seul un joueur experimenté peu trouver ». Un niveau garde des passages spectaculaires qu'on trouve par sa vitesse et sa maîtrise ; un raccourci non prévu découvert par un joueur n'est pas un défaut, on le garde ; le débutant finit toujours par la voie normale. *Proposé, pas ses mots* : rien dans le jeu ne signale ces passages ; un raccourci que tout le monde trouve du premier coup lui est signalé, pas bouché.
