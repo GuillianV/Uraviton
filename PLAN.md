@@ -241,6 +241,10 @@ Aussi : neuf chutes, dont sept entre 96 et 129 s au même endroit, vers (-17 ; -
 **Avis sur la v17** (14:38 UTC) : « c'est pire, encore moins logique ». « Quand c'est trop vers l'arrière, comme s'il y avait un espèce de délai, ça va dans le sens opposé. » *Déduit* : trois versions ont ajouté des exceptions à la poussée, chacune en a créé une autre. On les enlève toutes (M161, v18) et on revient à la formule de la première version ; la caméra ne change pas.
 **v18, la bille va où le doigt glisse : publiée le 30/12, vers 14:43 UTC** par le développeur (M161). Tout cap gardé et tout délai ajouté depuis la v12 sont enlevés ; vérifié par le chef dans `bille.gd`. *Mesuré par le développeur*, freins et renfort de virage neutralisés, huit directions : écart entre le doigt et la vitesse gagnée 0,00° caméra immobile, 0,05° caméra qui tourne (v17 : 47°). *Pas vérifié* : le robot (chutes), une partie en images, un vrai téléphone. Question posée : son Uravi va-t-il tout de suite là où il glisse ?
 *S'il sent encore un délai, regarder là d'abord* : la poussée elle-même s'étale (30 % tout de suite, le reste sur environ 0,3 s, dans la direction du moment où il a glissé : `push_direct_part`, `push_spread_s`). C'est dans la bille qu'il a aimée, donc pas touché sans sa demande.
+**Avis sur la v18** (14:48 UTC) : conduite validée ; aucun bug vu dans le niveau, « très fluide ». Trois retouches d'écran, en deux versions :
+1. **Feuilles de l'île** (atelier, hauts faits, détail) sur toute la hauteur de l'écran : deuxième développeur, qui publie lui-même. La carte d'îlot reste petite : elle ne doit pas bloquer la boule.
+2. **Cartes de fin** : une pour chaque haut fait gagné, toutes visibles, avec médaille, « Déverrouillé », titre et image de l'Uravi gagné, sans son nom. « ux » décide la disposition (un, trois, six) et « textes » pose le mot, puis le développeur code et publie.
+Il joue en écran large : 932x476 dans sa dernière partie. C'est la taille à regarder, avec 360x614.
 **Pour après, sans mission** : une caméra qui s'adapte à un virage sans fin. « Pour l'instant fixe le bug, la caméra on verra après. »
 
 ## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
@@ -294,6 +298,8 @@ Oui de l'utilisateur (30/12, 11:23 UTC). Règles : `docs/artiste/charte.md` ; se
 | v7, pas encore d'avis écrit | une partie, 39,1 s, une chute, 58 à 59 images par seconde | l'île passe sur son téléphone ; la marge n'est pas connue |
 | v8 | « Il manque un peu d'acceleration […] depuis l'ile, je ne peux pas envoyer ma boule sur le niveau que je veux » ; 28,4 et 30,8 s, une chute, 58 à 60 images par seconde, deux creux à 54 et 47 | les deux demandes font la v9 |
 | v9 | « Le reste me paraît plutôt bien » ; sable et terre « pas jolies », caméra lente dans les virages, rien au clic sur « Jouer », feuille qui bloque la bille | 18,12 s, son record ; téléphone large de 360, noté ; tout part en v10 |
+
+**CONDUITE VALIDÉE, FIGÉE en v18** (l'utilisateur, 30/12, 14:48 UTC) : « Oui, je valide, là, c'est bien, c'est ça que je veux. » On n'y touche plus sans sa demande, l'étalement de 0,3 s compris.
 
 **La bille va où le doigt glisse, tout de suite** (l'utilisateur, 30/12, 14:38 UTC). Une seule règle, sans exception : à chaque instant, poussée = mouvement du doigt, tourné par le cap de la caméra à cet instant. Aucun cap gardé, aucun délai, aucun cas particulier. « Faut pas mettre de délai. » « Il faut que je slide dans une direction et que la bille aille dans cette direction. » Remplace la règle de la v12 (un geste garde sa direction pendant que la caméra tourne) et ses retouches des v16 et v17. Glisser encore vers l'arrière, caméra retournée, fait donc revenir la bille : voulu.
 
