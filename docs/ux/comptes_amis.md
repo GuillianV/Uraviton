@@ -1,6 +1,6 @@
 # Connexion, amis, records à trois listes (M171, M175, M177, M178, M182)
 
-**Validé par lui le 30/12 : la mise en page ne change plus. Prêt à coder.** Croquis posés sur le vrai jeu, avec sa police et ses Uravi. Les pseudos, les codes et les mots sont des exemples ; « textes » les reprendra. Déjà décidé par lui : on peut jouer en invité, sans compte ; avec un compte, un pseudo, Google seul, la case « 15 ans ou plus, ou un parent est d'accord ».
+**Validé par lui le 30/12 : la mise en page ne change plus. Prêt à coder.** Croquis posés sur le vrai jeu, avec sa police et ses Uravi. Les pseudos, les codes et les mots sont des exemples. **Les mots à coder sont ceux de « textes »** : [page_connexion.md](../textes/page_connexion.md) et `jeu/textes/amis.json`, même quand la planche ou cette page en montre d'autres. Déjà décidé par lui : on peut jouer en invité, sans compte ; avec un compte, un pseudo, Google seul, la case « 15 ans ou plus, ou un parent est d'accord ».
 
 **Téléphone debout, 360x614, à la vraie taille**
 
@@ -45,10 +45,10 @@ google.accounts.id.renderButton(boite, {type: "standard", theme: "outline_dark",
 | Milieu du nom, depuis le haut | 64 | 100 |
 | Milieu des lignes | 96, puis 120 | 132, puis 156 |
 
-- **Nouveau joueur** : deux lignes au plus, 350 de large au plus, environ 42 signes chacune. Google demande à la page d'accueil [ce que fait l'application et pourquoi elle demande des données](https://support.google.com/cloud/answer/13807376) : la première ligne pour le jeu, la seconde pour ce qu'apporte Google. **Les deux barres claires des planches tiennent la place** : les mots sont à « textes », les barres ne se codent pas.
-- **Il a déjà des records** (son cas) : une seule ligne, « Tu gardes toute ta progression », la phrase déjà sur la feuille pour se connecter. Elle est hors du papier de Google, car elle est vraie en invité aussi. Papier et boutons ne bougent pas.
+- **Nouveau joueur** : deux lignes au plus, 350 de large au plus, environ 42 signes chacune. Google demande à la page d'accueil [ce que fait l'application et pourquoi elle demande des données](https://support.google.com/cloud/answer/13807376). Les mots de « textes » (`game_line`) disent le jeu, sur les deux lignes ; le pourquoi des données est derrière « Confidentialité ». **Supposé** : que cela suffise à Google. Les deux barres claires des planches tiennent la place de ces mots, elles ne se codent pas.
+- **Il a déjà des records** (son cas) : une seule ligne, `keep_progress`, à la place des deux autres. **Au-dessus, sous « Uraviton », pas en haut du papier de Google** comme l'écrit la page de « textes » : le papier garde sa taille validée et rien ne bouge.
 - **L'île derrière lui est la sienne**, avec l'atelier, le livre et les petites boules : une île nue ferait croire que tout est perdu. Ni noms de lieux, ni roue.
-- **Quatre images toutes faites** : île nue et île avec l'atelier, chacune debout et large. Ce sont des photos de l'île du jeu, sans rien par-dessus, centrées, qui remplissent l'écran. Sans les petites boules tant que le jeu les cache.
+- **Quatre images toutes faites** : île nue et île avec l'atelier, chacune debout et large. Ce sont des photos de l'île du jeu, sans rien par-dessus, centrées, qui remplissent l'écran. Sans les petites boules tant que le jeu les cache. L'île nue est faite (`ile_haute.webp`, `ile_large.webp`, dans `docs/developpeur/page/`) ; **il manque les deux avec l'atelier**, à faire avec le même script, `espace/developpeur2/ouverture/`.
 - **Laquelle** : le haut fait `arrivee` est dans `user://memoire.json`, comme pour l'île du jeu (`stage`). Fichier absent ou illisible : l'ouverture du nouveau joueur. **Supposé** : que la page puisse lire ce fichier avant que le jeu soit lancé.
 
 **3. Les noms des lieux** : `GAP` passe de 6 à 16 dans `jeu/interface/noms_lieux.gd`, une ligne. En 932x476, il y a 17 px entre « Choisir ton Uravi » et « Tes hauts faits ». Debout, rien ne bouge.
