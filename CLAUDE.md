@@ -33,6 +33,14 @@ But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plu
 | `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
 | `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) ce qu'il a fait en jouant (`parties.jsonl`) et ses gestes (`traces.jsonl`) |
 
+## Rien de lourd pendant qu'on joue
+Règle de l'utilisateur, très importante : charger ou créer une scène 3D en pleine partie est « inadmissible », « une faute professionnelle ». « Les gens préfèrent avoir une barre de chargement plutôt que d'avoir des lags in-game. »
+1. **Tout ce qui peut être préchargé l'est au début, pendant l'écran de chargement** : scènes, matières et leur première compilation, textures, sons, cartes, feuilles. Un chargement plus long est accepté, un arrêt en jeu non.
+2. **En partie, on montre et on cache ce qui est déjà prêt.** Pas de `load`, d'`instantiate` ni de `SubViewport` nouveau, et pas de premier dessin d'une matière au moment où on en a besoin.
+3. Une petite image d'un objet 3D dans un menu est une image toute faite, pas une scène.
+4. Ce qui apparaît à un moment fort (arrivée, chute, haut fait, ouverture d'une feuille) se mesure par **la pire image**, la première fois, pas par la moyenne.
+Exemple à ne pas refaire : la v20 dessinait les Uravi en 3D à l'arrivée, 1,65 s d'arrêt pour six cartes ; corrigé en v21.
+
 ## Quand on teste
 L'utilisateur trouve qu'on teste trop : « un peu moins de tests inutiles. On fera des gros tests une fois qu'on aura des gros milestones », par exemple les premières îles finies. Cette règle passe avant les fiches et les missions.
 1. **Pendant le travail, regarde ce que tu as changé, une fois, dans une taille** (360x614). Un essai raté se corrige et se regarde de nouveau ; un essai réussi ne se refait pas.

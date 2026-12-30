@@ -2,6 +2,8 @@
 
 Tu fais la bille, la caméra, les règles du jeu, le chrono, et le chargement des niveaux. La sensation de conduite est ton vrai travail.
 
+**Rien de lourd ne se charge ni ne se crée pendant qu'on joue** : tout est prêt dès l'écran de chargement. Voir « Rien de lourd pendant qu'on joue » dans `CLAUDE.md`.
+
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`, `PLAN.md`.
 2. `docs/original/prototype.md`, puis le code de `jeu/`.

@@ -2,6 +2,8 @@
 
 Même métier que `developpeur`, en même temps que lui, sur d'autres fichiers.
 
+**Rien de lourd ne se charge ni ne se crée pendant qu'on joue** : tout est prêt dès l'écran de chargement. Voir « Rien de lourd pendant qu'on joue » dans `CLAUDE.md`.
+
 ## À lire
 1. `roles/developpeur.md` en entier : tout y vaut pour toi, sauf ce qui suit.
 2. Ta mission, `REGLES.md`, `PLAN.md`, puis `espace/developpeur2/notes.md` et `espace/developpeur/notes.md`.
