@@ -35,6 +35,8 @@ func _ready() -> void:
 		await _check_ways(stage)
 	get_window().size = SIZES[2]
 	await _check_places()
+	await _check_book()
+	await _check_gesture()
 	await _check_slide()
 	await _check_force()
 	await _check_turn()
@@ -105,6 +107,8 @@ func _get_places() -> HomePlaces:
 func _is_clear(flat: Vector2, stage: int, with_behind: bool, gap_m: float) -> bool:
 	for name: String in HomePlaces.SOLIDS:
 		var solid: Dictionary = HomePlaces.SOLIDS[name][stage]
+		if not solid:
+			continue
 		var foot: Vector2 = HomePlaces.STAGES[stage][name]
 		var nearest := Geometry2D.get_closest_point_to_segment(flat, foot, foot + Vector2(0.0, -solid.behind_m if with_behind else 0.0))
 		if flat.distance_to(nearest) < solid.radius_m + HomePlaces.BALL_RADIUS_M - gap_m:
@@ -157,6 +161,9 @@ func _check_taps(stage: int, size: Vector2i) -> void:
 	var title := "étape %d, %s" % [stage, size]
 	for name in Home.PLACES:
 		var zone := _home.get_zone(name)
+		if not stage and name == "arbre":
+			_check("%s : pas de livre, rien à toucher à sa place" % title, _home.find_place(zone.get_center()) == "")
+			continue
 		_check("%s : %s se touche au pouce (%s)" % [title, name, zone.size], minf(zone.size.x, zone.size.y) >= Home.SMALLEST_TOUCH_PX - 0.1)
 		_check("%s : %s est dans l'écran (%s)" % [title, name, zone], get_viewport().get_visible_rect().encloses(zone.grow(-4.0)))
 		_check("%s : le milieu de %s le touche, sauf vide" % [title, name], _home.find_place(zone.get_center()) == (name if stage or name == "ilot" else ""))
@@ -167,7 +174,7 @@ func _check_taps(stage: int, size: Vector2i) -> void:
 func _check_names(stage: int, size: Vector2i) -> void:
 	var names: PlaceNames = _home._buttons._names
 	var boxes: Array[Rect2] = []
-	_check("étape %d, %s : l'atelier et l'arbre ont leur nom, sauf vides" % [stage, size], names._shown.keys() == (["atelier", "arbre"] if stage else []))
+	_check("étape %d, %s : l'atelier et le livre ont leur nom, sauf le premier jour" % [stage, size], names._shown.keys() == (["atelier", "arbre"] if stage else []))
 	for name: String in names._shown:
 		var box := names._get_box(name)
 		box.position += names.get_shift(name)
@@ -180,7 +187,7 @@ func _check_names(stage: int, size: Vector2i) -> void:
 			var small := HomePlaces.ISLET_ROUNDS[1]  # the tree of the islet
 			var to_small := box.get_center().distance_to(camera.unproject_position(_get_places().get_marker("ilot").position + Vector3(small.x, 1.0, small.y)))
 			var to_big := box.get_center().distance_to(camera.unproject_position(_get_places().get_marker(name).position + Vector3.UP * 2.0))
-			_check("étape %d, %s : le nom est deux fois plus près du grand arbre (%.0f px) que de celui de l'îlot (%.0f px)" % [stage, size, to_big, to_small], 2.0 * to_big < to_small)
+			_check("étape %d, %s : le nom est deux fois plus près du livre (%.0f px) que de l'arbre de l'îlot (%.0f px)" % [stage, size, to_big, to_small], 2.0 * to_big < to_small)
 
 
 ## Pushed anywhere, hard, for a long time.
@@ -286,7 +293,7 @@ func _check_places() -> void:
 		_check("%s : la caméra et la feuille sont arrivées" % name, _home.is_still() and is_equal_approx(-sheet.get_node("Papier").offset_top, sheet.height))
 		var top := get_viewport().get_visible_rect().size.y - sheet.height
 		_check("%s : au milieu de ce que la feuille laisse" % name, _home.get_zone(name).get_center().y < top)
-		_check("%s : son nom ne revient plus" % name, _home.memory.is_touched(name))
+		_check("%s : son nom ne revient plus" % name, _home._has_name(name) == false)
 		await _tap(sheet.get_node("Papier/Retour").get_global_rect().get_center())
 		await _wait(Home.MOVE_S + 0.05)
 		_check("%s : retour sur l'île" % name, _home.place == "" and not sheet.visible and camera.global_transform.is_equal_approx(before))
@@ -295,6 +302,54 @@ func _check_places() -> void:
 	looks.append(_get_ball().material_override)
 	_check("l'atelier montre la boule touchée", looks == [Balls.get_look("jaune"), Balls.get_look("rouge")])
 	_check("l'île la pose sur le rond de l'atelier, l'autre sur l'étagère", _home._island._shown == "rouge" and _home._island._shelf == _home.memory.balls and _home._island._balls.get_child_count() == 2)
+	_home.free()
+
+
+## The book took the place of the tree: who had touched the tree still reads the name of the book, until the first touch.
+func _check_book() -> void:
+	await _open(1)
+	var path := _home.memory._path
+	_home.memory.touch_place("arbre")
+	_home.free()
+	_home = HOME.instantiate()
+	_home.memory = GameMemory.new(path)
+	add_child(_home)
+	await _wait(0.1)
+	var names: PlaceNames = _home._buttons._names
+	_check("arbre déjà touché : le livre a encore son nom", "arbre" in names._shown)
+	await _tap(names._get_box("arbre").get_center() + names.get_shift("arbre"))
+	await _wait(Home.MOVE_S + 0.05)
+	_check("un appui sur le nom ouvre le livre", _home.place == "arbre" and _home._sheet.visible)
+	_home.free()
+	_home = HOME.instantiate()
+	_home.memory = GameMemory.new(path)
+	add_child(_home)
+	await _wait(0.1)
+	_check("livre touché : son nom ne revient plus", "arbre" not in _home._buttons._names._shown)
+	_home.free()
+	DirAccess.remove_absolute(path)
+
+
+## The gesture itself belongs to the browser (espace/developpeur2/navigateur_retour.py): here, what the island does when it is told of it.
+func _check_gesture() -> void:
+	await _open(1)
+	_home._close_down_to(0)
+	_check("geste retour, rien d'ouvert : rien ne change", _home.place == "" and _home._get_depth() == 0)
+	for name: String in ["atelier", "arbre"]:
+		await _tap(_home.get_zone(name).get_center())
+		_check("%s : le geste a quelque chose à fermer dès l'appui" % name, _home._get_depth() == 1)
+		await _wait(0.1)
+		_home._close_down_to(0)
+		_check("%s : le geste retour ferme la feuille qui monte" % name, _home.place == "" and _home._get_depth() == 0)
+		await _wait(Home.MOVE_S)
+		await _tap(_home.get_zone(name).get_center())
+		await _wait(Home.MOVE_S + 0.05)
+		_home._close_down_to(0)
+		await _wait(Home.MOVE_S + 0.05)
+		_check("%s : le geste retour ferme la feuille, l'île reste" % name, _home.place == "" and not _home._sheets[name].visible and _home._buttons.get_node("Jouer").visible)
+	_home._go_to("ilot")
+	await _wait(0.1)
+	_check("la carte de l'îlot n'est pas au geste retour", _home.place == "ilot" and _home._get_depth() == 0)
 	_home.free()
 
 

@@ -6,7 +6,9 @@ extends Node3D
 const ISLAND := preload("res://art/accueil/ile_accueil.tscn")
 ## By islet (HomePlaces.ISLETS). name: its text.
 const LEVELS := {"ilot": {"number": 1, "name": "level_garden", "path": GameLoader.FIRST_LEVEL}}
-const PLACES: Array[String] = ["ilot", "atelier", "arbre"]
+const PLACES: Array[String] = ["ilot", "atelier", "arbre"]  # arbre: the book of the feats
+## Under what name a place is kept in the memory once it was touched, when it is not its own. Those who touched the tree have not touched the book that took its place.
+const TOUCHED_AS := {"arbre": "livre"}
 const MOVE_S := 0.4  # the camera and the sheet, together
 const ROLL_MPS := 7.0
 const SHORTEST_ROLL_S := 0.5  # the ball may already be on the islet
@@ -43,6 +45,7 @@ var _is_sliding := false
 
 @onready var _camera: HomeCamera = $Camera
 @onready var _ball: HomeBall = $Boule
+@onready var _back: BackGesture = $GesteRetour
 @onready var _buttons: CanvasLayer = $AccueilBoutons
 @onready var _sheets := {"ilot": $FeuilleNiveau, "atelier": $FeuilleAtelier, "arbre": $FeuilleArbre}
 
@@ -62,6 +65,7 @@ func _ready() -> void:
 	_buttons.play_pressed.connect(func() -> void: _roll_to(_islet))
 	$FeuilleAtelier.back_pressed.connect(_go_back)
 	$FeuilleArbre.back_pressed.connect(_go_back)
+	_back.asked.connect(_close_down_to)
 	$FeuilleNiveau.play_pressed.connect(func() -> void: _open_level.call_deferred())  # after the answer of the sheet to this tap
 	$FeuilleAtelier.ball_shown.connect(_show_ball)
 	$FeuilleAtelier.ball_chosen.connect(memory.choose_ball)
@@ -80,6 +84,7 @@ func _process(delta: float) -> void:
 		_go_to(islet)
 	if place and not _sheet and _since_s >= _way_s - MOVE_S:
 		_open_sheet()
+	_back.follow(_get_depth())
 	_move_camera()
 	if _is_on_island():
 		_write_names()
@@ -91,7 +96,7 @@ func _process(delta: float) -> void:
 		loader.do_step()
 
 
-## The whole island is shown and the finger pushes the ball: not in the sheet of the workshop, nor in the one of the tree.
+## The whole island is shown and the finger pushes the ball: not in the sheet of the workshop, nor in the one of the book.
 func _is_on_island() -> bool:
 	return not place or place in LEVELS
 
@@ -157,14 +162,14 @@ func find_place(at: Vector2) -> String:
 	return found
 
 
-## The workshop and the tree are empty the first day: they are not named and a touch opens nothing.
+## The first day, the workshop is empty and there is no book: they are not named and a touch opens nothing.
 func _is_unlocked(name: String) -> bool:
-	return name in LEVELS or memory.stage > 0
+	return name in LEVELS or (not memory.feats.is_empty() if name == "arbre" else memory.stage > 0)
 
 
 ## Until it was touched. An islet has none.
 func _has_name(name: String) -> bool:
-	return name not in LEVELS and _is_unlocked(name) and not memory.is_touched(name)
+	return name not in LEVELS and _is_unlocked(name) and not memory.is_touched(TOUCHED_AS.get(name, name))
 
 
 ## What the place covers on the screen, never too small for a thumb.
@@ -204,7 +209,7 @@ func _go_to(name: String, way_s := 0.0) -> void:
 	_close_sheet()
 	_buttons.close()
 	_buttons.hide_place(name)
-	memory.touch_place(name)
+	memory.touch_place(TOUCHED_AS.get(name, name))
 	place = name
 	_start_move(way_s)
 
@@ -246,6 +251,22 @@ func _go_back() -> void:
 	_show_ball(memory.ball_id)
 	_start_move(0.0)
 	_show_home()
+
+
+## What the back gesture of the phone can close. The card of an islet is not: the finger is free, it is still the island.
+func _get_depth() -> int:
+	if _is_on_island():
+		return 0
+	return _sheet.depth if _sheet else 1
+
+
+## The back gesture of the phone.
+func _close_down_to(depth: int) -> void:
+	for i in _get_depth() - depth:
+		if _sheet:
+			_sheet.go_back()
+		else:  # the sheet was about to come
+			_go_back()
 
 
 func _close_sheet() -> void:

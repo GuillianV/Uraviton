@@ -23,6 +23,9 @@ var covered: Vector2:
 	get:
 		return Vector2(GameScreen.WIDTH, 0.0) if GameScreen.is_lying() else Vector2(0.0, height)
 
+## How many times the back gesture of the phone has something to close: 1, or 2 when the sheet shows the detail of one of its lines.
+var depth := 1
+
 var _is_deaf := true
 var _move: Tween
 
@@ -46,6 +49,11 @@ func close() -> void:
 	if visible:
 		_start_move(0.0, FALL_S, Tween.EASE_IN)
 		_move.tween_callback(hide)
+
+
+## The back gesture of the phone closes one level: here the sheet, as « Retour » does. A sheet with a detail goes back to its list first.
+func go_back() -> void:
+	_answer(back_pressed)
 
 
 func _open(content_height: float, gap := BUTTONS_GAP) -> void:

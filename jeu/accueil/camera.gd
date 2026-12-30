@@ -1,4 +1,4 @@
-# The camera of the home island: one view of the whole island, one of the workshop and of the tree above their sheets, and the ways between them. The ball rolls to an islet in the view of the whole island.
+# The camera of the home island: one view of the whole island, one of the workshop and of the book of the feats above their sheets, and the ways between them. The ball rolls to an islet in the view of the whole island.
 # Sizes in pixels are those of GameScreen.get_frame(), 390 wide on an upright phone. A view: {place: Transform3D, focal_px: float, aside_px: float}.
 # aside_px: how far the picture is moved to the left, beside a sheet. It slides: nothing in it is turned or stretched.
 class_name HomeCamera
@@ -10,15 +10,15 @@ const ISLAND_FROM := Vector3(0.0, 21.2, 21.5)
 const HEIGHTS_PX: Array[float] = [665.0, 844.0]
 const ISLAND_PITCH_DEG: Array[float] = [39.5, 38.0]
 const ISLAND_FOCAL_PX: Array[float] = [815.0, 905.0]
-## From the marker of the place, at each stage.
+## From the marker of the place, at each stage. Empty: nothing is there.
 const LOOKS := {
 	"atelier": [
 		{"from": Vector3(1.5, 4.2, 7.5), "to": Vector3(0.0, 0.2, 0.3), "focal_px": 760.0},
 		{"from": Vector3(2.65, 4.85, 10.7), "to": Vector3(-0.05, 1.2, 0.7), "focal_px": 760.0},
 	],
 	"arbre": [
-		{"from": Vector3(-1.0, 4.2, 7.5), "to": Vector3(0.0, 0.8, 0.0), "focal_px": 780.0},
-		{"from": Vector3(-1.85, 7.25, 14.2), "to": Vector3(-0.3, 2.0, 0.0), "focal_px": 780.0},
+		{},
+		{"from": Vector3(-1.6, 7.0, 11.6), "to": Vector3(0.0, 1.45, 0.0), "focal_px": 1080.0},
 	],
 }
 

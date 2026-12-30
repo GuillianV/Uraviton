@@ -28,6 +28,7 @@ const AIM_M := 2.5  # how far ahead on the road the help looks
 
 ## The places that have a level, each with its road.
 const ISLETS: Array[String] = ["ilot"]
+## arbre: where the book of the feats stands, open on its stump. Its name is older than the book. Nothing is there the first day.
 ## middle, half: the land, an ellipse. room: the ellipse where the middle of the ball stays. north_m: the end of the land, where the bridge begins.
 const STAGES: Array[Dictionary] = [
 	{
@@ -36,21 +37,19 @@ const STAGES: Array[Dictionary] = [
 	},
 	{
 		"middle": Vector2(0.0, -1.7), "half": Vector2(5.0, 6.6), "room": Vector2(3.8, 5.2), "north_m": -8.0,
-		"atelier": Vector2(-2.95, -2.3), "atelier_deg": 21.8, "arbre": Vector2(2.85, -3.9), "ilot": Vector2(-1.4, -12.4),
+		"atelier": Vector2(-2.95, -2.3), "atelier_deg": 21.8, "arbre": Vector2(3.0, -2.9), "arbre_deg": -9.0, "ilot": Vector2(-1.4, -12.4),
 	},
 ]
 ## What stands on each place, from its marker: a tap on the picture of this box touches the place.
 const BOXES := {
 	"atelier": [AABB(Vector3(-1.2, 0.0, -0.6), Vector3(2.4, 0.7, 1.2)), AABB(Vector3(-2.1, 0.0, -1.3), Vector3(4.2, 3.1, 3.5))],
-	"arbre": [AABB(Vector3(-0.9, 0.0, -0.9), Vector3(1.8, 1.8, 1.8)), AABB(Vector3(-1.6, 0.0, -1.6), Vector3(3.2, 4.2, 3.2))],
+	"arbre": [AABB(), AABB(Vector3(-1.75, 0.0, -1.3), Vector3(3.5, 2.6, 2.6))],
 	"ilot": [AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6)), AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6))],
 }
-## How far under the top of its box the name of a place is written: on the leaves of the tree, and not beside the one of the islet.
-const NAME_DROPS_M := {"atelier": 0.0, "arbre": 1.6}
-## Where the ball cannot go: from the place, this far around, and as far as behind_m to the north, where it would be hidden.
+## Where the ball cannot go: from the place, this far around, and as far as behind_m to the north, where it would be hidden. Empty: nothing is there.
 const SOLIDS := {
 	"atelier": [{"radius_m": 1.1, "behind_m": 0.0}, {"radius_m": 2.1, "behind_m": 3.5}],
-	"arbre": [{"radius_m": 0.95, "behind_m": 1.2}, {"radius_m": 1.0, "behind_m": 4.0}],
+	"arbre": [{}, {"radius_m": 1.9, "behind_m": 2.0}],
 }
 ## The rocks and the bushes at the edge of the grass, at each stage: x, z, radius.
 const ROUNDS: Array[Array] = [
@@ -83,6 +82,7 @@ func set_stage(value: int) -> void:
 	$Atelier.position = _on(at.atelier, GROUND_M)
 	$Atelier.rotation_degrees.y = at.atelier_deg
 	$Arbre.position = _on(at.arbre, GROUND_M)
+	$Arbre.rotation_degrees.y = at.get("arbre_deg", 0.0)
 	$Ilot1.position = _on(at.ilot, ISLET_M)
 	for islet in ISLETS:
 		roads[islet] = _make_road(at[islet], at.north_m)
@@ -100,7 +100,7 @@ func get_box(place: String) -> AABB:
 ## Where its name is written, just above.
 func get_name_point(place: String) -> Vector3:
 	var box := get_box(place)
-	return get_marker(place).global_transform * (box.get_center() + Vector3.UP * (box.size.y / 2.0 - NAME_DROPS_M[place]))
+	return get_marker(place).global_transform * (box.get_center() + Vector3.UP * box.size.y / 2.0)
 
 
 func get_ring() -> Vector3:
@@ -219,7 +219,7 @@ func _get_nearest_on_road(place: Vector2, islet: String) -> Vector2:
 
 
 func _keep_on_land(place: Vector2) -> Vector2:
-	for i in KEEP_IN_TRIES:  # out of the tree may be out of the land, and back
+	for i in KEEP_IN_TRIES:  # out of the book may be out of the land, and back
 		var kept := _keep_in_once(place)
 		if kept.distance_to(place) < 0.001:
 			return kept
@@ -231,6 +231,8 @@ func _keep_in_once(place: Vector2) -> Vector2:
 	var at := STAGES[stage]
 	for name: String in SOLIDS:
 		var solid: Dictionary = SOLIDS[name][stage]
+		if not solid:
+			continue
 		var foot: Vector2 = at[name]
 		place = _push_out(place, Geometry2D.get_closest_point_to_segment(place, foot, foot + Vector2(0.0, -solid.behind_m)), solid.radius_m + BALL_RADIUS_M)
 	for solid: Vector3 in ROUNDS[stage]:
