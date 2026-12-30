@@ -1,0 +1,21 @@
+# Deux études avant l'étape suivante (demande de l'utilisateur, 30/12, 15:03 UTC)
+
+Demande de l'utilisateur : DEUX ÉTUDES EN MÊME TEMPS, tout de suite, sur le compte 4. Deux postes différents qui y restent : « développeur » pour la PERFORMANCE et la stabilité, « développeur2 » pour le MULTIJOUEUR et les comptes. Ce sont des ÉTUDES : rien ne change dans jeu/ et rien n'est publié. Ses mots : « Toutes les idées qu'il me propose, tu me les renvoies que je les valide. Je veux pas partir sur un truc à la va-vite, je veux vraiment que ce soit réfléchi. » Le niveau 2 attend.
+
+## Pour les deux
+une page de résumé en tête, en mots simples, dix lignes au plus, puis les DÉCISIONS À PRENDRE, numérotées, chacune avec les choix et une recommandation. Séparer mesuré, lu et supposé. Environ 30 minutes par étude ; mieux vaut dire « pas trouvé » qu'inventer. Toi, chef, relis les deux, renvoie ce qui est vague, et ne lance RIEN derrière : l'administrateur les montre à l'utilisateur, qui valide.
+
+## ÉTUDE 1, PERFORMANCE -> docs/developpeur/performance.md
+Ses mots : « C'est important. Il y a beaucoup d'algorithmes de performance à mettre en place, et c'est largement possible. Il faut vraiment qu'ils se renseignent là-dessus. »
+- But : 120 images par seconde sur son pliant (932x476), 60 tenues sur l'autre téléphone (360x614), sans enlaidir. Relevé dans ses parties : pliant 66 à 85 en jouant (v18), autre téléphone 58 à 59 (v19).
+- Partir de docs/developpeur/banc.md : ne pas refaire ce qui est mesuré. Expliquer d'abord où part le temps : carte graphique, processeur, travail fait une fois par image, attente de l'écran, chaleur.
+- SE RENSEIGNER pour de vrai sur internet : documentation et source de Godot 4.8 (rendu Compatibility, web), WebGL 2, puces de téléphone à carreaux, retours d'autres jeux. Au moins : cacher ce qu'un objet cache, modèles de loin, images plates au loin, regroupement des dessins, tri et surdessin de l'herbe, matières plus simples, textures compressées, résolution qui s'adapte, calcul de la bille séparé, fils d'exécution sur le web, compilation des matières au chargement, mémoire.
+- Pour chaque idée : ce que c'est en une phrase simple, gain attendu et D'OÙ vient ce chiffre (mesuré, lu avec le lien, ou supposé), ce qu'on verrait à l'écran, risque, temps de travail, comment on le vérifie. Une sonde hors du jeu est permise si elle tranche une question. Classer par gain pour l'effort. Dire aussi ce qui ne sert à rien.
+
+## ÉTUDE 2, MULTIJOUEUR ET COMPTES -> docs/developpeur/multijoueur.md
+Ses mots : « Ce que je voulais potentiellement faire, c'était mettre une Supabase, avec une connexion via Google par exemple, différents comptes, et ajouter une partie multi comme c'était prévu. Le but, pour jouer demain, c'est qu'il y ait une partie multijoueur. »
+- « Demain » est le 31 décembre. Dire honnêtement ce qui est solide pour demain, et ce qui demande plus de temps. Proposer des étapes, la première jouable à plusieurs.
+- Façons de jouer : deux à quatre propositions (par exemple course ensemble avec les autres billes en transparence, ou billes qui se cognent, ou chacun son tour), ce que le joueur voit et fait, combien de joueurs, ce qui se passe si quelqu'un coupe, comment on se rejoint (lien, code). Esprit Super Battle Golf. Ne pas en choisir une à sa place : recommander.
+- Technique, comparée avec sources : Supabase (comptes et données) ; Supabase Realtime, serveur WebSocket à nous dans Docker, ou WebRTC pour les positions. Délai entre joueurs, qui a raison quand deux téléphones ne sont pas d'accord, triche, effet sur les images par seconde. La conduite validée en v18 ne change pas.
+- Comptes : Google par Supabase dans une page web qui contient le jeu dans une iframe (la page de connexion de Google refuse souvent les iframes : vérifier). Jouer sans compte doit rester possible. Que devient la progression déjà gardée dans le téléphone ? Données gardées, le moins possible.
+- Coût : aucun service payant sans son accord ; limites exactes de l'offre gratuite avec le lien. Comparer avec Supabase installé sur notre serveur. Lister ce que LUI seul doit faire (créer le projet, l'accès Google) et ne rien créer soi-même. Jamais de clé dans le dépôt, il est public.
