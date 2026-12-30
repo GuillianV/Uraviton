@@ -8,7 +8,7 @@ Tout est dans `docs/developpeur/page/`. Rien à fabriquer ni à compiler.
 | Adresse | Fichier | En-têtes |
 |---|---|---|
 | `/` | `index.html` : ouverture, connexion, jeu, sans barre d'avis | `Referrer-Policy: strict-origin-when-cross-origin`, `Cache-Control: no-store`, `X-Frame-Options: SAMEORIGIN` |
-| `/compte/NOM` | les autres fichiers de ce dossier, sauf les `.md` | `Cache-Control: no-cache` |
+| `/compte/NOM` | les autres fichiers de ce dossier, sauf les `.md`. Le serveur remplace `/compte/` par `/compte/VERSION/` dans les pages et les scripts : Cloudflare fait garder un script 4 h aux téléphones, une page changée a donc d'autres adresses | `Cache-Control: no-cache` |
 | `/compte/reglages.json` | écrit par le serveur, voir plus bas | `Cache-Control: no-store` |
 | `/derniere.json`, `/v022/…` | les mêmes que sous `/j/CLÉ/` | les mêmes |
 | `/j/CLÉ/` | `page.html`, sa ligne déjà changée (ce39a86) | **garder `Referrer-Policy: no-referrer`** |

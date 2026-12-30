@@ -1,6 +1,7 @@
 # The web page where the game is played. Side effects: reads /publie, writes /avis, listens on port 8080, calls Supabase four times a day.
 # Under /j/KEY/: the page of the user, who gives opinions. At the root: the page of everyone, closed until compte/index.html is there; it accepts nothing. Contract: docs/developpeur/page/CONTRAT.md.
 # The only free text is the comment of an opinion: short, on one line, and the team reads it as an opinion, never as an order.
+import hashlib
 import http.server
 import json
 import math
@@ -30,7 +31,7 @@ TRACE_ROW_SIZES = {"poses": 11, "gestes": 7}  # numbers per row, see jeu/journal
 SESSION_PATTERN = re.compile(r"[a-z0-9]{8,32}")
 SETTING_PATTERN = re.compile(r"[a-z][a-z0-9_]{0,49}")
 FILE_PATTERN = re.compile(r"(v\d{3}|banc\d{1,3})/([A-Za-z0-9_.-]+)")
-ACCOUNT_FILE_PATTERN = re.compile(r"/compte/([A-Za-z0-9_-]+\.(?:html|js|css|json|svg|png|webp|woff2))")
+ACCOUNT_FILE_PATTERN = re.compile(r"/compte/(?:[0-9a-f]{12}/)?([A-Za-z0-9_-]+\.(?:html|js|css|json|svg|png|webp|woff2))")
 LOCK = threading.Lock()
 
 
@@ -99,6 +100,12 @@ def save_lines(name: str, lines: list[dict[str, object]]) -> None:
             file.write("".join(json.dumps({"at_s": round(time.time())} | line, ensure_ascii=False) + "\n" for line in lines))
 
 
+def add_version(text: bytes) -> bytes:
+    """Cloudflare lets phones keep a script for four hours, whatever Cache-Control says: each change of the page gives its files another address."""
+    files = [(path.name, path.stat().st_size, path.stat().st_mtime_ns) for path in sorted(PUBLIC_DIR.glob("*.*"))]
+    return text.replace(b"/compte/", f"/compte/{hashlib.sha256(repr(files).encode()).hexdigest()[:12]}/".encode())
+
+
 def ping_accounts() -> None:
     accounts = json.loads((PUBLIC_DIR / SETTINGS_NAME).read_text())
     request = urllib.request.Request(accounts["supabase"] + "/rest/v1/rpc/ping", b"{}", {"apikey": accounts["cle"], "Content-Type": "application/json"})
@@ -148,7 +155,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not address.startswith("/banc"):
                 rest = address.removeprefix("/") or None
         elif rest in PAGES:
-            return self.reply(200, PAGES[rest].read_bytes(), Content_Type="text/html; charset=utf-8", Cache_Control="no-store")
+            return self.reply(200, add_version(PAGES[rest].read_bytes()), Content_Type="text/html; charset=utf-8", Cache_Control="no-store")
         latest = RELEASES_DIR / "derniere.json"
         if rest == "derniere.json":
             return self.reply(200, latest.read_bytes() if latest.exists() else b'{"version": 0}', Content_Type="application/json", Cache_Control="no-store")
@@ -167,7 +174,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def reply_public_file(self, path: Path) -> None:
         kind = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         cache = "no-store" if path.name in ("index.html", SETTINGS_NAME) else "no-cache"
-        self.reply(200, path.read_bytes(), Content_Type=kind + ("; charset=utf-8" if kind.startswith("text/") else ""), Cache_Control=cache,
+        body = add_version(path.read_bytes()) if path.suffix in (".html", ".js") else path.read_bytes()
+        self.reply(200, body, Content_Type=kind + ("; charset=utf-8" if kind.startswith("text/") else ""), Cache_Control=cache,
                    Referrer_Policy="strict-origin-when-cross-origin")
 
     do_HEAD = do_GET

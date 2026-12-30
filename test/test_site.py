@@ -62,6 +62,20 @@ class SiteTest(unittest.TestCase):
         self.assertEqual([self.ask("POST", path, HEAD | {"opinion": "fun", "reasons": []})[0] for path in ("/avis", "/evenements")], [404] * 2)
         self.assertNotEqual(self.ask("GET", "/j/cle/")[1], b"public")
 
+    def test_a_changed_page_has_other_addresses(self) -> None:
+        folder, seen = self.folder / "compte", []
+        (folder / "index.html").write_text('import("/compte/compte.js")')
+        for text in ("one", "two, longer"):
+            (folder / "compte.js").write_text(text + ' "/compte/mots.json"')
+            page = self.ask("GET", "/")[1].decode()
+            address = page.split('"')[1]
+            self.assertRegex(address, r"^/compte/[0-9a-f]{12}/compte\.js$")
+            status, script = self.ask("GET", address)
+            self.assertEqual((status, script.decode()), (200, f'{text} "{address.replace("compte.js", "mots.json")}"'))
+            seen.append(address)
+        self.assertNotEqual(*seen)
+        self.assertEqual(self.ask("GET", "/compte/0123456789ab/notes.md")[0], 404)
+
     def test_the_privacy_page_has_its_address(self) -> None:
         self.assertEqual(self.ask("GET", "/confidentialite")[0], 404)
         site.PRIVACY_PAGE.write_text("privacy")

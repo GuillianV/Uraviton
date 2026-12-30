@@ -528,7 +528,7 @@ async def no_settings(phone: Phone) -> None:
     good = {"supabase": SUPABASE, "cle": "sb_publishable_faux", "google": GOOGLE_ID}
     wrong = [{**good, "supabase": "pas une adresse"}, {**good, "cle": "sb_secret_faux"}, {**good, "google": None}, {"supabase": SUPABASE}, [], None]
     answer = {}
-    await phone.context.route("**/compte/reglages.json", lambda route: route.fulfill(**answer))
+    await phone.context.route("**/compte/**/reglages.json", lambda route: route.fulfill(**answer))
     for answer in [{"body": ""}, {"body": '{"supabase": "https://fa'}, {"body": "<!doctype html>"}, *({"body": json.dumps(settings)} for settings in wrong), {"status": 500}, {"status": 404}]:
         await phone.go()
         assert (await phone.last_heard())[0]["joueur"] is None, answer
@@ -540,7 +540,7 @@ async def no_settings(phone: Phone) -> None:
 
 
 async def nothing_loads(phone: Phone) -> None:
-    await phone.context.route("**/compte/compte.js", lambda route: route.fulfill(status=404))
+    await phone.context.route("**/compte/**/compte.js", lambda route: route.fulfill(status=404))
     for path in ("/", f"/j/{KEY}/"):
         await phone.go(path)
         await phone.page.wait_for_selector("iframe")
