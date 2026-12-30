@@ -158,8 +158,9 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | Modèles de loin (sept objets, trois modèles chacun), compteur corrigé | artiste, M110 | fait : habituel 651 000 → 542 000 triangles, Z Fold 679 000 → 552 000 ; 141 000 et 219 000 attendus avec des cases de 24 m |
 | **Lissage : 4x, 2x et sans, montrés aux vrais points de ses écrans** ; on ne coupe rien sans lui montrer (`docs/testeur/lissage/`). 2x : pas de différence vue à taille réelle ; sans : herbe hachée, marches sur les murs et les clôtures. Mouvement non jugé | testeur, M116 | fait ; **il choisit** |
 | **Un lissage moins cher, vérifié dans Godot 4.8 sur le web** : trouvé, FXAA (bords doux comme en 4x ; brins d'herbe hachés presque comme sans ; prix inconnu, `docs/developpeur/lissage.md`). Puis banc2 : 2x, FXAA, « Tout » trois fois | développeur, M115 ; planches et vidéos à quatre réglages : testeur, M124 | en cours, pas dans le jeu avant son choix |
+| **Lissage : il choisit le FXAA, si les performances suivent** (10:30 UTC, « regarde les performances surtout »). Il ne remplace le 4x dans la v13 que si banc2 montre un vrai gain sur ses téléphones. Branchement préparé, éteint, repli automatique compris | développeur, M127 | après M115 |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
-| Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M117, M118, M119 | après le lissage |
+| Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M128, M129, M130 | après le lissage |
 | Distance de disparition selon la taille | artiste | après le lissage, si le banc2 montre qu'il en faut encore |
 | Chemin en morceaux ; mer, ciel et herbe allégés | personne | **coupé** : 1 ms au plus à gagner d'après le banc |
 | Résolution | personne | dernier recours |
@@ -171,6 +172,8 @@ Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui a
 2. **La liste**, par niveau, plus un groupe commun ; icône et phrase exacte ; seulement les gagnés ; dessinée avec 5 puis 600.
 3. **Le détail** : phrase, niveau, date, meilleur chiffre, Uravi débloqué. Rien d'autre.
 4. **La fin de niveau**, qu'il aime : même icône, même phrase.
+
+**Sa réponse sur le livre (10:30 UTC)** : « pas mal, j'aime bien l'idée », et il aime que les couleurs reprennent celles du jeu. **Le livre est choisi** : forme et couleurs gardées, plus d'autre objet. La montre lui va ; la cloche et la quille, non : elles n'existent pas dans le jeu. **Règle : aucun dessin d'une chose qui n'est pas dans le jeu**, ni sur le livre, ni dans la liste, ni dans le détail. À essayer en image : la page de droite montre ses derniers hauts faits gagnés, trois au plus, donc moins s'il en a moins. Exemples refaits par « textes » (M131), puis les images par l'artiste.
 
 2, 3 et 4 sont dessinés (M114, regardés). Le juge (M122, M125) et « textes » (M123) y lisent parfois un défi à faire au lieu d'une réussite. *Mon choix* : une coche sur l'icône, la même partout, aucun mot en plus. L'artiste refait les images (M126), puis elles lui sont montrées.
 
