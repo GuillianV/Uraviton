@@ -35,7 +35,10 @@ M091 : carte de l'îlot, v12 (4c92d29) : rien n'empêche. Page `docs/testeur/v12
 
 M094 : poussée de M093 (2e71f79) : rien n'empêche, en haut de `docs/testeur/v12_camera.md`. `joueur.gd` lit maintenant la direction de sa poussée APRÈS le choix de la bille (`_note_push`). À regarder dans sa première partie en v12 : la planche et le bord du vide.
 
+M116 : lissage 4x, 2x, sans, montrés aux vrais points de ses écrans : page `docs/testeur/lissage/LISEZ-MOI.md`. Ici « 2x demandé » donne du 4x : le 2x est la moyenne de deux dessins décalés dans le point, prouvé sur la mire. Si un lissage moins cher sort de M115 : l'ajouter dans `SETTINGS` et relancer (7 min, charge basse).
+
 ## Outils (`jeu/essais/`)
+- `lissage.py` : un autre lissage = une ligne dans `SETTINGS`. `voir=15,20,25` pour choisir des moments, `sans=video` pour aller vite, `garder=DOSSIER` pour toutes les images entières.
 - `sees_view` (`joueur.gd`) : 1, le pouce vise avec ce que montre l'écran, à prendre pour juger une caméra ; 2, il prévoit en plus que la vue tourne ; 0 (par défaut), il connaît le cap de la poussée, ce qu'aucun joueur ne sait. Depuis M082 ce cap saute quand la série change : le débutant à 0 tombe deux fois plus. Donc `mesurer.py ... sees_view=1` à partir de la v12, et ne pas comparer à d'anciens chiffres faits à 0.
 - `cote.gd` : sol plat sans mur, de côté puis vers soi, même geste répété ou corrigé. 40 graines.
 - `virages.py vue=1` : ses gestes lus dans la vue de la caméra jugée.
@@ -126,3 +129,4 @@ M094 : poussée de M093 (2e71f79) : rien n'empêche, en haut de `docs/testeur/v1
 - La boule rouge a un côté presque violet : c'est son dessin, pas une ombre.
 - Débutant : 96 parties disaient 85 -> 129 chutes, 132 disaient 130 -> 172, 456 disent 533 -> 517. En dessous de 400 parties, ne rien conclure sur ses chutes. Un morceau de niveau (planche, 50 parties par minute environ) tranche bien plus vite.
 - `enfermee` chez le débutant : regarder d'abord `is_panicking`. Après 3 s sans avancer il pousse au hasard ; rejouer avec `PANIC_AFTER_S` à 999 dit si le lieu retient vraiment la bille.
+- Un fichier partagé ne passe pas 5 Mo (`outils/config.py`) : vidéos courtes. En dessous de la qualité `-crf 18`, la compression change autant de points que le passage de 4x à 2x.

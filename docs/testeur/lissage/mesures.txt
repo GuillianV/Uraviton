@@ -1,0 +1,39 @@
+MIRE : carré blanc penché sur noir, les gris trouvés sur ses bords
+  4x (aujourd'hui)           5 niveaux : 0 (129732 points), 64 (216 points), 128 (104 points), 191 (216 points), 255 (29732 points)
+  2x                         3 niveaux : 0 (129830 points), 128 (340 points), 255 (29830 points)
+  sans lissage               2 niveaux : 0 (129996 points), 255 (30004 points)
+  sans, vue décalée de rien  2 niveaux : 0 (129996 points), 255 (30004 points)
+  4x par points, retourné    5 niveaux : 0 (129756 points), 64 (124 points), 128 (236 points), 191 (132 points), 255 (29752 points)
+  2x demandé au programme    5 niveaux : 0 (129732 points), 64 (216 points), 128 (104 points), 191 (216 points), 255 (29732 points)
+  4x fait par points         5 niveaux : 0 (129732 points), 64 (216 points), 128 (104 points), 191 (216 points), 255 (29732 points)
+  le 4x fait par points et le vrai 4x : 0.000 % de points différents
+360x614 : part des points qui changent de plus de 25 niveaux sur 255 (et écart moyen), face au vrai 4x
+                                            2x              sans         4x_points
+  Bord d'un mur                  5.92 % (2.64)    10.22 % (4.17)     0.00 % (0.44)
+     image entière               0.63 % (0.89)     1.14 % (0.57)     0.00 % (0.56)
+  Clôture                        3.88 % (2.01)     7.77 % (3.30)     0.01 % (0.42)
+     image entière               0.65 % (0.85)     1.23 % (0.54)     0.01 % (0.59)
+  Mât et drapeau                 2.22 % (1.02)     3.70 % (1.62)     0.04 % (0.29)
+     image entière               0.52 % (0.75)     0.86 % (0.37)     0.02 % (0.56)
+  Herbe                          2.26 % (2.00)     6.85 % (3.35)     0.00 % (0.41)
+     image entière               0.58 % (0.82)     1.16 % (0.56)     0.01 % (0.54)
+  Arbres sur le ciel             3.49 % (1.65)     5.48 % (1.96)     0.12 % (0.50)
+     image entière               0.78 % (0.83)     1.36 % (0.61)     0.03 % (0.50)
+  Chemin au loin                 2.78 % (2.04)     4.33 % (1.99)     0.13 % (1.04)
+     image entière               0.78 % (0.83)     1.36 % (0.61)     0.03 % (0.50)
+  témoin, la même image refaite par un autre programme : 0.0000 niveau d'écart moyen
+932x568 : part des points qui changent de plus de 25 niveaux sur 255 (et écart moyen), face au vrai 4x
+                                            2x              sans         4x_points
+  Bord d'un mur                  6.92 % (3.16)    12.85 % (5.37)     0.01 % (0.48)
+     image entière               1.33 % (1.07)     2.30 % (1.04)     0.01 % (0.48)
+  Clôture                        5.33 % (2.64)    10.76 % (4.47)     0.03 % (0.57)
+     image entière               1.10 % (0.99)     1.89 % (0.81)     0.01 % (0.60)
+  Mât et drapeau                 2.73 % (1.40)     4.13 % (1.84)     0.02 % (0.43)
+     image entière               0.87 % (0.74)     1.51 % (0.67)     0.02 % (0.40)
+  Herbe                          2.56 % (2.04)     6.62 % (3.26)     0.00 % (0.46)
+     image entière               0.90 % (0.97)     1.60 % (0.76)     0.02 % (0.60)
+  Arbres sur le ciel             1.81 % (0.88)     3.08 % (1.22)     0.00 % (0.25)
+     image entière               1.04 % (0.85)     1.97 % (0.91)     0.03 % (0.40)
+  Chemin au loin                 3.19 % (2.45)     4.94 % (2.25)     0.15 % (1.11)
+     image entière               1.04 % (0.85)     1.97 % (0.91)     0.03 % (0.40)
+  témoin, la même image refaite par un autre programme : 0.0000 niveau d'écart moyen
