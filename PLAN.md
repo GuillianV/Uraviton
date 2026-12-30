@@ -160,7 +160,9 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | **Un lissage moins cher, vérifié dans Godot 4.8 sur le web** : trouvé, FXAA (bords doux comme en 4x ; brins d'herbe hachés presque comme sans ; prix inconnu, `docs/developpeur/lissage.md`). Puis banc2 : 2x, FXAA, « Tout » trois fois | développeur, M115 ; planches et vidéos à quatre réglages : testeur, M124 | banc2 fait, planches en cours |
 | **Le FXAA remplace le 4x** (décidé, 10:39 UTC), repli automatique compris | développeur, M127 | après M115 |
 | Soleil sans carte d'ombre, même image | artiste, M101 | fait ; environ 0,4 ms d’écart sur le Z Fold, sous le bruit : gain non prouvé |
-| Raccords, puis textes branchés, puis matières dessinées derrière le chargement | développeur, M128, M129, M130 | après le lissage |
+| Matières dessinées derrière le chargement, pour un départ sans saccade | développeur, M130 | après M127 |
+| Textes branchés, puis raccords des murs | **deuxième développeur** (en service depuis 10:49 UTC), M134 puis M135 | en même temps que M127 et M130 ; chacun a ses fichiers, nommés dans sa mission |
+| Préparer le contrôle de la v13, une seule commande | testeur, M136 | après M124 |
 | Distance de disparition selon la taille, et tout autre travail sur les objets | personne | **coupé pour la v13** (sa décision, 10:39 UTC) |
 | Pourquoi le Z Fold ralentit au fil de l'essai | à donner | après la v13 |
 | Chemin en morceaux ; mer, ciel et herbe allégés | personne | **coupé** : 1 ms au plus à gagner d'après le banc |
@@ -177,7 +179,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 - Le Z Fold ralentit pendant l'essai : ses chiffres ne se comparent qu'au « Tout » le plus proche. *Supposé* : la chaleur. À comprendre après la v13.
 - **Avant de publier** : l'herbe en mouvement, le chrono et les boutons nets, le repli automatique. Si l'herbe scintille de façon gênante, on le lui dit avec une vidéo ; on ne revient pas au 4x sans lui.
 
-**Au plus court vers la publication** : FXAA, murs, textes, démarrage sans saccade. Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
+**Au plus court vers la publication** : FXAA, murs, textes, démarrage sans saccade. **Si l'un des quatre bloque plus d'une heure, la v13 sort sans lui, et on le dit** (sa décision, 10:49 UTC). Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
 
 **Hauts faits** (sa réponse, 07:28 UTC ; images seulement, rien à coder, après les performances). Photo et trophées un par un écartés : « quand il y en aura 600, comment est-ce que tu vas gérer ? » ; « le problème de la photo, c'est que c'est un peu touchy ». Voulu : « quelque chose qui rappelle les hauts faits et quand on clique dessus, on a une liste. Avec peut-être plus de détails quand on clique sur un haut fait ».
 1. **Un seul objet sur l'île**, le même avec 1 ou 600 : trois propositions ; celles que le juge comprend mal ne partent pas. Rendues (M113), jugées (M120) : la **couronne de laurier** dit « mes victoires », bon sens mais peut passer pour une statue ; le **livre** montre une liste, mais lue d'abord comme celle des niveaux ; le **bouclier** se comprend mal, écarté. *Mon choix* : le livre refait avec la couronne sur sa page, puis le livre et la couronne lui sont montrés.
