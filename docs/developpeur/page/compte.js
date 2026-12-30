@@ -137,7 +137,7 @@ async function verify() {
 		const account = await link.readAccount();
 		if (kept.getPlayer()?.id !== player.id || account?.pseudo === player.pseudo) return;
 		if (account?.pseudo) kept.keepPlayer(account.id, account.pseudo);
-		else kept.losePlayer();
+		else kept.losePlayer(account?.id === player.id);
 		tell(null);
 	} catch {}
 }
