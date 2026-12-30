@@ -1,0 +1,1244 @@
+{
+	"words": {
+		"feats_title": "Tes hauts faits",
+		"group_anywhere": "N’importe quel niveau",
+		"detail_best": "Ton record",
+		"detail_ball": "Uravi débloqué",
+		"back": "Retour"
+	},
+	"max_characters": 40,
+	"days": [
+		"aujourd’hui",
+		"hier",
+		"28 décembre",
+		"1er décembre",
+		"17 novembre",
+		"3 août",
+		"22 septembre 2025"
+	],
+	"levels": [
+		{
+			"text": "Le jardin",
+			"example": false
+		},
+		{
+			"text": "La plage",
+			"example": true
+		},
+		{
+			"text": "Le port",
+			"example": true
+		},
+		{
+			"text": "Le phare",
+			"example": true
+		},
+		{
+			"text": "La forêt",
+			"example": true
+		},
+		{
+			"text": "La rivière",
+			"example": true
+		},
+		{
+			"text": "Le moulin",
+			"example": true
+		},
+		{
+			"text": "La carrière",
+			"example": true
+		},
+		{
+			"text": "Le village",
+			"example": true
+		},
+		{
+			"text": "Le marais",
+			"example": true
+		},
+		{
+			"text": "La falaise",
+			"example": true
+		},
+		{
+			"text": "Le verger",
+			"example": true
+		},
+		{
+			"text": "Le volcan",
+			"example": true
+		},
+		{
+			"text": "La grotte",
+			"example": true
+		},
+		{
+			"text": "Le désert",
+			"example": true
+		},
+		{
+			"text": "La cascade",
+			"example": true
+		},
+		{
+			"text": "Le château",
+			"example": true
+		},
+		{
+			"text": "La ferme",
+			"example": true
+		},
+		{
+			"text": "Le glacier",
+			"example": true
+		},
+		{
+			"text": "Les dunes",
+			"example": true
+		},
+		{
+			"text": "Le canyon",
+			"example": true
+		},
+		{
+			"text": "La mine",
+			"example": true
+		},
+		{
+			"text": "Le vignoble",
+			"example": true
+		},
+		{
+			"text": "Les rizières",
+			"example": true
+		},
+		{
+			"text": "Le barrage",
+			"example": true
+		},
+		{
+			"text": "La bambouseraie",
+			"example": true
+		},
+		{
+			"text": "Les ruines",
+			"example": true
+		},
+		{
+			"text": "Le col enneigé",
+			"example": true
+		},
+		{
+			"text": "La baie",
+			"example": true
+		},
+		{
+			"text": "Le sommet",
+			"example": true
+		}
+	],
+	"real_secret": [
+		{
+			"id": "arrivee",
+			"group": "group_anywhere",
+			"text": "Finir un niveau",
+			"best": "",
+			"ball": "jaune"
+		},
+		{
+			"id": "mat_en_vol",
+			"group": "group_anywhere",
+			"text": "Toucher le mât d’arrivée en plein saut",
+			"best": "",
+			"ball": "ballon"
+		},
+		{
+			"id": "mur",
+			"group": "group_anywhere",
+			"text": "Sauter un mur et retomber sur le chemin",
+			"best": "",
+			"ball": "agate"
+		},
+		{
+			"id": "minute",
+			"group": "Le jardin",
+			"text": "Finir en moins d’une minute",
+			"best": "0:51,8",
+			"ball": "bleue"
+		},
+		{
+			"id": "sans_chute",
+			"group": "Le jardin",
+			"text": "Finir sans tomber",
+			"best": "",
+			"ball": "pasteque"
+		}
+	],
+	"examples_level": [
+		{
+			"id": "level_1",
+			"text": "Finir en moins de 25 s",
+			"best": "0:23,8",
+			"example": true
+		},
+		{
+			"id": "level_2",
+			"text": "Finir en moins de 40 s",
+			"best": "0:23,8",
+			"example": true
+		},
+		{
+			"id": "level_3",
+			"text": "Finir en moins de 1 min 30 s",
+			"best": "0:23,8",
+			"example": true
+		},
+		{
+			"id": "level_4",
+			"text": "Tomber, puis finir en moins de 50 s",
+			"best": "0:23,8",
+			"example": true
+		},
+		{
+			"id": "level_5",
+			"text": "Finir sans toucher un seul mur",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_6",
+			"text": "Finir sans faire de saut",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_7",
+			"text": "Finir en poussant moins de 10 fois",
+			"best": "8 poussées",
+			"example": true
+		},
+		{
+			"id": "level_8",
+			"text": "Finir sans rouler sur l’herbe",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_9",
+			"text": "Finir sans rouler sur le sable",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_10",
+			"text": "Finir avec l’Uravi rouge",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_11",
+			"text": "Traverser le pont sans toucher les bords",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_12",
+			"text": "Sauter par-dessus la rivière",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_13",
+			"text": "Traverser le lac en un seul saut",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_14",
+			"text": "Sauter de la falaise jusqu’au pont",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_15",
+			"text": "Passer sous le pont",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_16",
+			"text": "Passer entre les deux grands sapins",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_17",
+			"text": "Passer dans les 4 anneaux",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_18",
+			"text": "Passer derrière la cascade",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_19",
+			"text": "Monter sur le plus haut rocher",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_20",
+			"text": "Monter sur le toit de la cabane",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_21",
+			"text": "Rester 5 s sur le toit du moulin",
+			"best": "7,2 s",
+			"example": true
+		},
+		{
+			"id": "level_22",
+			"text": "Rouler 10 s sur le haut d’un mur",
+			"best": "11,4 s",
+			"example": true
+		},
+		{
+			"id": "level_23",
+			"text": "Descendre l’escalier sans toucher un mur",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_24",
+			"text": "Faire 3 fois le tour du puits",
+			"best": "4 tours",
+			"example": true
+		},
+		{
+			"id": "level_25",
+			"text": "Faire tomber les 6 quilles",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_26",
+			"text": "Renverser 10 tonneaux avant l’arrivée",
+			"best": "12 tonneaux",
+			"example": true
+		},
+		{
+			"id": "level_27",
+			"text": "Pousser un tonneau jusqu’à l’arrivée",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_28",
+			"text": "Toucher les 3 cloches avant l’arrivée",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "level_29",
+			"text": "Rouler sur les 8 dalles rouges",
+			"best": "",
+			"example": true
+		}
+	],
+	"examples_anywhere": [
+		{
+			"id": "any_1",
+			"text": "Finir 10 niveaux",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_2",
+			"text": "Finir 5 niveaux de suite sans tomber",
+			"best": "6 niveaux",
+			"example": true
+		},
+		{
+			"id": "any_3",
+			"text": "Finir 100 parties",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_4",
+			"text": "Finir deux fois avec le même temps",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_5",
+			"text": "Finir avec 5 Uravis différents",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_6",
+			"text": "Battre ton record de moins de 0,1 s",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_7",
+			"text": "Battre ton record dans 5 niveaux",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_8",
+			"text": "Recommencer 10 fois le même niveau",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_9",
+			"text": "Faire 3 sauts en moins de 10 s",
+			"best": "5 sauts",
+			"example": true
+		},
+		{
+			"id": "any_10",
+			"text": "Toucher 4 murs pendant un seul saut",
+			"best": "5 murs",
+			"example": true
+		},
+		{
+			"id": "any_11",
+			"text": "Renverser 100 tonneaux en tout",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_12",
+			"text": "Tomber 100 fois",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_13",
+			"text": "Rouler 10 km en tout",
+			"best": "",
+			"example": true
+		},
+		{
+			"id": "any_14",
+			"text": "Jouer un 29 février",
+			"best": "",
+			"example": true
+		}
+	],
+	"list_5": [
+		{
+			"group": "group_anywhere",
+			"feats": [
+				"any_9",
+				"any_12"
+			]
+		},
+		{
+			"group": "Le jardin",
+			"feats": [
+				"level_2",
+				"level_5",
+				"level_19"
+			]
+		}
+	],
+	"list_600": [
+		{
+			"group": "group_anywhere",
+			"feats": [
+				"any_1",
+				"any_2",
+				"any_3",
+				"any_4",
+				"any_5",
+				"any_6",
+				"any_7",
+				"any_8",
+				"any_9",
+				"any_10",
+				"any_11",
+				"any_12",
+				"any_13",
+				"any_14"
+			]
+		},
+		{
+			"group": "Le jardin",
+			"feats": [
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24"
+			]
+		},
+		{
+			"group": "La plage",
+			"feats": [
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19"
+			]
+		},
+		{
+			"group": "Le port",
+			"feats": [
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12"
+			]
+		},
+		{
+			"group": "Le phare",
+			"feats": [
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11"
+			]
+		},
+		{
+			"group": "La forêt",
+			"feats": [
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7"
+			]
+		},
+		{
+			"group": "La rivière",
+			"feats": [
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28"
+			]
+		},
+		{
+			"group": "Le moulin",
+			"feats": [
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29"
+			]
+		},
+		{
+			"group": "La carrière",
+			"feats": [
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16"
+			]
+		},
+		{
+			"group": "Le village",
+			"feats": [
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18"
+			]
+		},
+		{
+			"group": "Le marais",
+			"feats": [
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5"
+			]
+		},
+		{
+			"group": "La falaise",
+			"feats": [
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26"
+			]
+		},
+		{
+			"group": "Le verger",
+			"feats": [
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13"
+			]
+		},
+		{
+			"group": "Le volcan",
+			"feats": [
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15"
+			]
+		},
+		{
+			"group": "La grotte",
+			"feats": [
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1"
+			]
+		},
+		{
+			"group": "Le désert",
+			"feats": [
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21"
+			]
+		},
+		{
+			"group": "La cascade",
+			"feats": [
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10"
+			]
+		},
+		{
+			"group": "Le château",
+			"feats": [
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13"
+			]
+		},
+		{
+			"group": "La ferme",
+			"feats": [
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2"
+			]
+		},
+		{
+			"group": "Le glacier",
+			"feats": [
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25"
+			]
+		},
+		{
+			"group": "Les dunes",
+			"feats": [
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12"
+			]
+		},
+		{
+			"group": "Le canyon",
+			"feats": [
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14"
+			]
+		},
+		{
+			"group": "La mine",
+			"feats": [
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13"
+			]
+		},
+		{
+			"group": "Le vignoble",
+			"feats": [
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5"
+			]
+		},
+		{
+			"group": "Les rizières",
+			"feats": [
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7"
+			]
+		},
+		{
+			"group": "Le barrage",
+			"feats": [
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16"
+			]
+		},
+		{
+			"group": "La bambouseraie",
+			"feats": [
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14"
+			]
+		},
+		{
+			"group": "Les ruines",
+			"feats": [
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14",
+				"level_15",
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6"
+			]
+		},
+		{
+			"group": "Le col enneigé",
+			"feats": [
+				"level_16",
+				"level_17",
+				"level_18",
+				"level_19",
+				"level_20",
+				"level_21",
+				"level_22",
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4"
+			]
+		},
+		{
+			"group": "La baie",
+			"feats": [
+				"level_23",
+				"level_24",
+				"level_25",
+				"level_26",
+				"level_27",
+				"level_28",
+				"level_29",
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12",
+				"level_13",
+				"level_14"
+			]
+		},
+		{
+			"group": "Le sommet",
+			"feats": [
+				"level_1",
+				"level_2",
+				"level_3",
+				"level_4",
+				"level_5",
+				"level_6",
+				"level_7",
+				"level_8",
+				"level_9",
+				"level_10",
+				"level_11",
+				"level_12"
+			]
+		}
+	],
+	"details": [
+		{
+			"feat": "level_2",
+			"level": "Le jardin",
+			"day": "28 décembre",
+			"best": "0:23,8",
+			"ball": "bleue"
+		},
+		{
+			"feat": "level_19",
+			"level": "Le jardin",
+			"day": "hier",
+			"best": "",
+			"ball": ""
+		},
+		{
+			"feat": "any_9",
+			"level": "La cascade",
+			"day": "22 septembre 2025",
+			"best": "5 sauts",
+			"ball": ""
+		},
+		{
+			"feat": "any_12",
+			"level": "La bambouseraie",
+			"day": "1er décembre",
+			"best": "",
+			"ball": "galet"
+		}
+	]
+}

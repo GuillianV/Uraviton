@@ -20,3 +20,10 @@ Pas encore vu par l'utilisateur. Liste et raisons : `docs/textes/textes.md`.
 - « Ton record », « Retour », « Recommencer » : les mots de M102, lisibles à 360 de large. Aucune légende à ajouter.
 - Photos de la barrière et de la forêt : le geste ne se voit pas, à refaire en image. Le panneau vu de près n'a pas de « Retour ».
 - Si l'idée est prise : revoir `feats_title`, `place_tree` et les six `feat_*`, qui supposent une liste écrite.
+
+## M111 (30/12/2026) : mots du panneau des hauts faits, pour des images
+Pas encore vu par l'utilisateur. Tout est dans `docs/textes/hauts_faits.md`.
+- Une phrase : 40 lettres et 304 de large au plus, sans le nom du niveau, qui est écrit à côté.
+- « N’importe quel niveau », pas « Tous les niveaux » (on croit qu'il faut le refaire dans chacun).
+- Images pour l'utilisateur : seulement des exemples, les vrais hauts faits sont cachés.
+- Si le panneau est choisi : raccourcir `feat_garden_minute` et `feat_garden_no_fall` dans `textes.json`.
