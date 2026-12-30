@@ -10,17 +10,20 @@ import threading
 import time
 from pathlib import Path
 
-RELEASES_DIR, REVIEWS_DIR, PAGE_PATH = Path("/publie"), Path("/avis"), Path("/site/page.html")
+RELEASES_DIR, REVIEWS_DIR = Path("/publie"), Path("/avis")
+PAGES = {"": Path("/site/page.html"), "banc/": Path("/site/banc.html")}
 MAX_BODY_BYTES, MAX_LINE_COUNT, MAX_REVIEW_FILE_BYTES = 200_000, 200, 200_000_000
 MAX_TRACE_VALUE_COUNT, MAX_WORDS_LENGTH, MAX_SETTING_COUNT = 20_000, 500, 40
 OPINIONS = ("fun", "frustrant", "nul")
 REASONS = ("la bille", "la caméra", "trop dur", "trop facile", "les niveaux", "le style", "les sons", "ça rame")
-KINDS = ("pret", "debut", "chute", "reussite", "abandon", "images", "quitte", "moment_bien", "moment_penible", "trace")
-NUMBER_NAMES = ("t", "niveau", "x", "y", "z", "duree", "par_seconde", "largeur", "hauteur")
+KINDS = ("pret", "debut", "chute", "reussite", "abandon", "images", "quitte", "moment_bien", "moment_penible", "trace", "banc")
+FILES_BY_KIND = {"trace": "traces.jsonl", "banc": "bancs.jsonl"}  # the others: parties.jsonl
+NUMBER_NAMES = ("t", "niveau", "x", "y", "z", "duree", "par_seconde", "largeur", "hauteur",
+                "essai", "images", "moyenne", "mediane", "p95", "pire", "processeur", "carte", "triangles", "appels", "dessins", "doigt")
 TRACE_ROW_SIZES = {"poses": 11, "gestes": 7}  # numbers per row, see jeu/journal/journal.gd
 SESSION_PATTERN = re.compile(r"[a-z0-9]{8,32}")
 SETTING_PATTERN = re.compile(r"[a-z][a-z0-9_]{0,49}")
-FILE_PATTERN = re.compile(r"(v\d{3})/([A-Za-z0-9_.-]+)")
+FILE_PATTERN = re.compile(r"(v\d{3}|banc\d{1,3})/([A-Za-z0-9_.-]+)")
 LOCK = threading.Lock()
 
 
@@ -55,7 +58,10 @@ def parse_events(body: dict[str, object]) -> dict[str, list[dict[str, object]]]:
     if not isinstance(lines, list) or len(lines) > MAX_LINE_COUNT:
         raise ValueError("bad lines")
     parsed = [parse_head(body) | parse_line(line) for line in lines]
-    return {"parties.jsonl": [line for line in parsed if line["kind"] != "trace"], "traces.jsonl": [line for line in parsed if line["kind"] == "trace"]}
+    files: dict[str, list[dict[str, object]]] = {"parties.jsonl": [], "traces.jsonl": [], "bancs.jsonl": []}
+    for line in parsed:
+        files[FILES_BY_KIND.get(line["kind"], "parties.jsonl")].append(line)
+    return files
 
 
 def parse_settings(values: object) -> dict[str, float]:
@@ -109,8 +115,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         rest = self.get_rest()
         latest = RELEASES_DIR / "derniere.json"
-        if rest == "":
-            return self.reply(200, PAGE_PATH.read_bytes(), Content_Type="text/html; charset=utf-8", Cache_Control="no-store")
+        if rest in PAGES:
+            return self.reply(200, PAGES[rest].read_bytes(), Content_Type="text/html; charset=utf-8", Cache_Control="no-store")
         if rest == "derniere.json":
             return self.reply(200, latest.read_bytes() if latest.exists() else b'{"version": 0}', Content_Type="application/json", Cache_Control="no-store")
         found = FILE_PATTERN.fullmatch(rest or "")
