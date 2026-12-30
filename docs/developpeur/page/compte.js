@@ -9,7 +9,7 @@ const SCREENS = ["amis", "liste_amis", "monde", "compte"];
 const getTitle = screen => "sheet_" + screen.replace("liste_", "");  // the names of the words
 const NAME = /^[A-Za-z0-9À-ÖØ-öø-ÿ]{3,12}$/;  // the base checks it too
 const CODE_LENGTH = 6;
-const RETURN_WAIT_MS = 1500;
+const RETURN_WAIT_MS = 1500, SCREENS_WAIT_MS = 10000;
 const LIST_WAIT_MS = 18000, SENDING_WAIT_MS = 5000;  // the game waits 20 s for a list; the times on their way may take the first five
 const isPublic = location.pathname === "/";  // the only address where the script of Google may be: it could read the key in the other
 // Google refuses to sign in inside another application.
@@ -30,7 +30,7 @@ export async function ouvrir() {
 	addEventListener("online", () => { if (!levels.length) sendRemovals(); if (isBehind) tell(null); });  // the game answers with its progress once on the island: nothing is sent while the ball rolls
 	addEventListener("pageshow", event => { if (event.persisted) comeBack(); });
 	if (history.state?.compte) history.replaceState({ ...history.state, compte: 0 }, "");
-	const [, hasSettings] = await Promise.all([kept.eraseForgotten(), link.loadSettings(), screens.loadScreens()]);
+	const [, hasSettings] = await Promise.all([kept.eraseForgotten(), link.loadSettings(), link.inTime(screens.loadScreens(), SCREENS_WAIT_MS)]);
 	isReady = true;
 	const asked = kept.takeVisit();
 	if (isPublic && asked) history.replaceState({ ...history.state, visit: asked }, "");  // stays with this page of the history, not with the tab
