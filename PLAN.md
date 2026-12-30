@@ -177,8 +177,8 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 
 - **Mesuré** : le FXAA divise presque le dessin par deux sur les deux. **Il remplace le 4x dans la v13.** Le calcul de la bille ne coûte rien de mesurable.
 - Le Z Fold ralentit pendant l'essai : ses chiffres ne se comparent qu'au « Tout » le plus proche. *Supposé* : la chaleur. À comprendre après la v13.
-- **Le FXAA regardé** (M124, `docs/testeur/lissage/`) : murs, clôtures, mât et chemin comme en 4x ; brins d'herbe un peu plus durs, avec des points isolés. Mesuré, points qui scintillent en plus du 4x : 0,6 % sur l'habituel et 1,0 % sur le Z Fold pour tout le trajet, presque comme le 2x ; 5,1 % au pire endroit du Z Fold. *Mon choix* : il part dans la v13. Le mouvement n'a été jugé par personne, seulement des images une par une : c'est à lui de le voir, `cote_a_cote_zfold_4x_fxaa.mp4` montre le pire endroit.
-- **Avant de publier** : l'herbe en mouvement, le chrono et les boutons nets, le repli automatique. Si l'herbe scintille de façon gênante, on le lui dit avec une vidéo ; on ne revient pas au 4x sans lui.
+- **Le FXAA regardé** (M124, `docs/testeur/lissage/`) : murs, clôtures, mât et chemin comme en 4x ; brins d'herbe un peu plus durs, avec des points isolés. Mesuré, points qui scintillent en plus du 4x : 0,6 % sur l'habituel et 1,0 % sur le Z Fold pour tout le trajet, presque comme le 2x ; 5,1 % au pire endroit du Z Fold. **Validé par l'utilisateur sur les deux vidéos** (11:40 UTC) : « je vois aucune différence, je valide ». Définitif, plus aucune mesure de lissage.
+- **Avant de publier** : le FXAA vraiment actif, le chrono et les boutons nets, le repli automatique.
 
 **Au plus court vers la publication** : FXAA, murs, textes, démarrage sans saccade. **Si l'un des quatre bloque plus d'une heure, la v13 sort sans lui, et on le dit** (sa décision, 10:49 UTC). Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
 
