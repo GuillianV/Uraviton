@@ -4,7 +4,8 @@ import * as kept from "./garde.js";
 import * as link from "./connexion.js";
 import * as screens from "./ecrans.js";
 
-const SCREENS = ["amis", "monde", "compte"];
+const SCREENS = ["amis", "liste_amis", "monde", "compte"];
+const getTitle = screen => "sheet_" + screen.replace("liste_", "");  // the names of the words
 const NAME = /^[A-Za-z0-9À-ÖØ-öø-ÿ]{3,12}$/;  // the base checks it too
 const RETURN_WAIT_MS = 1500;
 const isPublic = location.pathname === "/";  // the only address where the script of Google may be: it could read the key in the other
@@ -56,7 +57,7 @@ async function signInAway(screen) {
 	const island = screens.openIsland(await kept.hasFinished());
 	await new Promise(resolve => {
 		const end = () => { sheet.close(); resolve(); };
-		const sheet = screens.openSignIn("sheet_" + screen, end);
+		const sheet = screens.openSignIn(getTitle(screen), end);
 		offerGoogle(sheet.google, account => name(account, () => { kept.keepAfter(screen); end(); }));
 	});
 	island.close();
@@ -153,9 +154,12 @@ function hear(event) {
 
 function open(screen) {
 	if (!isReady) return say({ type: "ferme" });
-	if (kept.getPlayer()) return screen === "compte" ? openAccount() : tell(screen);
+	if (kept.getPlayer()) {
+		if (screen === "compte") return openAccount();
+		return screen === "amis" ? say({ type: "ferme" }) : tell(screen);  // no sheet of the friends yet; "after" would make the game ask again
+	}
 	if (!isPublic) return leave(screen);
-	const sheet = screens.openSignIn("sheet_" + screen, () => closeLevels(1));
+	const sheet = screens.openSignIn(getTitle(screen), () => closeLevels(1));
 	openLevel(sheet);
 	offerGoogle(sheet.google, account => name(account, async () => { await closeLevels(levels.length); tell(screen); }));
 }

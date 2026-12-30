@@ -38,11 +38,12 @@ Même site des deux côtés : `postMessage({compte: {type, …}}, location.origi
 |---|---|---|
 | jeu → page | `{type: "pret"}` | l'île est là ; la page répond `etat` |
 | page → jeu | `{type: "etat", joueur: null ou {pseudo}, memoire: "", apres: null}` | réponse à `pret`, puis à chaque changement |
-| jeu → page | `{type: "ouvrir", ecran: "amis", "monde" ou "compte"}` | sur l'île seulement, jamais en partie |
+| jeu → page | `{type: "ouvrir", ecran: "amis", "compte", "monde" ou "liste_amis"}` | sur l'île seulement, jamais en partie |
 | page → jeu | `{type: "ferme"}` | la feuille de la page est partie, l'île reprend le doigt |
 
 - `joueur: null` : un invité. `apres` : l'écran demandé avant de se connecter, à ouvrir maintenant ; donné une fois.
-- `ouvrir` : la page pose sa feuille sur le jeu. Invité : se connecter. Connecté : `compte` montre pseudo et suppression ; `amis` et `monde` rendent un `etat` avec `apres`.
+- `ouvrir` : la page pose sa feuille sur le jeu. Invité : se connecter, puis `etat` avec `apres`. Connecté : `compte` montre pseudo et suppression, `amis` la feuille des amis ; `monde` et `liste_amis`, deux onglets de la carte, rendent aussitôt un `etat` avec `apres`.
+- **`apres`, ce que le jeu en fait** : `amis` ou `compte`, il renvoie `ouvrir` avec le même nom ; `monde` ou `liste_amis`, il ouvre la carte sur cet onglet. Ainsi « Se connecter » ramène d'où on vient, même si le jeu s'est rechargé (lien avec clé).
 - `memoire` : la fin du nom du fichier gardé, `user://memoire` + `memoire` + `.json`. Vide pour l'invité et le premier compte du téléphone. Un second compte a la sienne, par exemple `_3fa9c1d2` : il ne reçoit pas les records du premier.
 - **Où est ce fichier** : la page le lit pour montrer la bonne île, et l'efface avec le compte, dans la base `/userfs` du navigateur, sous `/userfs/godot/app_userdata/Uraviton/`. `Uraviton` est `config/name` dans `project.godot` : **le changer ferait perdre leur progression à tous.**
 - **Suppression** : la page efface le compte, ferme le jeu, efface ce fichier, revient à l'ouverture. Le jeu n'a rien à faire.
@@ -62,7 +63,33 @@ Un seul message, le même dans les deux sens :
 
 **Pas encore dans la page** : elle ignore `progression` pour l'instant.
 
-Étapes 6 et 7 (listes, amis) : même enveloppe, à écrire à ce moment-là.
+## 4 bis. Étape 6 : les trois listes de la carte
+**« Toi » ne demande rien** : c'est la mémoire du téléphone, déjà réunie avec le compte. Pour les deux autres, une question, une réponse :
+```
+jeu → page  {type: "liste", laquelle: "amis" ou "monde", niveau: 1, parcours: 1}
+page → jeu  {type: "liste", laquelle: "amis", niveau: 1, parcours: 1, resultat: "lignes",
+             lignes: [{rang: 1, pseudo: "Zoé", boule: "bleue" ou null, temps_cs: 1812, moi: false}]}
+```
+| `resultat` | Sur la carte | `lignes` |
+|---|---|---|
+| `lignes` | `LIST` | trois au plus, déjà choisies et dans l'ordre : le premier, celui juste devant toi, toi ; si tu es dans les trois premiers, ou sans temps : 1, 2, 3 |
+| `seul` | `NO_FRIEND` | aucun ami : ta ligne, ou rien si tu n'as pas de temps |
+| `reseau` | `NO_NETWORK` | `[]` |
+| `panne` | `NO_ANSWER` | `[]` |
+
+- **Quand demander** : à `tab_opened`, qui sert aussi à réessayer ; et « amis » à l'ouverture de la carte d'un joueur sans temps, car elle s'ouvre alors sur ses amis s'ils en ont. Sur l'île seulement, jamais en partie.
+- **Invité** : le jeu ne demande rien, il montre `GUEST`. `player` vide suffit à le savoir.
+- **La page répond toujours**, en 20 s au plus : `LOADING` a une fin. Elle envoie d'abord les temps en attente, pour que ta ligne soit la bonne.
+- La réponse redit `laquelle`, `niveau` et `parcours` : pour une autre carte que celle ouverte, le jeu l'oublie.
+- Des amis, mais aucun n'a de temps ici : `lignes`, avec toi seul. Ta ligne peut manquer dans « monde » si l'utilisateur t'y a caché.
+- Aucune date : celle d'un autre joueur ne sort jamais de la base.
+
+## 4 ter. Étape 7 : les amis
+**Le jeu ne reçoit rien de plus** : ni code, ni liste, ni nombre d'amis. Les trois petites boules sont toujours trois, et ajouter, copier, retirer se passent dans la feuille de la page.
+- Petites boules, ou « Ajouter un ami » (`add_friend_pressed`) : `ouvrir` `amis`. « Se connecter » dans l'onglet « Amis » : `ouvrir` `liste_amis`.
+- À `ferme`, si la carte est ouverte sur « Amis » : redemander la liste, elle a pu changer.
+
+**Où en est la page** : elle connaît `liste_amis`, mais ne répond pas encore à `liste`. La feuille des amis n'existe pas encore : connecté, `ouvrir` `amis` rend seulement `ferme`.
 
 ## 5. Les fichiers de la page
 | Fichier | Rôle |

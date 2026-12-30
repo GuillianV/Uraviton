@@ -302,7 +302,8 @@ async def from_game(phone: Phone) -> None:
     await phone.photo("11_se_connecter")
     await phone.page.evaluate("history.back()")
     assert (await phone.last_heard())[0] == {"type": "ferme"}
-    await phone.ask("monde")
+    await phone.ask("liste_amis")
+    assert await phone.words(".feuille h1") == "Ajoute tes amis"
     await phone.page.click(".feuille .retour")
     assert (await phone.last_heard())[0] == {"type": "ferme"} and not await phone.is_shown("#compte .feuille:not(.part)")
     await phone.ask("amis")
@@ -316,8 +317,11 @@ async def from_game(phone: Phone) -> None:
     await phone.choose_name("Zoé")
     ended = await phone.last_heard(2)
     assert ended == [{"type": "ferme"}, {"type": "etat", "joueur": {"pseudo": "Zoé"}, "memoire": "", "apres": "amis"}], ended
-    await phone.ask("monde")
-    assert (await phone.last_heard())[0]["apres"] == "monde"
+    for screen in ("monde", "liste_amis"):
+        await phone.ask(screen)
+        assert (await phone.last_heard())[0]["apres"] == screen
+    await phone.ask("amis")
+    assert (await phone.last_heard())[0] == {"type": "ferme"}
     assert await phone.page.evaluate("history.state?.compte ?? 0") == 0
 
 
