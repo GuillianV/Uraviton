@@ -33,7 +33,13 @@ M074 (version 10) : île vivante branchée, `regles/passage.gd` (écran de charg
 
 M081 (version 11) : grands écrans, lissage, repli, fréquence de l'écran, dans `regles/ecran.gd` (`GameScreen`). Tout est dans `conduite.md`, « Les tailles d'écran » et « La qualité de l'image ». Remplace M004 et la note du téléphone de M068. Au navigateur : `navigateur_tourner`. Demandes : D010 (filtre du sol, artiste), M086 (image de chargement large, artiste).
 
+M082 : caméra deux fois plus prompte et série de gestes qui garde sa direction (« Comment la caméra choisit » dans `conduite.md`). Films avant et après sur ses vraies places : `sondes/film_camera.py` (mode d'emploi en tête).
+
 ## À savoir avant de changer
+- Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
+- Attendre après chaque choc rend la caméra aussi lente qu'avant : ses demi-tours passent par les murs. N'attendre que si le mur écarte la bille de `aim`.
+- Série tolérée à 60° partout : un geste sur dix part 25 à 54° à côté. À 35° partout : les séries vers soi cassent.
+- `turn_strength` à 1 quand on pousse en arrière : essayé, pire (106° puis 121° pour un premier geste vers soi).
 - Le moteur arrondit la surface du jeu au pixel : 0,3 % d'écart de vitesse d'une taille à l'autre est normal (`LARGEST_GAP` de `tests/tailles.gd`).
 - Le plafond porte sur la poussée en attente (`_coming_push`), pas sur l'accélération d'un pas : à 60 images par seconde, tout le geste d'une image arrive dans un seul pas, et un plafond par pas dépendrait des images par seconde.
 - `partie.gd` ouvre `niveaux/tutoriel.json` seulement si elle est la scène lancée. Tenue par un test ou le robot, elle garde le terrain d'essai, sauf si `level_path` est donné.
@@ -41,7 +47,7 @@ M081 (version 11) : grands écrans, lissage, repli, fréquence de l'écran, dans
 - Le doigt s'ajoute dans `push()` et sert au pas de physique suivant. Ne pas le lire dans `_process` : la vitesse dépendrait des images par seconde.
 - `aim` (bille.gd) = vitesse demandée par le doigt, jamais tournée par un rebond. C'est ce qui permet à la caméra d'ignorer les rebonds.
 - `camera_wait_after_pull_s` : à 0,25 s, tirer plusieurs fois vers soi accélère beaucoup moins (0,65 m/s au lieu de 2,4 au troisième geste).
-- Demi-tour : `_pull_heading` garde le sens des gestes vers soi. Il doit finir aussi contre un mur, sinon tirer colle la bille au mur (vu par le robot, cas « mur » de `tests/demi_tour.gd`).
+- La série (`_series_heading`) garde le sens des gestes. Elle doit finir aussi contre un mur, sinon tirer colle la bille au mur (vu par le robot, cas « mur » de `tests/demi_tour.gd`).
 - La caméra garde une direction choisie (`_way`). Sans elle, le demi-tour s'arrêtait à 105° quand la bille ralentissait.
 - `jeu/terrain/terrain_essai.tscn` se change à la main ou dans l'éditeur. « Bordures » est dessiné, sans collision.
 

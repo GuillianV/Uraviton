@@ -1,4 +1,5 @@
 # The ball that comes back towards the player: a fast one turns the camera while the finger still pulls, a slow one or a bounce does not.
+# Sideways, a series of gestures keeps its way while the camera turns.
 # godot --headless --path jeu --fixed-fps 60 res://tests/demi_tour.tscn
 extends "res://tests/conduite.gd"
 
@@ -12,6 +13,7 @@ func _ready() -> void:
 	await _pull_without_rest("gestes lents", 161.0, 0.2, 0.3, INF)
 	await _change_after_u_turn()
 	await _leave_wall()
+	await _keep_way_sideways()
 	await _come_back_slowly()
 	await _bounce_without_pull()
 	for failure in _failures:
@@ -79,6 +81,20 @@ func _leave_wall() -> void:
 	_say("mur au bout du recul, gestes vers soi sans pause : distance au mur", distance, "m")
 	_check(_angles_deg.max() > BEHIND_DEG, "mur au bout du recul : la caméra s'est retournée")
 	_check(distance > 5.0, "mur au bout du recul : les gestes vers soi éloignent la bille du mur")
+
+
+## The finger slides to the right again and again: the camera comes behind the ball, and the ball still goes where the first gesture asked.
+func _keep_way_sideways() -> void:
+	await _start()
+	_angles_deg.clear()
+	for swipe in 5:
+		await _swipe(Vector2(USER_SWIPE_PX, 0), USER_SWIPE_S)
+		await _wait(USER_REST_S)
+	var turned := rad_to_deg(Vector3.RIGHT.angle_to(Vector3(_ball.linear_velocity.x, 0.0, _ball.linear_velocity.z)))
+	_say("5 gestes de côté, sans pause : plus grand angle de la caméra", _angles_deg.max(), "degrés")
+	_say("5 gestes de côté, sans pause : écart entre la bille et le premier geste", turned, "degrés")
+	_check(_angles_deg.max() > 70.0, "gestes de côté : la caméra vient derrière la bille")
+	_check(turned < 5.0, "gestes de côté : la bille garde la direction du premier geste")
 
 
 ## One small gesture, then two, with rests: the ball comes back a little and the camera stays.

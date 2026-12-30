@@ -69,31 +69,29 @@ Les mêmes gestes faits deux fois donnent le même trajet, à moins de 0,01 mm.
 
 **Pour le designer** : la vitesse maximum est réglée à 16 m/s, mais ses gestes habituels, sur sol plat, donnent environ 14 m/s après 10 gestes. Il faut donc de la longueur pour aller vite, et de la place pour s'arrêter.
 
-## Le demi-tour de la caméra
-« Avant » : sa bille avec l'ancienne caméra. Donc seule la caméra change.
+## Le demi-tour et les virages de la caméra
+**M082** : la caméra revient deux fois plus vite, et une série de gestes garde la direction du premier. Force, vitesse maximum, freinage et rebond n'ont pas changé.
 
-| Situation | Avant | Maintenant |
+| Ses gestes, session d2797d47abe12e31 (`jeu/essais/virages.py`) | Avant (v9 rejouée) | Maintenant |
 |---|---|---|
-| Ses gestes vers soi, 14 de suite sans pause (4,5 s) : la caméra commence à tourner | jamais | 0,60 s |
-| ... elle est derrière la bille (à 30° près) | jamais | 1,68 s |
-| ... rotation la plus rapide | 0° par seconde | 150° par seconde |
-| ... vitesse après chaque geste, de 2,4 à 14,7 m/s | aucun geste ne freine | la même, aucun geste ne freine |
-| Gestes plus lents (161 pixels toutes les 0,5 s) : derrière | jamais | 3,40 s |
-| Trois petits reculs avec pauses, 2,1 m/s au plus : angle de la caméra | 179° | 0° |
-| Rebond à 12,2 m/s sans geste vers soi : angle de la caméra | 0° | 0° |
-| Mur au bout du recul, il tire encore sans pause (14 gestes) : distance au mur à la fin | 0 m, collée | 27 m |
+| Virages où la caméra a plus de 60° de retard | 23 | 5 |
+| Temps pour revenir à moins de 20° : milieu, plus long | 1,22 s, 1,93 s | 0,61 s, 1,02 s |
+| Rotation la plus rapide, à-coup le plus fort | 150°/s, 500°/s² | 150°/s, 500°/s² |
+| Rebonds qui tournent la caméra de plus de 10° | 2 sur 7 | 1 sur 7 |
+| Trajet de la bille, un geste : avant / côté / vers soi | 4° / 44° / 60° | 5° / 47° / 58° |
 
-**Dans sa partie** (session 3f7a985d64a6d92c), ses gestes rejoués avec les deux caméras :
-- à 302 s, l'ancienne caméra reste à 95° comme dans l'enregistrement. La nouvelle part tout de suite et est derrière la bille à 303,7 s ;
-- à 313 s, elle part à 313,55 s au lieu de 315,05 s, et elle est derrière vers 314,7 s au lieu de 316,1 s ;
-- la bille fait le même trajet pendant qu'il tire. Ses gestes suivants, faits pour l'ancienne vue, ne disent plus rien ;
-- à 25,9 s, rien à conclure : la partie semble jouée avec d'autres réglages à ce moment-là.
+- **Le trajet d'un geste seul n'a pas bougé** : la poussée part dans le bon sens, mais la bille roule déjà vite ailleurs. Seule la force ou `turn_strength` y changerait quelque chose.
+- Le rebond compté (78,8 s) n'en est pas un pour lui : son doigt glisse vers la droite et le mur renvoie la bille à 1° de ce sens.
+- `virages.py` lit la demande avec la vue qu'il avait ce jour-là. Dans la nouvelle vue, ses mêmes gestes ne veulent plus tout à fait dire la même chose.
 
-**Robot, 120 parties d'une minute, les mêmes** (graines 1 à 120), avant puis maintenant :
-- roule plus de 2 s vers le joueur : 83 puis 4 fois ;
-- chutes : 192 puis 201, un écart trop petit pour conclure ;
-- la caméra tourne de plus de 60° pendant un geste : 2 puis 4 fois ;
-- bille enfermée : 0 puis 1. Rejouée : le robot pousse contre un bloc, la caméra n'y est pour rien et la place est ouverte.
+| Essai (`tests/demi_tour.tscn`) | Avant | Maintenant |
+|---|---|---|
+| **5 gestes de côté de suite : écart entre la bille et le premier geste** | 106° | 0° |
+| ... plus grand angle de la caméra | 167° | 89° |
+| Ses gestes vers soi, 14 de suite : la caméra part, puis est derrière | 0,53 s, 1,62 s | 0,53 s, 1,53 s |
+| Gestes plus lents : derrière | 2,77 s | 2,68 s |
+| Mur au bout du recul, il tire encore : distance au mur à la fin | 41 m | 43 m |
+| Petits reculs, rebond sans geste : angle de la caméra | 0° | 0° |
 
 ## Refaire les mesures
 ```
@@ -159,9 +157,10 @@ godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn -- push_mps
 | glisse trop, ne s'arrête pas | `drag_per_s` ou `rolling_brake_mps2` plus haut |
 | le mur renvoie trop ou pas assez | `wall_bounce` |
 | les petits chocs renvoient trop | `wall_bounce_slow_part` plus bas |
-| la caméra tourne trop vite ou donne le tournis | `camera_turn_per_s` et `camera_max_turn_deg_per_s` plus bas |
+| la caméra tourne trop vite ou donne le tournis | `camera_big_turn_per_s` et `camera_max_turn_deg_per_s` plus bas |
 | la caméra se retourne trop tôt ou trop tard en reculant | `camera_back_from_mps` plus haut ou plus bas |
-| la caméra traîne dans les virages | `camera_turn_per_s` plus haut |
+| la caméra traîne dans les virages | `camera_big_turn_per_s` plus haut : il compte au-delà de 10° de retard (`camera_big_turn_from_deg`) |
+| la caméra suit trop un rebond | `camera_wait_after_hit_s` plus haut |
 | le pouce cache la bille | `camera_pitch_deg` plus haut : la bille monte dans l'écran, mais on voit moins loin |
 
 ## Le rebond des murs
@@ -178,14 +177,20 @@ Il est calculé dans `bille.gd`, pas par la matière : un mur est un contact pre
 Bille arrêtée au départ, caméra derrière elle, réglages gardés, `abandon` écrit dans le Journal. Le chrono, prévu en version 3, sera à remettre dans `_go_to_start()` ou `_restart()` de `partie.gd`.
 
 ## Comment la caméra choisit
-Elle retient une direction et tourne vers elle. Cette direction devient celle de la bille seulement si la bille va à plus de 1,5 m/s, et à peu près où le doigt l'a envoyée (moins de 60° d'écart) : un rebond ne compte donc pas. Ensuite, deux cas :
-1. **La bille va vers l'avant ou de côté** (moins de 100° d'écart avec la vue) : comme avant, la caméra attend que le doigt n'ait pas tiré vers le joueur depuis 0,35 s.
-2. **La bille revient vers le joueur** (plus de 100°) : sous 4 m/s (`camera_back_from_mps`), la caméra reste. À partir de 4 m/s, elle fait demi-tour sans attendre.
+Elle retient une direction et tourne vers elle. Cette direction devient celle de la bille si la bille va à plus de 1,5 m/s, et :
+- soit à moins de 60° de ce que le doigt demande ;
+- soit entre la vue et ce que le doigt demande : la caméra part alors dès le début du virage.
 
-**Pendant ce demi-tour, les gestes vers soi gardent le sens qu'ils avaient au début** : tirer continue d'accélérer la bille. Tout autre geste suit la vue. Les gestes vers soi suivent la nouvelle vue, donc freinent, dès que :
-- le doigt est allé dans une autre direction ;
-- ou il s'est reposé 0,35 s, la caméra étant derrière la bille ;
-- ou la bille est arrêtée ou renvoyée par un mur, la caméra étant derrière elle. Sans cela, tirer la gardait collée au mur.
+Elle attend dans deux cas :
+1. **Un petit recul** : la bille va à moins de 4 m/s (`camera_back_from_mps`) et revient vers le joueur, ou le doigt a tiré vers lui depuis moins de 0,35 s.
+2. **Un choc** : un mur vient d'écarter la bille de ce que le doigt demande. Pendant 0,3 s (`camera_wait_after_hit_s`), la caméra ne suit que si la bille va à moins de 40° de cette demande. Un mur qui aide à tourner ne fait pas attendre.
+
+**Un geste garde le sens de la vue au moment où il commence**, même si la caméra tourne. Les suivants aussi, tant qu'ils vont du même côté de l'écran (moins de 35° d'écart ; 60° pour tirer vers soi pendant un demi-tour). Cette série finit quand :
+- le doigt va dans une autre direction ;
+- il s'est reposé 0,35 s, la caméra étant derrière la bille ;
+- la bille est arrêtée ou renvoyée par un mur, la caméra étant derrière elle : sinon, tirer la gardait collée au mur.
+
+**Vers l'avant, chaque geste prend la vue qu'il trouve** : dans une courbe, garder celle du premier enverrait la bille dans le mur.
 
 Pour la caméra, un pixel compte 0,0758 (`camera_aim_mps_per_pixel` ; 0,07, la poussée de la version 1, jusqu'à la version 8). Alourdir la bille ne change donc pas la façon dont la caméra comprend le doigt.
 
@@ -223,7 +228,7 @@ Chaque doigt pousse selon son propre déplacement, compté par le jeu entre deux
 ## Pour le robot du testeur
 `Principal/Bille.push(Vector2)` est la seule porte, celle du doigt : un déplacement en pixels du téléphone, x vers la droite, y vers le bas. `Principal/Camera.heading` donne la direction de la caméra en radians. `jeu/tests/parcours.gd` est un exemple. La physique fait 120 pas par seconde.
 
-**Nouveau en version 3** : pendant un demi-tour, un geste vers soi pousse selon `Principal/Camera.get_push_heading()`, pas selon `heading`. Hors demi-tour, les deux sont égaux. Un robot qui choisit son geste avec `heading` peut donc partir à l'envers à ce moment-là.
+**Un geste pousse selon `Principal/Camera.get_push_heading()`, pas selon `heading`** (M082 : pour toute série de gestes, plus seulement un demi-tour). Un robot ou un test qui vise une direction du monde doit donc tourner son geste avec `get_push_heading()`. `place_behind()` oublie aussi la série.
 
 **Depuis la version 2** : la poussée arrive en partie après le geste. Une vitesse se lit donc 0,3 s plus tard. `repart_seule`, qui n'attend que 14 pas, se déclenche 1 717 fois sur 90 parties, et `essais/jointures.gd` lance la bille d'une seule grande poussée : les deux sont à adapter par le testeur.
 
@@ -303,7 +308,7 @@ sh espace/developpeur/tailles.sh /tmp/tailles.png 1                   # les cinq
 - Le Journal note les gestes dans l'écran du jeu. `outils/rejeu.py` les rejoue à la bonne force pour ses deux appareils ; pas pour un écran où l'échelle est plafonnée à 1,2 (tablette debout de plus de 468 de large).
 - Fenêtre presque carrée et basse (560 x 516) : la feuille de fin peut couvrir la bille.
 - Un mur qui dévie la bille de plus de 60° ne fait pas tourner la caméra tant que le joueur ne pousse pas dans la nouvelle direction.
-- Pendant le demi-tour, la bille roule encore vers le joueur : 1,1 s entre le début de la rotation et la caméra derrière elle.
+- Pendant le demi-tour, la bille roule encore vers le joueur : 1 s entre le début de la rotation et la caméra derrière elle.
 - **Une pause de plus de 0,35 s change le sens d'un geste vers soi** après le demi-tour : il freine. Dans sa partie, 5 à 10 % des pauses entre deux gestes vers soi sont plus longues que cela. À regarder dans sa prochaine partie.
 - Les gestes vers soi très lents, qui n'amènent jamais la bille à 4 m/s, ne tournent jamais la caméra. C'est voulu : ce seuil est `camera_back_from_mps`.
 - Après un choc fort de face, la bille revient vers le joueur sans que la caméra se retourne : 4,6 m/s après un mur tapé à 12 m/s.

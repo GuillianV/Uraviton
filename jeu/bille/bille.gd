@@ -5,7 +5,8 @@ const RADIUS_M := 0.5
 const SMALLEST_AIM_MPS := 0.01
 const STEEPEST_WALL_NORMAL := 0.3  # height of the normal of a contact: under this it is a wall, over this a floor or an edge
 const STEEPEST_HIT_NORMAL := 0.7  # the top edge of a wall can be hit too; over this the ball lands
-const FINGER_MEMORY_S := 0.1
+const FINGER_MEMORY_S := 0.3  # longer than a quick gesture: its end often slides back a little
+const NEW_GESTURE_S := 0.06  # a finger that slides is never still so long, even with few images per second
 const NEW_HIT_AFTER_S := 0.1  # without touching that wall: a ball that rolls along it hits it once
 const SAME_WALL_COS := 0.9
 
@@ -22,7 +23,7 @@ var screen_density := DisplayServer.screen_get_scale()
 var aim := Vector3.ZERO
 var since_pull_s := INF
 var since_finger_s := INF
-## The last pixels of the finger, forgotten little by little: which way it slides, without its trembling.
+## The last pixels of the finger, forgotten little by little: which way it slides, without its trembling. Zero between two gestures.
 var finger_way := Vector2.ZERO
 
 var _waiting_travel := Vector2.ZERO
@@ -105,7 +106,7 @@ func _physics_process(delta: float) -> void:
 	_deaf_s -= delta
 	since_pull_s = 0.0 if _waiting_travel.y > absf(_waiting_travel.x) else since_pull_s + delta
 	since_finger_s = 0.0 if _waiting_travel else since_finger_s + delta
-	finger_way = finger_way * exp(-delta / FINGER_MEMORY_S) + _waiting_travel
+	finger_way = finger_way * exp(-delta / FINGER_MEMORY_S) + _waiting_travel if since_finger_s < NEW_GESTURE_S else Vector2.ZERO
 	var travel := Vector3(_waiting_travel.x, 0.0, _waiting_travel.y).rotated(Vector3.UP, camera.get_push_heading())
 	_waiting_travel = Vector2.ZERO
 

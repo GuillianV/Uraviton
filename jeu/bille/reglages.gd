@@ -41,6 +41,10 @@ extends Resource
 @export var camera_follow_s: float
 ## Turning speed for each degree between the camera and the way the ball goes.
 @export var camera_turn_per_s: float
+## Further than this from the way of the ball, the camera hurries.
+@export var camera_big_turn_from_deg: float
+## Turning speed for each degree above that.
+@export var camera_big_turn_per_s: float
 @export var camera_max_turn_deg_per_s: float
 @export var camera_turn_acceleration_deg_per_s2: float
 ## A slower ball does not turn the camera.
@@ -51,9 +55,11 @@ extends Resource
 @export var camera_ignored_bounce_deg: float
 ## How much one pixel of finger travel, in pixels of the phone, counts in the way the player wants. Apart from the push, so that a heavier ball keeps the same camera.
 @export var camera_aim_mps_per_pixel: float
-## The camera waits this long after the finger pulled towards the player, unless the ball already comes back fast.
-## After a U-turn, the finger must rest this long before a pull counts in the new view.
+## With a slow ball, the camera waits this long after the finger pulled towards the player.
+## After a turn, the finger must rest this long before a gesture in the same way counts in the new view.
 @export var camera_wait_after_pull_s: float
+## After a hard bounce, the camera follows the ball for this long only if it goes nearly where the finger asks.
+@export var camera_wait_after_hit_s: float
 
 @export_group("Chute")
 ## Depth under the start at which the ball comes back.
