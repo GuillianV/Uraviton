@@ -41,7 +41,7 @@ STORM = """places => { window.orage = true; window.appuis = 0; const c = documen
 def export(folder: Path) -> Path:
     copy, web = folder / "copie", folder / "web"
     shutil.rmtree(copy, ignore_errors=True)
-    shutil.copytree(GAME, copy, ignore=shutil.ignore_patterns("tests"))
+    shutil.copytree(GAME, copy, ignore=shutil.ignore_patterns("tests", "cote.*"))  # cote.gd stands on a test
     web.mkdir(parents=True, exist_ok=True)
     for name, old, new in [("project.godot", r"\[autoload\]\n", '[autoload]\nMenuSonde="*res://essais/menu_sonde.gd"\n'), ("project.godot", r"\[rendering\]\n", "[rendering]\nscaling_3d/scale=0.5\n"),
                            ("export_presets.cfg", r'exclude_filter=".*"', 'exclude_filter=""')]:
@@ -187,6 +187,8 @@ class Phone:
     def is_alive(self, after: str) -> None:
         """From wherever it is: back to the island, into the level, to the mast, and back, by plain taps."""
         try:
+            self.wait(1000)  # the last tap may have been « Jouer »: the level opens
+            self.until("etat.ecran === ''")
             self.until("etat.ile || !etat.fini || !etat.sourde", 5000)
             if self.read("ile"):
                 self.until("etat.calme", 5000)

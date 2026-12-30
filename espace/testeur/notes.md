@@ -31,6 +31,8 @@ M087 : v11 (56d9305), grands écrans : page `docs/testeur/v11.md`. Un défaut à
 
 M089 : nouvelle caméra (e0f8fb1) pour la v12 : rien n'empêche, page `docs/testeur/v12_camera.md`. À regarder dans sa première partie en v12 : le bord du vide (rapide, graine 109, 12,1 s : la poussée garde la direction du premier geste pendant que la vue tourne de 115°), et s'il répète ou corrige ses gestes. Si le développeur change la garde de série : refaire rapide ET débutant, 96 parties chacun ; enlever la garde de côté aide l'un (29 -> 15) et perd l'autre (85 -> 166).
 
+M091 : carte de l'îlot, v12 (4c92d29) : rien n'empêche. Page `docs/testeur/v12_carte.md`. À regarder dans sa première partie en v12 : touche-t-il l'îlot ou pousse-t-il, et combien de gestes pour rentrer.
+
 ## Outils (`jeu/essais/`)
 - `sees_view` (`joueur.gd`) : 1, le pouce vise avec ce que montre l'écran, à prendre pour juger une caméra ; 2, il prévoit en plus que la vue tourne ; 0 (par défaut), il connaît le cap de la poussée, ce qu'aucun joueur ne sait. Depuis M082 ce cap saute quand la série change : le débutant à 0 tombe deux fois plus. Donc `mesurer.py ... sees_view=1` à partir de la v12, et ne pas comparer à d'anciens chiffres faits à 0.
 - `cote.gd` : sol plat sans mur, de côté puis vers soi, même geste répété ou corrigé. 40 graines.
@@ -114,3 +116,9 @@ M089 : nouvelle caméra (e0f8fb1) pour la v12 : rien n'empêche, page `docs/test
 - Deux fois les mêmes gestes, même version : 0,001 mm d'écart parfois. Comparer avec un seuil (0,1 mm) et un témoin, pas avec `cmp`.
 - Machine occupée (charge 30 à 40) : le jeu passe sous 25 images par seconde même sans 3D. Le repli du lissage part alors à raison : le juger avec `tests/repli.tscn` (horloge simulée) ; au navigateur, garder seulement les arrêts de page.
 - Attendre un état (`until`), jamais 150 ms fixes : « le son ne revient pas » en 1280x800 venait de là.
+- Carte de l'îlot : pour une boule ENVOYÉE (« Jouer », appui), elle monte 0,4 s avant l'arrivée. Attendre `STILL` avant de lire où est la boule.
+- `etat.cartes` n'existe que sur l'île, et la carte se ferme aussi quand le niveau s'ouvre : compter les OUVERTURES, pas les lignes.
+- Un appui compte là où le doigt se LÈVE : un petit geste de robot peut finir sur « Jouer » et ouvrir le niveau.
+- `pgrep -f` se trouve lui-même : pour attendre un programme, `tail --pid`.
+- `hasard.py` (sans navigateur, 90 s) pour les nombres, `ilot.py` (vrais touchers, 15 min) pour les blocages. `ilot.py`, `menu.py` et `pliant.py` ouvrent 5 navigateurs chacun : jamais deux ensemble.
+- La boule rouge a un côté presque violet : c'est son dessin, pas une ombre.

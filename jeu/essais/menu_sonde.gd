@@ -24,6 +24,9 @@ var _lifts := 0  # the same, for a ball put in the air
 var _pushed := Vector2.ZERO  # all that the ball was given by a finger, in pixels of the phone
 var _pushed_px := 0.0  # the same, whatever the way
 var _masts := 0  # how many times the page asked for the end of the game
+var _placed := 0  # how many times the page put the ball of the island somewhere: window.ordre.pose = {"fois": 1, "x": 0.0, "z": 0.0}
+var _cards: Array[Dictionary] = []  # each time the card of an islet came or went, with what the ball and the finger did then
+var _has_card := false
 var _most := {"niveaux": 0, "scenes": 0, "billes": 0}  # at the same time, since the page opened
 
 
@@ -45,6 +48,10 @@ func _process(_delta: float) -> void:
 			state.zones[name] = _tell_zone(scene.get_zone(name), not scene.place)
 		for tile in scene.get_node("FeuilleAtelier/Papier/Boules").get_children():
 			state.zones["boule_" + tile.id] = _tell_zone(tile.get_global_rect(), tile.is_visible_in_tree())
+		_watch_card(scene)
+		var ball: HomeBall = scene._ball
+		var foot: Vector2 = get_window().get_final_transform() * scene._camera.unproject_position(ball.global_position) / DisplayServer.screen_get_scale()
+		state.merge({"cartes": _cards, "doigt": scene._finger, "repos_s": scene._rest_s, "roule_seule": ball._way != null, "ou": {"x": ball._place.x, "z": ball._place.y, "ilot": ball.get_islet(), "terre": scene._places.is_on_land(ball._place), "px": foot.x, "py": foot.y}})
 		state.merge({"lieu": scene.place, "feuille": scene._sheet != null, "calme": scene.is_still(), "pret": scene.loader.is_ready, "etape": scene.memory.stage,
 			"boule_mps": scene._ball.speed.length(), "boule": scene.memory.ball_id, "boules": scene.memory.balls, "succes": scene.memory.feats, "temps": scene.memory.best_times(1).map(func(kept: Dictionary) -> float: return kept.time_s)})
 	else:
@@ -56,6 +63,22 @@ func _process(_delta: float) -> void:
 	state.merge({"msaa": get_window().msaa_3d, "toile": [get_window().size.x, get_window().size.y], "pousse": push, "plus": _most, "noeuds": Performance.get_monitor(Performance.OBJECT_NODE_COUNT), "objets": Performance.get_monitor(Performance.OBJECT_COUNT),
 		"ressources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), "video_mo": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, "par_seconde": Engine.get_frames_per_second()})
 	JavaScriptBridge.eval("window.etat = %s" % JSON.stringify(state), true)
+
+
+## Seen at each picture: a card that comes and goes between two looks of the page is told too.
+func _watch_card(home: Home) -> void:
+	var pose: Dictionary = _order.get("pose", {})
+	if int(pose.get("fois", 0)) > _placed:
+		_placed = int(pose.fois)
+		home._free_ball()  # as a push does: no card is left from before
+		home._ball._way = null
+		home._ball.speed = Vector2.ZERO
+		home._ball._place = home._places.keep_in(Vector2(pose.x, pose.z))
+		home._ball._put()
+	var has_card := home.place in Home.LEVELS and home._sheet != null
+	if has_card != _has_card:
+		_has_card = has_card
+		_cards.append({"ms": Time.get_ticks_msec(), "ouvre": has_card, "mps": home._ball.speed.length(), "doigt": home._finger, "x": home._ball._place.x, "z": home._ball._place.y, "ilot": home._ball.get_islet()})
 
 
 ## In pixels of the page, whatever the screen: the middle, is it shown, the size.
