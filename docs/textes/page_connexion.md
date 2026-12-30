@@ -11,12 +11,12 @@ Tout ce qui porte le bouton Google, le pseudo ou le compte.
 | Nom | Texte | Où, quand |
 |---|---|---|
 | `game_name` | Uraviton | titre de l'onglet du navigateur |
-| `game_line` | Pousse ta boule jusqu’au drapeau, / le plus vite possible. | ce qu'est le jeu ; la place vient de ux (M182) |
+| `game_line` | Pousse ta boule jusqu’au drapeau, / le plus vite possible. | ce qu'est le jeu, sur les deux lignes sous « Uraviton » (place de ux, M182) |
 | `age_line` | 15 ans ou plus, / ou un parent est d’accord | à côté de la case |
 | *(pas à nous)* | Continuer avec Google | écrit par Google dans son bouton : demander le français et la forme « continuer » |
 | `guest_play` | Jouer en invité | le grand bouton |
 | `privacy` | Confidentialité | souligné ; ici et sur la feuille |
-| `keep_progress` | Avec un compte, tu gardes ta progression | en haut du papier de Google, seulement s'il y a déjà des records dans ce téléphone |
+| `keep_progress` | Avec un compte, tu gardes ta progression | sous « Uraviton », à la place de `game_line`, seulement s'il y a déjà des records dans ce téléphone |
 
 ### Feuille pour se connecter
 | Nom | Texte | Où, quand |
