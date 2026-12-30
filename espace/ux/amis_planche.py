@@ -1,4 +1,4 @@
-"""The two boards of the accounts and the friends (M171, M175), at the size of the phone.
+"""The two boards of the accounts and the friends (M171, M175, M177), at the size of the phone.
 
 python3 -I espace/ux/amis_planche.py /tmp/m171 docs/ux/comptes_amis
 """
@@ -7,7 +7,7 @@ import sys
 from PIL import Image
 
 GROUPS = [["connexion", "nom", "neuf", "ile"], ["amis_vide", "code", "code_inconnu", "amis", "copie", "retirer"],
-          ["carte_toi", "carte_amis", "carte_monde", "carte_seul"]]  # each one begins a line
+          ["carte_toi", "carte_amis", "carte_monde", "carte_seul"], ["roue", "compte", "pseudo", "supprimer"]]  # each one begins a line
 GAP = 24
 
 photos, out = sys.argv[1:3]

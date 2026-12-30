@@ -1,5 +1,5 @@
 #!/bin/sh
-# The sketch of the accounts and the friends (M171, M175), both sizes at the same time: python -m outils.pc sh espace/ux/amis.sh /tmp/m171
+# The sketch of the accounts and the friends (M171, M175, M177), both sizes at the same time: python -m outils.pc sh espace/ux/amis.sh /tmp/m171
 d=$(mktemp -d)
 draw() {
   w=$1; h=$2; k=$3; o="$4/$((w / k))"; mkdir -p "$o" "$d/$w"

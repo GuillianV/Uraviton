@@ -1,4 +1,4 @@
-# M171 and M175, a sketch: accounts, friends, and the records of a level in three lists, over the real island. Nothing here goes in the game. The numbers are those of docs/ux/comptes_amis.md.
+# M171, M175 and M177, a sketch: accounts, friends, and the records of a level in three lists, over the real island. Nothing here goes in the game. The numbers are those of docs/ux/comptes_amis.md.
 extends Node3D
 
 const HOME := preload("res://accueil/accueil.tscn")
@@ -17,21 +17,29 @@ class Paper extends "res://interface/feuille.gd":
 	var mistake := ""
 	var friends: Array = []
 	var above := 0.0  # height above the keyboard
+	const WRITTEN := ["code", "nom", "pseudo"]  # with the keyboard
+	const LOW := {"compte": 160.0, "supprimer": 136.0}  # what the low sheets hold, above their buttons
 
 	func show_it() -> void:
 		var tall: float = get_viewport().get_visible_rect().size.y
 		above = tall
-		if kind in ["code", "nom"]:
+		if kind in WRITTEN:
 			above = tall * (1.0 - (KEYBOARD_LYING if GameScreen.is_lying() else KEYBOARD_UPRIGHT))
 			for button: Control in [_back, _main]:
 				button.offset_top -= tall - above
 				button.offset_bottom -= tall - above
-		_back.drawing = TouchButton.Drawing.ARROW if kind == "code" else TouchButton.Drawing.ISLAND
-		_back.visible = kind != "nom"
-		_main.text = {"amis": "Ajouter un ami", "code": "Ajouter", "nom": "C'est moi"}[kind]
+		_back.drawing = TouchButton.Drawing.ARROW if kind in ["code", "pseudo"] else TouchButton.Drawing.ISLAND
+		_back.visible = kind not in ["nom", "supprimer"]
+		_main.text = {"amis": "Ajouter un ami", "code": "Ajouter", "nom": "C'est moi", "pseudo": "Changer", "compte": "", "supprimer": "Garder"}[kind]
 		if kind == "nom":
 			_main.offset_left = 20.0
 			_main.offset_right = -20.0
+		if kind in LOW:
+			_main.visible = kind == "supprimer"
+			_open(LOW[kind])
+			if kind == "supprimer":
+				_put_delete()
+			return
 		_open_full()
 		if kind == "amis":
 			for i in mini(friends.size(), _get_shown()):
@@ -40,6 +48,23 @@ class Paper extends "res://interface/feuille.gd":
 				picture.size = Vector2.ONE * 36.0
 				picture.position = Vector2(20.0, TOP + i * _get_step() + (_get_step() - 36.0) / 2.0)
 				picture.show_ball(friends[i][1])
+
+	## The safe choice stands where « Retour » was, the other one across, as large, on paper.
+	func _put_delete() -> void:
+		var half := (GameScreen.WIDTH - 2.0 * SIDE - 12.0) / 2.0
+		var delete := TouchButton.new()
+		delete.text = "Supprimer"
+		delete.text_size = _main.text_size
+		_paper.add_child(delete)
+		delete.anchor_top = 1.0
+		delete.anchor_bottom = 1.0
+		for button: Control in [_main, delete]:
+			button.anchor_left = 0.0
+			button.anchor_right = 0.0
+			button.offset_left = SIDE if button == _main else SIDE + half + 12.0
+			button.offset_right = button.offset_left + half
+			button.offset_top = _main.offset_top
+			button.offset_bottom = _main.offset_bottom
 
 	const TOP := 146.0
 	const CODE := "WDJ 4HT"  # six signs, as docs/developpeur/multijoueur.md says
@@ -53,8 +78,21 @@ class Paper extends "res://interface/feuille.gd":
 
 	func _draw_content() -> void:
 		var middle := _paper.size.x / 2.0
+		if kind == "compte":
+			_draw_wide("Ton pseudo", value, "crayon")
+			var word := "Supprimer mon compte"
+			var half := _paper._measure(word, 17) / 2.0
+			_paper._write(word, Vector2(middle, 136.0), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			_paper.draw_rect(Rect2(middle - half, 147.0, 2.0 * half, 1.5), TouchZone.NIGHT)
+			return
+		if kind == "supprimer":
+			_paper._write("Supprimer %s ?" % value, Vector2(middle, TITLE_Y), TITLE_SIZE, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			var lines := ["Tout part, pour toujours :", "ton pseudo, ton code, tes amis,", "tes temps et tes hauts faits."]
+			for i in lines.size():
+				_paper._write(lines[i], Vector2(middle, 78.0 + i * 24.0), 17, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+			return
 		if kind == "amis":
-			_draw_code(value == "copie")
+			_draw_wide("Copié" if value == "copie" else "Ton code", CODE, "coche" if value == "copie" else "copier")
 			_paper.draw_rect(Rect2(0.0, TOP - 36.0, _paper.size.x, 36.0), Style.LINE)
 			_paper._write("Tes amis", Vector2(SIDE, TOP - 18.0), 20)
 			if friends:
@@ -92,17 +130,21 @@ class Paper extends "res://interface/feuille.gd":
 				_paper.draw_line(at - way, at + way, TouchZone.CREAM, 2.5, true)
 			_paper._write(mistake, at + Vector2(18.0, 0.0), 17)
 
-	## All of the plate is the button: a tap copies the code.
-	func _draw_code(is_copied: bool) -> void:
+	## A word above, and a plate that is all button: a tap copies the code, or changes the name.
+	func _draw_wide(title: String, text: String, drawing: String) -> void:
 		var middle := _paper.size.x / 2.0
-		_paper._write("Copié" if is_copied else "Ton code", Vector2(middle, 23.0), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
-		var wide := _paper._measure(CODE, 36)
+		_paper._write(title, Vector2(middle, 23.0), 20, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		var wide := _paper._measure(text, 36)
 		var plate := Rect2(middle - (wide + 86.0) / 2.0, 42.0, wide + 86.0, 56.0)
 		_paper._draw_plate(plate, TouchZone.CREAM, 28.0, TouchZone.NIGHT)
-		_paper._write(CODE, Vector2(plate.position.x + 24.0, plate.get_center().y), 36)
+		_paper._write(text, Vector2(plate.position.x + 24.0, plate.get_center().y), 36)
 		var icon := Vector2(plate.end.x - 34.0, plate.get_center().y)
-		if is_copied:
+		if drawing == "coche":
 			_paper.draw_polyline(PackedVector2Array([icon + Vector2(-10, 0), icon + Vector2(-3, 8), icon + Vector2(11, -8)]), TouchZone.NIGHT, TouchButton.STROKE, true)
+			return
+		if drawing == "crayon":
+			var pen := Transform2D(PI / 4.0, icon + Vector2(1, -1))
+			_paper.draw_polyline(pen * PackedVector2Array([Vector2(-4.5, 8), Vector2(-4.5, -13), Vector2(4.5, -13), Vector2(4.5, 8), Vector2(0, 15), Vector2(-4.5, 8), Vector2(4.5, 8)]), TouchZone.NIGHT, 3.0, true)
 			return
 		for corner: Vector2 in [Vector2(-4, -12), Vector2(-11, -6)]:  # two sheets, the front one hides the other
 			var sheet := StyleBoxFlat.new()
@@ -250,6 +292,13 @@ class Privacy extends PlaceNames:
 		draw_line(at + Vector2(-wide / 2.0, 2.0), at + Vector2(wide / 2.0, 2.0), TouchZone.CREAM, 2.0)
 
 
+# Under « Son », once the wheel is open: the same button, with a head and shoulders.
+class Account extends TouchButton:
+	func _draw_drawing(middle: Vector2, ink: Color) -> void:
+		draw_circle(middle + Vector2(0, -6), 5.5, ink, false, STROKE, true)
+		draw_arc(middle + Vector2(0, 13), 10.5, PI, TAU, 20, ink, STROKE, true)
+
+
 var _folder := ""
 var _home: Node3D
 
@@ -321,6 +370,24 @@ func _ready() -> void:
 	await _take("carte_monde")
 	card.show_tab(1, [["1", "rouge", "Toi", TimeDigits.write(21.34), true]], true)
 	await _take("carte_seul")
+	# The name and the account, behind the wheel.
+	await _open_home(true)
+	var names := _put_friends()
+	_home._buttons._open_sound(true)
+	var account := Account.new()
+	account.drawing = TouchButton.Drawing.GEAR  # only to have the room of a drawing
+	account.text = "Compte"
+	account.position = Vector2(72.0, 72.0)
+	account.size = Vector2(160.0, 52.0)
+	_home._buttons.add_child(account)
+	await _take("roue")
+	names.free()
+	account.free()
+	_home.set_process(false)
+	_home._buttons.close()
+	await _show_paper("compte", "Bilou")
+	await _show_paper("pseudo", "Bilou")
+	await _show_paper("supprimer", "Bilou")
 	get_tree().quit(0)
 
 
@@ -377,7 +444,7 @@ func _show_paper(kind: String, value := "", mistake := "", friends: Array = [], 
 	paper.friends = friends
 	paper.show_it()
 	var keyboard: Keyboard
-	if kind in ["code", "nom"]:
+	if kind in Paper.WRITTEN:
 		keyboard = Keyboard.new()
 		var layer := CanvasLayer.new()
 		layer.layer = 9
