@@ -21,7 +21,7 @@ CHANGES = {
         ('GameLoader.FIRST_LEVEL}}', 'GameLoader.FIRST_LEVEL}, "ilot2": {"number": 2, "name": "La falaise", "path": GameLoader.FIRST_LEVEL}}'),
         ('["ilot", "atelier", "arbre"]', '["ilot", "ilot2", "atelier", "arbre"]'),
         ('{"ilot": $FeuilleNiveau, ', '{"ilot": $FeuilleNiveau, "ilot2": $FeuilleNiveau, '),
-        ('\t_places = HomePlaces.find_in(_island)\n', '\t_places = HomePlaces.find_in(_island)\n\tmemory.touch_place("ilot2")  # it has no name to write\n\t_draw_second()\n'),
+        ('\t_places = HomePlaces.find_in(_island)\n', '\t_places = HomePlaces.find_in(_island)\n\t_draw_second()\n'),
         ('\n# --- The finger\n', '''
 func _draw_second() -> void:
 	var grass := StandardMaterial3D.new()

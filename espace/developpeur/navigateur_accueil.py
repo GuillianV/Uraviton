@@ -142,8 +142,13 @@ def play(url: str, folder: Path, case: str) -> list[str]:
             check(is_card_open("ilot"), "un second geste la fait arriver")
 
         def visit() -> None:
+            picture("ile")
             for name in ("atelier", "arbre"):
                 tap(name)
+                if stage == "0":
+                    page.wait_for_timeout(1000)
+                    check(get("place") == "" and get("is_play_shown"), f"{name} vide : rien ne s'ouvre")
+                    continue
                 wait(f"accueil.place === '{name}' && accueil.has_sheet && accueil.is_still")
                 tap(f"{name}_retour")
                 wait("accueil.place === '' && accueil.is_still")
@@ -168,12 +173,13 @@ def play(url: str, folder: Path, case: str) -> list[str]:
             tap("")
             wait("accueil.has_sheet && accueil.is_still")
             check(get("way_s") < 0.5 and is_card_open("ilot"), f"« Jouer », puis un appui : la boule est arrivée, la carte ouverte ({asked_s:.1f} s, puis {get('way_s'):.1f} s)")
-            tap("atelier")
-            wait("accueil.place === 'atelier' && accueil.has_sheet && accueil.is_still")
-            picture("atelier")
-            tap("atelier_retour")
-            wait("accueil.place === 'ilot' && accueil.has_sheet && accueil.is_still")
-            check(True, "atelier touché depuis la carte, puis « Retour » : la carte revient")
+            if stage == "1":
+                tap("atelier")
+                wait("accueil.place === 'atelier' && accueil.has_sheet && accueil.is_still")
+                picture("atelier")
+                tap("atelier_retour")
+                wait("accueil.place === 'ilot' && accueil.has_sheet && accueil.is_still")
+                check(True, "atelier touché depuis la carte, puis « Retour » : la carte revient")
             leave()
             tap("jouer")
             wait("accueil.place === 'ilot'")

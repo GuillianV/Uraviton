@@ -41,6 +41,8 @@ M088 (part avec la version 12) : un pli sous un doigt posé ne pousse plus (`_fo
 
 M093 (version 12) : sous un doigt droit, la poussée ne saute plus (`_follow_gesture` dans `camera.gd`, `is_holding` dans `bille.gd`, « Comment la caméra choisit » dans `conduite.md`). Robot débutant : 113 chutes pour 95 demandées, voir plus bas.
 
+M096 (part avec la version 13) : plus de texte sur l'île au premier jour, atelier et arbre fermés tant que `memory.stage` vaut 0 (`_is_unlocked` dans `accueil.gd`). `show_place` n'a plus d'étape et ne connaît plus `ilot`.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 ## À savoir avant de changer

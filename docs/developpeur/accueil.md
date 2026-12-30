@@ -33,6 +33,7 @@ Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `
 
 ## Ce que fait l'accueil
 - **Un appui** sur un lieu, ou sur son nom : la caméra et la feuille arrivent ensemble en 0,4 s, « Retour » pareil. Toucher un îlot y envoie la boule, comme « Jouer » : sa carte s'ouvre à l'arrivée.
+- **Le premier jour, aucun nom** (M096) : l'atelier et l'arbre sont vides, les toucher n'ouvre rien. Après une première arrivée (`memory.stage`), chacun a son nom jusqu'à ce qu'on le touche. Un îlot n'a ni nom ni bulle.
 - **Un doigt qui glisse** de 24 pixels ou plus pousse la boule, même s'il part d'un lieu. Elle reste sur l'herbe et sur le pont, jamais à l'eau, dans un lieu ni cachée derrière.
 - **La boule est toujours au doigt**, sauf dans les feuilles de l'atelier et de l'arbre. La caméra garde la vue de l'île entière : elle ne va plus vers l'îlot.
 - **Presque arrêtée sur un îlot (moins de 0,5 m/s) pendant 0,5 s, doigt levé** : la petite carte monte (nom, meilleurs temps, « Jouer »). Traverser un îlot en roulant n'ouvre rien. Le niveau ne se lance pas seul.
@@ -101,7 +102,7 @@ Un nom, le même partout : `ISLETS`, `STAGES` (sa place), `BOXES` et `get_marker
 À l'étape 1, 185 px ne suffisent pas pour le second, plus loin : un autre geste finit. À l'étape 1, l'atelier barre la gauche : un premier pont à x = -1,3 m n'y est pas atteint d'un geste, à -0,7 m (sa place d'aujourd'hui) oui.
 
 Reste à faire le jour où le second niveau existe :
-- **artiste** : dessiner le second îlot, son pont et son chemin (l'île ne dessine que `road`, celui du premier), et déplacer l'arbre, qui gêne le second pont ; choisir ce que dit et montre la bulle « Touche un îlot pour y jouer », qui couvre le drapeau du second (`noms_lieux.gd` ne la connaît que pour `ilot`) ;
+- **artiste** : dessiner le second îlot, son pont et son chemin (l'île ne dessine que `road`, celui du premier), et déplacer l'arbre, qui gêne le second pont ;
 - **développeur** : `get_mast` et `_get_name_point` ne connaissent que le premier mât.
 
 ## Les grands écrans (M081)

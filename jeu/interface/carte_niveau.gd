@@ -45,9 +45,7 @@ func _lay_out() -> void:
 
 func _draw_paper() -> void:
 	_paper._draw_plate(Rect2(Vector2.ZERO, _paper.size), TouchZone.CREAM, RADIUS, TouchZone.NIGHT)
-	_paper._write(_level_name, Vector2(LEFT, NAME_Y), NAME_SIZE)
-	if not _times:
-		_paper._write("Pas encore de temps.", Vector2(LEFT, TIMES_Y), TEXT_SIZE)
+	_paper._write(_level_name, Vector2(LEFT, NAME_Y if _times else CARD_HEIGHT / 2.0), NAME_SIZE)
 	var x := LEFT
 	for i in _times.size():
 		var written := TimeDigits.write(_times[i].time_s)

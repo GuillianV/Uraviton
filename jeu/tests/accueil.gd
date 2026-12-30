@@ -159,7 +159,7 @@ func _check_taps(stage: int, size: Vector2i) -> void:
 		var zone := _home.get_zone(name)
 		_check("%s : %s se touche au pouce (%s)" % [title, name, zone.size], minf(zone.size.x, zone.size.y) >= Home.SMALLEST_TOUCH_PX - 0.1)
 		_check("%s : %s est dans l'écran (%s)" % [title, name, zone], get_viewport().get_visible_rect().encloses(zone.grow(-4.0)))
-		_check("%s : le milieu de %s le touche" % [title, name], _home.find_place(zone.get_center()) == name)
+		_check("%s : le milieu de %s le touche, sauf vide" % [title, name], _home.find_place(zone.get_center()) == (name if stage or name == "ilot" else ""))
 	var ring := (_home.get_node("Camera") as Camera3D).unproject_position(_get_ball().global_position)
 	_check("%s : la boule n'est pas un lieu" % title, _home.find_place(ring) == "")
 
@@ -167,6 +167,7 @@ func _check_taps(stage: int, size: Vector2i) -> void:
 func _check_names(stage: int, size: Vector2i) -> void:
 	var names: PlaceNames = _home._buttons._names
 	var boxes: Array[Rect2] = []
+	_check("étape %d, %s : l'atelier et l'arbre ont leur nom, sauf vides" % [stage, size], names._shown.keys() == (["atelier", "arbre"] if stage else []))
 	for name: String in names._shown:
 		var box := names._get_box(name)
 		box.position += names.get_shift(name)
@@ -397,6 +398,10 @@ func _check_free(stage: int) -> void:
 	_check("%s : le toucher encore ne change rien" % title, _is_card_open() and _home.is_still())
 	await _tap(_home.get_zone("atelier").get_center())
 	await _wait(Home.MOVE_S + 0.05)
+	if not stage:
+		_check("%s : l'atelier vide n'ouvre rien, la carte reste" % title, _is_card_open())
+		_home.free()
+		return
 	_check("%s : l'atelier s'ouvre à la place de la carte" % title, _home.place == "atelier" and not _home.get_node("FeuilleNiveau").visible)
 	await _tap(_home._sheet.get_node("Papier/Retour").get_global_rect().get_center())
 	await _wait(0.1)

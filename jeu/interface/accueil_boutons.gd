@@ -57,9 +57,9 @@ func close() -> void:
 		part.hide()
 
 
-## place: "ilot", "atelier" or "arbre". at: the point of the screen just above it; can be called at each frame. stage: GameMemory.stage.
-func show_place(place: String, at: Vector2, stage: int) -> void:
-	_names.show_place(place, at, stage)
+## place: "atelier" or "arbre". at: the point of the screen just above it; can be called at each frame.
+func show_place(place: String, at: Vector2) -> void:
+	_names.show_place(place, at)
 
 
 ## For good, once it was touched.

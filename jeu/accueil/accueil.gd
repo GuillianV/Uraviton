@@ -15,7 +15,6 @@ const REST_S := 0.5  # a ball almost still on an islet opens its card
 const REST_MPS := 0.5
 const SMALLEST_TOUCH_PX := 64.0
 const NAME_PX := Rect2(-75.0, -46.0, 150.0, 46.0)  # what a name covers, from the point just above its place
-const MAST_TOP_M := 4.4
 const FRAMES_BEFORE_LOADING := 2  # the island is on the screen first
 
 static var _is_phone_noted := false  # once for each opening of the game, not at each return to the island
@@ -149,12 +148,24 @@ func find_place(at: Vector2) -> String:
 	var found := ""
 	var nearest := INF
 	for name in PLACES:
+		if not _is_unlocked(name):
+			continue
 		var zone := get_zone(name)
 		var gap := at.distance_to(zone.get_center())
-		if gap < nearest and (zone.has_point(at) or not memory.is_touched(name) and _get_name_zone(name).has_point(at)):
+		if gap < nearest and (zone.has_point(at) or _has_name(name) and _get_name_zone(name).has_point(at)):
 			nearest = gap
 			found = name
 	return found
+
+
+## The workshop and the tree are empty the first day: they are not named and a touch opens nothing.
+func _is_unlocked(name: String) -> bool:
+	return name in LEVELS or memory.stage > 0
+
+
+## Until it was touched. An islet has none.
+func _has_name(name: String) -> bool:
+	return name not in LEVELS and _is_unlocked(name) and not memory.is_touched(name)
 
 
 ## What the place covers on the screen, never too small for a thumb.
@@ -173,16 +184,14 @@ func _get_name_zone(name: String) -> Rect2:
 
 
 func _get_name_point(name: String) -> Vector2:
-	if name == "ilot":
-		return _camera.unproject_position(_places.get_mast().origin + Vector3.UP * MAST_TOP_M)
 	var box := _places.get_box(name)
 	return _camera.unproject_position(_places.get_marker(name).global_transform * (box.get_center() + Vector3.UP * box.size.y / 2.0))
 
 
 func _write_names() -> void:
 	for name in PLACES:
-		if not memory.is_touched(name):
-			_buttons.show_place(name, _get_name_point(name), memory.stage)
+		if _has_name(name):
+			_buttons.show_place(name, _get_name_point(name))
 
 
 # --- From one place to another
