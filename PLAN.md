@@ -36,7 +36,7 @@ Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_am
 **On sait que ça passe** : un faux temps plausible (15 s) peut entrer dans « Monde » ; on l'efface, on ne l'empêche pas. La date n'est montrée que pour ses propres records. Un ancien record garde un rond vide à la place de l'Uravi.
 
 ## Ensuite, avec lui
-- **Chargement** (M201, 30/12) : pas plus long en v26 qu'en v24 pour un invité, 13,5 s contre 13,4 s cache vide, 5,3 s contre 5,1 s cache plein, sur son PC, réseau freiné. *Supposé* : un joueur connecté attend plus, l'île serait construite deux fois ; M202 le mesure. À corriger après le gel si c'est vrai.
+- **Chargement** (M201, 30/12) : pas plus long en v26 qu'en v24 pour un invité, 13,5 s contre 13,4 s cache vide, 5,3 s contre 5,1 s cache plein, sur son PC, réseau freiné. Un joueur connecté attend autant qu'un invité (M202 : 5,9 s contre 5,8 s, cache plein). Les 40 s vues par l'administrateur ne se retrouvent pas ; *pas mesuré* : un téléphone, une fenêtre cachée. Petit défaut gardé pour plus tard : un haut fait gagné sur un autre téléphone fait revenir l'écran de chargement 0,5 s, une seule fois, si la base répond lentement.
 - **120 images par seconde** : étude rendue (`docs/developpeur/performance.md`), cinq décisions attendent son oui. *Supposé* : Chrome limite la page à 60 dès que le doigt ne glisse plus. Premier pas : une page de cinq secondes à ouvrir sur son pliant.
 - **Étape 2 : le jeu le plus beau possible**, avec un premier niveau « un peu fun, un peu intriguant » ; un choix se fait alors pour la beauté. **Étape 3 : optimiser au maximum**, sans enlaidir. Le niveau 2 attend.
 - **La course en direct et le versus** attendent : « focus-toi sur ce que je t'ai dit au début ».
