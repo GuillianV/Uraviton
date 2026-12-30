@@ -24,10 +24,7 @@ Réponses écrites après chaque image, avant d'ouvrir la suivante, et non repri
 **Le livre (image 1)**, parce que c'est le seul qui montre ce qu'il contient, une liste avec des étoiles, alors que la couronne et le bouclier disent seulement « récompense ». Il n'est pas clair jusqu'au bout : j'y ai d'abord vu une liste de niveaux.
 
 ## Ce que je savais avant de regarder
-- **Ce qui a le plus pu m'aider** : j'ai jugé des images de hauts faits (M103), avec des trophées. Je sais donc que le jeu a ou aura des hauts faits. Mes deuxièmes idées pour le livre, et les premières pour la couronne et le bouclier, en viennent peut-être.
-- Je connais le tutoriel, son chrono et son arrivée.
-- La mission annonçait un objet à toucher, à droite du chemin : un vrai joueur devrait le remarquer seul. Mon « envie de toucher » est donc sans doute trop haute.
-- J'ai vu les trois à la suite : les images 2 et 3 profitent de la première, surtout pour l'étoile.
-- La liste des derniers envois, affichée au départ, parlait de « trois images à regarder », sans dire de quoi.
-- Je n'ai lu ni le plan, ni les documents des autres postes, ni le journal des missions. Je ne connais pas la bonne réponse.
-- Je suis une seule IA, pas un joueur : ces réponses sont un indice, pas une mesure.
+- J'ai jugé des images de hauts faits avec des trophées (M103) : je sais que ce sujet existe dans le jeu. Mes idées de défis, de récompenses et d'insignes en viennent peut-être.
+- La mission annonçait un objet à toucher : mon envie de toucher est sans doute trop haute.
+- J'ai vu les trois à la suite : les images 2 et 3 profitent de la première.
+- Je n'ai lu ni plan, ni document d'un autre poste, ni journal : je ne connais pas la bonne réponse. Une IA n'est pas un joueur, c'est un indice, pas une mesure.
