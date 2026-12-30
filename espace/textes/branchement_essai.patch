@@ -1,0 +1,193 @@
+diff --git a/jeu/interface/accueil_boutons.gd b/jeu/interface/accueil_boutons.gd
+index 23e088c..cc4baa6 100644
+--- a/jeu/interface/accueil_boutons.gd
++++ b/jeu/interface/accueil_boutons.gd
+@@ -39,7 +39,6 @@ func show_home(level_name: String) -> void:
+ 	var memory := ConfigFile.new()
+ 	memory.load(SOUND_PATH)  # no file the first time: the sound is on
+ 	_mute(memory.get_value("son", "coupe", false))
+-	_play.side_text = level_name
+ 	for part: Control in [_play, _wheel, _names]:
+ 		part.show()
+ 
+@@ -84,7 +83,7 @@ func _open_sound(is_open: bool) -> void:
+ func _mute(is_muted: bool, is_kept := false) -> void:
+ 	_is_muted = is_muted
+ 	_sound.is_off = is_muted
+-	_sound.text = "Son coupé" if is_muted else "Son"
++	_sound.text = GameTexts.of("sound")
+ 	AudioServer.set_bus_mute(0, is_muted)
+ 	if is_kept:
+ 		var memory := ConfigFile.new()
+@@ -93,4 +92,4 @@ func _mute(is_muted: bool, is_kept := false) -> void:
+ 
+ 
+ func _draw_skip() -> void:
+-	PlaceNames.draw_bubble(_skip, "Un appui pour passer", Vector2(_skip.size.x / 2.0, _skip.size.y - 34.0))
++	pass
+diff --git a/jeu/interface/carte_niveau.gd b/jeu/interface/carte_niveau.gd
+index 84c936d..4911037 100644
+--- a/jeu/interface/carte_niveau.gd
++++ b/jeu/interface/carte_niveau.gd
+@@ -45,9 +45,7 @@ func _lay_out() -> void:
+ 
+ func _draw_paper() -> void:
+ 	_paper._draw_plate(Rect2(Vector2.ZERO, _paper.size), TouchZone.CREAM, RADIUS, TouchZone.NIGHT)
+-	_paper._write(_level_name, Vector2(LEFT, NAME_Y), NAME_SIZE)
+-	if not _times:
+-		_paper._write("Pas encore de temps.", Vector2(LEFT, TIMES_Y), TEXT_SIZE)
++	_paper._write(_level_name, Vector2(LEFT, NAME_Y if _times else CARD_HEIGHT / 2.0), NAME_SIZE)
+ 	var x := LEFT
+ 	for i in _times.size():
+ 		var written := TimeDigits.write(_times[i].time_s)
+diff --git a/jeu/interface/chargement.gd b/jeu/interface/chargement.gd
+index fde6992..6c9bba4 100644
+--- a/jeu/interface/chargement.gd
++++ b/jeu/interface/chargement.gd
+@@ -42,7 +42,7 @@ func _ready() -> void:
+ func open(title: String, ball_id := "rouge") -> void:
+ 	_turn += 1
+ 	var turn := _turn
+-	_title = title
++	_title = GameTexts.of("loading")
+ 	_ball = load("res://art/chargement/%s.webp" % (ball_id if ball_id in Balls.NAMES else "rouge"))
+ 	_fingers.clear()
+ 	_picture.modulate.a = 1.0
+@@ -102,7 +102,6 @@ func _draw_picture() -> void:
+ 	_picture.draw_texture_rect(_ball, Rect2(place.position + ball_part.position * whole, ball_part.size * whole), false)
+ 	var title_at := screen * LYING_TITLE if _is_lying else Vector2(screen.x / 2.0, TITLE_Y)
+ 	_write_outlined(_title, title_at, TITLE_SIZE, OUTLINE)
+-	_write_outlined("Un instant…", title_at + Vector2(0.0, NOTE_Y - TITLE_Y), NOTE_SIZE, roundi(OUTLINE * 0.6))
+ 
+ 
+ func _write_outlined(text: String, middle: Vector2, text_size: int, outline: int) -> void:
+diff --git a/jeu/interface/feuille_arbre.gd b/jeu/interface/feuille_arbre.gd
+index e553ff8..e717e66 100644
+--- a/jeu/interface/feuille_arbre.gd
++++ b/jeu/interface/feuille_arbre.gd
+@@ -2,12 +2,12 @@
+ extends Sheet
+ 
+ const TEXTS := {
+-	"arrivee": "Finir un niveau",
+-	"minute": "Finir Le jardin en moins d’une minute",
+-	"sans_chute": "Finir Le jardin sans tomber",
+-	"mat_en_vol": "Toucher un mât en plein saut",
+-	"mur": "Passer par-dessus un mur",
+-	"grand_vol": "Voler plus de 40 mètres",
++	"arrivee": "feat_first_finish",
++	"minute": "feat_garden_minute",
++	"sans_chute": "feat_garden_no_fall",
++	"mat_en_vol": "feat_mast_in_air",
++	"mur": "feat_over_wall",
++	"grand_vol": "feat_long_jump",
+ }
+ const TOP := 61.0
+ const ROW_HEIGHT := 47.0
+@@ -28,7 +28,7 @@ func show_feats(feats: Array[String]) -> void:
+ 
+ 
+ func _draw_content() -> void:
+-	_paper._write("Tes hauts faits", Vector2(SIDE, TITLE_Y), TITLE_SIZE)
++	_paper._write(GameTexts.of("feats_title"), Vector2(SIDE, TITLE_Y), TITLE_SIZE)
+ 	if not _feats:
+ 		_paper._write("Rien pour l’instant.", Vector2(SIDE, TOP + 0.5 * LINE_HEIGHT), TEXT_SIZE)
+ 		_paper._write("Ils se découvrent en jouant.", Vector2(SIDE, TOP + 1.5 * LINE_HEIGHT), TEXT_SIZE)
+@@ -40,4 +40,4 @@ func _draw_content() -> void:
+ 			points.append(middle + Vector2.UP.rotated(point * PI / 5.0) * (9.5 if point % 2 == 0 else 4.4))
+ 		_paper.draw_colored_polygon(points.slice(0, 10), STAR)
+ 		_paper.draw_polyline(points, STAR, 1.0, true)
+-		_paper._write(TEXTS[_feats[i]], Vector2(SIDE + 46.0, middle.y), TEXT_SIZE)
++		_paper._write(GameTexts.of(TEXTS[_feats[i]]), Vector2(SIDE + 46.0, middle.y), TEXT_SIZE)
+diff --git a/jeu/interface/feuille_atelier.gd b/jeu/interface/feuille_atelier.gd
+index 7300e9a..a3416b7 100644
+--- a/jeu/interface/feuille_atelier.gd
++++ b/jeu/interface/feuille_atelier.gd
+@@ -25,7 +25,7 @@ var _shown := ""
+ func _ready() -> void:
+ 	super()
+ 	_picture.texture = _view.get_texture()
+-	_main.text = BallWord.fill("Choisir {ce} {mot}")
++	_main.text = GameTexts.of("ball_choose")
+ 	_main.tapped.connect(_choose)
+ 
+ 
+@@ -75,7 +75,7 @@ func _mark(id: String) -> void:
+ 
+ ## With one ball, this note would tell that there are others.
+ func _has_note() -> bool:
+-	return _balls.size() > 1
++	return false
+ 
+ 
+ func _draw_content() -> void:
+@@ -83,7 +83,7 @@ func _draw_content() -> void:
+ 	if _has_note():
+ 		_paper._write(BallWord.fill("Seul le look change : tes {mots} roulent pareil."), Vector2(SIDE, NOTE_Y), TEXT_SIZE)
+ 	if not _main.visible:
+-		_paper._write(BallWord.fill("C’est {ton} {mot} !"), Vector2(_main.position.x + _main.size.x / 2.0, _main.position.y + _main.size.y / 2.0), 22, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
++		_paper._write(GameTexts.of("ball_chosen"), Vector2(_main.position.x + _main.size.x / 2.0, _main.position.y + _main.size.y / 2.0), 22, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+ 
+ 
+ ## The real materials, in one picture taken once: nothing more to draw afterwards.
+diff --git a/jeu/interface/feuille_fin.gd b/jeu/interface/feuille_fin.gd
+index fa73654..be1e867 100644
+--- a/jeu/interface/feuille_fin.gd
++++ b/jeu/interface/feuille_fin.gd
+@@ -49,11 +49,14 @@ func close() -> void:
+ ## What is written beside the time. Only what is true, counted on the tenths that the player sees.
+ static func compare(time_s: float, record_s: float) -> Array[String]:
+ 	if record_s <= 0.0:
+-		return ["Ton premier temps"]
++		return []
+ 	if snappedf(time_s, 0.01) >= snappedf(record_s, 0.01):  # hundredths are what the memory keeps
+-		return ["Ton record", TimeDigits.write(record_s)]
++		return [GameTexts.of("finish_record"), TimeDigits.write(record_s)]
+ 	var tenths := TimeDigits.count_tenths(record_s) - TimeDigits.count_tenths(time_s)
+-	return ["Nouveau record", "%d,%d s de mieux" % [tenths / 10, tenths % 10] if tenths else "de justesse"]
++	var note: Array[String] = [GameTexts.of("finish_new_record")]
++	if tenths:
++		note.append(GameTexts.of("finish_better_by").format({"seconds": "%d,%d" % [tenths / 10, tenths % 10]}))
++	return note
+ 
+ 
+ func _draw_content() -> void:
+diff --git a/jeu/interface/noms_lieux.gd b/jeu/interface/noms_lieux.gd
+index 0b8b65d..bb7ce5b 100644
+--- a/jeu/interface/noms_lieux.gd
++++ b/jeu/interface/noms_lieux.gd
+@@ -28,6 +28,8 @@ var _shifts := {}  # place -> how far it is moved, not to touch the others
+ 
+ 
+ func show_place(place: String, at: Vector2, stage: int) -> void:
++	if stage == 0 or place == BUBBLE_PLACE:
++		return
+ 	assert(place in LINES or place == BUBBLE_PLACE)
+ 	if _shown.get(place) != [at, stage]:
+ 		_shown[place] = [at, stage]
+@@ -88,7 +90,7 @@ func _get_box(place: String) -> Rect2:
+ 
+ 
+ func _get_lines(place: String) -> Array:
+-	return LINES[place][clampi(_shown[place][1], 0, 1)]
++	return [GameTexts.of({"atelier": "place_workshop", "arbre": "place_tree"}[place])]
+ 
+ 
+ func _draw() -> void:
+diff --git a/jeu/interface/textes.gd b/jeu/interface/textes.gd
+new file mode 100644
+index 0000000..34f1b01
+--- /dev/null
++++ b/jeu/interface/textes.gd
+@@ -0,0 +1,11 @@
++# Every text that the player reads, by key: textes/textes.json.
++class_name GameTexts
++
++const PATH := "res://textes/textes.json"
++
++static var _texts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
++
++
++static func of(key: String) -> String:
++	assert(key in _texts, key)
++	return _texts[key]

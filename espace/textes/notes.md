@@ -1,0 +1,17 @@
+# Notes du poste textes
+
+## Les mots de l'utilisateur
+- Règle : « soit concis, soit précis ». Les textes d'avant sentaient l'IA.
+- « si t'as besoin de mettre une description en dessous, c'est que c'est nul ».
+- Île au premier jour : « on va rien mettre du tout, on va juste laisser le bouton jouer ».
+- « va pour Uravi ».
+- Refusés : « Réveiller le phare », « Toute l'île », « On touche un bourgeon, il reste caché », « Ici, ton atelier après une arrivée ».
+
+## M102 (30/12/2026) : premier passage sur tous les textes
+Pas encore vu par l'utilisateur. Liste et raisons : `docs/textes/textes.md`.
+- Mots convenus : Uravi, niveau, haut fait, saut (pas « vol »), mur, chemin, mât d'arrivée. « Atelier » n'est plus lu par le joueur.
+- Doutes : 40 mètres, que rien ne montre à l'écran ; les noms des Uravis en titre, que l'image dit déjà.
+
+## Méthode
+- Voir un texte à sa place avant le branchement : copier `jeu` dans un dossier temporaire, appliquer le changement, puis `JEU=copie/jeu TAILLES=360x640 python espace/artiste/regarder.py DOSSIER res://vitrines/menu.tscn 0.8,1.8`. `menu` a les feuilles, `attente` la vraie île, la carte et le chargement. Une taille par commande, lancées ensemble. Découper les images larges avant de les lire.
+- Ce qu'un haut fait compte vraiment est dans `jeu/regles/succes.gd` : le lire avant d'écrire.

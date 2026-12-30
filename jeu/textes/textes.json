@@ -1,0 +1,37 @@
+{
+	"play": "Jouer",
+	"restart": "Recommencer",
+	"back": "Retour",
+	"sound": "Son",
+	"loading": "Chargement",
+
+	"level_garden": "Le jardin",
+
+	"place_workshop": "Choisir ton Uravi",
+	"place_tree": "Tes hauts faits",
+
+	"ball_choose": "Choisir",
+	"ball_chosen": "Choisi",
+	"ball_red": "Rouge",
+	"ball_yellow": "Jaune",
+	"ball_blue": "Bleu",
+	"ball_watermelon": "Pastèque",
+	"ball_beach": "Ballon de plage",
+	"ball_agate": "Agate",
+	"ball_pebble": "Galet",
+
+	"feats_title": "Tes hauts faits",
+	"feat_first_finish": "Finir un niveau",
+	"feat_garden_minute": "Finir Le jardin en moins d’une minute",
+	"feat_garden_no_fall": "Finir Le jardin sans tomber",
+	"feat_mast_in_air": "Toucher le mât d’arrivée en plein saut",
+	"feat_over_wall": "Sauter un mur et retomber sur le chemin",
+	"feat_long_jump": "Faire un saut de plus de 40 mètres",
+
+	"finish_record": "Ton record",
+	"finish_new_record": "Nouveau record",
+	"finish_better_by": "{seconds} s de mieux",
+
+	"bench_hold": "Garde un doigt posé sur l’écran pendant 2 minutes. L’Uravi roule tout seul.",
+	"bench_done": "Fini, tu peux lever le doigt."
+}
