@@ -38,7 +38,7 @@ Aucune clé dans le fichier : le texte s'en va du code.
 | Liste, titre du groupe commun | `group_anywhere` | | **N’importe quel niveau** |
 | Détail, avec le temps (`minute` seulement) | `detail_best` | | **Ton record** |
 | Détail, avec l'image de l'Uravi | `detail_ball` | Uravi débloqué | **Uravi déverrouillé** (M164 : le mot de la carte de fin) |
-| Carte de fin, au-dessus de chaque titre | `card_unlocked` | | **Déverrouillé** (M164, son mot ; pas encore lu par le jeu) |
+| Carte de fin, au-dessus de chaque titre | `card_unlocked` | | **Déverrouillé** (M164, son mot). **Pas encore dans `textes.json`** : le test `textes` refuse une clé que le code ne lit pas. La ligne `"card_unlocked": "Déverrouillé",` s'ajoute avec le code |
 | Détail, le jour | `day_today` `day_yesterday` | | **Aujourd’hui**, **Hier** |
 | Détail, un autre jour | `day_first`, `month_1` à `month_12` | | **28 décembre**, **1er décembre**, et l'année si ce n'est pas celle-ci |
 | `arrivee` | `feat_first_finish` | Finir un niveau | *pareil* |
@@ -53,7 +53,7 @@ Aucune clé dans le fichier : le texte s'en va du code.
 | Arrivée, record battu | `finish_better_by` | 0,6 s de mieux | *pareil* ; `{seconds}` reçoit « 0,6 » |
 
 Les six phrases se lisent à trois endroits : la liste, le détail et la carte de fin. Les deux du jardin ne le nomment plus : dans la liste et le détail, son nom est à côté ; sur la carte de fin, on vient de le finir.
-`\u00a0` dans `textes.json` est une espace insécable : elle choisit où la phrase se coupe en deux lignes (« Faire un saut / de 40 mètres »). À garder. Depuis M164, les six tiennent sur une ligne de la carte de fin (255 de large au plus, en 22, pour 260).
+`\u00a0` dans `textes.json` est une espace insécable : elle choisit où la phrase se coupe en deux lignes (« Faire un saut / de 40 mètres »). À garder. Avec la carte de `docs/ux/cartes_fin.md`, un titre trop long se coupe ainsi : « Faire un saut / de 40 mètres », « Toucher le mât / en plein saut », « Sauter un mur / sans tomber ».
 
 En partie : aucun mot, le chrono et deux icônes. Pas publiés, pas revus : le panneau de réglages et les textes du robot.
 
@@ -69,8 +69,8 @@ Les trois versions de la première :
 3. « Test de 2 minutes : un doigt sur l’écran, sans bouger. » On ne sait pas pourquoi le jeu avance.
 
 ## Regardé
-M164, 360x614 : la liste, le détail de `minute`, les six titres sur la carte de fin. « Déverrouillé » vu au-dessus des six titres sur une maquette de la carte, pas dans le jeu.
+M164, 360x614 : la liste, le détail de `minute`, les six titres sur la carte de fin. « Déverrouillé » et les six titres vus sur le croquis de « ux » (M163), en 360x614 et 932x476, pas dans le jeu.
 M158, 360x614 : la liste, le détail de `minute`, `mur` et `grand_vol`, la carte de fin des six. Rien de coupé. Pas vus à l'écran : « Hier » et les dates.
 M144, sur `docs/developpeur/textes/` (360x614, 390x844, 932x516) : île, carte, atelier, hauts faits, chargement, arrivée. Rien de coupé, « Tes hauts faits » est sur le grand arbre.
 Pas sur ces images : `sound`, `ball_choose`, quatre hauts faits et les noms des six autres Uravis. Largeur calculée avec la police : le haut fait le plus long fait 285 sur 304.
-Pas encore lues par le jeu : `card_unlocked`, `bench_hold` et `bench_done`.
+Pas encore lues par le jeu : `bench_hold` et `bench_done`.

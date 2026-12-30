@@ -59,6 +59,6 @@ Prêt. Pas encore vu par l'utilisateur.
 
 ## M164 (30/12/2026) : « Déverrouillé »
 - Le mot de l'utilisateur, le même partout : « Déverrouillé » (carte de fin), « Uravi déverrouillé » (détail). Plus de « débloqué ».
-- Trois titres raccourcis pour une seule ligne sur la carte (260 de large en 22). Pas encore vus par l'utilisateur.
-- Si l'artiste ou « ux » met l'Uravi à droite du titre, il reste moins de place : regarder de nouveau la coupe en deux lignes.
+- Trois titres raccourcis. Pas encore vus par l'utilisateur. Place sur la carte de fin : `docs/ux/cartes_fin.md`, 216 de large en 20. Les voir dedans, 24 s : `python -m outils.pc sh espace/ux/cartes.sh /tmp/DOSSIER`.
+- Une clé nouvelle que le code ne lit pas fait échouer `jeu/tests/textes.gd`, donc l'envoi : elle s'ajoute avec le code qui la lit (sauf `bench_*`).
 - Voir vite les six cartes seules (6 s) : une scène qui crée six `FeatCard` avec `set_feat`, dans une copie de `jeu`. `outils.pc` n'a pas appliqué mon script de changement rangé dans /tmp : changer la copie avant.
