@@ -235,6 +235,9 @@ Aussi : neuf chutes, dont sept entre 96 et 129 s au même endroit, vers (-17 ; -
 
 **v15, la liste et le détail : publiée le 30/12, vers 14:18 UTC**, dite prête par « ux » (M157) et « textes » (M158). Question posée : dans le livre, trouve-t-il tout de suite ce qu'il cherche ? *Pas vérifié* : un vrai téléphone, la liste qui défile sous un vrai doigt. Peut attendre : dans la liste, le haut du livre touche le bord de l'écran.
 
+**v16, la bille tourne tant que le doigt tourne : publiée le 30/12, vers 14:20 UTC** par le développeur (M159). La règle de la v12 « un geste garde sa direction pendant que la caméra tourne » ne vaut plus que pour le geste vers soi. *Mesuré par lui* : dix gestes de côté sur sol plat, 90° en v14, 377° maintenant, des deux côtés ; demi-tour vers soi inchangé ; force, vitesse et réglages de la bille intacts. Cause retrouvée dans sa partie, à 151 et 164 s. *À surveiller* : dans un virage, continuer les gestes de côté fait tourner plus loin qu'avant ; il faut s'arrêter ou pousser devant pour repartir droit. *Pas vérifié* : sa partie rejouée, les chutes (robot), un vrai téléphone.
+**Pour après, sans mission** : une caméra qui s'adapte à un virage sans fin. « Pour l'instant fixe le bug, la caméra on verra après. »
+
 ## Après les hauts faits : la police et les boutons (appelée « v14 » plus haut)
 Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
 
@@ -286,6 +289,8 @@ Oui de l'utilisateur (30/12, 11:23 UTC). Règles : `docs/artiste/charte.md` ; se
 | v7, pas encore d'avis écrit | une partie, 39,1 s, une chute, 58 à 59 images par seconde | l'île passe sur son téléphone ; la marge n'est pas connue |
 | v8 | « Il manque un peu d'acceleration […] depuis l'ile, je ne peux pas envoyer ma boule sur le niveau que je veux » ; 28,4 et 30,8 s, une chute, 58 à 60 images par seconde, deux creux à 54 et 47 | les deux demandes font la v9 |
 | v9 | « Le reste me paraît plutôt bien » ; sable et terre « pas jolies », caméra lente dans les virages, rien au clic sur « Jouer », feuille qui bloque la bille | 18,12 s, son record ; téléphone large de 360, noté ; tout part en v10 |
+
+**Le contrôle du joueur passe avant la caméra** (l'utilisateur, 30/12, 14:20 UTC) : « Le contrôle du joueur est primordial. Si le joueur il tourne, faut que ça tourne. C'est aussi simple que ça », « même si la caméra suit moins dès le début ».
 
 **La conduite, la caméra et le rebond ne bougent plus sans sa demande** (rouverte par lui après la v8, pour l'accélération ; après la v9, pour la caméra dans les virages).
 Vu dans la partie de la v3 (88 s, 59 images par seconde) : 6 chutes, dont 5 en quittant la rampe par la droite, vers l'herbe d'en face. **Supposé** : il cherche un raccourci en sautant. D'où le raccourci du tutoriel.
