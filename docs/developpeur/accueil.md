@@ -5,7 +5,7 @@
 ## L'île : `res://art/accueil/ile_accueil.tscn` (artiste)
 1. La scène contient `res://accueil/reperes.tscn`, à l'origine, sans la tourner ni l'agrandir. C'est là que sont `Boule`, `Atelier`, `Arbre`, `Ilot1`, avec en plus `Ilot1/Mat` et `Chemin`.
 2. `set_stage(stage)` appelle d'abord `$Reperes.set_stage(stage)`, puis dessine l'étape : 0 premier jour, 1 après une première arrivée. Elle peut être appelée plusieurs fois.
-3. `show_feats(count)` est appelée après `set_stage` : une boule dans l'arbre par haut fait, 6 au plus.
+3. `show_feats(count)` est appelée après `set_stage` : le livre est là dès le premier haut fait, jamais avant.
 4. `show_balls(shelf, shown)` est appelée à l'ouverture et chaque fois que l'atelier montre une autre boule : `shelf`, les boules gagnées ; `shown`, celle du rond en pierre. L'île dessine les deux, l'accueil ne pose que la boule qui roule.
 
 L'accueil pose lui-même la boule, la caméra, le soleil, le ciel, les noms des lieux et les boutons. L'île dessine tout le reste, mer et mât (`res://art/arrivee.tscn`, échelle 0,5) compris. Aucun contact physique.
@@ -16,7 +16,7 @@ Mètres, repère de Godot : x à droite, y en haut, **-z vers le nord**, la mer 
 |---|---|---|
 | Terre, ellipse : milieu (x, z) ; demi-axes | (0 ; -0,5) ; 4,3 x 4,9 | (0 ; -1,7) ; 5,0 x 6,6 |
 | `Atelier` : pied, tourné | (-2,55 ; -1,9), 14° : le tas de planches | (-2,95 ; -2,3), 21,8° : bâti |
-| `Arbre` : pied | (2,4 ; -2,5) : la pousse, 1,5 m | (2,85 ; -3,9) : l'arbre, 4 m |
+| `Arbre` : le livre des hauts faits, qui garde l'ancien nom | rien | (2,85 ; -3,9) |
 | `Ilot1` : milieu, 2,2 x 1,8 | (-1,0 ; -9,2) | (-1,4 ; -12,4) |
 | Pont, de z à z | -4,85 à -7,45 | -7,75 à -10,65 |
 
@@ -25,22 +25,29 @@ Mètres, repère de Godot : x à droite, y en haut, **-z vers le nord**, la mer 
 ### Ce qui doit rester vrai
 - **Sol plat à y = 1,35** partout où la boule peut aller : ellipse de milieu (0 ; -0,5), demi-axes 3,9 x 4,4 à l'étape 0 ; (0 ; -1,7), 4,6 x 6,0 à l'étape 1. Îlot à 1,25. Bosses et rochers en dehors, herbes et fleurs basses permises (moins de 0,3 m).
 - **Le chemin** (`Chemin.curve`, ou `$Reperes.road`) : au sol, du rond au pied du mât, large de 1,75 m, 1,15 sur le pont. Le dessus du pont suit sa hauteur (arc de 0,2 m). Rien dessus, bords de 0,25 m de haut au plus.
-- **La boule n'est jamais cachée** : rien de plus haut que 0,5 m au sud de z = 1, ni de grand arbre ailleurs qu'aux places du tableau. Derrière l'atelier et l'arbre, la boule ne va pas (`SOLIDS`).
+- **La boule n'est jamais cachée** : rien de plus haut que 0,5 m au sud de z = 1, ni de grand objet ailleurs qu'aux places du tableau. `SOLIDS` arrête la boule contre un lieu, `HIDDEN` derrière lui, là où on n'en verrait plus la moitié. Chacun est un rectangle du sol, autour du repère, avec une distance tout autour. Le rectangle du livre suit le vrai dessin, sans grand cercle de vide devant ni sur les côtés. Sans livre, rien n'arrête la boule à sa place.
 - **Rochers et buissons du bord** : la boule les contourne s'ils sont dans `ROUNDS` (`reperes.gd`), x, z et rayon à chaque étape.
-- **Un appui touche un lieu entier** : ce qui compte est la boîte du lieu (`BOXES`, autour de son repère, tournée avec lui). Dessine dedans : atelier 4,2 x 3,5 m et 3,1 de haut, arbre 3,2 x 3,2 et 4,2 de haut.
+- **Un appui touche un lieu entier** : ce qui compte est la boîte du lieu (`BOXES`, autour de son repère, tournée avec lui). Dessine dedans : atelier 4,2 x 3,5 m et 3,1 de haut, livre 3,9 x 2,9 et 2,75 de haut. Le nom s'écrit juste au-dessus de la boîte.
 
 Une place ou une boîte te gêne : demande-la, c'est un nombre à changer dans `reperes.gd` et tout suit (caméra, chemin, appuis).
 
 ## Ce que fait l'accueil
 - **Un appui** sur un lieu, ou sur son nom : la caméra et la feuille arrivent ensemble en 0,4 s, « Retour » pareil. Toucher un îlot y envoie la boule, comme « Jouer » : sa carte s'ouvre à l'arrivée.
-- **Le premier jour, aucun nom** (M096) : l'atelier et l'arbre sont vides, les toucher n'ouvre rien. Après une première arrivée (`memory.stage`), chacun a son nom jusqu'à ce qu'on le touche. Un îlot n'a ni nom ni bulle.
+- **Le premier jour, aucun nom** (M096) : l'atelier est vide, le livre n'existe pas, toucher leur place n'ouvre rien. Après une première arrivée (`memory.stage`), qui est aussi le premier haut fait, chacun a son nom jusqu'à ce qu'on le touche. Le livre est retenu sous un autre nom que l'arbre (`TOUCHED_AS`) : qui avait déjà touché l'arbre voit quand même « Tes hauts faits ». Un îlot n'a ni nom ni bulle.
 - **Un doigt qui glisse** de 24 pixels ou plus pousse la boule, même s'il part d'un lieu. Elle reste sur l'herbe et sur le pont, jamais à l'eau, dans un lieu ni cachée derrière.
-- **La boule est toujours au doigt**, sauf dans les feuilles de l'atelier et de l'arbre. La caméra garde la vue de l'île entière : elle ne va plus vers l'îlot.
+- **La boule est toujours au doigt**, sauf dans les feuilles de l'atelier et du livre. La caméra garde la vue de l'île entière : elle ne va plus vers l'îlot.
 - **Presque arrêtée sur un îlot (moins de 0,5 m/s) pendant 0,5 s, doigt levé** : la petite carte monte (nom, meilleurs temps, « Jouer »). Traverser un îlot en roulant n'ouvre rien. Le niveau ne se lance pas seul.
 - **Repousser la boule** referme la carte ; si elle s'arrête encore sur l'îlot, la carte revient. Pour rentrer, on la pousse vers le pont : il n'y a plus de « Retour » sur cette carte.
 - **« Jouer » de l'île, ou un appui sur un îlot** : la boule y roule seule en 0,5 à 1,9 s, d'où qu'elle soit, puis la carte s'ouvre. Un appui pendant qu'elle roule : tout finit en 0,4 s. Un glissé : le doigt reprend la boule, rien ne s'ouvre.
-- **Une carte ouverte n'empêche rien** : l'atelier, l'arbre ou un autre îlot répondent à un appui.
+- **Une carte ouverte n'empêche rien** : l'atelier, le livre ou un autre îlot répondent à un appui.
 - **Le niveau se construit pendant l'accueil**, une étape par image, seulement quand rien ne bouge. S'il n'est pas fini quand on le demande, le reste se fait derrière l'écran de chargement.
+
+## Le geste retour du téléphone (M153)
+`jeu/accueil/retour.gd` (`BackGesture`), dans un navigateur seulement. Le geste ferme la feuille de l'atelier ou du livre, l'île reste. Rien d'ouvert, carte d'un îlot, partie, fin : il fait ce qu'il a toujours fait, il quitte la page du jeu.
+
+Un navigateur ne sait que reculer dans son historique. Le jeu y met donc une ligne par feuille ouverte. « Retour » retire la ligne en même temps qu'il ferme : aucun geste ne tombe dans le vide. Page rechargée feuille ouverte : la ligne qui reste est retirée à l'ouverture. Sur le site, le jeu est dans un cadre : il écrit dans l'historique de la page autour, car un cadre oublie sa ligne au rechargement.
+
+**Un niveau de plus** (du détail à la liste) : la feuille met `depth` à 2 quand le détail est ouvert, à 1 pour la liste, et sa fonction `go_back()` montre alors la liste (`jeu/interface/feuille.gd`). Le reste suit. Les deux niveaux sont essayés dans l'historique ; le vrai détail n'existe pas encore.
 
 ## L'écran de chargement (M074)
 `jeu/regles/passage.gd` (`LoadingPassage`) le montre et le retire. L'image est `jeu/interface/chargement.tscn`, à l'artiste, avec son mode d'emploi dans `docs/artiste/menu.md`. Il est sous la racine, après la nouvelle scène et avant le journal : c'est lui qui prend les doigts.
@@ -71,7 +78,7 @@ Ce ne sont pas les temps d'un téléphone : ils comparent deux versions sur ce s
 
 ## Les textes (M134)
 Tout ce que le joueur lit vient de `jeu/textes/textes.json`, par `Texts.read("play")` (`jeu/textes/textes.gd`). Changer un texte : ce fichier seulement. Une clé absente s'écrit telle quelle à l'écran et fait échouer `tests/textes.tscn`, comme une clé qui ne sert plus.
-Le nom d'un lieu s'écrit au-dessus de `get_name_point` ; `NAME_DROPS_M` (`reperes.gd`) le descend sans changer la zone à toucher.
+Le nom d'un lieu s'écrit au-dessus de `get_name_point`, le haut de sa boîte (`BOXES`).
 Les sept écrans, avec l'arrivée au premier temps, au même temps, moins bien et mieux : images dans `textes/`. Pour les refaire, copier `jeu/` ailleurs, y mettre `espace/developpeur2/prises.*` dans `prises/`, puis `JEU=/copie/jeu TAILLES=390x844 python espace/artiste/regarder.py DOSSIER res://prises/prises.tscn 0.9,1.9,2.9,3.9,4.9,5.9,7.0,8.2,9.4,10.6`.
 
 ## La boule poussée au doigt (M069)
@@ -107,7 +114,7 @@ Un nom, le même partout : `ISLETS`, `STAGES` (sa place), `BOXES` et `get_marker
 À l'étape 1, 185 px ne suffisent pas pour le second, plus loin : un autre geste finit. À l'étape 1, l'atelier barre la gauche : un premier pont à x = -1,3 m n'y est pas atteint d'un geste, à -0,7 m (sa place d'aujourd'hui) oui.
 
 Reste à faire le jour où le second niveau existe :
-- **artiste** : dessiner le second îlot, son pont et son chemin (l'île ne dessine que `road`, celui du premier), et déplacer l'arbre, qui gêne le second pont ;
+- **artiste** : dessiner le second îlot, son pont et son chemin (l'île ne dessine que `road`, celui du premier), et déplacer le livre, qui gêne le second pont ;
 - **développeur** : `get_mast` et `_get_name_point` ne connaissent que le premier mât.
 
 ## Les grands écrans (M081)
@@ -116,10 +123,11 @@ La règle est la même que dans le niveau : `conduite.md`, « Les tailles d'écr
 ## Regarder et essayer
 ```
 python -m espace.developpeur.navigateur_accueil DOSSIER [390x844:0:envoi ...]   # vrais touchers, taille:étape:partie (envoi, lieux, ou deux pour deux îlots), une planche d'images par cas
+python -m espace.developpeur2.navigateur_retour DOSSIER [seul|page]   # le geste retour, jeu seul puis dans une page qui le contient
 python -m espace.developpeur.navigateur_partie DOSSIER          # la partie entière : île, niveau court, mât, fin, Recommencer, Retour, page rouverte
 python -m espace.developpeur.navigateur_partie DOSSIER vrai     # le vrai « Le jardin », ouvert depuis l'île
 ```
 ```
 python -m outils.jeu photo /tmp/a.png --scene res://accueil/photo.tscn --instants 0.3 -- etape=1 vue=atelier
 ```
-`etape` : 0 ou 1. `vue` : `ile`, `atelier`, `arbre`. `boule=x,z` la pose ailleurs. `tests/accueil.tscn` vérifie que la boule reste à l'écran sur tout le trajet (58 px du bord au moins) et jamais sous la carte. Les caméras sont celles du jeu, la feuille est à sa hauteur.
+`etape` : 0 ou 1. `vue` : `ile`, `atelier`, `arbre` (le livre). `boule=x,z` la pose ailleurs. `tests/accueil.tscn` vérifie que la boule reste à l'écran sur tout le trajet (58 px du bord au moins) et jamais sous la carte. Les caméras sont celles du jeu, la feuille est à sa hauteur.

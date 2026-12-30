@@ -105,14 +105,11 @@ func _get_places() -> HomePlaces:
 
 ## with_behind: nor hidden behind a place. The road may pass there: the camera goes with the ball.
 func _is_clear(flat: Vector2, stage: int, with_behind: bool, gap_m: float) -> bool:
-	for name: String in HomePlaces.SOLIDS:
-		var solid: Dictionary = HomePlaces.SOLIDS[name][stage]
-		if not solid:
-			continue
-		var foot: Vector2 = HomePlaces.STAGES[stage][name]
-		var nearest := Geometry2D.get_closest_point_to_segment(flat, foot, foot + Vector2(0.0, -solid.behind_m if with_behind else 0.0))
-		if flat.distance_to(nearest) < solid.radius_m + HomePlaces.BALL_RADIUS_M - gap_m:
-			return false
+	for solids: Dictionary in [HomePlaces.SOLIDS, HomePlaces.HIDDEN] if with_behind else [HomePlaces.SOLIDS]:
+		for name: String in solids:
+			var solid: Dictionary = solids[name][stage]
+			if solid and flat.distance_to(HomePlaces.find_nearest(solid, HomePlaces.STAGES[stage][name], flat)) < solid.radius_m + HomePlaces.BALL_RADIUS_M - gap_m:
+				return false
 	for solid: Vector3 in HomePlaces.ROUNDS[stage]:
 		if flat.distance_to(Vector2(solid.x, solid.y)) < solid.z + HomePlaces.BALL_RADIUS_M - gap_m:
 			return false

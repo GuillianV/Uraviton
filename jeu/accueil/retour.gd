@@ -9,18 +9,21 @@ signal asked(depth: int)
 
 ## depth: what the game wants. The number of an entry is kept in it (history.state), so it is known again after the page was reloaded.
 ## The browser goes back a little later than it is asked to, and says so by popstate: until then nothing else is asked (is_moving).
+## In a frame, the history of the page around it is used when the game may (same site): a frame forgets its history.state when that page is reloaded.
 const PAGE_CODE := """window.uraviton_back ??= (() => {
+	let page = window;
+	try { if (parent.document) page = parent; } catch {}
 	const back = {depth: 0, is_moving: false, tell: null, follow(depth) { back.depth = depth; settle(); }};
-	const get_entry = () => history.state?.uraviton_depth ?? 0;
+	const get_entry = () => page.history.state?.uraviton_depth ?? 0;
 	function settle() {
 		if (back.is_moving) return;
-		for (let i = get_entry() + 1; i <= back.depth; i++) history.pushState({uraviton_depth: i}, '');
+		for (let i = get_entry() + 1; i <= back.depth; i++) page.history.pushState({uraviton_depth: i}, '');
 		if (get_entry() > back.depth) {
 			back.is_moving = true;
-			history.go(back.depth - get_entry());
+			page.history.go(back.depth - get_entry());
 		}
 	}
-	addEventListener('popstate', () => {
+	page.addEventListener('popstate', () => {
 		const is_asked = back.is_moving;
 		back.is_moving = false;
 		if (!is_asked && get_entry() < back.depth) {

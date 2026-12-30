@@ -23,5 +23,12 @@ Règle dans `jeu/parcours/niveau.gd`, mode d'emploi dans `docs/developpeur/nivea
 - Vers (5 à 14 ; -70) : bord d'un trou pris à reculons, pareil en v12.
 - La police de PIL n'a pas de « è ».
 
+## M153, le livre et le geste retour (30/12)
+Fait : le livre est le lieu « arbre » (le nom de code reste), `jeu/accueil/retour.gd` pour le geste. Tout est dans `docs/developpeur/accueil.md` (« Le geste retour du téléphone », `SOLIDS`, `HIDDEN`).
+- Pour la liste et le détail (M154) : `depth` et `go_back()` de `jeu/interface/feuille.gd`.
+- Place du livre : (2,85 ; -3,9), celle de l'arbre. À (3,0 ; -2,9), son buisson le touchait. Entre l'atelier et le livre, le milieu de la boule n'a qu'environ 25 cm : `envoi` et `accueil` passent. Si cela gêne en jouant, écarter le livre à x = 3,0 et remettre d'accord `espace/developpeur/deux_ilots.py`.
+- Images : `ile.*` d'ici (premier jour, île, livre ouvert) ; la boule contre le livre : `res://accueil/photo.tscn` avec `boule=2.9,-1.72`, `0.17,-3.6` et `0.97,-5.6`.
+- Au navigateur, le geste se joue par `Page.navigateToHistoryEntry` ; `page.go_back()` attend une nouvelle page. `sans_3d`, sinon c'est trop lent.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.

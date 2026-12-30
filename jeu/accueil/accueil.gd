@@ -162,9 +162,9 @@ func find_place(at: Vector2) -> String:
 	return found
 
 
-## The first day, the workshop is empty and there is no book: they are not named and a touch opens nothing.
+## Before the first finish, which is the first feat too, the workshop is empty and there is no book: they are not named and a touch opens nothing.
 func _is_unlocked(name: String) -> bool:
-	return name in LEVELS or (not memory.feats.is_empty() if name == "arbre" else memory.stage > 0)
+	return name in LEVELS or memory.stage > 0
 
 
 ## Until it was touched. An islet has none.

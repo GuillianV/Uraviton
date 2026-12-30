@@ -37,19 +37,24 @@ const STAGES: Array[Dictionary] = [
 	},
 	{
 		"middle": Vector2(0.0, -1.7), "half": Vector2(5.0, 6.6), "room": Vector2(3.8, 5.2), "north_m": -8.0,
-		"atelier": Vector2(-2.95, -2.3), "atelier_deg": 21.8, "arbre": Vector2(3.0, -2.9), "arbre_deg": -9.0, "ilot": Vector2(-1.4, -12.4),
+		"atelier": Vector2(-2.95, -2.3), "atelier_deg": 21.8, "arbre": Vector2(2.85, -3.9), "ilot": Vector2(-1.4, -12.4),
 	},
 ]
 ## What stands on each place, from its marker: a tap on the picture of this box touches the place.
 const BOXES := {
 	"atelier": [AABB(Vector3(-1.2, 0.0, -0.6), Vector3(2.4, 0.7, 1.2)), AABB(Vector3(-2.1, 0.0, -1.3), Vector3(4.2, 3.1, 3.5))],
-	"arbre": [AABB(), AABB(Vector3(-1.75, 0.0, -1.3), Vector3(3.5, 2.6, 2.6))],
+	"arbre": [AABB(), AABB(Vector3(-1.95, 0.0, -1.4), Vector3(3.9, 2.75, 2.9))],
 	"ilot": [AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6)), AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6))],
 }
-## Where the ball cannot go: from the place, this far around, and as far as behind_m to the north, where it would be hidden. Empty: nothing is there.
+## What stops the ball on each place, at each stage: this far around a rectangle of the ground, from its marker. Empty: nothing is there.
 const SOLIDS := {
-	"atelier": [{"radius_m": 1.1, "behind_m": 0.0}, {"radius_m": 2.1, "behind_m": 3.5}],
-	"arbre": [{}, {"radius_m": 1.9, "behind_m": 2.0}],
+	"atelier": [{"foot": Rect2(), "radius_m": 1.1}, {"foot": Rect2(), "radius_m": 2.1}],
+	"arbre": [{}, {"foot": Rect2(-1.1, 0.0, 2.3, 0.6), "radius_m": 0.8}],  # as near as the ball touches the picture of the book
+}
+## The same behind it, to the north, where the ball would be hidden.
+const HIDDEN := {
+	"atelier": [{}, {"foot": Rect2(0.0, -3.5, 0.0, 3.5), "radius_m": 2.1}],
+	"arbre": [{}, {"foot": Rect2(-0.3, -1.8, 1.5, 1.8), "radius_m": 0.8}],
 }
 ## The rocks and the bushes at the edge of the grass, at each stage: x, z, radius.
 const ROUNDS: Array[Array] = [
@@ -82,7 +87,6 @@ func set_stage(value: int) -> void:
 	$Atelier.position = _on(at.atelier, GROUND_M)
 	$Atelier.rotation_degrees.y = at.atelier_deg
 	$Arbre.position = _on(at.arbre, GROUND_M)
-	$Arbre.rotation_degrees.y = at.get("arbre_deg", 0.0)
 	$Ilot1.position = _on(at.ilot, ISLET_M)
 	for islet in ISLETS:
 		roads[islet] = _make_road(at[islet], at.north_m)
@@ -229,12 +233,11 @@ func _keep_on_land(place: Vector2) -> Vector2:
 
 func _keep_in_once(place: Vector2) -> Vector2:
 	var at := STAGES[stage]
-	for name: String in SOLIDS:
-		var solid: Dictionary = SOLIDS[name][stage]
-		if not solid:
-			continue
-		var foot: Vector2 = at[name]
-		place = _push_out(place, Geometry2D.get_closest_point_to_segment(place, foot, foot + Vector2(0.0, -solid.behind_m)), solid.radius_m + BALL_RADIUS_M)
+	for solids: Dictionary in [HIDDEN, SOLIDS]:
+		for name: String in solids:
+			var solid: Dictionary = solids[name][stage]
+			if solid:
+				place = _push_out(place, find_nearest(solid, at[name], place), solid.radius_m + BALL_RADIUS_M)
 	for solid: Vector3 in ROUNDS[stage]:
 		place = _push_out(place, Vector2(solid.x, solid.y), solid.z + BALL_RADIUS_M)
 	var share: Vector2 = (place - at.middle) / at.room
@@ -281,6 +284,11 @@ func _keep_in_mouth(place: Vector2, end: Vector2, size: Vector2) -> Vector2:
 
 
 ## reach: how near the middle of the ball can come.
+## In the foot of a solid that stands there.
+static func find_nearest(solid: Dictionary, marker: Vector2, place: Vector2) -> Vector2:
+	return place.clamp(marker + solid.foot.position, marker + solid.foot.end)
+
+
 func _push_out(place: Vector2, middle: Vector2, reach: float) -> Vector2:
 	if place.distance_to(middle) >= reach:
 		return place

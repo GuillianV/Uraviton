@@ -11,6 +11,7 @@ func _ready() -> void:
 	var home: Node3D = Home.ISLAND.instantiate()
 	add_child(home)
 	home.set_stage(int(options.etape))
+	home.show_feats(int(options.etape))
 	var places := HomePlaces.find_in(home)
 	var place: PackedFloat64Array = options.boule.split_floats(",")
 	var flat := Vector2(place[0], place[1])
