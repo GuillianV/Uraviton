@@ -12,6 +12,8 @@ const LIMIT_MS := 20000
 const OLDER := "{\"ball\":\"jaune\",\"feat_infos\":{\"mur\":{\"day\":\"2026-12-30\",\"level\":1}},\"feats\":[\"arrivee\",\"mur\"],\"times\":{\"1\":[{\"day\":\"2026-12-29\",\"time_s\":27.13},{\"day\":\"2026-12-30\",\"time_s\":31.5}]},\"touched\":[\"livre\"]}"
 const GUEST := {"type": "etat", "joueur": null, "memoire": "", "apres": null}
 const TIME := {"niveau": 1, "parcours": 1, "temps_cs": 2000, "boule": "agate", "jour": "2026-12-28"}
+const LINE := {"rang": 1, "pseudo": "Zoé", "boule": "agate", "temps_cs": 1812, "moi": false}
+const ME := {"rang": 2, "pseudo": "Lou", "boule": null, "temps_cs": 2713, "moi": true}
 const FEAT := {"nom": "minute", "niveau": 1, "jour": "2026-12-28"}
 
 var _path := "user://compte_%d.json" % OS.get_process_id()
@@ -24,6 +26,8 @@ func _ready() -> void:
 	AccountPage.told.connect(func(message: Dictionary) -> void: _told.append(message))
 	await _check_silence()
 	await _check_friends()
+	await _check_card()
+	await _check_card_without_time()
 	_check_older_file()
 	_check_added()
 	_check_ball()
@@ -45,6 +49,8 @@ func _check_silence() -> void:
 	await _wait(30)
 	_check("sans réponse : l'île dit « pret » et rien d'autre", _told == ([{"type": "pret"}] as Array[Dictionary]))
 	_check("sans réponse : aucune feuille de la page ne s'ouvre", not home.open_account("amis") and _told.size() == 1)
+	home._buttons._open_sound(true)
+	_check("sans réponse : pas de « Compte » derrière la roue", not home._buttons._account.visible)
 	_check("sans réponse : même île, même mémoire, même fichier", home.is_inside_tree() and home.memory == memory and _read_file() == OLDER)
 	_check("sans réponse : pas d'amis, ni image, ni nom, ni rien qui arrête la boule", not _has_friends(home) and not _has_friends_name(home) and _keeps_friends_place(home))
 	AccountPage.tell_progress(memory)
@@ -63,16 +69,12 @@ func _check_friends() -> void:
 	_check("amis : la boule est à leur place, ils attendent", AccountPage.is_there and not _has_friends(home) and _keeps_friends_place(home))
 	ball._place = Vector2.ZERO
 	await _wait(3)
+	_check("amis : réglage éteint, rien ne vient", not _has_friends(home) and not _has_friends_name(home))
+	AccountPage.has_friends_sheet = true
+	await _wait(3)
 	_check("amis : la boule partie, ils sont là avec leur nom et l'arrêtent", _has_friends(home) and _has_friends_name(home) and not _keeps_friends_place(home))
 	_told.clear()
-	var zone := home.get_zone("amis")
-	for is_pressed: bool in [true, false]:
-		var event := InputEventScreenTouch.new()
-		event.position = zone.get_center()
-		event.pressed = is_pressed
-		Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
-		await _wait(1)
-	await _wait(3)
+	await _tap(home.get_zone("amis"))
 	_check("amis : un appui demande leur feuille à la page, pour l'invité aussi, et l'île ne bouge pas", _told == ([{"type": "ouvrir", "ecran": "amis"}] as Array[Dictionary]) and home.place == "" and home.is_still())
 	_check("amis : leur nom part au premier appui, pas eux", _has_friends(home) and not _has_friends_name(home) and home.memory.is_touched("amis"))
 	home.free()
@@ -81,6 +83,138 @@ func _check_friends() -> void:
 	await _wait(3)
 	_check("amis : rien le premier jour", not _has_friends_name(first_day) and _keeps_friends_place(first_day) and first_day.find_place(first_day.get_zone("amis").get_center()) == "")
 	first_day.free()
+	AccountPage.has_friends_sheet = false
+
+
+## Open before the page answers, then in each of its states. « Jouer » stays where it is.
+func _check_card() -> void:
+	_forget_page()
+	var home := _open(_get_older())
+	await home.prepare()
+	var card := home._card
+	await _open_card(home)
+	var play := card._main.get_global_rect()
+	_check("carte sans réponse : la petite, sans onglets", card.visible and not card._is_tall and not card._tabs[1].visible)
+	home._buttons._open_sound(true)
+	_told.clear()
+	_say(GUEST)
+	await _wait(60)
+	_check("réponse tardive : la carte et la roue restent ouvertes, les onglets viennent, « Jouer » ne bouge pas", home.place == "ilot" and card._is_tall and card._tab == LevelCard.Tab.YOU and home._buttons._sound.visible and card._main.get_global_rect().is_equal_approx(play))
+	home._buttons._open_sound(true)
+	await _tap(home._buttons._account.get_global_rect())
+	_check("« Compte » demande sa feuille", _told.pop_back() == {"type": "ouvrir", "ecran": "compte"})
+	for tab: LevelCard.Tab in Home.LISTS:
+		await _tap(card._tabs[tab].get_global_rect())
+		_check("invité : « Se connecter », aucune liste demandée", _has_state(card, tab, LevelCard.State.GUEST) and card._side_button.visible and _told.is_empty())
+		await _tap(card._side_button.get_global_rect())
+		_check("invité : la connexion revient à cet onglet", _told.pop_back() == {"type": "ouvrir", "ecran": ["liste_amis", "monde"][tab - 1]})
+	_say(_get_state().merged({"apres": "liste_amis"}, true))
+	await _wait(3)
+	_check("connecté : la carte s'ouvre sur « Amis », en chargement, une seule demande", _has_state(card, LevelCard.Tab.FRIENDS, LevelCard.State.LOADING) and _get_asked() == (["amis"] as Array[String]))
+	_check("la demande est celle du contrat", _told.pop_back() == {"type": "liste", "laquelle": "amis", "niveau": 1, "parcours": 1})
+	_say(_get_list("amis", "lignes", [LINE]).merged({"niveau": 2}, true))
+	for change: Dictionary in [{"laquelle": "toi"}, {"laquelle": null}, {"parcours": 2}, {"resultat": "autre"}, {"resultat": 3}, {"lignes": null}, {"niveau": "1"}]:
+		_say(_get_list("amis", "lignes", [LINE]).merged(change, true))
+	await _wait(3)
+	_check("une réponse fausse, ou pour une autre carte, est oubliée", _has_state(card, LevelCard.Tab.FRIENDS, LevelCard.State.LOADING))
+	_say(_get_list("amis", "lignes", [LINE, null, LINE.merged({"rang": 0}, true), LINE.merged({"moi": 1}, true), ME.merged({"boule": "inconnue"}, true)]))
+	await _wait(3)
+	_check("la liste se montre, sans ses lignes fausses", _has_state(card, LevelCard.Tab.FRIENDS, LevelCard.State.LIST) and card._rows[LevelCard.Tab.FRIENDS] == [{"rank": 1, "name": "Zoé", "ball": "agate", "time_s": 18.12, "me": false}, {"rank": 2, "name": "Lou", "ball": null, "time_s": 27.13, "me": true}])
+	_told.clear()
+	_say({"type": "ferme"})
+	await _wait(3)
+	_check("la feuille de la page partie : « Amis » redemandé une fois, la liste reste en attendant", _get_asked() == (["amis"] as Array[String]) and _has_state(card, LevelCard.Tab.FRIENDS, LevelCard.State.LIST))
+	_say(_get_list("amis", "seul", [ME]))
+	await _wait(3)
+	_check("aucun ami, réglage éteint : ma ligne, pas « Ajouter un ami »", card._get_rows().size() == 1 and not card._side_button.visible)
+	AccountPage.has_friends_sheet = true
+	_say(_get_list("amis", "seul", [ME]))
+	await _wait(3)
+	_check("aucun ami, réglage allumé : ma ligne et « Ajouter un ami »", _has_state(card, LevelCard.Tab.FRIENDS, LevelCard.State.NO_FRIEND) and card._get_rows().size() == 1 and card._side_button.visible)
+	await _tap(card._side_button.get_global_rect())
+	_check("« Ajouter un ami » demande la feuille des amis", _told.pop_back() == {"type": "ouvrir", "ecran": "amis"})
+	AccountPage.has_friends_sheet = false
+	for result: String in ["reseau", "panne"]:
+		_told.clear()
+		await _tap(card._tabs[LevelCard.Tab.WORLD].get_global_rect())
+		_check("« Monde » touché : chargement", _has_state(card, LevelCard.Tab.WORLD, LevelCard.State.LOADING) and _get_asked() == (["monde"] as Array[String]))
+		_say(_get_list("monde", result, []))
+		await _wait(3)
+		_check("« Monde » : %s" % result, _has_state(card, LevelCard.Tab.WORLD, Home.LIST_STATES[result]))
+	_told.clear()
+	_say({"type": "ferme"})
+	await _wait(3)
+	_check("la feuille de la page partie, sur « Monde » : rien n'est redemandé", _told.is_empty())
+	await _tap(card._tabs[LevelCard.Tab.WORLD].get_global_rect())
+	_check("« Jouer » n'a jamais bougé", card._main.get_global_rect().is_equal_approx(play))
+	var played: Array[bool] = []
+	card.play_pressed.connect(func() -> void: played.append(true))
+	home._is_leaving = true  # the level itself does not open here
+	await _tap(card._main.get_global_rect())
+	_check("« Jouer » répond pendant qu'une liste se fait attendre", played.size() == 1)
+	home.free()
+
+
+func _check_card_without_time() -> void:
+	_forget_page()
+	var home := _open(_get_memory("{}"))
+	await home.prepare()
+	_say(_get_state())
+	await _wait(3)
+	_told.clear()
+	await _open_card(home)
+	var play := home._card._main.get_global_rect()
+	_check("sans temps : la petite carte, et les amis demandés", not home._card._is_tall and _get_asked() == (["amis"] as Array[String]))
+	_say(_get_list("amis", "lignes", [LINE]))
+	await _wait(60)
+	_check("sans temps : la carte s'ouvre sur les amis qui en ont, « Jouer » ne bouge pas", home._card._is_tall and _has_state(home._card, LevelCard.Tab.FRIENDS, LevelCard.State.LIST) and home._card._main.get_global_rect().is_equal_approx(play))
+	home._free_ball()
+	_told.clear()
+	_say(_get_list("amis", "lignes", [LINE]))
+	await _wait(30)
+	_check("réponse après le départ de la carte : oubliée", home.place == "" and _told.is_empty() and AccountPage.lists.is_empty())
+	home.free()
+
+
+## As before its first answer.
+func _forget_page() -> void:
+	AccountPage.is_there = false
+	AccountPage.player = ""
+	Accounts.are_shown = false
+
+
+func _open_card(home: Home) -> void:
+	home._roll_to("ilot")
+	await _wait_until(func() -> bool: return home._sheet != null and home.is_still())
+	await _wait(40)
+
+
+func _has_state(card: LevelCard, tab: LevelCard.Tab, state: LevelCard.State) -> bool:
+	return card.visible and card._tab == tab and card._get_state() == state
+
+
+## The lists that the game has asked for.
+func _get_asked() -> Array[String]:
+	var asked: Array[String] = []
+	for message in _told:
+		if message.type == "liste":
+			asked.append(message.laquelle)
+	return asked
+
+
+func _get_list(which: String, result: String, lines: Array) -> Dictionary:
+	return {"type": "liste", "laquelle": which, "niveau": 1, "parcours": 1, "resultat": result, "lignes": lines}
+
+
+## With a finger, in the middle of this place of the screen.
+func _tap(place: Rect2) -> void:
+	for is_pressed: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = place.get_center()
+		event.pressed = is_pressed
+		Input.parse_input_event(event.xformed_by(get_window().get_final_transform()))
+		await _wait(1)
+	await _wait(3)
 
 
 func _has_friends(home: Home) -> bool:
@@ -195,15 +329,19 @@ func _check_island() -> void:
 	var home := _open(_get_older())
 	await home.prepare()
 	_told.clear()
-	var asked: Array[String] = []
-	home.screen_asked.connect(func(screen: String) -> void: asked.append(screen))
 	_say(_get_state().merged({"apres": "monde"}, true))
 	home.get_node("Boule").push(Vector2(0.0, -40.0))
 	await _wait(3)
 	_check("île : tant que la boule roule, rien n'est lu", AccountPage.has_news() and _told.is_empty())
-	await _wait_until(func() -> bool: return not asked.is_empty())
+	await _wait_until(func() -> bool: return home._sheet != null)
 	await _wait(5)
-	_check("île : la boule arrêtée, la progression part et l'écran demandé s'ouvre une fois", _told.size() == 1 and asked == (["monde"] as Array[String]))
+	_check("île : la boule arrêtée, la progression part, puis la carte s'ouvre sur « Monde »", _told.size() == 2 and _told[0].type == "progression" and _get_asked() == (["monde"] as Array[String]) and _has_state(home._card, LevelCard.Tab.WORLD, LevelCard.State.LOADING))
+	home._free_ball()
+	home._ball._place = Vector2.ZERO  # off the islet, or else the card comes back
+	_told.clear()
+	_say(_get_state().merged({"apres": "compte"}, true))
+	await _wait_until(func() -> bool: return not AccountPage.has_news())
+	_check("île : après la connexion, « Compte » se redemande à la page", _told.pop_back() == {"type": "ouvrir", "ecran": "compte"})
 	_told.clear()
 	for screen: String in AccountPage.SCREENS:
 		_check("île : ouvrir « %s »" % screen, home.open_account(screen) and _told.pop_back() == {"type": "ouvrir", "ecran": screen})

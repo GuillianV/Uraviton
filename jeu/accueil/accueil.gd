@@ -3,15 +3,17 @@
 class_name Home
 extends Node3D
 
-## The page wants this screen opened now that the player is signed in: amis, monde or compte. On the island, at rest, once.
-signal screen_asked(screen: String)
-
 const ISLAND := preload("res://art/accueil/ile_accueil.tscn")
 ## By islet (HomePlaces.ISLETS). name: its text.
 const LEVELS := {"ilot": {"number": 1, "name": "level_garden", "path": GameLoader.FIRST_LEVEL}}
 const PLACES: Array[String] = ["ilot", "atelier", "arbre", "amis"]  # arbre: the book of the feats. amis: three small balls, whose sheet is in the page around the game
 ## Under what name a place is kept in the memory once it was touched, when it is not its own. Those who touched the tree have not touched the book that took its place.
 const TOUCHED_AS := {"arbre": "livre"}
+## The lists that the page gives, by tab of the card, and what the card shows for each of its results.
+const LISTS := {LevelCard.Tab.FRIENDS: "amis", LevelCard.Tab.WORLD: "monde"}
+const LIST_STATES := {"lignes": LevelCard.State.LIST, "seul": LevelCard.State.NO_FRIEND, "reseau": LevelCard.State.NO_NETWORK, "panne": LevelCard.State.NO_ANSWER}
+## The tabs that the page can ask for. Its other screens are its own sheets.
+const TABS := {"liste_amis": LevelCard.Tab.FRIENDS, "monde": LevelCard.Tab.WORLD}
 const MOVE_S := 0.4  # the camera and the sheet, together
 const ROLL_MPS := 7.0
 const SHORTEST_ROLL_S := 0.5  # the ball may already be on the islet
@@ -37,6 +39,8 @@ var _island: Node3D
 var _places: HomePlaces
 var _islet := ""  # the one of the chosen level
 var _sheet: Sheet  # the card for an islet. Null while the ball still rolls to it
+var _first_tab := LevelCard.Tab.YOU  # of the card that is on its way
+var _listed: Array[LevelCard.Tab] = []  # whose rows the open card shows: they stay until the next ones
 var _from_view := {}  # where the camera was when it began to move
 var _since_s := 0.0  # it began to move
 var _way_s := 0.0  # until the ball that was sent is on the islet
@@ -54,7 +58,8 @@ var _is_leaving := false
 @onready var _ball: HomeBall = $Boule
 @onready var _back: BackGesture = $GesteRetour
 @onready var _buttons: CanvasLayer = $AccueilBoutons
-@onready var _sheets := {"ilot": $FeuilleNiveau, "atelier": $FeuilleAtelier, "arbre": $FeuilleArbre}
+@onready var _card: LevelCard = $FeuilleNiveau
+@onready var _sheets := {"ilot": _card, "atelier": $FeuilleAtelier, "arbre": $FeuilleArbre}
 
 
 func _ready() -> void:
@@ -73,7 +78,11 @@ func _ready() -> void:
 	$FeuilleAtelier.back_pressed.connect(_go_back)
 	$FeuilleArbre.back_pressed.connect(_go_back)
 	_back.asked.connect(_close_down_to)
-	$FeuilleNiveau.play_pressed.connect(func() -> void: _open_level.call_deferred())  # after the answer of the sheet to this tap
+	_buttons.account_pressed.connect(open_account.bind("compte"))
+	_card.tab_opened.connect(_ask_list)
+	_card.sign_in_pressed.connect(func() -> void: open_account(TABS.find_key(_card._tab)))
+	_card.add_friend_pressed.connect(open_account.bind("amis"))
+	_card.play_pressed.connect(func() -> void: _open_level.call_deferred())  # after the answer of the sheet to this tap
 	$FeuilleAtelier.ball_shown.connect(_show_ball)
 	$FeuilleAtelier.ball_chosen.connect(memory.choose_ball)
 	_from_view = _camera.get_island_view()
@@ -85,8 +94,9 @@ func _ready() -> void:
 	AccountPage.tell({"type": "pret"})
 
 
-## Behind the loading screen: each sheet is filled and drawn once, so that none is when it opens. The friends too: the page may answer later.
+## Behind the loading screen: each sheet is filled and drawn once, so that none is when it opens. The friends and the tabs too: the page may answer later.
 func prepare() -> void:
+	Accounts.are_shown = true
 	for name in PLACES:
 		if name in _sheets and _is_unlocked(name):
 			var sheet: Sheet = _sheets[name]
@@ -96,7 +106,8 @@ func prepare() -> void:
 	_island.show_friends(true)
 	for i in FRAMES_TO_DRAW:
 		await get_tree().process_frame
-	_show_friends(AccountPage.is_there)
+	Accounts.are_shown = AccountPage.is_there
+	_show_friends(_can_show_friends())
 	_is_prepared = true
 
 
@@ -300,6 +311,7 @@ func _close_down_to(depth: int) -> void:
 
 
 func _close_sheet() -> void:
+	_first_tab = LevelCard.Tab.YOU
 	if _sheet:
 		_sheet.close()
 		_sheet = null
@@ -311,6 +323,9 @@ func _open_sheet() -> void:
 		_show_home()
 		$AccueilBoutons/Jouer.hide()  # the one of the card takes its place
 	_fill_sheet(place)
+	if _sheet == _card and Accounts.are_shown:
+		_card.show_tab(_first_tab)
+		_begin_lists()
 
 
 func _fill_sheet(name: String) -> void:
@@ -339,7 +354,7 @@ func _show_ball(id: String) -> void:
 
 # --- The page around the game, for the account
 
-## For the buttons of the island: the page puts its sheet over the game. screen: amis, monde or compte. False when nothing was asked: no page has answered (AccountPage.is_there), or this is not the island.
+## For the buttons of the island: the page puts its sheet over the game. screen: one of AccountPage.SCREENS. False when nothing was asked: no page has answered (AccountPage.is_there), or this is not the island.
 func open_account(screen: String) -> bool:
 	if not AccountPage.is_there or _is_leaving or not _is_on_island():
 		return false
@@ -354,6 +369,10 @@ func _show_friends(are_shown: bool) -> void:
 	_island.show_friends(are_shown)
 
 
+func _can_show_friends() -> bool:
+	return AccountPage.is_there and AccountPage.has_friends_sheet
+
+
 ## The camera does not move: the page puts its sheet over the island, for a guest too.
 func _open_friends() -> void:
 	if open_account("amis"):
@@ -362,16 +381,66 @@ func _open_friends() -> void:
 
 
 func _follow_page() -> void:
+	var player := AccountPage.player
+	var was_there := AccountPage.is_there
 	if _hear_page():
 		_is_leaving = true
 		LoadingPassage.cross(self, Texts.read("loading"), memory.ball_id, loader, _make_again)
 		return
-	if AccountPage.is_there and not _places.has_friends and _places.has_room_for_friends(_ball.get_place()):
+	if _can_show_friends() and not _places.has_friends and _places.has_room_for_friends(_ball.get_place()):
 		_show_friends(true)
-	if AccountPage.asked_screen:
-		var screen: String = AccountPage.asked_screen
-		AccountPage.asked_screen = ""
-		screen_asked.emit(screen)
+	var screen: String = AccountPage.asked_screen
+	var has_closed: bool = AccountPage.has_closed
+	var lists: Array[Dictionary] = AccountPage.lists
+	AccountPage.asked_screen = ""
+	AccountPage.has_closed = false
+	AccountPage.lists = []
+	if screen in TABS and _sheet:
+		_card.show_tab(TABS[screen])
+	elif screen in TABS:
+		_roll_to(_islet)
+		_first_tab = TABS[screen]
+	elif screen:
+		open_account(screen)
+	if not _sheet:  # what was asked for a card that has gone is forgotten
+		return
+	if AccountPage.player != player or not was_there and AccountPage.is_there:
+		_begin_lists()
+	elif screen in TABS or has_closed and _card._tab == LevelCard.Tab.FRIENDS:
+		_ask_list(_card._tab)
+	for list in lists:
+		if list.level == LEVELS[place].number:
+			_show_list(LISTS.find_key(list.which), LIST_STATES[list.result], list.rows)
+
+
+## The card has just opened, or the player is another one. Without a time of the player, it opens on the friends if they have some.
+func _begin_lists() -> void:
+	_listed.clear()
+	for tab: LevelCard.Tab in LISTS:
+		_card.show_list(tab, LevelCard.State.LOADING if AccountPage.player else LevelCard.State.GUEST)
+	if _card._tab in LISTS:
+		_ask_list(_card._tab)
+	if _card._tab != LevelCard.Tab.FRIENDS and not memory.best_times(LEVELS[place].number):
+		_ask_list(LevelCard.Tab.FRIENDS)
+
+
+## A guest has no list, and the card already says so.
+func _ask_list(tab: LevelCard.Tab) -> void:
+	if not AccountPage.player:
+		return
+	if tab not in _listed:
+		_card.show_list(tab, LevelCard.State.LOADING)
+	AccountPage.ask_list(LISTS[tab], LEVELS[place].number)
+
+
+## Without the sheet of the friends, the player alone is a list of one: no « Ajouter un ami ».
+func _show_list(tab: LevelCard.Tab, state: LevelCard.State, rows: Array) -> void:
+	if state == LevelCard.State.NO_FRIEND and not AccountPage.has_friends_sheet:
+		state = LevelCard.State.LIST
+	_listed.erase(tab)
+	if state in [LevelCard.State.LIST, LevelCard.State.NO_FRIEND]:
+		_listed.append(tab)
+	_card.show_list(tab, state, rows)
 
 
 ## True when the island, the book and the shelf are to be made again: another memory, or new feats.
@@ -383,6 +452,7 @@ func _hear_page() -> bool:
 	var heard: GameMemory = AccountPage.follow(memory)
 	var is_other := heard != memory or heard.feats.size() != feat_count
 	memory = heard
+	Accounts.are_shown = AccountPage.is_there
 	if not is_other:
 		if memory.ball_id != ball:
 			_show_ball(memory.ball_id)

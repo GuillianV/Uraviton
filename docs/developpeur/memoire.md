@@ -22,7 +22,7 @@ add_child(game)
 Une seule `GameMemory` pour tout le jeu : deux s'effaceraient l'une l'autre. Chaque changement est écrit tout de suite, dans `user://memoire.json` (l'invité et le premier compte) ou dans le fichier que la page nomme pour un autre compte, `user://memoire_xxx.json`.
 
 ## Le compte (M186)
-Ce que le jeu et la page se disent : `docs/developpeur/page/CONTRAT.md`, parties 3 et 4. Côté jeu, tout passe par `AccountPage` (`jeu/regles/page_compte.gd`).
+Ce que le jeu et la page se disent : `docs/developpeur/page/CONTRAT.md`, parties 3, 4, 4 bis et 4 ter. Côté jeu, tout passe par `AccountPage` (`jeu/regles/page_compte.gd`).
 - **Sans réponse de la page, rien ne change** : le joueur est un invité, sa progression reste dans son téléphone.
 - Les messages attendent dans une liste. L'île les lit quand la boule est arrêtée, jamais pendant un trajet ni une partie. Seule l'arrivée au mât envoie la progression, comme elle écrit déjà la mémoire.
 - **Réunir** (`GameMemory.merge`) ajoute ce qui manque et garde les trois meilleurs temps. Rien n'est enlevé, et rien n'est écrit s'il n'y a rien de nouveau. Un message faux est oublié en entier ; dans une liste, seulement ses lignes fausses.
@@ -33,9 +33,18 @@ Ce que le jeu et la page se disent : `docs/developpeur/page/CONTRAT.md`, parties
 ```gdscript
 AccountPage.is_there                  # la page a répondu : montrer « Amis », « Monde », « Compte ». Faux : ne rien montrer
 AccountPage.player                    # le pseudo, "" pour un invité
-home.open_account("amis")             # ou "monde", "compte" : demande à la page d'ouvrir sa feuille ; faux si elle n'est pas là
-home.screen_asked.connect(...)        # la page veut un écran de l'île, après une connexion : le même nom
+home.open_account("amis")             # ou "liste_amis", "monde", "compte" : demande à la page d'ouvrir sa feuille ; faux si elle n'est pas là
+AccountPage.has_friends_sheet         # le réglage des amis, éteint : voir dessous
 ```
+
+**Le réglage des amis (M195)** : `var has_friends_sheet := false` dans `jeu/regles/page_compte.gd`. Éteint, les trois boules, « Tes amis » et « Ajouter un ami » restent cachés même quand la page répond. Mettre `true` quand la feuille des amis est en ligne. L'onglet « Amis » n'en dépend pas : sans ami, il montre la seule ligne du joueur.
+
+**Les listes de la carte (M195)**, dans `accueil.gd`. Image : `onglets.png`, faux joueurs.
+- Les onglets et « Compte » viennent dès que la page a répondu, même carte ouverte. Sans réponse, la petite carte de la v24.
+- Une liste se demande quand on touche son onglet, jamais hors de l'île. Un invité n'en demande aucune. Un joueur sans temps demande « amis » à l'ouverture : la carte s'ouvre sur eux s'ils ont un temps.
+- À `ferme`, « Amis » est redemandé s'il est ouvert. L'ancienne liste reste montrée jusqu'à la nouvelle.
+- `apres` « liste_amis » ou « monde » ouvre la carte sur cet onglet, en y envoyant la boule s'il le faut ; « amis » ou « compte » redemande la feuille à la page.
+- Une réponse pour un autre niveau, ou quand la carte est partie, est oubliée. Si la page ne répond jamais, « Chargement » reste, et « Jouer » marche.
 
 ## Tous les nouveaux d'une arrivée (M152)
 Donnés au mât, jamais pendant la course ni pour une partie abandonnée : tous ceux réussis dans la partie et pas encore obtenus, `arrivee` comprise dès la toute première fois. Un `grand_vol` ou un `mur` réussi avant une chute compte encore à l'arrivée.

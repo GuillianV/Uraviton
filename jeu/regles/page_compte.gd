@@ -1,4 +1,4 @@
-# What the game and the page around it tell each other about the account: docs/developpeur/page/CONTRAT.md, parts 3 and 4. The game speaks only to this page, never to Google nor to Supabase.
+# What the game and the page around it tell each other about the account: docs/developpeur/page/CONTRAT.md, parts 3, 4, 4 bis and 4 ter. The game speaks only to this page, never to Google nor to Supabase.
 # Without an answer the player is a guest and nothing changes. What the page says waits in a list, unread, until the island has the time: nothing is read nor written while the ball rolls.
 # A message that is not as in the contract is forgotten whole; in a list, only its wrong lines are.
 extends Node
@@ -6,7 +6,9 @@ extends Node
 ## The same message as the one that goes to the page, for the page of the tests.
 signal told(message: Dictionary)
 
-const SCREENS: Array[String] = ["amis", "monde", "compte"]
+const SCREENS: Array[String] = ["amis", "liste_amis", "monde", "compte"]
+const LISTS: Array[String] = ["amis", "monde"]
+const RESULTS: Array[String] = ["lignes", "seul", "reseau", "panne"]
 const COURSE := 1  # the only one of each level so far
 const LARGEST := 360000  # of all the numbers: a time of one hour, as in the tables
 const MEMORY_PATH := "user://memoire%s.json"
@@ -20,12 +22,19 @@ const PAGE_CODE := """window.uraviton_account ??= (() => {
 })()"""
 const SEND_CODE := "window.parent.postMessage({compte: %s}, window.location.origin)"
 
+## THE SWITCH of the friends: the page has their sheet online. Off: their three balls, their name and « Ajouter un ami » stay hidden even when the page answers, for they would open nothing.
+var has_friends_sheet := false
+
 ## The name of the player. Empty for a guest.
 var player := ""
 ## The page has answered: it can open its sheets.
 var is_there := false
 ## What the page wants opened now that the player is signed in, one of SCREENS. The island takes it, once.
 var asked_screen := ""
+## Its sheet has just gone. The island takes it, once.
+var has_closed := false
+## Its answers to ask_list: {which, level, result, rows}, one of LISTS, one of RESULTS, and the rows as LevelCard wants them. The island takes them, once.
+var lists: Array[Dictionary] = []
 
 var _memory_name := ""  # the end of the name of the file
 var _heard: Array[String] = []
@@ -65,6 +74,11 @@ func tell_progress(memory: GameMemory) -> void:
 	tell({"type": "progression", "memoire": _memory_name, "boule": memory.ball_id if memory.is_ball_chosen else null, "temps": times, "hauts_faits": feats})
 
 
+## which: one of LISTS. The answer comes in lists, 20 s later at most.
+func ask_list(which: String, level: int) -> void:
+	tell({"type": "liste", "laquelle": which, "niveau": level, "parcours": COURSE})
+
+
 ## A message of the page, as JSON.
 func hear(text: String) -> void:
 	_heard.append(text)
@@ -86,7 +100,10 @@ func follow(memory: GameMemory) -> GameMemory:
 				memory = _take_state(message, memory)
 			"progression":
 				_take_progress(message, memory)
-			# "ferme" asks for nothing: the island never stops listening to the finger
+			"liste":
+				_take_list(message)
+			"ferme":
+				has_closed = true
 	return memory
 
 
@@ -126,6 +143,22 @@ func _take_progress(progress: Dictionary, memory: GameMemory) -> void:
 			feats[line.nom] = {"level": int(line.niveau), "day": line.jour} if line.get("niveau") and line.get("jour") else {}
 	var ball: Variant = progress.get("boule")
 	memory.merge(times, feats, ball if ball is String else "")
+
+
+func _take_list(list: Dictionary) -> void:
+	var which: Variant = list.get("laquelle")
+	var result: Variant = list.get("resultat")
+	var lines: Variant = list.get("lignes")
+	if which is not String or which not in LISTS or result is not String or result not in RESULTS or lines is not Array:
+		return
+	if not _is_whole(list.get("niveau")) or not _is_whole(list.get("parcours")) or list.parcours != COURSE:
+		return
+	var rows: Array[Dictionary] = []
+	for line: Variant in lines:
+		if line is Dictionary and _is_whole(line.get("rang")) and line.get("pseudo") is String and _is_whole(line.get("temps_cs")) and line.get("moi") is bool:
+			var is_ball_known: bool = line.get("boule") is String and line.boule in Balls.NAMES
+			rows.append({"rank": int(line.rang), "name": line.pseudo, "ball": line.boule if is_ball_known else null, "time_s": line.temps_cs / 100.0, "me": line.moi})
+	lists.append({"which": which, "level": int(list.niveau), "result": result, "rows": rows})
 
 
 ## From 1 to LARGEST. JSON only knows floats.

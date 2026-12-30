@@ -77,6 +77,8 @@ M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte 
 
 M191 : les amis sur l'île, cachés tant que la page ne répond pas (« Les amis » dans `docs/developpeur/accueil.md`). `outils.jeu photo --taille` rogne l'accueil : le film garde 390x844. Pour une vraie taille, une scène jetable qui met `get_window().size` et enregistre l'image de la fenêtre.
 
+M195 : la carte à trois onglets et « Compte », branchés (`memoire.md`, « Le compte »). `accueil.gd` lit `_card._tab`, privé : la carte n'offre rien d'autre. `AccountPage` garde son état d'un essai à l'autre : `_forget_page` dans `tests/compte.gd`. Après `_free_ball`, l'île ne lit les messages que 0,4 s plus tard : attendre `has_news`. Pas essayé avec la vraie page, qui répond aux listes en M194. Photo avec `outils.pc` : seuls les dossiers écrits dans la commande partent, pas ceux nommés dans un script.
+
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
 - Attendre après chaque choc rend la caméra aussi lente qu'avant : ses demi-tours passent par les murs. N'attendre que si le mur écarte la bille de `aim`.
