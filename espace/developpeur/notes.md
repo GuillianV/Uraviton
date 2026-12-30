@@ -63,6 +63,8 @@ M161 : la poussée = doigt tourné par `camera.heading`, rien d'autre. Séries, 
 
 M169 (étude, rien dans le jeu) : le pliant est limité à 60 par Chrome dès que le doigt ne glisse plus. Tout est dans `docs/developpeur/performance.md` ; sondes dans `sondes/images120/`. `par_seconde` des lignes `images` mélange 60 et 120 : ne pas comparer deux versions du pliant avec lui. Attendre l'accord de l'utilisateur, idée par idée.
 
+M172 (étude, rien dans le jeu) : comptes, codes amis, records, dans `docs/developpeur/multijoueur.md`. La progression suit le site, pas le chemin : `sondes/meme_adresse.py`. `memoire.gd` ne note pas l'Uravi d'un temps : première étape de code, après son oui.
+
 M090, impossible : la caméra reste celle de e0f8fb1. Voir « Finir la série » juste dessous.
 
 M130, allégé en M147 (réponse D015) : l'écran de chargement attend la carte graphique, `_wait_for_card` dans `regles/passage.gd` (relire un point bloque jusqu'à ce que la carte ait fini), 1 s au plus après la première image. Le dessin d'avance d'une chose de chaque sorte est enlevé, avec sa sonde. Commande de mesure `depart.py` et chiffres de M130 (pas remesuré depuis) : `docs/developpeur/depart.md`. Au tutoriel, aucune matière n'était neuve après l'écran, déjà avant. Pas essayé sur une vraie carte graphique. `navigateur_partie DOSSIER 932x516` : une seule taille.
