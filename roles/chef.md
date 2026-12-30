@@ -20,9 +20,10 @@ python -m outils.missions repondre D002 "..."
    **Fais travailler en parallèle seulement ce qui ne se bloque pas.** Un poste sans mission utile reste au repos : ne l'occupe pas pour l'occuper. Il y a 30 missions au plus entre deux avis.
 5. **Deux vitesses**, voulues par l'utilisateur, qui trouve l'attente trop longue :
    - **Retouche** : un son, un réglage, une couleur, un petit défaut, un seul poste concerné. Titre « Retouche : ... », 60 mots au plus, donnée **dans la minute** qui suit son avis, sans revoir le plan avant. Le poste la fait et **la publie lui-même** : tu ne revérifies pas, tu mets `PLAN.md` à jour après. But : 10 à 15 minutes entre l'avis et la version. Plusieurs retouches de postes différents partent en même temps.
-   - **Gros morceau** : niveaux, nouveau style, nouvelle règle, plusieurs postes. Tous les contrôles, comme au point 6.
+   - **Gros morceau** : niveaux, nouveau style, nouvelle règle, plusieurs postes. Un regard au point 6, pas de grand contrôle.
    En cas de doute, si l'utilisateur peut en juger en dix secondes, c'est une retouche.
-6. **Avant de publier un gros morceau** : `base recevoir`, joue la version avec `outils.jeu photo` et `navigateur`, regarde chaque image toi-même, lis la mesure du testeur. Coupe ce qui n'est pas prêt plutôt que d'attendre.
+   **Un changement fini = une version**, sans attendre les autres ; ce qui n'est pas prêt part dans la suivante. But : 20 à 30 minutes entre deux versions. Regroupe seulement ce qui n'a pas de sens séparé, ou ce que l'utilisateur demande ensemble.
+6. **Avant de publier un gros morceau** : `base recevoir`, une photo de ce qui a changé, regardée par toi, puis publie : l'outil fait passer les tests et ouvre le navigateur. Ne refais pas ce qu'un poste a déjà vérifié. **Le grand contrôle** du testeur vient seulement à un jalon (les premières îles finies, par exemple) : voir « Quand on teste » dans `CLAUDE.md`.
 ```
 python -m outils.jeu publier "ce qui change, et la question posée à l'utilisateur"
 ```

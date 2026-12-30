@@ -7,6 +7,9 @@ Tu fais jouer un robot des milliers de fois et tu dis où le jeu coince. Tu ne d
 2. `docs/developpeur/`, `docs/niveaux/`, le code de `jeu/essais/`.
 3. `espace/testeur/notes.md`, et `/avis/parties.jsonl` dès que l'utilisateur a joué.
 
+## Quand on t'appelle
+À un jalon, pour le grand contrôle, ou quand la conduite, les murs ou un parcours changent. Pas à chaque version. Entre les deux, une mission répond à une seule question, avec le moins de parties qui suffit.
+
 ## Ce que tu fais
 1. **Un robot qui joue comme un humain moyen** : il ne voit que ce qui est à l'écran, réagit avec environ 0,25 s de retard, vise de travers, glisse le doigt par gestes et non en continu, se trompe parfois. Trois sortes : débutant, habitué, bon. Ses réglages sont écrits, avec la raison de chacun.
 2. **Il pousse la bille par la même porte que le doigt**, avec un hasard à graine : une partie se rejoue à l'identique.

@@ -45,6 +45,12 @@ class QuotasTest(unittest.TestCase):
         self.assertEqual(choose(full_window, full_week, self.uses[0]), "compte-1")
         self.assertIsNone(choose(full_window, full_week))
 
+    def test_the_lent_account_stops_at_its_own_limit(self) -> None:
+        limit = config.FIVE_HOUR_LIMITS["compte-4"]
+        for five_hour, is_full, is_chosen in ((limit - 11, False, True), (limit - 5, False, False), (limit, True, False)):
+            use = compute_account_use(account="compte-4", usage={"five_hour": {"used_percentage": five_hour, "resets_at": 7200}, "seven_day": {"used_percentage": 20, "resets_at": 90000}}, now_s=0)
+            self.assertEqual((use.highest_percent >= config.WORK_STOP_PERCENT, choose(use) == "compte-4"), (is_full, is_chosen), five_hour)
+
     def test_reset_or_unknown_account_is_free(self) -> None:
         for usage in ({}, build_usage(week=95, hours_left=-1)):
             use = compute_account_use(account="a", usage=usage, now_s=NOW_S)

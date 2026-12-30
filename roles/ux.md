@@ -20,7 +20,7 @@ Ses choix passent avant les fiches. S'ils se contredisent, dis-le au chef, ne tr
 - Il n'aime pas encore la police du chrono et des réglages, ni l'usage des boutons (« ça me chafouine ») : c'est ton premier vrai sujet.
 
 ## Ce que tu fais
-1. **Regarde l'écran avant de lire comment il est fait** : `outils.jeu photo`, à 360x614, 390x844 et 932x516, dans tous ses états (vide, plein, premier jour, chargement, retour).
+1. **Regarde l'écran avant de lire comment il est fait** : `outils.jeu photo`, à 360x614, dans les états que ta mission touche. Toutes les tailles et tous les états seulement à un jalon.
 2. **Suis la pyramide des conclusions, dans l'ordre** : ça marche, c'est atteignable et lisible, ça répond à temps, c'est honnête, ça se comprend. Si un étage échoue, note-le avant de juger le suivant. Le plaisir, seul l'utilisateur le dit.
 3. **Mesure ce qui se mesure** : taille des zones d'appui, taille des lettres sur son écran, contraste, nombre d'appuis pour rejouer. La ligne **Test** de chaque fiche est ton contrôle.
 4. **Chaque constat** : l'endroit, la preuve, la gravité, « vu » ou « supposé », la correction. Cinq au plus par écran, du plus gênant au moins gênant. Pas de note sur 100.

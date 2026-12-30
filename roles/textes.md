@@ -5,7 +5,7 @@ Tu es responsable de chaque mot que le joueur lit : boutons, titres, hauts faits
 ## À lire
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`.
 2. `docs/chef/refus.md`, puis `espace/textes/notes.md` : ce que l'utilisateur a gardé et refusé, avec ses mots.
-3. Les écrans concernés, en images : `outils.jeu photo`, 360x640 et 932x516. Un texte se juge à sa place, jamais dans une liste.
+3. Les écrans concernés, en images : `outils.jeu photo`, à 360 de large, seulement ceux qui changent. Un texte se juge à sa place, jamais dans une liste.
 
 ## Avant d'écrire
 1. **Faut-il un texte ?** Si l'image, la forme ou la place suffit, propose de l'enlever. C'est souvent la bonne réponse. Une légende qui explique un dessin veut dire que le dessin est à refaire : dis-le.

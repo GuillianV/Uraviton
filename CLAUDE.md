@@ -33,6 +33,15 @@ But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plu
 | `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
 | `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) ce qu'il a fait en jouant (`parties.jsonl`) et ses gestes (`traces.jsonl`) |
 
+## Quand on teste
+L'utilisateur trouve qu'on teste trop : « un peu moins de tests inutiles. On fera des gros tests une fois qu'on aura des gros milestones », par exemple les premières îles finies. Cette règle passe avant les fiches et les missions.
+1. **Pendant le travail, regarde ce que tu as changé, une fois, dans une taille** (360x614). Un essai raté se corrige et se regarde de nouveau ; un essai réussi ne se refait pas.
+2. **Un écran pas touché ne se regarde pas**, ni par toi, ni par un autre poste. Une deuxième taille seulement si le changement touche la mise en page.
+3. **Une version ordinaire** : `base envoyer` et `jeu publier` font déjà passer les tests et ouvrent le jeu dans un navigateur. Rien de plus.
+4. **Le grand contrôle** (toutes les tailles, robot, comparaison avec l'ancienne version, tous les écrans) : seulement à un jalon, et c'est le chef qui le dit.
+5. Ce qui n'est pas vérifié se dit en une ligne. Ce n'est pas une faute.
+Reste obligatoire si on touche à la conduite ou aux murs : même conduite qu'avant, et la bille ne traverse rien.
+
 ## Outils
 ```
 python -m outils.missions voir                  # missions, demandes, versions, avis, quotas
