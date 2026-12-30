@@ -3,6 +3,7 @@
 const FOLDER = "/userfs/godot/app_userdata/Uraviton/", FILES = "FILE_DATA";  // where Godot puts user:// in IndexedDB; the last name is config/name of project.godot
 const CHOICE = "uraviton.choix", PLAYER = "uraviton.joueur", MEMORY = "uraviton.memoire", MEMORIES = "uraviton.memoires", ERASE = "uraviton.effacer";
 const REMOVALS = "uraviton.retraits";
+const PHONE_WAIT_MS = 3000;
 const SESSION = "uraviton.session";  // written by Supabase
 const RETURN = "uraviton.retour", AFTER = "uraviton.apres";  // for this tab only
 
@@ -32,6 +33,7 @@ function write(name, value, store = phone) {
 export const hasChosen = () => read(CHOICE) !== null;
 export const getPlayer = () => read(PLAYER);  // {id, pseudo, code}, or null for a guest; code: their own, once it was read
 export const getMemory = () => read(MEMORY) ?? "";  // the end of the name of the file of the game, see CONTRAT.md
+const getFile = () => "memoire" + getMemory() + ".json";
 export const hasSession = () => read(SESSION) !== null;
 
 export function dropSession() {
@@ -41,13 +43,12 @@ export function dropSession() {
 export function keepGuest() {
 	write(CHOICE, "invite");
 	write(PLAYER, null);
-	write(MEMORY, null);
 }
 
-/** The first account of the phone takes the file of the guest, with its records. Another account has its own. */
+/** A new account takes the file of the guest, with its records, unless this file is already the one of another account. */
 export function keepPlayer(id, pseudo) {
 	const memories = read(MEMORIES) ?? {};
-	memories[id] ??= Object.values(memories).includes("") ? "_" + makeName(4) : "";
+	memories[id] ??= Object.values(memories).includes(getMemory()) ? "_" + makeName(4) : getMemory();
 	write(MEMORIES, memories);
 	write(MEMORY, memories[id]);
 	write(PLAYER, { id, pseudo, code: getPlayer()?.id === id ? getPlayer().code : undefined });
@@ -66,8 +67,9 @@ export function keepRemoval(id, pseudo, isRemoved) {
 	write(REMOVALS, { ...read(REMOVALS), [id]: isRemoved ? [...others, pseudo] : others });
 }
 
-/** Supabase no longer knows this session: the player goes on with the same file, and may sign in again. */
-export function losePlayer() {
+/** Supabase no longer knows this session: the player goes on with the same file, and may sign in again. isGone: the account itself was deleted, its file is free for the next one. */
+export function losePlayer(isGone) {
+	if (isGone) forget(MEMORIES);
 	dropSession();
 	write(PLAYER, null);
 	write(CHOICE, "invite");
@@ -75,44 +77,56 @@ export function losePlayer() {
 
 /** After the account is deleted. The file goes at the next start, before the game: a game that runs would write it again. */
 export function forgetPlayer() {
-	const memories = read(MEMORIES) ?? {};
-	delete memories[getPlayer()?.id];
-	write(MEMORIES, memories);
-	write(ERASE, "memoire" + getMemory() + ".json");
+	forget(MEMORIES);
+	forget(REMOVALS);
+	write(ERASE, getFile());
 	dropSession();
-	for (const name of [CHOICE, PLAYER, MEMORY, REMOVALS]) write(name, null);
+	write(CHOICE, null);
+	write(PLAYER, null);
+}
+
+/** Only what this player has there: the other accounts of the phone keep theirs. */
+function forget(name) {
+	const all = read(name) ?? {};
+	delete all[getPlayer()?.id];
+	write(name, all);
 }
 
 export async function eraseForgotten() {
 	const name = read(ERASE);
 	if (name === null) return;
-	await useFiles("readwrite", files => files.delete(FOLDER + name));
-	write(ERASE, null);
+	if (name === getFile()) write(MEMORY, "_" + makeName(4));  // never the same name again: the file may resist, and another tab may still play with it
+	try {
+		await useFiles("readwrite", files => files.delete(FOLDER + name));
+		write(ERASE, null);
+	} catch {}  // at the next start
 }
 
 /** Whether the guest of this phone reached the mast once, as `stage` in jeu/regles/memoire.gd. */
 export async function hasFinished() {
 	try {
-		const { contents } = await useFiles("readonly", files => files.get(FOLDER + "memoire.json"));
+		const { contents } = await useFiles("readonly", files => files.get(FOLDER + getFile()));
 		return JSON.parse(new TextDecoder().decode(contents)).feats.includes("arrivee");
 	} catch { return false; }
 }
 
-/** null when the game never ran in this phone: its base is not created here. */
+/** null when the game never ran in this phone: its base is not created here. Fails when the browser refuses, or does not answer. */
 function useFiles(mode, ask) {
-	return new Promise(resolve => {
+	return new Promise((resolve, reject) => {
+		setTimeout(reject, PHONE_WAIT_MS);
 		const opening = indexedDB.open("/userfs");
-		opening.onupgradeneeded = () => opening.transaction.abort();
-		opening.onerror = event => { event.preventDefault(); resolve(null); };
+		opening.onupgradeneeded = () => { resolve(null); opening.transaction.abort(); };
+		opening.onerror = event => { event.preventDefault(); reject(); };
 		opening.onsuccess = () => {
 			const base = opening.result;
-			const finish = value => { base.close(); resolve(value); };
-			if (!base.objectStoreNames.contains(FILES)) return finish(null);
-			const work = base.transaction(FILES, mode), request = ask(work.objectStore(FILES));
-			work.oncomplete = () => finish(request.result);
-			work.onabort = () => finish(null);
+			if (base.objectStoreNames.contains(FILES)) {
+				const work = base.transaction(FILES, mode), request = ask(work.objectStore(FILES));
+				work.oncomplete = () => resolve(request.result);
+				work.onabort = reject;
+			} else resolve(null);
+			base.close();  // once the work is over
 		};
-	}).catch(() => null);
+	});
 }
 
 /** The link with a key sends the player to / to sign in: the screen to open there, kept without the key. */

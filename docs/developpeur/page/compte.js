@@ -9,7 +9,7 @@ const SCREENS = ["amis", "liste_amis", "monde", "compte"];
 const getTitle = screen => "sheet_" + screen.replace("liste_", "");  // the names of the words
 const NAME = /^[A-Za-z0-9À-ÖØ-öø-ÿ]{3,12}$/;  // the base checks it too
 const CODE_LENGTH = 6;
-const RETURN_WAIT_MS = 1500;
+const RETURN_WAIT_MS = 1500, SCREENS_WAIT_MS = 10000;
 const LIST_WAIT_MS = 18000, SENDING_WAIT_MS = 5000;  // the game waits 20 s for a list; the times on their way may take the first five
 const isPublic = location.pathname === "/";  // the only address where the script of Google may be: it could read the key in the other
 // Google refuses to sign in inside another application.
@@ -17,7 +17,7 @@ const isInApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat|; 
 
 let isReady = false;  // the screens can be shown
 const levels = [];  // the sheets open over the game, from below
-let onClosed = null;
+let closing = null, onClosed = null;  // the step back under way, and what ends it
 let progress = null, lastTold = null;  // what the game keeps; progress: not yet brought to the account
 let bringing = null, isBehind = false;  // the work under way; behind: the account may lack something
 let removing = Promise.resolve();
@@ -27,10 +27,10 @@ export async function ouvrir() {
 	if (isPublic && window.navigation) Object.defineProperty(window, "navigation", { value: undefined });
 	addEventListener("message", hear);
 	addEventListener("popstate", followHistory);
-	addEventListener("online", () => { if (!levels.length) sendRemovals(); if (isBehind) tell(null); });  // the game answers with its progress once on the island: nothing is sent while the ball rolls
+	addEventListener("online", () => { if (isBehind || kept.getRemovals(kept.getPlayer()?.id).length) tell(null); });  // the game answers with its progress once on the island: nothing is sent while the ball rolls
 	addEventListener("pageshow", event => { if (event.persisted) comeBack(); });
 	if (history.state?.compte) history.replaceState({ ...history.state, compte: 0 }, "");
-	const [, hasSettings] = await Promise.all([kept.eraseForgotten(), link.loadSettings(), screens.loadScreens()]);
+	const [, hasSettings] = await Promise.all([kept.eraseForgotten(), link.loadSettings(), link.inTime(screens.loadScreens(), SCREENS_WAIT_MS)]);
 	isReady = true;
 	const asked = kept.takeVisit();
 	if (isPublic && asked) history.replaceState({ ...history.state, visit: asked }, "");  // stays with this page of the history, not with the tab
@@ -117,15 +117,25 @@ function offerGoogle(block, onAccount) {
 function name(account, onEnd) {
 	const keep = pseudo => { kept.keepPlayer(account.id, pseudo); onEnd(); };
 	if (account.pseudo) return keep(account.pseudo);
-	openLevel(screens.openName(true, "", pseudo => sendName(pseudo, async () => { await back(); keep(pseudo); }), back), link.leaveUnnamed);
+	const asked = [];
+	let sending = null;
+	const sheet = screens.openName(true, "", async pseudo => {
+		asked.push(pseudo);
+		sending = sendName(pseudo);
+		const error = await sending;
+		if (error || !isAbove(sheet)) return error;  // the player went back without waiting: leaveUnnamed
+		levels.at(-1).onLeft = null;
+		await back();
+		keep(pseudo);
+		return null;
+	}, back);
+	openLevel(sheet, () => link.leaveUnnamed(asked, sending));
 }
 
-/** The name of an error, or null once onDone is over. */
-async function sendName(pseudo, onDone) {
+/** The name of an error, or null. */
+async function sendName(pseudo) {
 	if (!NAME.test(pseudo)) return "name_invalid";
 	try { await link.setPseudo(pseudo); } catch (failure) { return failure.words ?? "no_answer"; }
-	levels.at(-1).onLeft = null;
-	await onDone();
 	return null;
 }
 
@@ -137,7 +147,7 @@ async function verify() {
 		const account = await link.readAccount();
 		if (kept.getPlayer()?.id !== player.id || account?.pseudo === player.pseudo) return;
 		if (account?.pseudo) kept.keepPlayer(account.id, account.pseudo);
-		else kept.losePlayer();
+		else kept.losePlayer(account?.id === player.id);
 		tell(null);
 	} catch {}
 }
@@ -156,7 +166,10 @@ function hear(event) {
 	if (event.origin !== location.origin || event.source !== getGame() || !event.data?.compte) return;
 	const told = event.data.compte, { type, ecran, laquelle } = told;
 	if (type === "pret") tell(kept.takeAfter());
-	else if (type === "progression") bring(told);
+	else if (type === "progression") {
+		bring(told);
+		if (!levels.length) sendRemovals();
+	}
 	else if (type === "liste" && ["amis", "monde"].includes(laquelle)) answerList(told);
 	else if (type === "ouvrir" && SCREENS.includes(ecran) && !levels.length) open(ecran);
 }
@@ -221,12 +234,18 @@ function open(screen) {
 function openAccount() {
 	const account = screens.openAccount(kept.getPlayer().pseudo, () => {
 		const { id, pseudo } = kept.getPlayer();
-		openLevel(screens.openName(false, pseudo, changed => changed === pseudo ? back().then(() => null) : sendName(changed, async () => {
-			kept.keepPlayer(id, changed);
-			account.show(changed);
-			tell(null);
-			await back();
-		}), back));
+		const sheet = screens.openName(false, pseudo, async changed => {
+			const error = changed === pseudo ? null : await sendName(changed);
+			if (error) return error;
+			if (kept.getPlayer()?.id === id) {
+				kept.keepPlayer(id, changed);
+				account.show(changed);
+				tell(null);
+			}
+			if (isAbove(sheet)) await back();
+			return null;
+		}, back);
+		openLevel(sheet);
 	}, () => openLevel(screens.openDelete(erase, back)), back);
 	openLevel(account);
 }
@@ -245,10 +264,11 @@ function openFriends() {
 	};
 	const openCode = () => {
 		const sheet = screens.openCode(async typed => {
+			const removalCount = kept.getRemovals(id).length;
 			const error = await addFriend(id, typed);
+			if (!error || kept.getRemovals(id).length < removalCount) await load();
 			if (error) return error;
-			await load();
-			if (levels.at(-1)?.sheet === sheet) await back();
+			if (isAbove(sheet)) await back();
 			return null;
 		}, back);
 		openLevel(sheet);
@@ -298,10 +318,11 @@ function openLevel(sheet, onLeft = null) {
 }
 
 const back = () => closeLevels(1);
+const isAbove = sheet => levels.at(-1)?.sheet === sheet;
 
 function closeLevels(count) {
 	if (!levels.at(-1)?.hasEntry) return dropLevels(levels.length - count);
-	return new Promise(resolve => {
+	return closing ??= new Promise(resolve => {  // a second tap does not go back twice
 		onClosed = resolve;
 		history.go(-count);
 	});
@@ -309,6 +330,7 @@ function closeLevels(count) {
 
 function followHistory() {
 	if (levels.at(-1)?.hasEntry) dropLevels(history.state?.compte ?? 0);
+	closing = null;
 	onClosed?.();
 	onClosed = null;
 }

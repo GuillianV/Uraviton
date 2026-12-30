@@ -843,6 +843,7 @@ async def friends(phone: Phone) -> None:
     assert await phone.words(".mien .pseudo") == f"{mine[:3]} {mine[3:]}", "the code stays without network"
     await phone.photo("27_amis_sans_reseau")
     await close()
+    await phone.keep(boule=None, temps=[], hauts_faits=[])
     await phone.cut(False)
     await page.wait_for_timeout(500)
     assert not base.friendships, "sent once the network is back"
@@ -871,6 +872,197 @@ async def friends(phone: Phone) -> None:
     await page.wait_for_timeout(600)
     assert (await phone.last_heard())[0] == {"type": "ferme"} and len(base.get_friends(me)) == 11
     await other.context.close()
+
+
+async def left_naming(phone: Phone) -> None:
+    """The player goes back while the pseudo is on its way: at the opening, over the game, then for a change."""
+    base, page = phone.supabase, phone.page
+
+    async def leave(back: str, wait_ms: int) -> None:
+        base.waits_s = .5
+        await phone.choose_name("Bilou")
+        await page.wait_for_timeout(150)
+        await page.click(back)
+        await page.wait_for_timeout(wait_ms)
+        base.waits_s = 0
+
+    await phone.go()
+    await phone.sign_in()
+    await page.wait_for_selector(".champ")
+    await leave(".haute .retour", 2600)
+    assert await phone.is_shown(".ouverture") and not base.players, "the pseudo stays taken"
+    await page.click(".jouer")
+    await phone.ask("compte")
+    await phone.sign_in()
+    await page.wait_for_selector(".champ")
+    await leave(".haute .retour", 0)
+    await page.click("#faux-google")  # at once: the account is still being left
+    await phone.choose_name("Zoé")
+    assert (await phone.last_heard())[0]["joueur"] == {"pseudo": "Zoé"}
+    await phone.ask("compte")
+    await page.click(".pseudo")
+    base.waits_s = .8
+    await phone.choose_name("Bilou")
+    await page.wait_for_timeout(100)
+    await page.click(".haute .retour")
+    await page.wait_for_timeout(300)
+    await page.click(".feuille > .souligne")
+    await page.wait_for_timeout(1200)
+    assert await phone.is_shown(".feuille:not(.part) .creux"), "the sheet above was closed"
+    assert (await phone.last_heard())[0]["joueur"] == {"pseudo": "Bilou"}
+
+
+async def two_taps(phone: Phone) -> None:
+    await phone.go()
+    await phone.page.click(".jouer")
+    await phone.game()
+    await phone.page.evaluate("history.pushState({ uraviton_depth: 1 }, '')")  # the card of the game, below
+    await phone.ask("compte")
+    await phone.page.wait_for_selector(".feuille .retour")
+    await phone.page.evaluate("const back = document.querySelector('.feuille .retour'); back.click(); back.click()")
+    await phone.page.wait_for_timeout(500)
+    assert await phone.page.evaluate("history.state?.uraviton_depth") == 1, "one step too many"
+
+
+async def removals(phone: Phone) -> None:
+    """The friends taken away: by the code of another one, when the network is back, after another account was deleted."""
+    base, page = phone.supabase, phone.page
+    await phone.go()
+    await phone.sign_in()
+    await phone.choose_name("Bilou")
+    await phone.last_heard()
+    me = next(iter(base.players))
+    for pseudo in ("Ana", "Bob", "Zoé"):
+        base.friendships.add(frozenset((me, base.meet(pseudo))))
+
+    async def remove() -> None:
+        await page.locator(".ami .nom").first.click()
+        await page.click(".ami.touche .retirer")
+
+    await phone.ask("amis")
+    await remove()
+    await page.click(".amis .plein")
+    await page.fill(".champ", base.get_code(base.meet("Zoé")))
+    await page.click(".haute:not(.amis) .plein")
+    assert await phone.words(".haute:not(.amis) .erreur") == "Vous êtes déjà amis"
+    assert await page.locator(".ami").count() == len(base.get_friends(me)) == 2, "the list still shows who is gone"
+    await page.click(".haute:not(.amis) .retour")
+    await page.wait_for_timeout(500)
+
+    await phone.cut(True)
+    await remove()
+    await page.click(".amis .retour")
+    await page.wait_for_timeout(500)
+    await phone.cut(False)  # in a game: it does not answer
+    await page.wait_for_timeout(500)
+    assert len(base.get_friends(me)) == 2, "sent while the ball rolls"
+    await phone.keep(boule=None, temps=[], hauts_faits=[])
+    await (await phone.game()).evaluate("tellProgress()")
+    await page.wait_for_timeout(500)
+    assert len(base.get_friends(me)) == 1
+
+    await page.evaluate("localStorage['uraviton.retraits'] = JSON.stringify({ autre: ['Nino'] })")
+    await phone.ask("compte")
+    await page.click(".feuille > .souligne")
+    await page.click(".creux")
+    await page.wait_for_selector(".ouverture")
+    assert "Nino" in (await page.evaluate("localStorage['uraviton.retraits']") or ""), "another account loses what it asked"
+
+
+async def next_account(phone: Phone) -> None:
+    """The file of an account: kept by the player when it was deleted from another phone, never given again when it was deleted here, even if the browser does not erase it."""
+    base, page = phone.supabase, phone.page
+    await phone.write_memory()
+    await phone.go()
+    await phone.sign_in()
+    await phone.choose_name("Premier")
+    await phone.last_heard()
+    base.players.clear()
+    await page.evaluate("window.name = 'deux'")
+    await page.reload()
+    await page.wait_for_timeout(800)
+    await phone.ask("compte")
+    await phone.sign_in()
+    await phone.choose_name("Second")
+    heard = (await phone.last_heard())[0]
+    assert heard["joueur"] == {"pseudo": "Second"} and heard["memoire"] == "", heard
+
+    tab = await phone.context.new_page()
+    await tab.goto(phone.origin)
+    old_game = await (await tab.wait_for_selector("iframe")).content_frame()
+    await old_game.wait_for_function("window.heard?.length")
+    await phone.context.add_init_script("""if (!sessionStorage.efface) {
+        const erase = IDBObjectStore.prototype.delete;
+        IDBObjectStore.prototype.delete = function (name) { const asked = erase.call(this, name); this.transaction.abort(); return asked; };
+    }""")
+    await phone.ask("compte")
+    await page.click(".feuille > .souligne")
+    await page.click(".creux")
+    await page.wait_for_selector(".ouverture")
+    assert await phone.read_memory() == MEMORY
+    await page.evaluate("window.name = 'trois'")
+    await phone.sign_in()
+    await phone.choose_name("Troisieme")
+    heard = (await phone.last_heard())[0]
+    assert re.fullmatch(r"_[0-9a-f]{8}", heard["memoire"]), "the file of the deleted account"
+    await phone.keep(boule=None, temps=[make_time(2000)], hauts_faits=[])
+    await old_game.evaluate("tellProgress()")
+    await page.wait_for_timeout(700)
+    assert not any(base.times.values()), "the times of the deleted account, from the other tab"
+    await page.evaluate("sessionStorage.efface = 1")
+    await page.reload()
+    await phone.game()
+    assert await phone.read_memory() is None, "tried again at the next start"
+
+
+async def stalled(phone: Phone) -> None:
+    """Answers that stop on their way: the game starts, or the page says so with a button. Signing in can be tried again."""
+    async def stall(reader, writer) -> None:
+        await reader.readuntil(b"\r\n\r\n")
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 999\r\n\r\n{")
+        await asyncio.sleep(60)
+
+    server = await asyncio.start_server(stall, "127.0.0.1", 0)
+    address = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}/"
+
+    async def start(name: str) -> None:
+        other = await phone.join()
+        if name == "indexedDB":
+            await other.context.add_init_script("""localStorage['uraviton.effacer'] = '"memoire.json"'; IDBFactory.prototype.open = () => ({})""")
+        else:
+            await other.context.route("**/" + name, lambda route: route.continue_(url=address))
+        await other.go()
+        if name == "derniere.json":
+            await other.page.click(".jouer")
+            await other.page.wait_for_selector("#vide button", timeout=20000)
+        else:
+            await other.page.wait_for_selector("iframe, .ouverture", timeout=20000)
+        await other.context.close()
+
+    async def sign_in_again() -> None:
+        await phone.context.route("**/supabase.js", lambda route: None)
+        await phone.go()
+        await phone.sign_in()
+        await phone.page.wait_for_selector(".erreur:visible", timeout=20000)
+        await phone.context.unroute("**/supabase.js")
+        await phone.page.click("#faux-google")
+        await phone.page.wait_for_selector(".champ")
+
+    names = ("reglages.json", "mots.json", "compte.js", "derniere.json", "indexedDB")
+    results = await asyncio.gather(*map(start, names), sign_in_again(), return_exceptions=True)
+    late = [(name, str(result)[:300]) for name, result in zip((*names, "supabase.js"), results) if result]
+    assert not late, late
+
+
+async def nothing_answers(phone: Phone) -> None:
+    for name in ("derniere.json", "compte/**"):
+        await phone.context.route("**/" + name, lambda route: route.abort())
+    await phone.go()
+    assert await phone.words("#vide p") == "Pas de réponse. Réessaie plus tard."
+    await phone.photo("30_pas_de_reponse")
+    await phone.context.unroute_all()
+    await phone.page.click("#vide button")
+    await phone.page.wait_for_selector(".ouverture")
 
 
 async def with_key(phone: Phone) -> None:
@@ -1060,7 +1252,7 @@ def export_game() -> None:
             urllib.request.urlretrieve(url.replace("index.html", name), folder / name)
 
 
-CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, progress, lists, friends, with_key, keyboard, turned)}
+CASES = {case.__name__: case for case in (guest, account, from_game, breakdown, no_network, no_settings, nothing_loads, google_blocked, in_app, late, two_accounts, left_naming, two_taps, removals, next_account, stalled, nothing_answers, progress, lists, friends, with_key, keyboard, turned)}
 BOTH_SIZES = ("guest", "account", "from_game", "breakdown", "google_blocked", "in_app", "friends", "with_key", "keyboard")
 
 

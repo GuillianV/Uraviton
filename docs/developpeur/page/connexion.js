@@ -12,13 +12,18 @@ export class Failure extends Error {
 }
 
 let settings = null, client = null;
+let leaving = Promise.resolve();
 const scripts = {};
+let lateCount = 0;
 
-/** The path of the page never leaves: for the user it holds a key. */
+/** The whole answer, not only its first lines. The path of the page never leaves: for the user it holds a key. */
 async function fetchInTime(address, options, waitMs) {
 	const stop = new AbortController(), timer = setTimeout(() => stop.abort(), waitMs);
-	try { return await fetch(address, { ...options, referrerPolicy: "no-referrer", signal: stop.signal }); }
-	finally { clearTimeout(timer); }
+	try {
+		const answer = await fetch(address, { ...options, referrerPolicy: "no-referrer", signal: stop.signal });
+		await answer.clone().arrayBuffer();
+		return answer;
+	} finally { clearTimeout(timer); }
 }
 
 /** False when there is nothing to sign in with: the game is then played as a guest. */
@@ -31,21 +36,23 @@ export async function loadSettings() {
 	return settings !== null;
 }
 
-function loadScript(address) {
-	return scripts[address] ??= new Promise((resolve, reject) => {
-		const script = Object.assign(document.createElement("script"), { src: address, async: true, onload: resolve });
-		script.onerror = () => {
-			delete scripts[address];
-			script.remove();
-			reject(new Failure(getSilence()));
-		};
-		document.head.append(script);
+/** Forgotten when it fails or takes too long. The next try has another address: the browser would wait for the same request again. */
+function loadScript(address, waitMs) {
+	if (scripts[address]) return scripts[address];
+	const script = Object.assign(document.createElement("script"), { src: address + (lateCount ? "?" + lateCount : ""), async: true });
+	const loading = new Promise((resolve, reject) => Object.assign(script, { onload: resolve, onerror: () => reject(new Failure(getSilence())) }));
+	document.head.append(script);
+	return scripts[address] = inTime(loading, waitMs).catch(failure => {
+		delete scripts[address];
+		script.remove();
+		lateCount++;
+		throw failure;
 	});
 }
 
 async function getClient() {
 	if (!settings) throw new Failure(getSilence());
-	await loadScript("/compte/supabase.js");
+	await loadScript("/compte/supabase.js", ANSWER_WAIT_MS);
 	return client ??= supabase.createClient(settings.supabase, settings.cle, {
 		auth: { ...sessionPlace, detectSessionInUrl: false, autoRefreshToken: false },  // no clock that would call during a game: the session is renewed when it is needed
 		global: { fetch: (address, options) => fetchInTime(address, options, ANSWER_WAIT_MS) },
@@ -72,7 +79,7 @@ function check({ data, error, status }) {
 /** Draws the button of Google in the box. A new nonce each time: Supabase takes it once. */
 export async function drawGoogle(box, onProof) {
 	if (!settings) throw new Failure(getSilence());
-	await inTime(loadScript(GOOGLE), BUTTON_WAIT_MS);
+	await loadScript(GOOGLE, BUTTON_WAIT_MS);
 	const nonce = makeName(16);
 	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
 	google.accounts.id.initialize({
@@ -86,6 +93,7 @@ export async function drawGoogle(box, onProof) {
 
 /** The account of this proof: {id, pseudo}, with pseudo null the first time. */
 export async function signIn(proof, nonce) {
+	await leaving;
 	const { auth } = await getClient();
 	check(await auth.signInWithIdToken({ provider: "google", token: proof, nonce }));
 	return readAccount();
@@ -172,9 +180,15 @@ export async function deleteAccount() {
 	if (answer.error) throw new Failure(!answer.status && !navigator.onLine ? "delete_offline" : !answer.status || answer.status >= 500 ? "no_answer" : "delete_failed");
 }
 
-/** Leaves an account that never got a pseudo: nobody would ever be able to delete it. Without network it stays, empty. */
-export async function leaveUnnamed() {
-	try { if ((await readAccount())?.pseudo === null) await deleteAccount(); } catch {}
-	client = null;
-	dropSession();
+/** Leaves an account that never got a pseudo: nobody would ever be able to delete it. Without network it stays. asked: the pseudos sent by a player who did not wait for the answer; sending: the last one, perhaps still on its way. */
+export function leaveUnnamed(asked = [], sending = null) {
+	return leaving = leaving.then(async () => {
+		await sending;
+		try {
+			const account = await readAccount();
+			if (account && [null, ...asked].includes(account.pseudo)) await deleteAccount();
+		} catch {}
+		client = null;
+		dropSession();
+	});
 }

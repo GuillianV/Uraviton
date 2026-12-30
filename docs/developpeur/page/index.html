@@ -7,18 +7,20 @@
 <style>
 	html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #2374c6; }
 	iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-	#vide { height: 100%; display: grid; place-items: center; color: #f7edd6; font: 17px/1.4 system-ui, sans-serif; text-align: center; }
+	#vide { height: 100%; display: grid; place-content: center; justify-items: center; gap: 12px; color: #f7edd6; font: 17px/1.4 system-ui, sans-serif; text-align: center; }
+	#vide button { height: 64px; padding: 0 32px; border: 2px solid #f7edd6; border-radius: 34px; background: #0d1f38; color: #f7edd6; font: 600 20px system-ui, sans-serif; }
 </style>
 </head>
 <body>
 <div id="vide"></div>
 <script type="module">
 // The page of everyone: the account, then the game. Nothing is sent about how one plays.
-const LONG_AWAY_MS = 10 * 60 * 1000;
-const findLatest = () => fetch("/derniere.json", { cache: "no-store" }).then(answer => answer.json());
+const LONG_AWAY_MS = 10 * 60 * 1000, ANSWER_WAIT_MS = 15000;
+const inTime = work => Promise.race([work, new Promise((_, reject) => setTimeout(reject, ANSWER_WAIT_MS))]);
+const findLatest = () => inTime(fetch("/derniere.json", { cache: "no-store" }).then(answer => answer.json()));
 const place = document.getElementById("vide");
 try {
-	await import("/compte/compte.js").then(account => account.ouvrir()).catch(() => {});
+	await inTime(import("/compte/compte.js")).then(account => account.ouvrir()).catch(() => {});
 	const { version } = await findLatest();
 	const frame = Object.assign(document.createElement("iframe"), { src: `/v${String(version).padStart(3, "0")}/index.html`, title: "Le jeu", allow: "autoplay; fullscreen; gyroscope; accelerometer" });
 	place.replaceWith(frame);
@@ -29,7 +31,8 @@ try {
 		else if (Date.now() - leftAt >= LONG_AWAY_MS && (await findLatest().catch(() => ({ version }))).version > version) location.reload();
 	});
 } catch {
-	place.textContent = await fetch("/compte/mots.json").then(answer => answer.json()).then(words => words.no_answer).catch(() => "");
+	place.innerHTML = "<p>Pas de réponse. Réessaie plus tard.</p><button>Recommencer</button>";  // the only words outside mots.json, which may not answer either
+	place.lastChild.onclick = () => location.reload();
 }
 </script>
 </body>
