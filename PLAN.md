@@ -17,7 +17,7 @@ Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_am
 5. **Amis sur l'île** : les trois petites boules (M184, artiste, cachées jusque-là), code, ajouter, retirer.
 6. **Ouvrir à ses amis** : seulement après que l'administrateur a sorti l'application Google du mode « en test », que l'utilisateur a validé la page de confidentialité, et que la copie de la base a été remise en place une fois.
 
-**Prêt chez l'administrateur (16:45 UTC)** : tables créées (essai 84 sur 84 là-bas, aucune alerte de sécurité) ; tout changement de table est un nouveau fichier SQL qu'il applique. Seule la connexion Google est ouverte ; elle est « en test », donc seul l'utilisateur peut entrer pour l'instant. La page reçoit ses réglages publics par `comptes.json` (`url`, `cle`, `google`), servi à côté d'elle, jamais écrit dans le dépôt ; nos essais prennent de fausses valeurs.
+**Prêt chez l'administrateur (16:45 UTC)** : tables créées (essai 84 sur 84 là-bas, aucune alerte de sécurité) ; tout changement de table est un nouveau fichier SQL qu'il applique. Seule la connexion Google est ouverte ; elle est « en test », donc seul l'utilisateur peut entrer pour l'instant. Contrat accepté tel quel, le serveur le suit déjà (16:50 UTC) : la page reçoit ses réglages publics par `/compte/reglages.json`, écrit sur le serveur, jamais dans le dépôt ; nos essais prennent de fausses valeurs. Il pose les fichiers quand developpeur2 le prévient.
 
 **Qui fait quoi** : l'administrateur crée les tables, règle Google et tient `serveur/` (page publique `https://uraviton.guillian.net/`, réglages donnés à la page). Nous écrivons le contrat et les fichiers de la page dans `docs/developpeur/page/` ; il les pose après lecture. On lui parle par « demander ».
 
