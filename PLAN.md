@@ -167,7 +167,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 Ensuite le testeur : murs rejoués, trajets, chutes et temps pareils, rien qui apparaît d'un coup. Puis mes contrôles et la publication.
 
 **Hauts faits** (sa réponse, 07:28 UTC ; images seulement, rien à coder, après les performances). Photo et trophées un par un écartés : « quand il y en aura 600, comment est-ce que tu vas gérer ? » ; « le problème de la photo, c'est que c'est un peu touchy ». Voulu : « quelque chose qui rappelle les hauts faits et quand on clique dessus, on a une liste. Avec peut-être plus de détails quand on clique sur un haut fait ».
-1. **Un seul objet sur l'île**, le même avec 1 ou 600 : trois propositions ; celles que le juge comprend mal ne partent pas.
+1. **Un seul objet sur l'île**, le même avec 1 ou 600 : trois propositions ; celles que le juge comprend mal ne partent pas. Rendues (M113), jugées (M120) : la **couronne de laurier** dit « mes victoires », bon sens mais peut passer pour une statue ; le **livre** montre une liste, mais lue d'abord comme celle des niveaux ; le **bouclier** se comprend mal, écarté. *Mon choix* : le livre refait avec la couronne sur sa page, puis le livre et la couronne lui sont montrés.
 2. **La liste**, par niveau, plus un groupe commun ; icône et phrase exacte ; seulement les gagnés ; dessinée avec 5 puis 600.
 3. **Le détail** : phrase, niveau, date, meilleur chiffre, Uravi débloqué. Rien d'autre.
 4. **La fin de niveau**, qu'il aime : même icône, même phrase.
