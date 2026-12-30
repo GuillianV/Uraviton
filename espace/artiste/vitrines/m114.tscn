@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vitrines/m114.gd" id="1"]
+[ext_resource type="Script" path="res://accueil/camera.gd" id="2"]
+[ext_resource type="Environment" path="res://art/ambiance.tres" id="3"]
+[ext_resource type="PackedScene" path="res://art/soleil.tscn" id="4"]
+[ext_resource type="Material" path="res://art/matieres/bille.tres" id="5"]
+
+[sub_resource type="SphereMesh" id="boule"]
+radius = 0.78
+height = 1.56
+material = ExtResource("5")
+
+[node name="M114" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Monde" type="WorldEnvironment" parent="."]
+environment = ExtResource("3")
+
+[node name="Soleil" parent="." instance=ExtResource("4")]
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("2")
+current = true
+
+[node name="Boule" type="MeshInstance3D" parent="."]
+mesh = SubResource("boule")
+

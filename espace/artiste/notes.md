@@ -112,3 +112,7 @@
 - M110, passages repoussés pour les fleurs (42 et 80 m) et les fougères (34 et 65 m) : plus tôt, les fleurs vues de dos devenaient ternes. Chercher un saut dans un film : par carreaux de 20 pixels, comment l’écart avant/après change d’une image à la suivante, puis regarder ces images agrandies.
 - 30/12/2026, M113 : trois images pour les hauts faits, `docs/artiste/hauts_faits/objet_1.jpg` à `objet_3.jpg`, sans description exprès : le juge doit les découvrir. Rien dans `jeu/`. Refaire : `blender -b --python-exit-code 1 -P espace/artiste/m113_objets.py`, `espace/artiste/m113_photos.sh DOSSIER un deux trois`, `python espace/artiste/m113.py DOSSIER`.
 - Une forme plate et large posée sur une surface courbe s'y enfonce au milieu : la couper en tranches fines (`ink` ne suit la courbe qu'aux points du contour).
+- 30/12/2026, M114 : hauts faits, la liste (5 et 600), le détail, la fin de niveau : `docs/artiste/hauts_faits/liste_*.jpg`. Rien dans `jeu/`. Refaire : `python espace/artiste/m114.py DOSSIER` (3 min ; « gestes » : le compte seul). Vitrines `m114` et `m114_fin`. 13 icônes, une par genre d'exploit, dans `vitrines/m114/icones.gd`.
+- 600 lignes : un rail à droite, une perle par niveau ; 2,9 gestes en moyenne, 5 au plus, contre 45,4 et 90 sans rail (calculé, élan non compté).
+- `godot --headless` ignore la taille de la fenêtre (écran 480x480) : un compte qui dépend de l'écran se fait sous `xvfb-run`.
+- Le signal `draw` d'un Control sort **avant** son `_draw()` : dessiner par-dessus un bouton se fait dans un enfant.
