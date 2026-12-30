@@ -17,7 +17,7 @@ Tout est dans `docs/developpeur/page/`. Rien à fabriquer ni à compiler.
 - **Ne jamais ajouter `Cross-Origin-Opener-Policy: same-origin`** : la fenêtre de Google ne pourrait plus répondre.
 - `Referrer-Policy: no-referrer` sur `/` ferait refuser le bouton par Google. Sur `/j/CLÉ/`, c'est lui qui cache la clé.
 - **La ligne de `page.html`** : `fetch("derniere.json").then(answer => answer.json())`, tout à la fin, est devenue
-  `import("/compte/compte.js").then(compte => compte.ouvrir()).catch(() => {}).then(() => fetch("derniere.json")).then(answer => answer.json())`
+  `inTime(import("/compte/compte.js")).then(compte => compte.ouvrir()).catch(() => {}).then(() => inTime(fetch("derniere.json").then(answer => answer.json())))`
 
 **Les réglages**, trois valeurs publiques, dans l'environnement du serveur, pas dans la base :
 `{"supabase": "https://….supabase.co", "cle": "sb_publishable_…", "google": "….apps.googleusercontent.com"}`

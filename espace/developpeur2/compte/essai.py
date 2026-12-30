@@ -29,7 +29,7 @@ SUPABASE, GOOGLE_ID = "https://faux.supabase.co", "faux.apps.googleusercontent.c
 SIZES = {"debout": (360, 614), "couche": (932, 476)}
 FOLDER = "/userfs/godot/app_userdata/Uraviton/"  # where Godot 4.8 puts user:// (os.cpp, os_web.cpp); real_game proves it
 OLD_LINE = 'fetch("derniere.json").then(answer => answer.json()).then(latest => {'
-NEW_LINE = 'import("/compte/compte.js").then(compte => compte.ouvrir()).catch(() => {}).then(() => fetch("derniere.json")).then(answer => answer.json()).then(latest => {'
+NEW_LINE = 'inTime(import("/compte/compte.js")).then(compte => compte.ouvrir()).catch(() => {}).then(() => inTime(fetch("derniere.json").then(answer => answer.json()))).then(latest => {'
 MEMORY = {"times": {"1": [{"time_s": 15.32, "day": "2026-12-29", "ball": "rouge"}]}, "feats": ["arrivee"], "ball": "rouge", "touched": [], "feat_infos": {}}
 
 FEATS = {"arrivee": "jaune", "minute": "bleue", "sans_chute": "pasteque", "mat_en_vol": "ballon", "mur": "agate", "grand_vol": "galet"}
