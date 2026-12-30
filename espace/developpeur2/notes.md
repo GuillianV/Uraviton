@@ -66,5 +66,8 @@ Contrat et liste des fichiers : `docs/developpeur/page/CONTRAT.md`. Essai : `com
 - Essayé avec un export du jeu après M186 : « pret », puis la progression arrive à la page (qui l'ignore encore).
 - Le vrai Google et le vrai Supabase ne sont pas essayés.
 
+## M185, la suite (30/12)
+Mots, croquis, lien avec clé et images avec l'atelier étaient déjà dans M181. Ajouté : `no_settings` de `essai.py` joue dix réglages absents, illisibles ou faux ; `boule: null` dans le contrat. `1_tables.sql` : seul l'en-tête a changé.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.

@@ -11,17 +11,17 @@ Tout est dans `docs/developpeur/page/`. Rien à fabriquer ni à compiler.
 | `/compte/NOM` | les autres fichiers de ce dossier, sauf les `.md` | `Cache-Control: no-cache` |
 | `/compte/reglages.json` | écrit par le serveur, voir plus bas | `Cache-Control: no-store` |
 | `/derniere.json`, `/v022/…` | les mêmes que sous `/j/CLÉ/` | les mêmes |
-| `/j/CLÉ/` | `page.html` d'aujourd'hui, une ligne changée | **garder `Referrer-Policy: no-referrer`** |
+| `/j/CLÉ/` | `page.html`, sa ligne déjà changée (ce39a86) | **garder `Referrer-Policy: no-referrer`** |
 
 - Sous `/`, aucun envoi (`evenements`, `avis`) : un joueur n'est pas enregistré.
 - **Ne jamais ajouter `Cross-Origin-Opener-Policy: same-origin`** : la fenêtre de Google ne pourrait plus répondre.
 - `Referrer-Policy: no-referrer` sur `/` ferait refuser le bouton par Google. Sur `/j/CLÉ/`, c'est lui qui cache la clé.
-- **La ligne de `page.html`** : `fetch("derniere.json").then(answer => answer.json())`, tout à la fin, devient
+- **La ligne de `page.html`** : `fetch("derniere.json").then(answer => answer.json())`, tout à la fin, est devenue
   `import("/compte/compte.js").then(compte => compte.ouvrir()).catch(() => {}).then(() => fetch("derniere.json")).then(answer => answer.json())`
 
 **Les réglages**, trois valeurs publiques, dans l'environnement du serveur, pas dans la base :
 `{"supabase": "https://….supabase.co", "cle": "sb_publishable_…", "google": "….apps.googleusercontent.com"}`
-La page refuse une clé qui ne commence pas par `sb_publishable_`. Fichier absent ou faux : on joue en invité.
+La page refuse une clé qui ne commence pas par `sb_publishable_`. Fichier absent, illisible ou faux : on joue en invité, sans page d'ouverture (essayé).
 
 **Chez Supabase** : Google activé avec l'identifiant seul, « Skip nonce check » **coupé**, nouveaux comptes permis, tables appliquées. **Chez Google** : origine JavaScript `https://uraviton.guillian.net`. L'adresse de retour ne sert plus.
 
@@ -50,14 +50,15 @@ Même site des deux côtés : `postMessage({compte: {type, …}}, location.origi
 ## 4. Étape 5 : la progression et les temps envoyés
 Un seul message, le même dans les deux sens :
 ```
-{type: "progression", memoire: "", boule: "rouge",
+{type: "progression", memoire: "", boule: "rouge" ou null,
  temps: [{niveau: 1, parcours: 1, temps_cs: 1812, boule: "rouge" ou null, jour: "2026-12-29"}],
  hauts_faits: [{nom: "arrivee", niveau: 1 ou null, jour: "2026-12-29" ou null}]}
 ```
 - **Jeu → page** : tout ce que le téléphone garde, après un `etat` avec un joueur, puis à chaque arrivée, une fois la mémoire écrite.
 - **Page → jeu** : tout ce que le compte garde, une fois les envois finis. Le jeu ajoute ce qui lui manque, garde les trois meilleurs, n'enlève rien.
 - La page n'envoie à Supabase que ce que le compte n'a pas. **Pas de file d'attente** : la mémoire du téléphone en tient lieu, un temps pas parti repart au `pret` suivant ou au retour du réseau. Le même temps envoyé deux fois compte une fois.
-- `parcours` vaut 1 et monte avec `private.courses`. Boule jamais notée : `null`.
+- **La boule du haut, `null`** : rien n'est choisi sur ce téléphone. La page n'envoie alors rien pour elle, et le compte garde la sienne (D021).
+- `parcours` vaut 1 et monte avec `private.courses`. Boule d'un temps jamais notée : `null`.
 
 **Pas encore dans la page** : elle ignore `progression` pour l'instant.
 

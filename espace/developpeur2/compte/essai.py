@@ -364,9 +364,15 @@ async def no_network(phone: Phone) -> None:
 
 
 async def no_settings(phone: Phone) -> None:
-    await phone.context.route("**/compte/reglages.json", lambda route: route.fulfill(status=404))
-    await phone.go()
-    assert (await phone.last_heard())[0]["joueur"] is None
+    """Missing, unreadable or wrong settings: no opening, the game at once, as a guest."""
+    good = {"supabase": SUPABASE, "cle": "sb_publishable_faux", "google": GOOGLE_ID}
+    wrong = [{**good, "supabase": "pas une adresse"}, {**good, "cle": "sb_secret_faux"}, {**good, "google": None}, {"supabase": SUPABASE}, [], None]
+    answer = {}
+    await phone.context.route("**/compte/reglages.json", lambda route: route.fulfill(**answer))
+    for answer in [{"body": ""}, {"body": '{"supabase": "https://fa'}, {"body": "<!doctype html>"}, *({"body": json.dumps(settings)} for settings in wrong), {"status": 500}, {"status": 404}]:
+        await phone.go()
+        assert (await phone.last_heard())[0]["joueur"] is None, answer
+        assert not await phone.is_shown("#compte"), answer
     await phone.ask("monde")
     assert await phone.words(".place")
     await phone.page.click(".feuille .retour")

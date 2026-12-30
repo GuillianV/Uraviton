@@ -1,6 +1,6 @@
 # Comptes, amis, records avec Supabase : étude (M172 à M179, 30/12/2026)
 
-Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). **Rien n'est codé, rien n'est appliqué** : tu valides d'abord. La course en direct est gardée tout en bas, « En attente ».
+Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). **Validé par toi le 30/12, tables appliquées le même jour** ; le code suit, étape par étape (`PLAN.md`). La course en direct est gardée tout en bas, « En attente ».
 
 **Déjà décidé par toi** : Supabase, avec ton projet « Uraviton », gratuit, vide, en Irlande ; on joue **avec Google ou en invité** ; amis et « monde » demandent Google, seule connexion possible ; un pseudo choisi à la première connexion, jamais le nom Google ni le mail ; l'adresse `https://uraviton.guillian.net/`, sans ta clé, et un compte Google fait pour le jeu ; une case « 15 ans ou plus, ou un parent est d'accord ».
 
@@ -199,7 +199,7 @@ La clé « publishable » est faite pour être vue dans une page web : ce sont l
 ## Les étapes de code, dans l'ordre
 Rien ne commence sans ton oui. Chaque étape s'essaie sur tes deux téléphones avant la suivante.
 1. **Noter l'Uravi avec chaque temps** dans le téléphone. Ne dépend de rien.
-2. **Les tables appliquées** et essayées chez Supabase (administrateur).
+2. **Les tables appliquées** et essayées chez Supabase (administrateur) : fait le 30/12.
 3. **L'adresse publique** et la page de confidentialité (administrateur, textes).
 4. **Invité ou Google, pseudo, suppression du compte**, dans la page autour du jeu.
 5. **Progression réunie**, temps envoyés, temps en attente quand le réseau manque.

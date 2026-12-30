@@ -1,4 +1,4 @@
--- PAS APPLIQUÉ. Proposition (M174, M176), à appliquer par l'administrateur après l'accord de l'utilisateur.
+-- APPLIQUÉ le 30/12/2026 par l'administrateur (migration « joueurs_amis_records »). Ne se change plus : tout changement est un nouveau fichier SQL.
 -- Uraviton: players, friends, records. Explained in plain French in docs/developpeur/multijoueur.md.
 --
 -- Three locks:

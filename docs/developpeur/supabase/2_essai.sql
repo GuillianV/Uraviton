@@ -1,4 +1,4 @@
--- PAS APPLIQUÉ. Three fake players try the rules of 1_tables.sql, then everything is undone.
+-- PASSÉ chez Supabase le 30/12/2026, 84 sur 84, rien n'en reste. Three fake players try the rules of 1_tables.sql, then everything is undone.
 -- To run after 1_tables.sql and BEFORE the first real player. It ends with an error ON PURPOSE: that is what undoes it.
 -- Good: « ESSAI BON : n sur n ». « ESSAI RATÉ » gives the list. Any other error: not tried.
 
