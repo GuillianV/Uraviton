@@ -1,6 +1,6 @@
 # What the game keeps: written, read again by another memory as after a restart, and a missing or damaged file that stops nothing.
 # godot --headless --path jeu --fixed-fps 60 res://tests/memoire.tscn
-extends Node3D
+extends "res://tests/essai.gd"
 
 ## What the file holds -> what must be left of it: times of level 1, feats, ball, places touched.
 const DAMAGED := {
@@ -14,7 +14,6 @@ const DAMAGED := {
 }
 
 var _path := "user://test_memoire_%d.json" % OS.get_process_id()
-var _failures := PackedStringArray()
 
 
 func _ready() -> void:
@@ -25,9 +24,7 @@ func _ready() -> void:
 	_check_time_balls()
 	_check_no_room()
 	DirAccess.remove_absolute(_path)
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 func _check_new_player() -> void:
@@ -118,9 +115,3 @@ func _write(text: String) -> void:
 
 func _read(memory: GameMemory) -> Array:
 	return [memory.best_times(1).map(func(time: Dictionary) -> float: return time.time_s), memory.feats, memory.ball_id, memory.is_touched("arbre")]
-
-
-func _check(what: String, is_right: bool) -> void:
-	print("%s : %s" % ["oui" if is_right else "NON", what])
-	if not is_right:
-		_failures.append(what)

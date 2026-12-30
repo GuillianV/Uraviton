@@ -1,11 +1,10 @@
 # The account, with a false page that answers as docs/developpeur/page/CONTRAT.md says: no answer changes nothing, what the account keeps is added, a false message is forgotten, a second account has its own file.
 # That both sides check where a message comes from is only seen in a browser: espace/developpeur/navigateur_compte.py
 # godot --headless --path jeu --fixed-fps 60 res://tests/compte.tscn
-extends Node
+extends "res://tests/essai.gd"
 
 const HOME := preload("res://accueil/accueil.tscn")
 const GAME := preload("res://principal.tscn")
-const SECOND := "_test%d"
 const BESIDE_FRIENDS := Vector2(2.4, 1.2)  # on the land at both stages, too near them for the ball
 const LIMIT_MS := 20000
 ## As version 22 wrote it: what the user has on the phone.
@@ -17,9 +16,8 @@ const ME := {"rang": 2, "pseudo": "Lou", "boule": null, "temps_cs": 2713, "moi":
 const FEAT := {"nom": "minute", "niveau": 1, "jour": "2026-12-28"}
 
 var _path := "user://compte_%d.json" % OS.get_process_id()
-var _second := SECOND % OS.get_process_id()
+var _second := "_test%d" % OS.get_process_id()
 var _told: Array[Dictionary] = []  # what the page has received
-var _failures := PackedStringArray()
 
 
 func _ready() -> void:
@@ -37,9 +35,7 @@ func _ready() -> void:
 	await _check_finish()
 	for path: String in [_path, _get_second_path()]:
 		DirAccess.remove_absolute(path)
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 func _check_silence() -> void:
@@ -453,9 +449,3 @@ func _wait_until(is_done: Callable) -> void:
 	var began_ms := Time.get_ticks_msec()
 	while not is_done.call() and Time.get_ticks_msec() - began_ms < LIMIT_MS:
 		await get_tree().process_frame
-
-
-func _check(what: String, is_right: bool) -> void:
-	print("%s : %s" % ["oui" if is_right else "NON", what])
-	if not is_right:
-		_failures.append(what)

@@ -1,6 +1,6 @@
 # A whole game on the example: the clock, a fall, a relay, the mast touched at any speed and from any side, missed then touched, and starting again.
 # godot --headless --path jeu --fixed-fps 60 res://tests/partie.tscn
-extends Node3D
+extends "res://tests/essai.gd"
 
 const EXAMPLE := "res://parcours/exemple.json"
 const PLACE_M := 0.05
@@ -22,22 +22,6 @@ var _ball: RigidBody3D
 var _camera: Camera3D
 var _level: Level
 var _journal := JournalReader.new()
-var _failures := PackedStringArray()
-
-
-## Reads what the game says to the page: off the browser, the journal prints it.
-class JournalReader extends Logger:
-	var lines: Array[Dictionary] = []
-
-	func _log_message(message: String, _is_error: bool) -> void:
-		if message.begins_with("JOURNAL "):
-			lines.append(JSON.parse_string(message.trim_prefix("JOURNAL ")))
-
-	func count(kind: String) -> int:
-		return lines.filter(func(line: Dictionary) -> bool: return line.kind == kind).size()
-
-	func get_last(kind: String) -> Dictionary:
-		return lines.filter(func(line: Dictionary) -> bool: return line.kind == kind).back()
 
 
 func _ready() -> void:
@@ -56,14 +40,12 @@ func _ready() -> void:
 	for miss: Array in MISSES:
 		await _check_miss(miss)
 	OS.remove_logger(_journal)
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 func _check_clock() -> void:
 	await _wait(1.0)
-	_check("un « debut » au lancement", _journal.count("debut") == 1)
+	_check("un « debut » au lancement", _journal.find("debut").size() == 1)
 	_check("le chrono attend la première poussée", _read_clock() == "0:00,0")
 	_ball.push(Vector2(0, -60))
 	await _wait(1.05)
@@ -80,7 +62,7 @@ func _check_falls() -> void:
 	await _wait(0.6)
 	await _fall_from(relay)
 	_check("une chute après un relais ramène à ce relais, arrêtée, la caméra vers la suite", _is_waiting_at(relay))
-	_check("deux chutes, deux « chute »", _journal.count("chute") == 2)
+	_check("deux chutes, deux « chute »", _journal.find("chute").size() == 2)
 	_check("le chrono continue pendant les chutes", _read_seconds() > before + 3.0)
 
 
@@ -89,7 +71,7 @@ func _check_restart_while_playing() -> void:
 	await _wait(0.5)
 	_check("recommencer en jeu : au départ, arrêtée", _is_waiting_at(_level.start))
 	_check("recommencer en jeu : chrono à 0", _read_clock() == "0:00,0")
-	_check("recommencer en jeu : un « abandon » et un « debut »", _journal.count("abandon") == 1 and _journal.count("debut") == 2)
+	_check("recommencer en jeu : un « abandon » et un « debut »", _journal.find("abandon").size() == 1 and _journal.find("debut").size() == 2)
 	await _fall_from(_level.start)
 	_check("recommencer oublie le relais", _is_waiting_at(_level.start))
 
@@ -97,10 +79,10 @@ func _check_restart_while_playing() -> void:
 ## The finger goes on pushing after the mast, and the ball stays on the floor all the same.
 func _check_arrival(arrival: Array) -> void:
 	var title := "%.0f m/s, %.0f°, à %.1f m du milieu, à %.0f m de haut" % arrival
-	var done := _journal.count("reussite")
-	var falls := _journal.count("chute")
-	var begun := _journal.count("debut")
-	var given_up := _journal.count("abandon")
+	var done := _journal.find("reussite").size()
+	var falls := _journal.find("chute").size()
+	var begun := _journal.find("debut").size()
+	var given_up := _journal.find("abandon").size()
 	var finish := _level.finish
 	var right: Vector3 = finish.way.cross(Vector3.UP)
 	var way: Vector3 = finish.way.rotated(Vector3.UP, -deg_to_rad(arrival[1]))
@@ -116,7 +98,7 @@ func _check_arrival(arrival: Array) -> void:
 		_ball.push(Vector2(2, -8))
 		await get_tree().physics_frame
 		var gap: Vector3 = _ball.global_position - finish.place
-		if not clock and _journal.count("reussite") > done:
+		if not clock and _journal.find("reussite").size() > done:
 			clock = _read_clock()
 			touched_at = gap
 		if clock:
@@ -124,23 +106,23 @@ func _check_arrival(arrival: Array) -> void:
 	var gap: Vector3 = _ball.global_position - finish.place
 	print("MESURE %s : touché à %.2f m du milieu du mât et %.1f m de haut, au plus loin %.2f m, arrêt à %.2f m" % [title, Vector2(touched_at.x, touched_at.z).length(), touched_at.y, farthest, Vector2(gap.x, gap.z).length()])
 	_check("%s : la bille reste sur le sol, arrêtée près du mât" % title, absf(gap.y) < PLACE_M and _ball.linear_velocity.length() < STILL_MPS and maxf(absf(gap.dot(finish.way)), absf(gap.dot(right))) < NEAR_M + PLACE_M)
-	_check("%s : une « reussite », pas de chute" % title, _journal.count("reussite") == done + 1 and _journal.count("chute") == falls)
+	_check("%s : une « reussite », pas de chute" % title, _journal.find("reussite").size() == done + 1 and _journal.find("chute").size() == falls)
 	_check("%s : le chrono est arrêté" % title, clock != "" and _read_clock() == clock)
-	_check("%s : la durée écrite est celle du chrono" % title, TimeDigits.write(_journal.get_last("reussite").duree + 0.005) == clock or TimeDigits.write(_journal.get_last("reussite").duree - 0.005) == clock)
+	_check("%s : la durée écrite est celle du chrono" % title, TimeDigits.write(_journal.find("reussite").back().duree + 0.005) == clock or TimeDigits.write(_journal.find("reussite").back().duree - 0.005) == clock)
 	_check("%s : le résultat montre ce temps" % title, _game.get_node("Resultat").visible and _game.get_node("Resultat/Papier/Temps")._written == clock)
 	_check("%s : les boutons du jeu sont cachés" % title, not _game.get_node("EcranJeu").visible)
 	_game.get_node("Resultat").restart_pressed.emit()
 	await _wait(0.5)
 	_check("%s : recommencer ramène au départ, chrono à 0" % title, _is_waiting_at(_level.start) and _read_clock() == "0:00,0")
 	_check("%s : les boutons reviennent" % title, not _game.get_node("Resultat").visible and _game.get_node("EcranJeu").visible)
-	_check("%s : un « debut », pas d'« abandon »" % title, _journal.count("debut") == begun + 1 and _journal.count("abandon") == given_up)
+	_check("%s : un « debut », pas d'« abandon »" % title, _journal.find("debut").size() == begun + 1 and _journal.find("abandon").size() == given_up)
 
 
 ## Beside the mast nothing happens, then the finger brings the ball back to it.
 func _check_miss(miss: Array) -> void:
 	var title := "à côté, %.0f m/s, à %.1f m du milieu" % miss
-	var done := _journal.count("reussite")
-	var falls := _journal.count("chute")
+	var done := _journal.find("reussite").size()
+	var falls := _journal.find("chute").size()
 	var finish := _level.finish
 	_ball.push(Vector2(0, -10))
 	await _wait(0.5)
@@ -153,10 +135,10 @@ func _check_miss(miss: Array) -> void:
 			break
 		await get_tree().physics_frame
 		free_mps = free_mps * exp(-_ball.settings.drag_per_s / Engine.physics_ticks_per_second) - _ball.settings.rolling_brake_mps2 / Engine.physics_ticks_per_second
-	_check("%s : rien ne finit, rien ne freine (%.2f m/s, seule %.2f)" % [title, _ball.linear_velocity.length(), free_mps], _journal.count("reussite") == done and absf(_ball.linear_velocity.length() - free_mps) < 0.2)
+	_check("%s : rien ne finit, rien ne freine (%.2f m/s, seule %.2f)" % [title, _ball.linear_velocity.length(), free_mps], _journal.find("reussite").size() == done and absf(_ball.linear_velocity.length() - free_mps) < 0.2)
 	var farthest := 0.0
 	var ticks := 0
-	while _journal.count("reussite") == done and _journal.count("chute") == falls and ticks < 10 * Engine.physics_ticks_per_second:
+	while _journal.find("reussite").size() == done and _journal.find("chute").size() == falls and ticks < 10 * Engine.physics_ticks_per_second:
 		var gap: Vector3 = _ball.global_position - finish.place
 		farthest = maxf(farthest, gap.dot(finish.way))
 		var wanted := (-gap * Vector3(1, 0, 1)).normalized() * RETURN_MPS - _ball.linear_velocity * Vector3(1, 0, 1)
@@ -165,7 +147,7 @@ func _check_miss(miss: Array) -> void:
 		await get_tree().physics_frame
 		ticks += 1
 	print("MESURE %s : le doigt la retient, %.1f m après le mât au plus loin ; touché %.1f s après être passée" % [title, farthest, float(ticks) / Engine.physics_ticks_per_second])
-	_check("%s : elle revient toucher le mât, sans chute" % title, _journal.count("reussite") == done + 1 and _journal.count("chute") == falls)
+	_check("%s : elle revient toucher le mât, sans chute" % title, _journal.find("reussite").size() == done + 1 and _journal.find("chute").size() == falls)
 	_game.get_node("Resultat").restart_pressed.emit()
 	await _wait(0.5)
 
@@ -191,9 +173,3 @@ func _read_seconds() -> float:
 func _wait(duration_s: float) -> void:
 	for tick in roundi(duration_s * Engine.physics_ticks_per_second):
 		await get_tree().physics_frame
-
-
-func _check(what: String, is_right: bool) -> void:
-	print("%s : %s" % ["oui" if is_right else "NON", what])
-	if not is_right:
-		_failures.append(what)

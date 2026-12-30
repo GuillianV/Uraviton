@@ -1,7 +1,7 @@
 # Drives the ball of the main scene alone on a flat floor, prints what it measures, and fails when a rule of driving is broken.
 # godot --headless --path jeu --fixed-fps 60 res://tests/conduite.tscn
 # Another value of a setting, for one run: ... res://tests/conduite.tscn -- push_mps_per_pixel=0.1
-extends Node3D
+extends "res://tests/essai.gd"
 
 const FLOOR_SIZE_M := 600.0
 const WALL_THICKNESS_M := 1.0
@@ -19,7 +19,6 @@ var _ball: RigidBody3D
 var _camera: Camera3D
 var _finger := Vector2.ZERO
 var _angles_deg: Array[float] = []  # of the camera away from its first heading, one per image
-var _failures := PackedStringArray()
 
 
 ## Without a screen, Godot opens a window 64 wide: as on a phone that narrow, the gestures would count six times less.
@@ -40,9 +39,7 @@ func _ready() -> void:
 	await _measure_walls()
 	await _check_same_path()
 	await _check_same_speed()
-	for failure in _failures:
-		printerr("ECHEC ", failure)
-	get_tree().quit(1 if _failures else 0)
+	_quit()
 
 
 func _measure_swipe() -> void:
@@ -90,12 +87,11 @@ func _measure_bounce(title: String, slant_deg: float) -> void:
 	while time_s < 5.0:
 		time_s += await _frame()
 		speed_back = maxf(speed_back, _ball.linear_velocity.z)
-	var angles := _angles_deg
 	_say("%s : vitesse vers l'arrière" % title, speed_back, "m/s")
-	_say("%s : plus grand angle de la caméra" % title, angles.max(), "degrés")
-	_say("%s : angle de la caméra 5 s après" % title, angles[-1], "degrés")
-	_check(speed_back > 1.0 or slant_deg != 0.0, "%s : la bille rebondit" % title)
-	_check(angles.max() < 1.0, "%s : la caméra ne tourne pas" % title)
+	_say("%s : plus grand angle de la caméra" % title, _angles_deg.max(), "degrés")
+	_say("%s : angle de la caméra 5 s après" % title, _angles_deg[-1], "degrés")
+	_check("%s : la bille rebondit" % title, speed_back > 1.0 or slant_deg != 0.0)
+	_check("%s : la caméra ne tourne pas" % title, _angles_deg.max() < 1.0)
 
 
 func _measure_user_launch() -> void:
@@ -117,7 +113,7 @@ func _measure_user_launch() -> void:
 					reached[speed] = minf(reached[speed], time_s)
 		after_swipes.append("%.1f" % _get_speed())
 	_say("ses gestes : délai du premier mouvement", reached[0.001] * 1000.0, "ms")
-	_check(reached[0.001] < 0.05, "la bille part en moins de 50 ms")
+	_check("la bille part en moins de 50 ms", reached[0.001] < 0.05)
 	_say("ses gestes : temps pour 5 m/s", reached[5.0], "s")
 	_say("ses gestes : temps pour 10 m/s", reached[10.0], "s")
 	print("MESURE ses gestes : vitesse au début du suivant : %s m/s" % " / ".join(after_swipes))
@@ -157,7 +153,7 @@ func _measure_walls() -> void:
 			back = maxf(back, _ball.linear_velocity.z)
 		parts.append(back / speed)
 		_say("mur à %.0f m/s : vitesse rendue" % speed, back, "m/s")
-	_check(parts[2] > parts[0] and parts[2] < 1.0, "un mur rend plus à une bille rapide, jamais plus que sa vitesse")
+	_check("un mur rend plus à une bille rapide, jamais plus que sa vitesse", parts[2] > parts[0] and parts[2] < 1.0)
 
 
 func _check_same_path() -> void:
@@ -170,7 +166,7 @@ func _check_same_path() -> void:
 		await _wait(1.0)
 		ends.append(_ball.global_position)
 	_say("écart entre deux trajets faits des mêmes gestes", ends[0].distance_to(ends[1]) * 1000.0, "mm")
-	_check(ends[0].distance_to(ends[1]) < 0.001, "les mêmes gestes donnent le même trajet")
+	_check("les mêmes gestes donnent le même trajet", ends[0].distance_to(ends[1]) < 0.001)
 
 
 ## At 30, 60 and 120 images per second, the finger speaks to the game every 4, 2 and 1 steps of the physics.
@@ -186,7 +182,7 @@ func _check_same_speed() -> void:
 		await _wait(0.3)  # a heavy ball still receives the push
 		speeds.append(_get_speed())
 	_say("plus grand écart de vitesse entre 30, 60 et 120 images par seconde", (speeds.max() / speeds.min() - 1.0) * 100.0, "%")
-	_check(speeds.max() / speeds.min() < 1.03, "le même geste donne la même vitesse à 30, 60 et 120 images par seconde")
+	_check("le même geste donne la même vitesse à 30, 60 et 120 images par seconde", speeds.max() / speeds.min() < 1.03)
 
 
 func _start() -> void:
@@ -274,8 +270,3 @@ func _get_speed() -> float:
 
 func _say(what: String, value: float, unit: String) -> void:
 	print("MESURE %s : %.2f %s" % [what, value, unit])
-
-
-func _check(is_true: bool, rule: String) -> void:
-	if not is_true:
-		_failures.append(rule)
