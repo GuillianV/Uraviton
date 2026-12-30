@@ -219,6 +219,8 @@ Oui de l'utilisateur (30/12, 11:23 UTC). Règles : `docs/artiste/charte.md` ; se
 3. « ux » pose la planche à côté des vrais écrans, « qu'est-ce qui détonne ? ». Puis je la regarde, et l'utilisateur la valide une fois.
 4. **Après la v13** (un développeur) : couleurs, tailles et arrondis des écrans dans un seul fichier, nommés par leur rôle, et un test qui échoue si l'un d'eux est écrit ailleurs dans `jeu/interface` ou `jeu/accueil`.
 
+**État (12:30 UTC)** : la planche et `charte.md` sont faites (M145, `docs/artiste/planche.jpg`, `polices.jpg`), regardées ; trois erreurs à corriger, et l'œil de « ux » en cours (M146). Pas encore montrée à l'utilisateur. Si « Retour » en flèche ou « Recommencer » sans icône se comprend moins bien, on garde l'actuel.
+
 *Mon choix* : la planche validée passe avant tout écran nouveau de la v14. Le fichier unique se fait avant le code des écrans des hauts faits, pour ne pas les écrire deux fois ; s'il n'est pas prêt, les hauts faits ne l'attendent pas.
 
 ## Règles du niveau
