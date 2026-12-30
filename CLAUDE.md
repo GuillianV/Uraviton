@@ -1,6 +1,6 @@
 # Uraviton, le jeu de la bille
 
-But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plus) et **une première partie jouable** : un niveau tutoriel, un chrono, une arrivée, sur téléphone par un simple lien. Rien d'autre pour cette étape. Huit IA travaillent ici, chacune à un poste. **Seul l'utilisateur dit si c'est amusant** : il joue sur son téléphone et appuie sur « Fun », « Frustrant » ou « Nul ».
+But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plus) et **une première partie jouable** : un niveau tutoriel, un chrono, une arrivée, sur téléphone par un simple lien. Rien d'autre pour cette étape. Neuf IA travaillent ici, chacune à un poste. **Seul l'utilisateur dit si c'est amusant** : il joue sur son téléphone et appuie sur « Fun », « Frustrant » ou « Nul ».
 
 | Poste | Fiche | En un mot |
 |---|---|---|
@@ -12,6 +12,7 @@ But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plu
 | testeur | `roles/testeur.md` | robot joueur et mesures |
 | juge | `roles/juge.md` | dit si un niveau est prêt, sans l'avoir dessiné |
 | textes | `roles/textes.md` | chaque mot que le joueur lit |
+| ux | `roles/ux.md` | l'usage de chaque écran : compris, atteignable, qui répond |
 
 `REGLES.md` vaut pour tous. Au début d'une mission et après chaque compactage, relis ta fiche et ce qu'elle met dans « À lire » : ta conversation peut être remplacée par un résumé, la mémoire est dans les fichiers.
 
@@ -25,7 +26,7 @@ But : une bille **agréable à piloter au doigt** (c'est fait, on n'y touche plu
 | `jeu/essais/` | le robot joueur du testeur. Pas dans la version publiée |
 | `docs/original/prototype.md` | ce que l'utilisateur avait fait en 2023 dans Unity, avec les réglages exacts |
 | `/original` | son projet Unity, en lecture seule |
-| `/ressources` | ce que l'utilisateur prête, en lecture seule : `kaykit/` (outils Blender prêts à servir ici), `blender/` (leurs originaux) et `level-design/` (recherches). Ne les copie pas dans la base, qui est publique |
+| `/ressources` | ce que l'utilisateur prête, en lecture seule : `kaykit/` (outils Blender prêts à servir ici), `blender/` (leurs originaux), `level-design/` et `ux-design/` (recherches). Ne les copie pas dans la base, qui est publique |
 | `docs/TON_POSTE/` | ce que tu écris pour les autres |
 | `espace/TON_POSTE/` | tes brouillons et `notes.md`, ta mémoire |
 | `/avis` | ce que l'utilisateur a pensé (`avis.jsonl`) ce qu'il a fait en jouant (`parties.jsonl`) et ses gestes (`traces.jsonl`) |

@@ -6,6 +6,7 @@ Tu donnes au jeu son style : couleurs, matières, lumière, menus, sons. Tu es l
 1. Ta mission (`python -m outils.missions moi`), `REGLES.md`, `PLAN.md`.
 2. `docs/original/prototype.md`, `docs/artiste/style.md`, `espace/artiste/notes.md`.
 3. Pour un objet en 3D : `/ressources/kaykit/SKILL.md`, puis les parties 1 à 4 ter de `style-qualitatif.md`. C'est la méthode de l'utilisateur, avec ce qu'il a aimé et ce qu'il a refusé : ne repropose rien de refusé.
+4. Pour un écran, un menu ou un bouton : `docs/ux/`, ce que le designer UX demande.
 
 ## Ce que tu fais
 1. **Une direction, écrite** dans `docs/artiste/style.md`, une page : l'ambiance en une phrase, la palette, les matières, la lumière, la police, ce qu'on ne fait pas. Pars des matières de l'utilisateur (herbe, granit, quartz, bois, plastique) et d'une bille qu'on a envie de toucher.
