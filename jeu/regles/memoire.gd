@@ -36,16 +36,17 @@ func _init(path := SAVED_PATH) -> void:
 	_load()
 
 
-## The fastest first, 3 at most: {time_s, day}. day is that of the phone, as Time.get_date_string_from_system() writes it: 2026-12-29.
+## The fastest first, 3 at most: {time_s, day, ball}. No ball when it is not known: before the game kept it. day is that of the phone, as Time.get_date_string_from_system() writes it: 2026-12-29.
 func best_times(level: int) -> Array[Dictionary]:
 	var times: Array[Dictionary] = []
 	times.assign(_times.get(str(level), []))
 	return times
 
 
-func add_time(level: int, time_s: float) -> void:
+## ball: the one that rolled.
+func add_time(level: int, time_s: float, ball := ball_id) -> void:
 	var times := best_times(level)
-	times.append({"time_s": snappedf(time_s, 0.01), "day": Time.get_date_string_from_system()})
+	times.append({"time_s": snappedf(time_s, 0.01), "day": Time.get_date_string_from_system(), "ball": ball})
 	_times[str(level)] = _keep_best(times)
 	_save()
 
@@ -126,6 +127,9 @@ func _load() -> void:
 		for level: String in levels:
 			var times: Array[Dictionary] = []
 			times.assign(_get_list(levels, level).filter(_is_time))
+			for time in times:
+				if time.get("ball") not in Balls.NAMES:
+					time.erase("ball")
 			_times[level] = _keep_best(times)
 
 

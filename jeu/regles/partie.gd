@@ -32,6 +32,7 @@ var _time_s := 0.0
 var _is_running := false
 var _is_finished := false
 var _feats: FeatWatcher  # only with a memory
+var _ball_id := ""  # the one that rolls, only with a memory
 
 
 func _ready() -> void:
@@ -43,7 +44,8 @@ func _ready() -> void:
 	if level:
 		_place_level()
 	if memory:
-		$Bille/Dessin.set_surface_override_material(0, Balls.get_look(memory.ball_id))
+		_ball_id = memory.ball_id
+		$Bille/Dessin.set_surface_override_material(0, Balls.get_look(_ball_id))
 	_ball.wall_hit.connect(func(place: Vector3, normal: Vector3, lost_mps: float) -> void:
 		$Sons.hit(lost_mps)
 		$Choc.play(place, normal, lost_mps))
@@ -130,7 +132,7 @@ func _end() -> void:
 		var times := memory.best_times(_get_number())
 		if times:
 			record_s = times[0].time_s
-		memory.add_time(_get_number(), _time_s)
+		memory.add_time(_get_number(), _time_s, _ball_id)
 		new_feats = _feats.finish(_time_s, memory.feats)
 		for feat in new_feats:
 			memory.add_feat(feat, _get_number())

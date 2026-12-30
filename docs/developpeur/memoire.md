@@ -5,7 +5,7 @@
 ## Pour l'accueil et les feuilles
 ```gdscript
 var memory := GameMemory.new()                 # lit ce que le téléphone a gardé
-memory.best_times(1)                           # [{"time_s": 20.02, "day": "2026-12-29"}, ...], 3 au plus, le plus rapide d'abord
+memory.best_times(1)                           # [{"time_s": 20.02, "day": "2026-12-29", "ball": "jaune"}, ...], 3 au plus, le plus rapide d'abord ; pas de "ball" pour un temps d'avant M180
 memory.balls                                   # ["rouge", "jaune"], celles que le joueur a
 memory.ball_id                                 # "rouge"
 memory.choose_ball("jaune")                    # sans effet si le joueur ne l'a pas
