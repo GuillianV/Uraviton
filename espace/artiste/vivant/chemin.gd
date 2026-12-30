@@ -7,19 +7,31 @@ extends SceneTree
 const SAME_M := 0.002
 const LOOSE := ["bois", "plastique"]  # what the grass runs over, where they meet
 const FAR_M := 1000.0
+const SQUARE_M := 2.0
+const SEAM_M := Vector2(0.02, 0.003)  # half its width, and how far above the stone
+
+var _corners := {}  # square of SQUARE_M -> the corners of all the panels there
 
 
 func _init() -> void:
 	var level := Level.open("res://niveaux/tutoriel.json")
 	var old: Mesh = level.find_child("Chemin", true, false).find_child("Dessin", true, false).mesh
 	var mesh := ArrayMesh.new()
+	var surfaces: Array = []
 	for surface in old.get_surface_count():
 		var arrays := old.surface_get_arrays(surface)
 		var matter: String = old.surface_get_material(surface).resource_path.get_file().get_basename()
 		var pieces := _find_pieces(level, matter) if matter in LOOSE else []
+		surfaces.append([surface, matter, pieces, _join(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL])])
+	_read_corners(surfaces)
+	for one: Array in surfaces:
+		var surface: int = one[0]
+		var matter: String = one[1]
+		var pieces: Array = one[2]
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for panel: Array in _join(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL]):
+		for joined: Array in one[3]:
+			var panel := _close(joined)
 			var piece: Array = _get_nearest(pieces, panel[0]) if pieces else []
 			for i in panel[0].size():
 				if piece:
@@ -29,6 +41,10 @@ func _init() -> void:
 					tool.set_uv2(Vector2(from.dot(piece[1].cross(Vector3.UP)), 0.0))
 				tool.set_normal(panel[1][i])
 				tool.add_vertex(panel[0][i])
+		if matter == "quartz":
+			for point in _read_seams(level):
+				tool.set_normal(Vector3.UP)
+				tool.add_vertex(point)
 		tool.index()
 		tool.commit(mesh)
 		mesh.surface_set_name(surface, matter)
@@ -40,6 +56,24 @@ func _init() -> void:
 	print("CHEMIN %d triangles, %d avant%s" % [counts[1], counts[0], "" if error == OK else ", PAS ÉCRIT"])
 	level.free()
 	quit(error)
+
+
+## M084: a stone block stands right against the wall, just as high, and the dark side of the wall showed through in dots. A thin strip of the same stone lies on the seam, two triangles for each block.
+func _read_seams(level: Level) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for picture: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
+		var box := picture.mesh as BoxMesh
+		if not box or not box.material.resource_path.ends_with("quartz.tres"):
+			continue
+		var at: Transform3D = picture.get_parent().transform * picture.transform
+		var near := Vector3.INF
+		for slice in level.roads[0].slices:
+			if slice.place.distance_to(at.origin) < near.distance_to(at.origin):
+				near = slice.place
+		var side := -signf((at.affine_inverse() * near).x)  # away from the middle of the path
+		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			points.append(at * Vector3(side * box.size.x / 2.0 + corner.x * SEAM_M.x, box.size.y / 2.0 + SEAM_M.y, corner.y * box.size.z / 2.0))
+	return points
 
 
 ## Where the path is of this matter: [first place, way, metres, grass before, grass after]. Such pieces are all straight.
@@ -113,6 +147,63 @@ func _join(points: PackedVector3Array, normals: PackedVector3Array) -> Array:
 		done.append(_make_panel(c, normal, turned))
 		i += 6
 	return done
+
+
+## M084: a corner of one panel in the middle of the side of another leaves a dotted dark line between them. These sides take the corner too.
+func _read_corners(surfaces: Array) -> void:
+	for one: Array in surfaces:
+		for panel: Array in one[3]:
+			for point: Vector3 in panel[0]:
+				var key := Vector3i((point / SQUARE_M).floor())
+				if key not in _corners:
+					_corners[key] = {}
+				_corners[key][(point * 1000.0).round()] = point
+
+
+func _close(panel: Array) -> Array:
+	var turns: Array = []  # the corners, in the order of the triangles
+	if panel.size() > 2:
+		var c: Array = panel[2]
+		turns = [c[0], c[1], c[2], c[3]] if panel[0][1] == c[1] else [c[0], c[3], c[2], c[1]]
+	else:
+		turns = Array(panel[0])
+	var ring := PackedVector3Array()
+	for i in turns.size():
+		ring.append(turns[i])
+		ring.append_array(_find_between(turns[i], turns[(i + 1) % turns.size()]))
+	if ring.size() == turns.size():
+		return panel
+	var middle := Vector3.ZERO
+	var tilt := Vector3.ZERO
+	for point: Vector3 in turns:
+		middle += point / turns.size()
+	for normal: Vector3 in panel[1]:
+		tilt += normal
+	var is_flat: bool = panel[1][0].distance_to(tilt.normalized()) < 0.001
+	if not is_flat:
+		return panel
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	for i in ring.size():
+		points.append_array([middle, ring[i], ring[(i + 1) % ring.size()]])
+		normals.append_array([panel[1][0], panel[1][0], panel[1][0]])
+	return [points, normals]
+
+
+func _find_between(from: Vector3, to: Vector3) -> Array:
+	var found := {}
+	var low := Vector3i((from.min(to) / SQUARE_M - Vector3.ONE * 0.01).floor())
+	var high := Vector3i((from.max(to) / SQUARE_M + Vector3.ONE * 0.01).floor())
+	for x in range(low.x, high.x + 1):
+		for y in range(low.y, high.y + 1):
+			for z in range(low.z, high.z + 1):
+				for point: Vector3 in _corners.get(Vector3i(x, y, z), {}).values():
+					var gap := minf(point.distance_to(from), point.distance_to(to))
+					if gap > SAME_M * 2.0 and _is_on_line(from, point, to):
+						found[(point * 200.0).round()] = point
+	var between := found.values()
+	between.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(from) < b.distance_squared_to(from))
+	return between
 
 
 func _make_panel(c: Array, normal: Vector3, turned: bool) -> Array:

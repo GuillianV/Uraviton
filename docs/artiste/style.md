@@ -63,12 +63,13 @@ Un soleil chaud, une ombre bleutée. `ambiance.tres` et `soleil.tscn` vont ensem
 - **Sur le chemin, des touffes au pied des murs seulement**, côté intérieur : son accord, 29/12. Moins sur la terre et la pierre que sur l'herbe. Milieu dégagé ; aucune à un bord sans mur ni devant un trou ; la bille reste visible collée au mur.
 - **Chaque lieu a ses plantes** : sapinière, clairière, jardin de pierre, éboulis, bois mort, pré fleuri, lac, montagne, verger (`PLANTS` et `PARTS` de `espace/artiste/vivant/fournir.gd`).
 - Autour d'un trou, rien ne cache les deux côtés de l'entaille : c'est par eux qu'on le voit venir.
+- **Écran large** (M084) : on voit 90° de large au lieu de 36. Forêt et herbe vont jusqu'au rivage, des deux côtés et aux deux bouts ; les fleurs regardent le chemin, sinon leur tranche fait un trait violet.
 - Trois signes de suite au plus. Arbres et rochers derrière eux, et jamais dans l'intérieur d'un virage : ils cacheraient la suite.
 
 ## Ce qu'on ne fait pas
 Rouge ailleurs que sur la bille. Sol sombre. Dégradé violet, lueur, flou, brouillard. Plus d'une lumière avec ombre. Petits objets semés partout (l'herbe, elle, est voulue). **Refusé par l'utilisateur** : la terre à taches et cailloux, le sable jaune sur le chemin (« Continue juste la terre »), le chemin qui flotte entre des mini-îles, statues, saule pleureur, sols, chemins, bordures ou falaises faits dans Blender, parquet, sol gris « goudron », barrières de chantier, drapeaux d'arrivée par deux, coupe, panneaux à chevrons, jaune et noir.
 
-Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu, la carte, le chargement et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`. L'île vivante : `vivant/LISEZ-MOI.md`.
+Boutons, police, chrono, arrivée et sons : `ecrans_et_sons.md`. Le menu, la carte, le chargement et les sept boules : `menu.md`. L'île, son terrain et ses neuf modèles : `ile.md`. L'île d'accueil : `accueil.md`. L'essai de lumière cuite : `cuisson/LISEZ-MOI.md`. L'île vivante : `vivant/LISEZ-MOI.md`. Les écrans larges : `large/LISEZ-MOI.md`.
 
 ## Regarder
 ```
@@ -76,7 +77,7 @@ python espace/artiste/regarder.py /tmp/style                 # la vitrine : coul
 python espace/artiste/mesurer.py /tmp/style/390x844.png      # les clartés du tableau
 blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les neuf objets
 python espace/artiste/ile.py                                # l'île : contacts, vue cachée, sol ; « refaire » si le tracé a bougé
-python espace/artiste/compter.py                            # l'île : triangles par image, 110 000 au plus
-python espace/artiste/ile.py vivante                        # les mêmes mesures sur l'île vivante, tant qu'elle n'est pas branchée
+python espace/artiste/compter.py                            # l'île : triangles et appels par image ; TAILLE=932x516 devant pour un écran large. 110 000 : un repère, plus une limite
+python espace/artiste/ile.py vivante                        # les mêmes mesures sur l'île vivante
 SCENE=res://vitrines/vivant.tscn python espace/artiste/compter.py
 ```

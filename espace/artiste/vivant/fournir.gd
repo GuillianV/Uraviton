@@ -43,6 +43,12 @@ const MORE_RUINS: Array[Array] = [
 ]
 ## The hills to the sea, and both ends of the island: metres from the path, metres between two, how much is covered, mix. Seen from afar.
 const HILLS: Array = [9.0, 78.0, 4.4, 0.72, [["objets/sapin", 6, 1.5], ["ile/sapin_touffu", 2, 1.1], ["objets/chene", 5, 1.4], ["objets/buisson", 2, 1.4]]]
+## M084, for a wide screen: the coasts and the banks of the holes that the hills left bare. Then what grows under the trees, up to the sea. As HILLS, with the draws at the end.
+const COASTS: Array[Array] = [
+	[10.0, 78.0, 4.3, 1.5, [["objets/sapin", 5, 1.45], ["ile/sapin_touffu", 2, 1.05], ["objets/chene", 5, 1.35], ["objets/buisson", 3, 1.4]], 9000],
+	[7.0, 78.0, 2.7, 0.75, [["objets/buisson", 6, 1.25], ["ile/fougere", 5, 1.6], ["objets/rocher", 2, 0.9], ["objets/fleurs", 2, 1.0]], 9000],
+]
+const FLOWER_SEEN_M := 12.0  # a flower looks at the path, this far before it
 const EYE_FROM_M := 8.0  # what is before a hole: eyes from here to there before its edge
 const EYE_TO_M := 34.0
 
@@ -71,8 +77,35 @@ func _fill() -> void:
 		noise.seed = 60 + layer
 		for part in PARTS:
 			_fill_part(part, LAYERS[layer], PLANTS[part[3]][layer], noise)
-	_fill_hills(noise)
+	_fill_hills(noise, HILLS, 9000, 71)
+	for i in COASTS.size():
+		_fill_hills(noise, COASTS[i], COASTS[i][5], 80 + i)
+	_face_flowers()
 	_left_out.clear()
+
+
+## Seen edge on, the heads of a flower are a purple line. They look to where the ball comes from, give or take a part of their first angle: no draw is used. The large ones are signs, already turned.
+func _face_flowers() -> void:
+	var turned := 0
+	for i in _things.size():
+		var thing: Array = _things[i].duplicate(true)
+		if thing[0] != "objets/fleurs" or thing[3] > preload("res://art/ile_vivante.gd").SIGN_SIZE:
+			continue
+		var at := Vector2(thing[1][0], thing[1][2])
+		var best := INF
+		var seen_from := Vector2.ZERO
+		for road in _level.roads:
+			for slice in road.slices:
+				var spot := Vector2(slice.place.x, slice.place.z)
+				if spot.distance_squared_to(at) < best:
+					best = spot.distance_squared_to(at)
+					seen_from = spot - Vector2(slice.way.x, slice.way.z) * FLOWER_SEEN_M
+		var look := seen_from - at
+		thing[2] = float(posmod(roundi(rad_to_deg(atan2(look.x, look.y)) + (thing[2] - 180.0) * 0.2), 360))
+		if not _settle(thing) and not _spoils_hole(thing):
+			_things[i] = thing
+			turned += 1
+	print("DECOR fleurs tournées : %d" % turned)
 
 
 func _name(thing: Array) -> String:
@@ -88,20 +121,21 @@ func _fill_part(part: Array, layer: Array, mix: Array, noise: FastNoiseLite) -> 
 		_try(at, many, layer[2], layer[3], noise)
 
 
-func _fill_hills(noise: FastNoiseLite) -> void:
-	for road in _level.roads:
-		for i in range(0, road.slices.size(), 4):
-			_spots.append(Vector2(road.slices[i].place.x, road.slices[i].place.z))
-	var many := _spread(HILLS[4])
+func _fill_hills(noise: FastNoiseLite, hills: Array, draws: int, noise_seed: int) -> void:
+	if not _spots:
+		for road in _level.roads:
+			for i in range(0, road.slices.size(), 4):
+				_spots.append(Vector2(road.slices[i].place.x, road.slices[i].place.z))
+	var many := _spread(hills[4])
 	var before := _things.size()
-	noise.seed = 71
-	for i in 9000:
+	noise.seed = noise_seed
+	for i in draws:
 		var at := Vector3(_dice.randf_range(-78.0, 70.0), 0.0, _dice.randf_range(-300.0, 46.0))
 		var near := INF
 		for spot in _spots:
 			near = minf(near, spot.distance_squared_to(Vector2(at.x, at.z)))
-		if near > HILLS[0] * HILLS[0] and near < HILLS[1] * HILLS[1]:
-			_try(at, many, HILLS[2], HILLS[3], noise)
+		if near > hills[0] * hills[0] and near < hills[1] * hills[1]:
+			_try(at, many, hills[2], hills[3], noise)
 	print("DECOR collines : %d objets" % (_things.size() - before))
 
 

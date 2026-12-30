@@ -227,6 +227,7 @@ DENSEST = 10.0  # clumps for each square metre, beside the path
 # The grass of each place, the same places as in vivant/fournir.gd: [road, to this metre, how high, share of flowers]
 PLACES = [(0, 84, 1.0, 0.22), (0, 114, 0.85, 0.08), (0, 146, 1.0, 0.36), (0, 186, 0.9, 0.2), (0, 211, 0.6, 0.1), (0, 247, 1.15, 0.06), (0, 262, 0.9, 0.25),
           (0, 300, 1.05, 0.5), (0, 353, 1.35, 0.1), (0, 412, 0.75, 0.22), (0, 999, 1.0, 0.36), (1, 999, 0.7, 0.16)]
+START_CAMERA = (0.0, 17.0)  # x, z: seen first in every game. No butterfly close to it
 FLIGHT = (-2.0, 16.0, -212.0, -126.0)  # x, z: the great jump. No thing there, so more grass and flowers, but low
 TUFTS_PER_M = 9.0  # inside the path, along each wall, where there are some
 TUFTS_COVER = (0.8, 0.4, 0.4, 0.35)  # share of the walls with tufts: grass, earth, stone, sand
@@ -297,7 +298,7 @@ def sow():
     high, share = np.array([p[2] for p in PLACES])[place], np.array([p[3] for p in PLACES])[place]
     to_gash = find_nearest(flat, gash, 4.0)
     patches, tall = make_noise(1, 5.0)(flat), make_noise(2, 9.0)(flat)
-    keep = np.interp(far, [0, 4, 9, 16, 26, 38], [1, 0.9, 0.5, 0.24, 0.13, 0]) * np.interp(patches, [0.3, 0.55], [0.55, 1.0])
+    keep = np.interp(far, [0, 4, 9, 16, 26, 38, 60], [1, 0.9, 0.55, 0.34, 0.24, 0.16, 0.12]) * np.interp(patches, [0.3, 0.55], [0.55, 1.0])
     keep *= np.where(flat[:, 1] > 20, 0.45, 1.0)  # behind the start, right under the camera: it cost more than any other place
     keep = np.where(in_flight, np.maximum(keep, np.interp(far, [4, 12], [0.9, 0.5])), keep)
     ok = (beside > 0.12) & (far > 0.12) & (to_gash > 0.25) & (chance.random(count) < keep)
@@ -322,6 +323,7 @@ def sow():
     for at in good[chance.permutation(len(good))]:
         if all(math.dist(at[[0, 2]], (home[0], home[2])) > 12.0 for home in homes):
             homes.append(at.round(1).tolist())
+    homes = [home for home in homes if math.dist((home[0], home[2]), START_CAMERA) > 8.0]  # one there fills a corner of the first picture
     (OUT / "papillons.json").write_text(json.dumps(homes) + "\n")
     print(f"HERBE {len(points)} touffes dehors, dont {is_flower.sum()} fleuries ; {len(tufts)} au pied des murs, dedans ; {len(homes)} papillons ; {(OUT / 'herbe.bin').stat().st_size // 1000} Ko")
 

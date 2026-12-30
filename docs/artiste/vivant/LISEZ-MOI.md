@@ -19,7 +19,7 @@ Tout le tracé, les deux voies, au niveau du passage de M064 que l'utilisateur a
 - Si le tracé bouge, `vivant.py refaire` refait le tout.
 
 ## Ce que ça coûte
-Caméra du jeu, 390x665, bille posée. Limite : 110 000 triangles.
+Caméra du jeu, 390x665, bille posée. **Tableau de M067** ; les comptes à jour, au téléphone et sur un écran large, sont dans `docs/artiste/large/LISEZ-MOI.md`. 110 000 triangles n'est plus une limite, seulement un repère.
 
 | Endroit | Toute l'herbe | La moitié | Sans |
 |---|---|---|---|

@@ -2,10 +2,14 @@
 # Pictures: TAILLES=390x665 python espace/artiste/regarder.py DOSSIER res://vitrines/ile.tscn 0.5,1.5 a=205,250
 # Arguments: a=places in metres, one each second. chemin=raccourci. vue=x,z,metres: from above.
 # compte=/tmp/a.txt: writes there what is drawn at each place, five places each second. sol=1: the island without anything on it.
+# pas=0.3: that many seconds at each place, three times faster than one: instants 0.2,0.5,0.8.
 # vol=2b0cbd8e7975c99f/52: the flight of a real game that starts after this second; a= is then a list of z, ball and camera as they really were.
 # oeil=x,y,z,x,y,z: from the first place, towards the second.
+# On a screen wider than the phone, the camera keeps the height of view of the phone and shows more on the sides (WIDE_FROM).
 # haut=6: the ball that many metres above the floor. cap=40: the camera late in a turn, that many degrees to the left.
 extends Node3D
+
+const WIDE_FROM := Vector2(390.0, 665.0)  # the phone whose height of view is kept on wider screens
 
 var _decor := "res://art/ile.tscn"
 var _shown_s := 1.0  # 0.2 when only counting
@@ -36,6 +40,7 @@ func _ready() -> void:
 			"compte":
 				_count_path = parts[1]
 				_shown_s = 0.2
+			"pas": _shown_s = parts[1].to_float()
 			"haut": _up_m = parts[1].to_float()
 			"mur": _aside = parts[1].to_float()
 			"cap": _late_deg = parts[1].to_float()
@@ -50,6 +55,7 @@ func _ready() -> void:
 	_game.set_physics_process(false)
 	_game.get_node("Bille").freeze = true
 	_road = _game.level.roads[road]
+	widen(_game.get_node("Camera"))
 	if view:
 		_game.get_node("EcranJeu").hide()
 		var camera := Camera3D.new()
@@ -64,6 +70,13 @@ func _ready() -> void:
 			camera.rotation_degrees.x = -90
 		camera.make_current()
 		_places = []
+
+
+static func widen(camera: Camera3D) -> void:
+	if camera.get_viewport().get_visible_rect().size.aspect() <= WIDE_FROM.aspect():
+		return
+	camera.keep_aspect = Camera3D.KEEP_HEIGHT
+	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(camera.fov) / 2.0) / WIDE_FROM.aspect()))
 
 
 func _physics_process(delta: float) -> void:

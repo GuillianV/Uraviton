@@ -24,10 +24,12 @@ const SHOWN_BALL_M := 0.66
 const SHELF: Array[Vector3] = [Vector3(-0.98, 0.92, -0.22), Vector3(0.0, 0.92, -0.22), Vector3(0.98, 0.92, -0.22), Vector3(-0.98, 1.44, -0.8), Vector3(0.0, 1.44, -0.8), Vector3(0.98, 1.44, -0.8)]
 const PEDESTAL := Vector3(0.0, 1.4, 1.3)
 
-## x, z, size. Far from the islet: they never hide it.
+## x, z, size. Far from the islet: they never hide it. The last seven of each are on the sides: only a wide screen shows them (M084).
 const CLOUDS: Array[Array] = [
-	[Vector3(3.6, -13.0, 1.6), Vector3(-5.4, -14.5, 1.7), Vector3(1.2, -17.5, 2.3), Vector3(-3.2, -21.0, 2.6), Vector3(4.4, -22.0, 2.6), Vector3(0.0, -28.0, 3.4), Vector3(-5.0, -31.0, 3.2), Vector3(6.0, -32.0, 3.2)],
-	[Vector3(-4.6, -19.0, 1.9), Vector3(-1.6, -24.0, 2.5), Vector3(4.2, -25.0, 2.3), Vector3(0.6, -31.0, 3.2), Vector3(-6.0, -31.0, 3.0), Vector3(6.0, -33.0, 3.0)],
+	[Vector3(3.6, -13.0, 1.6), Vector3(-5.4, -14.5, 1.7), Vector3(1.2, -17.5, 2.3), Vector3(-3.2, -21.0, 2.6), Vector3(4.4, -22.0, 2.6), Vector3(0.0, -28.0, 3.4), Vector3(-5.0, -31.0, 3.2), Vector3(6.0, -32.0, 3.2),
+		Vector3(-11.5, -14.0, 2.1), Vector3(12.5, -17.0, 2.3), Vector3(-15.5, -25.0, 3.0), Vector3(16.0, -28.0, 3.2), Vector3(-15.0, -4.5, 1.9), Vector3(14.5, -5.0, 2.0), Vector3(-24.0, -36.0, 3.6)],
+	[Vector3(-4.6, -19.0, 1.9), Vector3(-1.6, -24.0, 2.5), Vector3(4.2, -25.0, 2.3), Vector3(0.6, -31.0, 3.2), Vector3(-6.0, -31.0, 3.0), Vector3(6.0, -33.0, 3.0),
+		Vector3(-12.0, -16.5, 2.2), Vector3(12.5, -19.5, 2.4), Vector3(-17.0, -28.0, 3.2), Vector3(17.0, -30.0, 3.2), Vector3(-15.5, -5.5, 2.0), Vector3(14.5, -6.5, 1.9), Vector3(25.0, -38.0, 3.6)],
 ]
 ## File, x, z, size, turned in degrees.
 const DECOR: Array[Array] = [

@@ -15,6 +15,7 @@
 - **Dans Godot** : terre, plage, chemin, pont, pierres (`sol.gd`, `terre.gdshader`), mer (`mer.gdshader`, l'écume suit deux ellipses).
 - **Dans Blender** : `docs/artiste/modeles/accueil_objets.py` refait les neuf objets (atelier, planches, pousse, médaille, deux nuages, deux fleurs, un sapin). Le reste vient du niveau (`art/objets`, `art/ile`).
 - Tous les objets fixes sont réunis en un seul dessin.
+- Sept nuages de plus à gauche et à droite à chaque étape, pour un écran large (M084, `large/`). Au téléphone, seuls leurs bouts dépassent.
 - Bois de l'atelier : à mi-chemin entre `wood` et `wood_dark`. `wood` seul devient rouge brique à côté de la boule.
 
 ## Mesuré ici

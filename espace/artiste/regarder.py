@@ -2,6 +2,8 @@
 # "photo --taille" always gives the size written in project.godot, so each size gets its own copy of the game.
 # The scenes of espace/artiste/vitrines are added to the copy, as res://vitrines/: the parts of the artist in the real game.
 # TAILLES=390x665,390x844 before the command takes only these sizes: faster.
+# A size wider than 390x665 is shown one pixel for one pixel, without the black bands of the game before version 11: TAILLES=932x516,1280x800.
+# JEU=/tmp/copie/jeu before the command looks at another copy of the game: for a before and an after.
 # Side effects: processes, disk (DOSSIER and temporary copies). Command line, from the root: python espace/artiste/regarder.py DOSSIER [res://scene.tscn] [instants] [arguments of the scene]
 import os
 import re
@@ -14,6 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 SIZES = os.environ.get("TAILLES", "390x844,390x665,360x640,430x932").split(",")  # the second is what the browser leaves on the phone of the user
+GAME_DIR = os.environ.get("JEU", "jeu")
 VEIL = 0.35  # share of white light added by the sun on the glass: a guess, not a measure
 
 target_dir = Path(sys.argv[1])
@@ -24,12 +27,15 @@ with tempfile.TemporaryDirectory() as folder:
     runs = []
     for size in SIZES:
         game_dir = Path(folder) / size / "jeu"
-        shutil.copytree("jeu", game_dir)
+        shutil.copytree(GAME_DIR, game_dir)
         shutil.copytree("espace/artiste/vitrines", game_dir / "vitrines")
         width, height = size.split("x")
         project = game_dir / "project.godot"
         text = re.sub(r"(window_width_override)=\d+", rf"\1={width}", project.read_text())
-        project.write_text(re.sub(r"(window_height_override)=\d+", rf"\1={height}", text))
+        text = re.sub(r"(window_height_override)=\d+", rf"\1={height}", text)
+        if int(width) * 665 > int(height) * 390:
+            text = text.replace('window/stretch/mode="canvas_items"', 'window/stretch/mode="disabled"')
+        project.write_text(text)
         command = [sys.executable, "-m", "outils.jeu", "photo", str(target_dir.resolve() / f"{size}.png"), "--scene", scene, "--instants", instants, "--taille", size, "--", *sys.argv[4:]]
         runs.append(subprocess.Popen(command, cwd=game_dir.parent, env=os.environ | {"PYTHONPATH": str(Path.cwd())}))
     if any([run.wait() for run in runs]):

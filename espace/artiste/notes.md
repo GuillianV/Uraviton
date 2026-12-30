@@ -85,3 +85,8 @@
 - Marches de roche et entailles partageaient un tirage au hasard : changer une entaille déplaçait les marches. Elles ont leur propre tirage. `ile.py` les juge mauvaises sans message : lire « pied à ... », 0,1 m au moins.
 - Un objet de moins au début de `fournir.gd` décale le hasard de tous les suivants : tout le sol est à recuire (12 min).
 - Une ancienne lumière cuite sous un chemin élargi = taches noires au pied des nouveaux murs. Juger la forme avant, la couleur après la cuisson.
+- 30/12/2026, M084 : côtés de l'île pour un écran large. Tout est dans `docs/artiste/large/LISEZ-MOI.md`. Caméra large dans mes vitrines (`widen` de `vitrines/ile.gd`) : même hauteur vue que 390x665, `TAILLES=932x516` devant `regarder.py`, `pas=0.3` pour aller plus vite.
+- L'île vivante se regarde avec `vitrines/vivant.tscn`, jamais `ile.tscn vivant=1` (ancienne île).
+- Pointillés entre un bloc de quartz et le mur : deux faces à la même profondeur. Une bande 3 mm **au-dessus** les cache ; dessous, rien ne change.
+- Ajouter des plantes : à la fin des tirages (`COASTS`), et tourner les fleurs après coup, sans tirage : ce qui est déjà posé ne bouge pas.
+- Commande coupée par `timeout` pendant que Godot tourne : il continue seul, puis s'arrête sans écrire. Lancer `vivant.py objets` en arrière-plan.
