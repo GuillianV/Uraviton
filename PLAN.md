@@ -140,7 +140,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 
 | Quoi | Qui | Quand |
 |---|---|---|
-| Banc d'essai, une page qui coupe une chose à la fois ; l'utilisateur la met en ligne à part | développeur, M098 | en cours |
+| Banc d'essai, une page qui coupe une chose à la fois, 2 min, 40 Mo ; l'utilisateur la met en ligne à part (`docs/developpeur/banc.md`) | développeur, M098 | fait, essayé au navigateur ; part chez lui après M106 |
 | Décor par cases carrées, et le banc compare 48, 24 et 16 m ; **le banc part chez lui seulement après**, pour un seul essai | développeur, M106 | juste après |
 | Vrais modèles de loin (chêne, sapins, fougère, fleurs, buisson), compteur corrigé | artiste, M110 | après M101 |
 | Distance de disparition selon la taille, avec marge, pour tout | artiste | après M110 |
