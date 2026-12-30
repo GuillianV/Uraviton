@@ -96,3 +96,5 @@
 - 30/12/2026, M095 : planche des hauts faits, `docs/artiste/hauts_faits/planche.jpg`, refaite par `python espace/artiste/hauts_faits.py DOSSIER photos`. Rien dans `jeu/`. À trancher par l'utilisateur : avec ou sans bourgeons (ils laissent compter ce qui manque).
 - Vitrine photographiée en grand : `GameScreen.density = 3.0` dans `_ready`, sinon le jeu se croit sur un grand écran et tout est petit.
 - Une ligne de plus sur la feuille de fin cache la bille en 390x665 : une annonce à l'arrivée va en haut, à la place du chrono.
+- 30/12/2026, M097 : second panneau des hauts faits, `idee_1.jpg` (photo) et `idee_2.jpg` (trophée). Tout est dans `espace/artiste/hauts_faits.md`. Rien dans `jeu/`.
+- `hauts_faits_photo` : trois vues par passage au plus ; avec six, deux passages lancés à côté de trois autres rendus n'ont rien sorti.
