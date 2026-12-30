@@ -42,5 +42,12 @@ Fait : `_open_full()` et `_arrange()` dans `jeu/interface/feuille.gd`, employés
 - Images : `hauteur.*` d'ici, dans `prises/` d'une copie du jeu, instants `2.7,4.7,6.6`.
 - En 932x476, la liste s'arrête juste entre deux lignes : rien ne dit que « Finir sans tomber » est plus bas. Déjà ainsi avant M162.
 
+## M167, étude du multijoueur et des comptes (30/12)
+Rendue : `docs/developpeur/multijoueur.md`. Rien de codé, tout attend l'utilisateur.
+- `fantomes.py` d'ici (2 s) : de combien une bille lointaine serait mal placée, d'après `/avis/traces.jsonl`. 5 positions par seconde suffisent si on la dessine en retard ; ne pas la deviner en avance.
+- `jeu/journal/journal.gd` montre déjà comment lire la place de la bille et parler à la page ; page et jeu ont la même adresse.
+- Pour coder : le relais, la route et le lien invité sont dans `serveur/`, hors de nos droits. Python d'ici n'a pas de bibliothèque WebSocket.
+- Chez un joueur qui change d'application, le jeu s'arrête : le compter absent.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.
