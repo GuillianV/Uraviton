@@ -24,7 +24,7 @@ Une seule `GameMemory` pour tout le jeu : deux s'effaceraient l'une l'autre. Cha
 ## Tous les nouveaux d'une arrivée (M152)
 Donnés au mât, jamais pendant la course ni pour une partie abandonnée : tous ceux réussis dans la partie et pas encore obtenus, `arrivee` comprise dès la toute première fois. Un `grand_vol` ou un `mur` réussi avant une chute compte encore à l'arrivée.
 
-**La table** : `Feats.ALL` dans `jeu/regles/hauts_faits.gd`, la seule. Un haut fait = une ligne : clé du texte, dessin (`FeatIcons`, cinq pour six : le mât sert à deux), niveau ou `ANY_LEVEL`, Uravi gagné, rareté.
+**La table** : `Feats.ALL` dans `jeu/regles/hauts_faits.gd`, la seule. Un haut fait = une ligne : clé du texte, dessin (`FeatIcons`, un par haut fait), niveau ou `ANY_LEVEL`, Uravi gagné, rareté.
 
 **La carte de fin** : `jeu/interface/carte_haut_fait.gd`, posée dans `feuille_fin.tscn`. Elle montre le plus rare des nouveaux (`Feats.find_rarest`) : `show_result(temps, record, haut_fait)`, `""` pour aucune carte. Simple dessin, sans doigt. Elle descend en 0,3 s à la fin de la fête (1,6 s, lu dans `art/arrivee.gd`) ; « Recommencer » répond dès 0,6 s, comme avant, et l'emporte. Qui recommence avant 1,6 s ne la voit pas : le haut fait est gardé quand même.
 
