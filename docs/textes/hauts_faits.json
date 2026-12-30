@@ -8,8 +8,8 @@
 	},
 	"max_characters": 40,
 	"days": [
-		"aujourd’hui",
-		"hier",
+		"Aujourd’hui",
+		"Hier",
 		"28 décembre",
 		"1er décembre",
 		"17 novembre",
@@ -178,25 +178,25 @@
 	"examples_level": [
 		{
 			"id": "level_1",
-			"text": "Finir en moins de 25 s",
+			"text": "Finir en moins de 25 s",
 			"best": "0:23,8",
 			"example": true
 		},
 		{
 			"id": "level_2",
-			"text": "Finir en moins de 40 s",
+			"text": "Finir en moins de 40 s",
 			"best": "0:23,8",
 			"example": true
 		},
 		{
 			"id": "level_3",
-			"text": "Finir en moins de 1 min 30 s",
+			"text": "Finir en moins de 1 min 30 s",
 			"best": "0:23,8",
 			"example": true
 		},
 		{
 			"id": "level_4",
-			"text": "Tomber, puis finir en moins de 50 s",
+			"text": "Finir en moins de 50 s malgré une chute",
 			"best": "0:23,8",
 			"example": true
 		},
@@ -286,7 +286,7 @@
 		},
 		{
 			"id": "level_19",
-			"text": "Monter sur le plus haut rocher",
+			"text": "Monter sur le plus haut rocher",
 			"best": "",
 			"example": true
 		},
@@ -298,13 +298,13 @@
 		},
 		{
 			"id": "level_21",
-			"text": "Rester 5 s sur le toit du moulin",
+			"text": "Rester 5 s sur le toit du moulin",
 			"best": "7,2 s",
 			"example": true
 		},
 		{
 			"id": "level_22",
-			"text": "Rouler 10 s sur le haut d’un mur",
+			"text": "Rouler 10 s sur le haut d’un mur",
 			"best": "11,4 s",
 			"example": true
 		},
@@ -384,7 +384,7 @@
 		},
 		{
 			"id": "any_6",
-			"text": "Battre ton record de moins de 0,1 s",
+			"text": "Battre ton record de moins de 0,1 s",
 			"best": "",
 			"example": true
 		},
@@ -402,7 +402,7 @@
 		},
 		{
 			"id": "any_9",
-			"text": "Faire 3 sauts en moins de 10 s",
+			"text": "Faire 3 sauts en moins de 10 s",
 			"best": "5 sauts",
 			"example": true
 		},
@@ -420,13 +420,13 @@
 		},
 		{
 			"id": "any_12",
-			"text": "Tomber 100 fois",
+			"text": "Tomber 100 fois en tout",
 			"best": "",
 			"example": true
 		},
 		{
 			"id": "any_13",
-			"text": "Rouler 10 km en tout",
+			"text": "Rouler 10 km en tout",
 			"best": "",
 			"example": true
 		},
@@ -1217,12 +1217,12 @@
 			"level": "Le jardin",
 			"day": "28 décembre",
 			"best": "0:23,8",
-			"ball": "bleue"
+			"ball": "jaune"
 		},
 		{
 			"feat": "level_19",
 			"level": "Le jardin",
-			"day": "hier",
+			"day": "Hier",
 			"best": "",
 			"ball": ""
 		},
@@ -1238,7 +1238,7 @@
 			"level": "La bambouseraie",
 			"day": "1er décembre",
 			"best": "",
-			"ball": "galet"
+			"ball": "jaune"
 		}
 	]
 }

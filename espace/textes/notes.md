@@ -27,3 +27,9 @@ Pas encore vu par l'utilisateur. Tout est dans `docs/textes/hauts_faits.md`.
 - « N’importe quel niveau », pas « Tous les niveaux » (on croit qu'il faut le refaire dans chacun).
 - Images pour l'utilisateur : seulement des exemples, les vrais hauts faits sont cachés.
 - Si le panneau est choisi : raccourcir `feat_garden_minute` et `feat_garden_no_fall` dans `textes.json`.
+
+## M123 (30/12/2026) : relecture des images de M114
+Pas encore vu par l'utilisateur. Tout est dans `docs/textes/hauts_faits_ecrans.md`.
+- Fin de niveau : la phrase seule se lit comme une chose à faire. Une coche sur l'icône suffit ; « Réussi » si un mot est voulu.
+- Une image peut dévoiler un haut fait caché sans le dire : l'Uravi bleu avec un chrono dans Le jardin. Comparer les récompenses des exemples à `FEATS` (`jeu/regles/memoire.gd`) ; le jaune ne dévoile rien.
+- Une phrase coupée en deux lignes : la regarder, et lier par une insécable ce qui va ensemble (`keep_together` dans `hauts_faits.py`).
