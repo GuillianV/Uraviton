@@ -144,7 +144,7 @@ Moins de triangles, mais plus d'appels, qui coûtent aussi : le banc départage 
 | Décor par cases carrées, et le banc compare 48, 24 et 16 m ; **le banc part chez lui seulement après**, pour un seul essai | développeur, M106 | juste après |
 | Vrais modèles de loin (chêne, sapins, fougère, fleurs, buisson), compteur corrigé | artiste, M110 | après M101 |
 | Distance de disparition selon la taille, avec marge, pour tout | artiste | après M110 |
-| Sol, murs et mer dessinés une seule fois, ombre de la bille calculée dans le sol | artiste, M101 | en cours |
+| Soleil sans carte d'ombre : sol, murs et mer calculent leur lumière et l'ombre de la bille. Même image, aux 19 endroits et deux tailles que j'ai regardés. **Le second passage qu'on croyait économiser n'existait pas** : gain peut-être faible, à lire au banc | artiste, M101 | fait |
 | Raccords, puis textes branchés | développeur, M107, M108 | après le banc |
 | Matières dessinées derrière le chargement ; chemin en morceaux, peu utile (19 000 triangles) | développeur, M109 | ensuite |
 | Mer, ciel, ne pas dessiner ce qui est caché, images compressées, filtre du sol, herbe | à voir | selon le banc ; ce qui ne rapporte rien ne se garde pas |
