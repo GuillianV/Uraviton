@@ -1,6 +1,6 @@
-# The sixteen drawings of the feats, one for each real thing of the game, dark on a yellow medal, with the tick of what is won. Drawn for a radius of 16, then scaled.
+# The sixteen drawings of the example feats, for the pictures of M114 only. The game has its own six: jeu/interface/icones_hauts_faits.gd.
 # Which one: the field « thing » of docs/textes/hauts_faits.json. Never a thing that the game does not have.
-class_name FeatIcons
+class_name ExampleIcons
 extends RefCounted
 
 const RADIUS := 16.0

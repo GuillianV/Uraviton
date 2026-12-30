@@ -55,7 +55,7 @@ static func cut(on: TouchZone, text: String, text_size: int, width: float) -> Pa
 
 
 func _draw_content() -> void:
-	FeatIcons.draw(_paper, _case.feat, Vector2(SIDE + 26.0, 46.0), 26.0)
+	ExampleIcons.draw(_paper, _case.feat, Vector2(SIDE + 26.0, 46.0), 26.0)
 	for i in _lines.size():
 		_paper._write(_lines[i], Vector2(PHRASE_X, 46.0 + (i - (_lines.size() - 1) / 2.0) * PHRASE_LINE), PHRASE_SIZE)
 	var right := _paper.size.x - SIDE

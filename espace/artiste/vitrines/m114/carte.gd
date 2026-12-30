@@ -30,7 +30,7 @@ func show_feat(feat: String, text: String, ball: String, ball_text: String) -> v
 
 func _draw() -> void:
 	_draw_plate(_plate, CREAM, 20.0, NIGHT)
-	FeatIcons.draw(self, _feat, _plate.position + Vector2(42.0, 39.0), RADIUS)
+	ExampleIcons.draw(self, _feat, _plate.position + Vector2(42.0, 39.0), RADIUS)
 	for i in _lines.size():
 		_write(_lines[i], _plate.position + Vector2(TEXT_X, 39.0 + (i - (_lines.size() - 1) / 2.0) * 26.0), TEXT_SIZE)
 	if _ball_text:

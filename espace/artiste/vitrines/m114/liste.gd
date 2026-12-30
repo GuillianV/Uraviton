@@ -31,7 +31,7 @@ func show_list(list: Array, words: Dictionary) -> void:
 	_words = words
 	_row = SHORT_ROW if GameScreen.is_lying() else ROW
 	_head = SHORT_HEAD if GameScreen.is_lying() else HEAD
-	var order := FeatIcons.get_feats()
+	var order := ExampleIcons.get_feats()
 	_total = 0.0
 	for group: Dictionary in list:
 		var feats: Array = group.feats.duplicate()
@@ -110,7 +110,7 @@ func _draw_content() -> void:
 				_paper.draw_rect(Rect2(0.0, middle - _row / 2.0, right, _row), TouchZone.YELLOW)
 			elif row > 0:
 				_paper.draw_rect(Rect2(TEXT_X, middle - _row / 2.0, right - TEXT_X - (0.0 if has_rail else SIDE), 1.0), LINE)
-			FeatIcons.draw(_paper, feat, Vector2(ICON_X, middle), 16.0, TouchZone.CREAM if is_held else TouchZone.YELLOW, TouchZone.YELLOW if is_held else TouchZone.CREAM)
+			ExampleIcons.draw(_paper, feat, Vector2(ICON_X, middle), 16.0, TouchZone.CREAM if is_held else TouchZone.YELLOW, TouchZone.YELLOW if is_held else TouchZone.CREAM)
 			_paper._write(get_text(feat), Vector2(TEXT_X, middle), TEXT_SIZE)
 		_draw_head(i, y, right)
 	if scroll > 0.0:

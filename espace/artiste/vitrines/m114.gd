@@ -102,8 +102,8 @@ func _draw_icons(over: CanvasLayer) -> void:
 	board.set_anchors_preset(Control.PRESET_FULL_RECT)
 	board.draw.connect(func() -> void:
 		board.draw_rect(Rect2(Vector2.ZERO, board.size), TouchZone.CREAM)
-		for i in FeatIcons.THINGS.size():
+		for i in ExampleIcons.THINGS.size():
 			var at := Vector2(38.0 + i % 4 * 94.0, 90.0 + i / 4 * 150.0)
 			for part: Array in [[at, 32.0], [at + Vector2(20, 58), 16.0]]:
-				FeatIcons.draw_medal(board, FeatIcons.THINGS[i], part[0], part[1]))
+				ExampleIcons.draw_medal(board, ExampleIcons.THINGS[i], part[0], part[1]))
 	over.add_child(board)
