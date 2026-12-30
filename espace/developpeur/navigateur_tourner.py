@@ -120,8 +120,9 @@ def main() -> None:
             wait("recus.filter(e => e.kind === 'debut').length >= 2")
             check(page.evaluate("recus.filter(e => e.kind === 'images' && 'x' in e).length") == 1 and read("smoothing") == "NONE", "coupé une seule fois, jamais rallumé")
         except Exception as error:  # the pictures tell the rest
-            page.screenshot(path=folder / "echec.png")
             problems.append(f"{type(error).__name__} : {error} ; {page.evaluate('JSON.stringify(window.accueil)')}")
+            print(problems[-1], flush=True)  # the picture may fail too, and hide this
+            page.screenshot(path=folder / "echec.png", timeout=WAIT_MS)
         finally:
             browser.close()
     if problems:
