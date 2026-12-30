@@ -1,0 +1,61 @@
+# Connexion : le contrat entre la page, le serveur et le jeu (M181)
+
+La page autour du jeu tient Google, Supabase, le pseudo et le compte. **Le jeu ne parle qu'à la page**, jamais à Google ni à Supabase. Si tout cela manque ou tombe en panne, on joue quand même.
+
+## 1. Pour l'administrateur : ce qui se pose
+Tout est dans `docs/developpeur/page/`. Rien à fabriquer ni à compiler.
+
+| Adresse | Fichier | En-têtes |
+|---|---|---|
+| `/` | `index.html` : ouverture, connexion, jeu, sans barre d'avis | `Referrer-Policy: strict-origin-when-cross-origin`, `Cache-Control: no-store`, `X-Frame-Options: SAMEORIGIN` |
+| `/compte/NOM` | les autres fichiers de ce dossier, sauf les `.md` | `Cache-Control: no-cache` |
+| `/compte/reglages.json` | écrit par le serveur, voir plus bas | `Cache-Control: no-store` |
+| `/derniere.json`, `/v022/…` | les mêmes que sous `/j/CLÉ/` | les mêmes |
+| `/j/CLÉ/` | `page.html` d'aujourd'hui, une ligne changée | **garder `Referrer-Policy: no-referrer`** |
+
+- Sous `/`, aucun envoi (`evenements`, `avis`) : un joueur n'est pas enregistré.
+- **Ne jamais ajouter `Cross-Origin-Opener-Policy: same-origin`** : la fenêtre de Google ne pourrait plus répondre.
+- `Referrer-Policy: no-referrer` sur `/` ferait refuser le bouton par Google. Sur `/j/CLÉ/`, c'est lui qui cache la clé.
+- **La ligne de `page.html`** : `fetch("derniere.json").then(answer => answer.json())`, tout à la fin, devient
+  `import("/compte/compte.js").then(compte => compte.ouvrir()).catch(() => {}).then(() => fetch("derniere.json")).then(answer => answer.json())`
+
+**Les réglages**, trois valeurs publiques, dans l'environnement du serveur, pas dans la base :
+`{"supabase": "https://….supabase.co", "cle": "sb_publishable_…", "google": "….apps.googleusercontent.com"}`
+La page refuse une clé qui ne commence pas par `sb_publishable_`. Fichier absent ou faux : on joue en invité.
+
+**Chez Supabase** : Google activé avec l'identifiant seul, « Skip nonce check » **coupé**, nouveaux comptes permis, tables appliquées. **Chez Google** : origine JavaScript `https://uraviton.guillian.net`. L'adresse de retour ne sert plus.
+
+## 2. Se connecter, sans code secret
+Bouton officiel de Google dans la page, en fenêtre (`popup`) : il rend une preuve signée, la page la donne à Supabase (`signInWithIdToken`), avec un nonce neuf à chaque essai. Google reçoit son empreinte, Supabase l'original. *Lu* dans [le code de Supabase](https://github.com/supabase/auth/blob/master/internal/api/token_oidc.go) : ce chemin regarde « activé », l'identifiant et le nonce, jamais le secret.
+
+- **Depuis `/`, le jeu ne se recharge pas.**
+- **Le script de Google ne se charge que sur `/`**, jamais sous `/j/CLÉ/` : il pourrait y lire l'adresse. Depuis son lien, « Se connecter » mène à `/`, puis la page fait « précédent » : la clé n'est écrite nulle part. Là, le jeu se recharge.
+
+## 3. Les messages, pour le jeu
+Même site des deux côtés : `postMessage({compte: {type, …}}, location.origin)`, et on vérifie `origin`. Le nom `uraviton` reste au journal. Un type inconnu s'ignore. Sans réponse, le jeu fait comme pour un invité.
+
+| Sens | Message | Quand |
+|---|---|---|
+| jeu → page | `{type: "pret"}` | l'île est là ; la page répond `etat` |
+| page → jeu | `{type: "etat", joueur: null ou {pseudo}, memoire: "", apres: null}` | réponse à `pret`, puis à chaque changement |
+| jeu → page | `{type: "ouvrir", ecran: "amis", "monde" ou "compte"}` | sur l'île seulement, jamais en partie |
+| page → jeu | `{type: "ferme"}` | la feuille de la page est partie, l'île reprend le doigt |
+
+- `joueur: null` : un invité. `apres` : l'écran demandé avant de se connecter, à ouvrir maintenant ; donné une fois.
+- `ouvrir` : la page pose sa feuille sur le jeu. Invité : se connecter. Connecté : `compte` montre pseudo et suppression ; `amis` et `monde` rendent un `etat` avec `apres`.
+- `memoire` : la fin du nom du fichier gardé, `user://memoire` + `memoire` + `.json`. Vide pour l'invité et le premier compte du téléphone. Un second compte a la sienne, par exemple `_3fa9c1d2` : il ne reçoit pas les records du premier.
+- **Suppression** : la page efface le compte, ferme le jeu, efface ce fichier, revient à l'ouverture. Le jeu n'a rien à faire.
+
+## 4. Étape 5 : la progression et les temps envoyés
+Un seul message, le même dans les deux sens :
+```
+{type: "progression", memoire: "", boule: "rouge",
+ temps: [{niveau: 1, parcours: 1, temps_cs: 1812, boule: "rouge" ou null, jour: "2026-12-29"}],
+ hauts_faits: [{nom: "arrivee", niveau: 1 ou null, jour: "2026-12-29" ou null}]}
+```
+- **Jeu → page** : tout ce que le téléphone garde, après un `etat` avec un joueur, puis à chaque arrivée, une fois la mémoire écrite.
+- **Page → jeu** : tout ce que le compte garde, une fois les envois finis. Le jeu ajoute ce qui lui manque, garde les trois meilleurs, n'enlève rien.
+- La page n'envoie à Supabase que ce que le compte n'a pas. **Pas de file d'attente** : la mémoire du téléphone en tient lieu, un temps pas parti repart au `pret` suivant ou au retour du réseau. Le même temps envoyé deux fois compte une fois.
+- `parcours` vaut 1 et monte avec `private.courses`. Boule jamais notée : `null`.
+
+Étapes 6 et 7 (listes, amis) : même enveloppe, à écrire à ce moment-là.
