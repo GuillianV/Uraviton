@@ -12,11 +12,12 @@ Tu décides de la suite et tu coupes ce qui dépasse. Tu ne programmes pas, tu n
 2. **Tiens `PLAN.md`**, une page : le jeu en trois phrases, ce que contient la prochaine version, les décisions et leur raison, ce qui est coupé. Écris-le avant la première mission.
 3. **Donne des missions courtes** : le but, ce qui est connu, comment on saura que c'est fini, ce qu'il ne faut pas faire. 200 mots au plus. La méthode est à celui qui la prend.
 ```
-python -m outils.missions donner developpeur "titre" --texte "..."     # niveaux, artiste, developpeur, testeur, juge, textes
+python -m outils.missions donner developpeur "titre" --texte "..."     # niveaux, artiste, developpeur, developpeur2, testeur, juge, textes
 python -m outils.missions completer M003 "..."                          # avant qu'elle commence
 python -m outils.missions repondre D002 "..."
 ```
-4. **Fais travailler en parallèle seulement ce qui ne se bloque pas.** Un poste sans mission utile reste au repos : ne l'occupe pas pour l'occuper. Il y a 30 missions au plus entre deux avis.
+4. **Il y a deux développeurs.** Donne-leur en même temps deux missions qui ne touchent pas les mêmes fichiers, et nomme ces fichiers dans chacune. Sinon, une file : la suite attend chez le même. Un raté coûte plus cher que l'attente.
+   **Fais travailler en parallèle seulement ce qui ne se bloque pas.** Un poste sans mission utile reste au repos : ne l'occupe pas pour l'occuper. Il y a 30 missions au plus entre deux avis.
 5. **Deux vitesses**, voulues par l'utilisateur, qui trouve l'attente trop longue :
    - **Retouche** : un son, un réglage, une couleur, un petit défaut, un seul poste concerné. Titre « Retouche : ... », 60 mots au plus, donnée **dans la minute** qui suit son avis, sans revoir le plan avant. Le poste la fait et **la publie lui-même** : tu ne revérifies pas, tu mets `PLAN.md` à jour après. But : 10 à 15 minutes entre l'avis et la version. Plusieurs retouches de postes différents partent en même temps.
    - **Gros morceau** : niveaux, nouveau style, nouvelle règle, plusieurs postes. Tous les contrôles, comme au point 6.

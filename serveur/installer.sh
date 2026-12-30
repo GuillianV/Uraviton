@@ -2,7 +2,7 @@
 # Puts the team on the server from this folder: shared repository, one clone per post, tools out of reach of the AIs. Starts nothing.
 # ./installer.sh SOURCE_FOLDER BASE_FOLDER      only the first time; ./installer.sh SOURCE BASE outils replaces the tools, the site and the settings
 set -euo pipefail
-source=$1; base=$2; posts="chef niveaux artiste developpeur testeur juge textes"
+source=$1; base=$2; posts="chef niveaux artiste developpeur developpeur2 testeur juge textes"
 mkdir -p "$base"/{postes,hooks,outillage,publie,avis,site,partage/{etat,quotas},ressources/{blender,level-design}}
 rsync -a --delete --exclude __pycache__ "$source/outils" "$source/serveur/settings.json" "$base/outillage/"
 rsync -a "$source/serveur/site/" "$base/site/"; cp "$source"/serveur/{docker-compose.yml,voir.sh} "$base/"; cp "$source/serveur/pre-receive" "$base/hooks/"

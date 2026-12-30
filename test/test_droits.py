@@ -13,8 +13,9 @@ def deny(*, tool: str = "Write", used: float = 10, path: str | None = "jeu/bille
 class RightsTest(unittest.TestCase):
     def test_each_post_has_its_folders(self) -> None:
         allowed = [("chef", "PLAN.md"), ("niveaux", "jeu/niveaux/n1.json"), ("artiste", "jeu/sons/choc.wav"), ("developpeur", "jeu/bille/bille.gd"), ("testeur", "jeu/essais/robot.gd"),
-                   ("testeur", "docs/testeur/v1.md"), ("juge", "docs/juge/n1.md"), ("artiste", "espace/artiste/a.py"), ("textes", "jeu/textes/textes.json"), ("administrateur", "REGLES.md")]
-        refused = [("textes", "jeu/interface/fin.gd"), ("juge", "jeu/niveaux/n1.json"), ("chef", "jeu/bille/bille.gd"), ("niveaux", "jeu/principal.tscn"), ("artiste", "docs/niveaux/a.md"), ("developpeur", "jeu/journal/journal.gd"), ("developpeur", "outils/roles.py"),
+                   ("testeur", "docs/testeur/v1.md"), ("juge", "docs/juge/n1.md"), ("artiste", "espace/artiste/a.py"), ("textes", "jeu/textes/textes.json"), ("developpeur2", "jeu/bille/bille.gd"), ("developpeur2", "docs/developpeur/a.md"),
+                   ("developpeur2", "espace/developpeur2/notes.md"), ("administrateur", "REGLES.md")]
+        refused = [("developpeur2", "jeu/journal/journal.gd"), ("developpeur2", "espace/developpeur/notes.md"), ("textes", "jeu/interface/fin.gd"), ("juge", "jeu/niveaux/n1.json"), ("chef", "jeu/bille/bille.gd"), ("niveaux", "jeu/principal.tscn"), ("artiste", "docs/niveaux/a.md"), ("developpeur", "jeu/journal/journal.gd"), ("developpeur", "outils/roles.py"),
                    ("developpeur", "PLAN.md"), ("testeur", "jeu/essais/../bille/bille.gd"), ("chef", "REGLES.md"), ("developpeur", "test/test_droits.py")]
         self.assertEqual([find_write_refusal(post=post, path=path) for post, path in allowed], [None] * len(allowed))
         self.assertTrue(all(find_write_refusal(post=post, path=path) for post, path in refused))
