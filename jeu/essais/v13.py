@@ -93,8 +93,9 @@ def list_wall_jobs(folder: Path, games: dict[str, Path]) -> list:
     play(folder, games["avant"], "raccords", f"ecrire={folder}/tirs.json")
     jobs = []
     for name, game in games.items():
-        broken = ["panne=cale"] if _broken and name == "apres" else []
-        jobs += [lambda name=name, game=game, k=k, broken=broken: play(folder, game, "raccords", f"tirs={folder}/tirs.json", f"sortie={folder}/murs_{name}_{k}.json", f"part={k}/{PROGRAMS}", *broken) for k in range(1, PROGRAMS + 1)]
+        for k in range(1, PROGRAMS + 1):
+            broken = ["panne=fantome" if k == 1 else "panne=cale"] if _broken and name == "apres" else []  # walls and ground that let the ball through, or a wedge on the wall
+            jobs.append(lambda name=name, game=game, k=k, broken=broken: play(folder, game, "raccords", f"tirs={folder}/tirs.json", f"sortie={folder}/murs_{name}_{k}.json", f"part={k}/{PROGRAMS}", *broken))
     return jobs
 
 

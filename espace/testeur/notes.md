@@ -37,7 +37,12 @@ M094 : poussée de M093 (2e71f79) : rien n'empêche, en haut de `docs/testeur/v1
 
 M116 : lissage 4x, 2x, sans, montrés aux vrais points de ses écrans : page `docs/testeur/lissage/LISEZ-MOI.md`. Ici « 2x demandé » donne du 4x : le 2x est la moyenne de deux dessins décalés dans le point, prouvé sur la mire. Si un lissage moins cher sort de M115 : l'ajouter dans `SETTINGS` et relancer (7 min, charge basse).
 
+M136 : contrôle de la v13 prêt, page `docs/testeur/v13.md`. Au signal du chef : `base recevoir`, `python jeu/essais/v13.py sortie=DOSSIER` (8 à 9 min), regarder `ombres.png`, `apparitions_apres.png` et `herbe.mp4`, rendre. Le NON des murs (977 accrochées) doit disparaître avec M135 ; s'il en reste vers la planche (z = -69 et -87), c'est sans doute le rétrécissement du chemin, pas un raccord. Si les triangles changent, un NON du point 2 peut être normal : regarder où commence l'écart.
+Suite : M143, mes autres outils avec le FXAA. `pliant.py` attend msaa = 2 (lignes 277 à 299) : lire `GameScreen.smoothing`. `lissage.py` règle `msaa_3d` dans la fenêtre, que `GameScreen` remplace.
+
 ## Outils (`jeu/essais/`)
+- `v13.py` : une version entière contre la v12, `seul=murs,gestes,parties,vues`, `panne=1`. Pour la version suivante : changer le 12 de `find_commit(12)`, les moments restent bons si le tracé ne change pas.
+- `raccords.gd` : billes rasantes contre chaque bout, soudure et virage de mur ; `ecrire=` fait la liste des tirs, `tirs=` la tire sur une autre version. `vues.gd` : ce que montre le jeu avec SON lissage (apparitions, ombre, film).
 - `lissage.py` : un autre lissage = une ligne dans `SETTINGS`. `voir=15,20,25` pour choisir des moments, `sans=video` pour aller vite, `garder=DOSSIER` pour toutes les images entières.
 - `sees_view` (`joueur.gd`) : 1, le pouce vise avec ce que montre l'écran, à prendre pour juger une caméra ; 2, il prévoit en plus que la vue tourne ; 0 (par défaut), il connaît le cap de la poussée, ce qu'aucun joueur ne sait. Depuis M082 ce cap saute quand la série change : le débutant à 0 tombe deux fois plus. Donc `mesurer.py ... sees_view=1` à partir de la v12, et ne pas comparer à d'anciens chiffres faits à 0.
 - `cote.gd` : sol plat sans mur, de côté puis vers soi, même geste répété ou corrigé. 40 graines.
@@ -135,6 +140,10 @@ M116 : lissage 4x, 2x, sans, montrés aux vrais points de ses écrans : page `do
 FXAA : comme 4x sur les murs et les barres, brins d'herbe plus durs ; scintille comme 2x, sauf au pire endroit du Z Fold (5,1 % contre 3,0). L'utilisateur choisit. Journaux : `espace/testeur/m124/`.
 
 **Pièges** :
+- `base envoyer` lancé avant une mise à jour de `outils/` garde l'ancien outil : 18 min d'essais refaits en boucle (M136). L'arrêter et le relancer.
+- `--import` crée parfois le `.uid` d'un fichier d'un autre poste : l'effacer avant d'envoyer, sinon refus.
+- `visibility_range` se mesure de la caméra au milieu de la boîte ; pour comparer deux images, `lod_bias` au maximum dans les deux, sinon le niveau de détail compte pour un changement.
+- `unproject_position` répond en unités de l'interface, pas en points d'image.
 - `CanvasLayer.visible` vide le filtre et ne le redessine qu'à l'image suivante : FXAA devenait identique à « sans », sans erreur. Corrigé avec `RenderingServer.canvas_item_set_visible` ; l'outil s'arrête si FXAA est identique à « sans ». La recette de `docs/developpeur/lissage.md` a ce défaut.
 - `espace/developpeur/sondes/lissage_candidat.py` ne marche plus avec mon outil modifié (elle ajoute les mêmes lignes une seconde fois) : mon outil la remplace.
 - Un générateur écrit dans une liste lit sa variable trop tard : quatre vidéos identiques sous quatre noms. Comparer les `md5sum` des fichiers rendus.
