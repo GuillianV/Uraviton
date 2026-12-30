@@ -5,7 +5,6 @@ extends Sheet
 
 const TIMED: Array[String] = ["minute"]  # those whose detail shows the best time of their level
 const SCROLL_SLIP := 10.0  # a finger that slides further moves the list, it does not choose a row
-const LARGEST_COVERED := 0.8  # of the screen: the camera keeps the book in the rest, even under a long list
 # The list goes on after a throw
 const SPEED_SHARE := 0.4  # of the speed of one picture in the one that is kept
 const SLOWING := 4.0  # per second
@@ -22,7 +21,6 @@ var _scroll := 0.0
 var _held_row := NO_ROW  # its group, its place in it
 var _chosen := -1  # the group asked for: near the end, the list can not bring it to the top
 var _detail := {}  # what the open detail writes: {icon, lines, level, day, best, ball}. Empty: the list
-var _is_switching := false  # between the list and the detail, the buttons stay in place
 
 var _pressed_y := 0.0
 var _pressed_scroll := 0.0
@@ -38,7 +36,6 @@ var _last_scroll := 0.0
 
 func _ready() -> void:
 	super()
-	_uravi.size = Vector2.ONE * Style.DETAIL_BALL_WIDTH
 	_rows.pressed.connect(_press_rows)
 	_rows.slid.connect(_slide_rows)
 	_rows.tapped.connect(_tap_row)
@@ -65,26 +62,17 @@ func show_feats(memory: GameMemory, level_names: Dictionary) -> void:
 ## groups: [{name, rows: [{feat, text, icon}]}]. first: the one to open at.
 func show_groups(groups: Array, first: int) -> void:
 	_groups = groups
-	_is_switching = false
+	_open_full()
 	_measure_rows()
 	_set_list()
 	_go_to_group(first)
-	_open(height - BUTTONS_HEIGHT, 0.0)
 
 
 func go_back() -> void:
 	if _detail and not _is_deaf:
 		_set_list()
-		_switch()
 	else:
 		super()
-
-
-func close() -> void:
-	if visible:
-		height = -_paper.offset_top  # it may be on its way between the list and the detail
-	_is_switching = false
-	super()
 
 
 # --- What is open
@@ -92,7 +80,6 @@ func close() -> void:
 func _set_list() -> void:
 	_detail = {}
 	depth = 1
-	height = Style.LIST_TOP + minf(_total + Style.LIST_END_GAP, _get_list_room()) + BUTTONS_HEIGHT
 	_back.drawing = TouchButton.Drawing.ISLAND
 	_uravi.hide()
 	_rows.show()
@@ -122,49 +109,34 @@ func _show_detail(feat: String) -> void:
 	_back.drawing = TouchButton.Drawing.ARROW
 	_rows.hide()
 	_rail.hide()
-	var bottom := _get_facts_y()
+	_set_detail()
+
+
+## The Uravi takes the room between what is written and the buttons.
+func _set_detail() -> void:
+	var top := _get_facts_y() + Style.DETAIL_BALL_HEIGHT
 	if _detail.level or _detail.day:
-		bottom += Style.DETAIL_PLACE_HEIGHT
+		top += Style.DETAIL_PLACE_HEIGHT
 	if _detail.best:
-		bottom += Style.DETAIL_BEST_HEIGHT
+		top += Style.DETAIL_BEST_HEIGHT
 	_uravi.visible = _detail.ball != ""
 	if _detail.ball:
-		_uravi.position = Vector2(_paper.size.x - SIDE - Style.DETAIL_BALL_WIDTH, bottom + (Style.DETAIL_BALL_HEIGHT - Style.DETAIL_BALL_WIDTH) / 2.0)
+		var room := height - BUTTONS_HEIGHT - top
+		_uravi.size = Vector2.ONE * minf(room - 2.0 * Style.DETAIL_END_GAP, Style.DETAIL_BALL_WIDTH)
+		_uravi.position = Vector2((_paper.size.x - _uravi.size.x) / 2.0, top + (room - _uravi.size.y) / 2.0)
 		_uravi.show_ball(_detail.ball)
-		bottom += Style.DETAIL_BALL_HEIGHT
-	height = bottom + Style.DETAIL_END_GAP + BUTTONS_HEIGHT
-	_switch()
+	_paper.queue_redraw()
 
 
-## What is written changes at once, the paper takes its new height.
-func _switch() -> void:
-	_is_switching = true
-	_open(height - BUTTONS_HEIGHT, 0.0)
-
-
-func _place(shown: float) -> void:
-	super(shown)
-	if _is_switching:
-		_paper.offset_bottom = 0.0
-
-
-func _get_covered_height() -> float:
-	return minf(-_paper.offset_top if _is_switching else height, LARGEST_COVERED * get_viewport().get_visible_rect().size.y)
-
-
-## The phone was folded or turned, or its browser hid its bars: the list keeps its place.
-func _lay_out() -> void:
-	super()
-	if not visible or _is_deaf:
-		return
+## The screen has changed: the list keeps its place.
+func _arrange() -> void:
 	var share := _scroll / _total
 	_measure_rows()
 	_scroll = share * _total
-	if not _detail:
+	if _detail:
+		_set_detail()
+	else:
 		_set_list()
-	_move.kill()
-	_place(height)
-	_paper.queue_redraw()
 
 
 # --- The places of the list
@@ -172,15 +144,20 @@ func _lay_out() -> void:
 func _measure_rows() -> void:
 	_row_height = Style.ROW_HEIGHT_LYING if GameScreen.is_lying() else Style.ROW_HEIGHT
 	_head_height = Style.LEVEL_HEIGHT_LYING if GameScreen.is_lying() else Style.LEVEL_HEIGHT
+	var row_count := 0
+	for group: Dictionary in _groups:
+		row_count += group.rows.size()
+	if row_count:
+		_row_height = clampf((_get_list_room() - Style.LIST_END_GAP - _groups.size() * _head_height) / row_count, _row_height, Style.ROW_HEIGHT_MAX)
 	_total = 0.0
 	for group: Dictionary in _groups:
 		group.y = _total
 		_total += _head_height + group.rows.size() * _row_height
 
 
-## From the title to the buttons, when the paper covers the whole screen.
+## From the title to the buttons.
 func _get_list_room() -> float:
-	return get_viewport().get_visible_rect().size.y - BUTTONS_HEIGHT - Style.LIST_TOP
+	return height - BUTTONS_HEIGHT - Style.LIST_TOP
 
 
 ## What is seen of the list at once.

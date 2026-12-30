@@ -36,5 +36,11 @@ Fait : `jeu/interface/feuille_hauts_faits.*`, avec `zone_glissee.gd`, `jour.gd`,
 - Le nœud s'appelle encore `FeuilleArbre` dans `accueil.tscn`, et le lieu « arbre » : les sondes les cherchent sous ces noms.
 - Nomment encore l'ancienne feuille, chez d'autres postes : `docs/artiste/menu.md`, `docs/ux/inventaire.md`, `docs/textes/textes.md`, `espace/ux/parcours/parcours.gd`, `espace/artiste/vitrines/menu.*`.
 
+## M162, les feuilles sur toute la hauteur (30/12)
+Fait : `_open_full()` et `_arrange()` dans `jeu/interface/feuille.gd`, employés par l'atelier et les hauts faits ; la carte d'îlot et la fin gardent `_open`. Détails : `docs/developpeur/accueil.md`.
+- Écran debout, la feuille cache le présentoir : l'Uravi touché se voit donc en grand sur la feuille.
+- Images : `hauteur.*` d'ici, dans `prises/` d'une copie du jeu, instants `2.7,4.7,6.6`.
+- En 932x476, la liste s'arrête juste entre deux lignes : rien ne dit que « Finir sans tomber » est plus bas. Déjà ainsi avant M162.
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.

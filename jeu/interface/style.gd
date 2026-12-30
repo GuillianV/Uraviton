@@ -19,6 +19,7 @@ const TICK := Color.WHITE
 const LIST_TOP := 58.0  # where the rows begin, under the title
 const LIST_TITLE_Y := 31.0
 const ROW_HEIGHT := 52.0  # 48 pixels of a phone 360 wide
+const ROW_HEIGHT_MAX := 64.0  # a short list spreads out on the sheet, up to this
 const ROW_HEIGHT_LYING := 48.0  # GameScreen.is_lying()
 const ROW_TEXT_SIZE := 17
 const ROW_TEXT_X := 55.0
@@ -68,9 +69,9 @@ const DETAIL_FACT_SIZE := 19
 const DETAIL_BEST_SIZE := 32
 const DETAIL_PLACE_HEIGHT := 44.0  # the level and the day
 const DETAIL_BEST_HEIGHT := 58.0
-const DETAIL_BALL_HEIGHT := 78.0
-const DETAIL_BALL_WIDTH := 58.0
-const DETAIL_END_GAP := 14.0  # above the buttons
+const DETAIL_BALL_HEIGHT := 44.0  # its words; the Uravi is under them, in the middle of what is left
+const DETAIL_BALL_WIDTH := 230.0  # at most: a screen that lies leaves less
+const DETAIL_END_GAP := 14.0  # above and under the Uravi
 
 # The arrow of its « Retour », back to the list: from the middle of the round plate
 const ARROW_WIDTH := 4.0

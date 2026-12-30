@@ -1,4 +1,5 @@
 # A sheet of paper that comes up from the bottom of the screen, with « Retour » and one main button. Each sheet of the menu writes its own content on it.
+# _open_full: from the top to the bottom of the screen, for the sheets of the places of the island. _open: only as high as its content.
 # One answer for each opening: after « Retour » or the main button, a sheet is deaf until it is shown again.
 class_name Sheet
 extends CanvasLayer
@@ -13,20 +14,22 @@ const SMALL_SIZE := 16
 const BUTTONS_HEIGHT := 101.0  # from the top of the buttons to the bottom of the screen
 const BUTTONS_GAP := 34.0
 const SHORT_SCREEN := 760.0  # below, the picture above the sheet needs the room
+const LARGEST_COVERED := 0.8  # of the screen: the camera keeps the place in the rest, even under a full sheet
 
 signal back_pressed
 
 ## Of the paper once it is up.
 var height := 0.0
-## What it covers once it is up, on the right side of a screen that lies, or at the bottom: the camera shows its place in the rest.
+## What the camera takes as covered once it is up, on the right side of a screen that lies, or at the bottom: the camera shows its place in the rest.
 var covered: Vector2:
 	get:
-		return Vector2(GameScreen.WIDTH, 0.0) if GameScreen.is_lying() else Vector2(0.0, _get_covered_height())
+		return Vector2(GameScreen.WIDTH, 0.0) if GameScreen.is_lying() else Vector2(0.0, minf(height, LARGEST_COVERED * _get_screen_height()))
 
 ## How many times the back gesture of the phone has something to close: 1, or 2 when the sheet shows the detail of one of its lines.
 var depth := 1
 
 var _is_deaf := true
+var _is_full := false
 var _move: Tween
 
 @onready var _paper: TouchZone = $Papier
@@ -66,8 +69,14 @@ func _open(content_height: float, gap := BUTTONS_GAP) -> void:
 	_start_move(height, RISE_S, Tween.EASE_OUT)
 
 
-func _get_covered_height() -> float:
-	return height
+## From the top to the bottom of the screen, and still so when the screen changes.
+func _open_full() -> void:
+	_is_full = true
+	_open(_get_screen_height() - BUTTONS_HEIGHT, 0.0)
+
+
+func _get_screen_height() -> float:
+	return get_viewport().get_visible_rect().size.y
 
 
 func _start_move(top: float, duration_s: float, easing: Tween.EaseType) -> void:
@@ -83,13 +92,24 @@ func _place(shown: float) -> void:
 	_paper.offset_bottom = height - shown
 
 
-## The sheet stays as wide as on a phone.
+## The sheet stays as wide as on a phone. The phone may be folded or turned, or its browser hide its bars, while a full one is open.
 func _lay_out() -> void:
 	GameScreen.lay_bar(_paper, 0.0)
+	if _is_full and visible and not _is_deaf:
+		height = _get_screen_height()
+		_move.kill()
+		_place(height)
+		_arrange()
+		_paper.queue_redraw()
+
+
+## The places of what is on a full sheet, for its present height.
+func _arrange() -> void:
+	pass
 
 
 func _is_screen_short() -> bool:
-	return get_viewport().get_visible_rect().size.y < SHORT_SCREEN
+	return _get_screen_height() < SHORT_SCREEN
 
 
 func _answer(told: Signal) -> void:

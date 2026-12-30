@@ -288,8 +288,9 @@ func _check_places() -> void:
 		await _wait(Home.MOVE_S + 0.05)
 		_check("un appui ouvre %s" % name, _home.place == name and sheet.visible)
 		_check("%s : la caméra et la feuille sont arrivées" % name, _home.is_still() and is_equal_approx(-sheet.get_node("Papier").offset_top, sheet.height))
-		var top := get_viewport().get_visible_rect().size.y - sheet.height
-		_check("%s : au milieu de ce que la feuille laisse" % name, _home.get_zone(name).get_center().y < top)
+		var screen_height := get_viewport().get_visible_rect().size.y
+		_check("%s : la feuille prend toute la hauteur" % name, is_equal_approx(sheet.height, screen_height))
+		_check("%s : la caméra le garde en haut" % name, _home.get_zone(name).get_center().y < screen_height - sheet.covered.y)
 		_check("%s : son nom ne revient plus" % name, _home._has_name(name) == false)
 		await _tap(sheet.get_node("Papier/Retour").get_global_rect().get_center())
 		await _wait(Home.MOVE_S + 0.05)

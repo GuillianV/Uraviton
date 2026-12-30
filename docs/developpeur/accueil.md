@@ -53,11 +53,12 @@ Un navigateur ne sait que reculer dans son historique. Le jeu y met donc une lig
 `jeu/interface/feuille_hauts_faits.gd`, ouverte par le livre. Couleurs et tailles : `style.gd`, rien dans la feuille.
 - **Un haut fait de plus** : une ligne dans `Feats.ALL` et son texte. La liste se range seule : « N'importe quel niveau », puis les niveaux par numéro. Dans un groupe, l'ordre est celui de la table : y mettre la même sorte ensemble, les temps du plus long au plus court.
 - **« Ton record »** n'est écrit que pour les hauts faits de `TIMED`, avec le meilleur temps du niveau.
-- **Une ligne inconnue ne s'écrit pas** : niveau, jour, record ou Uravi. Le détail est alors moins haut.
+- **Une ligne inconnue ne s'écrit pas** : niveau, jour, record ou Uravi. L'Uravi, dessous, prend la place qui reste.
 - **Elle s'ouvre** au niveau du dernier gagné. Le détail s'ouvre sur le même papier ; « Retour » rend la liste à la même ligne.
 - **La barre** n'existe qu'à partir de cinq groupes (`RAIL_LEVELS_MIN`). La liste suit le doigt, la bulle dit le nom, le doigt qui part choisit. Un doigt repris par le téléphone rend la place d'avant.
 - **Les jours** : `DayWords` (`jour.gd`), avec les mots `day_...` et `month_...` de `textes.json`.
-- **Le livre reste visible** : la feuille ne compte que pour 80 % de l'écran au plus (`LARGEST_COVERED`) dans le cadrage de la caméra, même si elle le couvre.
+- **Peu de lignes** : elles s'espacent pour remplir la feuille, 64 de haut au plus (`ROW_HEIGHT_MAX`).
+- **Toute la hauteur de l'écran** (avis v18), comme l'atelier : `_open_full()` de `feuille.gd`, puis `_arrange()` si l'écran change. Écran debout, la feuille cache l'île ; couché, le lieu reste visible à gauche. La caméra compte 80 % couverts au plus (`LARGEST_COVERED`), sinon elle n'aurait plus rien à cadrer. La carte d'îlot et la fin gardent la hauteur de leur contenu (`_open`).
 
 Test : `jeu/tests/hauts_faits.tscn`, avec 1, 6 et 620 lignes ; les 620 n'existent que là.
 
@@ -142,4 +143,4 @@ python -m espace.developpeur.navigateur_partie DOSSIER vrai     # le vrai « Le 
 ```
 python -m outils.jeu photo /tmp/a.png --scene res://accueil/photo.tscn --instants 0.3 -- etape=1 vue=atelier
 ```
-`etape` : 0 ou 1. `vue` : `ile`, `atelier`, `arbre` (le livre). `boule=x,z` la pose ailleurs. `tests/accueil.tscn` vérifie que la boule reste à l'écran sur tout le trajet (58 px du bord au moins) et jamais sous la carte. Les caméras sont celles du jeu, la feuille est à sa hauteur.
+`etape` : 0 ou 1. `vue` : `ile`, `atelier`, `arbre` (le livre). `boule=x,z` la pose ailleurs. `tests/accueil.tscn` vérifie que la boule reste à l'écran sur tout le trajet (58 px du bord au moins) et jamais sous la carte. Les caméras sont celles du jeu ; la feuille y garde sa hauteur d'avant la v19, pour laisser voir le lieu.

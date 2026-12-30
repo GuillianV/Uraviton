@@ -1,10 +1,9 @@
-# The picture of one Uravi on a sheet, with the light and the side of the workshop. Taken once for each Uravi shown.
+# The picture of one Uravi on a sheet, with the light and the side of the workshop. Taken once for each Uravi shown, at its size: set it first.
 class_name UraviPicture
 extends TextureRect
 
 const WORKSHOP := preload("res://interface/feuille_atelier.tscn")
 const TURN := preload("res://interface/feuille_atelier.gd").TURN
-const PICTURE_PX := 256
 const BALL_SHARE := 0.98  # of the picture
 
 var _view: SubViewport
@@ -19,7 +18,6 @@ func _init() -> void:
 	_view.owner = null
 	workshop.remove_child(_view)
 	workshop.free()
-	_view.size = Vector2i.ONE * PICTURE_PX
 	_ball.mesh = SphereMesh.new()
 	_ball.rotation = TURN
 	_ball.scale = Vector3.ONE * BALL_SHARE
@@ -29,5 +27,6 @@ func _init() -> void:
 
 
 func show_ball(id: String) -> void:
+	_view.size = Vector2i.ONE * ceili(size.x * get_viewport().get_final_transform().get_scale().x)
 	_ball.material_override = Balls.get_look(id)
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
