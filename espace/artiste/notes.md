@@ -103,3 +103,10 @@
 - Remplacer la matière d'un objet d'un autre poste : `RenderingServer.instance_geometry_set_material_override`, sinon `get_active_material` ment au jeu et aux tests. La retirer avant de la jeter, sinon « material is null ».
 - Une ombre qui suit un objet animé se met à jour **après** lui (`process_priority`), sinon elle a une image de retard. Vu seulement pendant la fête.
 - `outils.jeu verifier` dure plus de 2 min (les tests passent un par un ; `accueil` et `coins` font 90 et 49 s à quatre de front) : le lancer en arrière-plan.
+- 30/12/2026, M110 : modèles de loin des sept objets les plus lourds, compteur juste. Tout est dans `docs/artiste/vivant/LISEZ-MOI.md`, « De loin ». `vivant.py loin` les refait, `compter.py` compte, `pareil.py` compare et filme.
+- Godot 4.8 : `RENDER_TOTAL_PRIMITIVES_IN_FRAME` oublie les exemplaires d'un MultiMesh dont le modèle a des niveaux de détail. Tous les totaux d'avant M110 sont trop bas.
+- Le niveau de détail se choisit à la distance de la **boîte du groupe** : un grand groupe qui touche la caméra se dessine en entier avec le modèle proche. Un modèle de loin ne sert donc qu'avec de petits groupes.
+- Il dépend aussi des vrais pixels : une photo plus petite que le téléphone montre les modèles de loin trop tôt. `mesh_lod_threshold = largeur / 1080` (`pixels=1080` dans `vivant.gd`).
+- Modèle simplifié : ses normales viennent de la surface proche qu'il remplace (`get_light` de `loin.py`), sinon il change de couleur au passage. Le juger **des quatre côtés** : au soleil tout allait bien, à l'ombre les sapins viraient de teinte, et seule la vidéo l'a montré.
+- La décimation de Blender s'arrête net sur des branches fines (244 triangles, quel que soit le taux) : refaire tronc et branches en formes simples.
+- M110, passages repoussés pour les fleurs (42 et 80 m) et les fougères (34 et 65 m) : plus tôt, les fleurs vues de dos devenaient ternes. Chercher un saut dans un film : par carreaux de 20 pixels, comment l’écart avant/après change d’une image à la suivante, puis regarder ces images agrandies.

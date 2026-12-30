@@ -4,6 +4,8 @@
 # compte=/tmp/a.txt: adds a line there, what is drawn in this view.
 extends Node3D
 
+const TRIANGLES := preload("res://vitrines/triangles.gd")
+
 const SHELF: Array[String] = ["jaune", "bleue", "galet", "pasteque", "ballon", "agate"]
 
 
@@ -22,4 +24,4 @@ func _ready() -> void:
 		var file := FileAccess.open(options.compte, FileAccess.READ_WRITE if FileAccess.file_exists(options.compte) else FileAccess.WRITE)
 		file.seek_end()
 		file.store_line("etape %s, %s, %s : %d triangles, %d appels de dessin" % [options.etape, options.vue, get_viewport().get_visible_rect().size,
-			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+			TRIANGLES.count_view(self)[0], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])

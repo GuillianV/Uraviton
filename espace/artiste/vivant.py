@@ -4,6 +4,7 @@
 #                python espace/artiste/vivant.py lumiere   bakes the ground (when the path or the things have moved)
 #                python espace/artiste/vivant.py sol       paints the picture of the grass, its uneven end over earth and sand, and the colours with brown trunks
 #                python espace/artiste/vivant.py herbe     sows the grass
+#                python espace/artiste/vivant.py loin      the middle and far models of the seven heaviest plants (20 s)
 #                python espace/artiste/vivant.py images    pictures and count, in docs/artiste/vivant/
 #                python espace/artiste/vivant.py film      the video, the ball really rolling, in docs/artiste/vivant/
 # Side effects: processes (Godot, Blender on 6 threads), disk (temporary copies of the game, the files written below).
@@ -80,7 +81,15 @@ def bake():
     (OUT / "lumiere.json").write_text(json.dumps({"zone": ZONE, "tint": {k: [round(v, 3) for v in t] for k, t in tint.items()}}) + "\n")
 
 
+def simplify():
+    """Blender makes the two simpler models of each plant, Godot joins them to the near one: Godot then chooses by the distance."""
+    with tempfile.TemporaryDirectory() as folder:
+        run(["blender", "-b", "--python-exit-code", 1, "-P", "docs/artiste/modeles/loin.py", "--", folder], 200, ("LOIN",))
+        run(["godot", "--headless", "--path", "jeu", "-s", (HERE / "vivant/loin.gd").resolve(), "--", folder, OUT.resolve()], 100, ("MODELE", "À REVOIR"))
+
+
 def remake():
+    simplify()
     place()
     paint()
     sow()
@@ -409,4 +418,4 @@ def film():
 
 
 if __name__ == "__main__":
-    {"refaire": remake, "objets": place, "lumiere": bake, "sol": paint, "herbe": sow, "images": look, "film": film}[sys.argv[1]]()
+    {"refaire": remake, "objets": place, "lumiere": bake, "sol": paint, "herbe": sow, "loin": simplify, "images": look, "film": film}[sys.argv[1]]()

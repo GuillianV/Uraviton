@@ -18,7 +18,7 @@ D et E n'étaient pas demandées : elles disent d'où vient le gain.
 - `preuve_debut.jpg` et `preuve_suite.jpg` : D en haut, E, C en bas.
 
 ## Mesures
-Triangles et appels de dessin par image, ombres comprises (`tableau.md`). C, D et E dessinent exactement la même chose.
+Triangles et appels de dessin par image, ombres comprises (`tableau.md`). **Triangles comptés avant M110, sans doute trop bas** : Godot 4.8 oublie les exemplaires (`vivant/LISEZ-MOI.md`, « De loin »). C, D et E dessinent exactement la même chose.
 
 | Mètres | A | B | C, D, E |
 |---|---|---|---|

@@ -9,6 +9,8 @@
 # haut=6: the ball that many metres above the floor. cap=40: the camera late in a turn, that many degrees to the left.
 extends Node3D
 
+const TRIANGLES := preload("res://vitrines/triangles.gd")
+
 var _decor := "res://art/ile.tscn"
 var _shown_s := 1.0  # 0.2 when only counting
 
@@ -71,7 +73,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _shown >= 0 and fmod(_time_s, _shown_s) < _shown_s * 0.6 and fmod(_time_s + delta, _shown_s) >= _shown_s * 0.6:
-		_write("à %d m : %d triangles, %d appels, ombres comprises" % [_places[_shown], Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		_write("à %d m : %d triangles, %d appels" % [_places[_shown], TRIANGLES.count_view(self)[0], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 	var wanted := mini(int(_time_s / _shown_s), _places.size() - 1)
 	_time_s += delta
 	if wanted == _shown or _places.is_empty():

@@ -78,7 +78,7 @@ python espace/artiste/regarder.py /tmp/style                 # la vitrine : coul
 python espace/artiste/mesurer.py /tmp/style/390x844.png      # les clartés du tableau
 blender -b --python-exit-code 1 -P docs/artiste/modeles/objets.py   # refait les neuf objets
 python espace/artiste/ile.py                                # l'île : contacts, vue cachée, sol ; « refaire » si le tracé a bougé
-python espace/artiste/compter.py                            # l'île : triangles et appels par image ; TAILLE=932x516 devant pour un écran large. 110 000 : un repère, plus une limite
+python espace/artiste/compter.py                            # l'île : vrais triangles et appels, 13 endroits, ses deux écrans ; « chemins » : les deux voies entières
+python espace/artiste/vivant.py loin                        # les modèles de loin des sept objets les plus lourds
 python espace/artiste/ile.py vivante                        # les mêmes mesures sur l'île vivante
-SCENE=res://vitrines/vivant.tscn python espace/artiste/compter.py
 ```

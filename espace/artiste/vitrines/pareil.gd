@@ -44,7 +44,7 @@ func _process(_delta: float) -> void:
 		return
 	if _now >= 0 and _is_wanted(_names[_now]):
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_folder, _names[_now]])
-		_note("%s %d %d" % [_names[_now], Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		_note("%s %d %d" % [_names[_now], TRIANGLES.count_view(self)[0], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 	_now += 1
 	if _now == _names.size():
 		get_tree().quit()

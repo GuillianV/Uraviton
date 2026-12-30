@@ -27,6 +27,8 @@ Bille posée, puis en l'air à 6,8 m ; 117 endroits par taille, les deux voies. 
 
 Île d'accueil, pareil en 390x665 et en 932x516 : 36 836 triangles et 17 appels au premier jour, 78 384 et 31 ensuite.
 
+Les totaux de triangles de cette page datent d'avant M110 : **trop bas**, Godot 4.8 oublie les exemplaires. Les vrais : `vivant/LISEZ-MOI.md`, « De loin ».
+
 110 000 est un repère, plus une limite. En large, l'île le dépassait déjà avant ces ajouts. Pour alléger : `density`, l'herbe d'abord.
 
 ## Vérifié
@@ -40,7 +42,7 @@ Bille posée, puis en l'air à 6,8 m ; 117 endroits par taille, les deux voies. 
 
 ## Refaire
 ```
-SCENE=res://vitrines/vivant.tscn TAILLE=932x516 python espace/artiste/compter.py
+TAILLE=932x516 python espace/artiste/compter.py chemins
 TAILLES=932x516 python espace/artiste/regarder.py /tmp/large res://vitrines/vivant.tscn 0.2,0.5 a=0,30 pas=0.3
 python espace/artiste/planche_large.py DOSSIER_JEU_AVANT DOSSIER_IMAGES
 ```

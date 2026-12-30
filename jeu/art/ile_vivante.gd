@@ -14,6 +14,8 @@ const CELL_M := 8.0
 const FLOWER_CELL_M := 16.0  # as in vivant.py
 const PER_CLUMP := 12  # numbers of a MultiMesh
 const SIMPLER := 0.2  # DETAIL of the island of today is 0.27: the triangles saved here pay for the grass
+## Three models in one file, near, middle and far, written by vivant.py loin: Godot takes one by the distance written in it, SIMPLER does not count.
+const THREE_LEVELS := ["chene", "chene_large", "sapin", "sapin_touffu", "buisson", "fleurs", "fougere"]
 const FEW := ["ruine_mur", "ruine_colonne", "cloture", "cloture_cassee", "tronc_couche", "souche_creuse", "rocher_mousse", "chene_large", "sapin_touffu", "rocher"]
 const FEW_PIECE_M := 1000.0  # fewer drawings for what is rare
 const LOW_CELL_M := 48.0  # the low things are drawn by squares, and not at all from so far:
@@ -148,6 +150,9 @@ func _ready() -> void:
 		var look: MultiMeshInstance3D = get_child(-1)
 		look.material_override = _get_seen(key[0].get_file())
 		look.lod_bias = SIMPLER
+		if key[0].get_file() in THREE_LEVELS:
+			look.multimesh.mesh = load(HERE + key[0].get_file() + ".res")
+			look.lod_bias = 1.0
 		look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		look.visibility_range_end = 0.0 if key[1] == null else LOW_SEEN[key[0].get_file()]
 	_sow()

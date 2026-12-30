@@ -19,6 +19,8 @@
 - Bois de l'atelier : à mi-chemin entre `wood` et `wood_dark`. `wood` seul devient rouge brique à côté de la boule.
 
 ## Mesuré ici
+Les totaux de triangles de cette page datent d'avant M110 : **trop bas**, Godot 4.8 oublie les exemplaires. Les vrais : `vivant/LISEZ-MOI.md`, « De loin ».
+
 Dix vues, trois tailles, six médailles et six boules à l'étape 1. Budget du niveau : 110 000 triangles, 109 270 au plus.
 
 | | Triangles | Appels de dessin |

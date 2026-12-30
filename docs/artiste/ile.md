@@ -22,7 +22,7 @@ La première île (M037, M043) est refusée par l'utilisateur : le chemin y flot
 ## Si le tracé bouge
 ```
 python espace/artiste/ile.py refaire   # le terrain, le décor, puis contacts, vue cachée, pelouse, un seul morceau
-python espace/artiste/compter.py       # triangles par image à 117 endroits
+SCENE=res://vitrines/ile.tscn python espace/artiste/compter.py chemins   # triangles par image à 117 endroits
 ```
 Tout se place par rapport aux points nommés du tracé (« bord du vide 2 », « petit trou »...) : si un point change de nom, corriger les tables.
 
@@ -35,6 +35,8 @@ Tout se place par rapport aux points nommés du tracé (« bord du vide 2 », «
 - **Bord sans mur** : la bordure blanche du chemin, puis l'entaille brune ou la pelouse vert sombre.
 
 ## Mesuré
+Les totaux de triangles de cette page datent d'avant M110 : **trop bas**, Godot 4.8 oublie les exemplaires. Les vrais : `vivant/LISEZ-MOI.md`, « De loin ».
+
 | Mesure | Résultat |
 |---|---|
 | Contact | 0 |
