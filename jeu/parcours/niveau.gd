@@ -74,24 +74,25 @@ class Block:
 	var matter: String
 	var picture: MeshInstance3D
 
-var level_name := ""
 var number := 0
 var roads: Array[LevelRoad] = []  # the first one is the main road
 var forks: Array[Dictionary] = []  # for each other road: {from_m, to_m} on the main road
-## {name, place, heading, half_m, way, at_m}. place: where to put the ball.
+## {place, heading, half_m, way, at_m}. place: where to put the ball.
 var start := {}
 var finish := {}  # the foot of the mast
 var relays: Array[Dictionary] = []
+var box: AABB  # around all that is drawn of the roads
 var problems := PackedStringArray()
 
+# Only while it is built, see _forget_plan
 var _drawn := {}  # matter -> Surface
 var _solid := PackedVector3Array()
 var _edges: Array[Edge] = []
 var _near_edges := {}  # square of the ground -> edges in it
 var _near_floors := {}  # square of the ground -> [road, number of the quad]
 var _blocks: Array[Block] = []
+
 var _cells := {}  # square of the ground -> slices of the roads near it
-var _box: AABB
 var _lawn: TriangleMesh  # null without an island
 var _path := ""
 var _steps: Array[Callable] = []  # what is left to build
@@ -150,7 +151,6 @@ func build_step() -> bool:
 
 func _plan(data: Dictionary) -> void:
 	_check_words(data, LEVEL_KEYS, "le niveau")
-	level_name = data.get("nom", "")
 	number = int(data.get("numero", 0))
 	for row: Dictionary in data.get("chemins", []):
 		_check_words(row, ROAD_KEYS, "chemin « %s »" % row.get("nom", ""))
@@ -229,7 +229,7 @@ func _find_roles() -> void:
 			if not point.role:
 				continue
 			var slice := road.slices[road.find_slice(point.at_m)]
-			var spot := {"name": point.nom, "place": slice.place + Vector3.UP * BALL_RADIUS_M, "heading": slice.get_heading(), "half_m": slice.half_m, "way": slice.way, "at_m": point.at_m}
+			var spot := {"place": slice.place + Vector3.UP * BALL_RADIUS_M, "heading": slice.get_heading(), "half_m": slice.half_m, "way": slice.way, "at_m": point.at_m}
 			if point.role == "relais":
 				relays.append(spot)
 			elif road != roads[0]:
@@ -341,8 +341,13 @@ func get_points(through := "", step_m := 2.0) -> Array[Vector3]:
 	return places
 
 
-func get_box() -> AABB:
-	return _box
+## The main road when no other has this name.
+func find_road(road_name: String) -> LevelRoad:
+	var found := roads[0]
+	for road in roads:
+		if road.name == road_name:
+			found = road
+	return found
 
 
 func _get_places(road: LevelRoad, from_m: float, to_m: float, step_m: float) -> Array[Vector3]:
@@ -399,15 +404,18 @@ func _weld(road: LevelRoad, is_first_end: bool, main_m: float) -> void:
 		if next < 0 or next > road.slices.size() - 2 or not road.slices[next].has_floor:
 			break
 		last = next
-	var branch := _get_outline(road, mini(end, last), maxi(end, last))
+	var first_of_road := mini(end, last)
+	var last_of_road := maxi(end, last)
+	var branch := _get_outline(road, first_of_road, last_of_road)
 	var touched: Array[int] = []
 	for i in range(low, high + 1):
 		if _overlap(_get_outline(main, i, i), branch):
 			touched.append(i)
 	var first_quad: int = touched[0]
 	var last_quad: int = touched[-1]
+	var pieces := [[main, first_quad, last_quad], [road, first_of_road, last_of_road]]
 	var height := main.get_place(main_m).y
-	for piece: Array in [[main, first_quad, last_quad], [road, mini(end, last), maxi(end, last)]]:
+	for piece: Array in pieces:
 		for i in range(piece[1], piece[2] + 2):
 			var slice: LevelRoad.Slice = piece[0].slices[i]
 			if absf(slice.place.y - height) > SAME_PLACE_M:
@@ -424,7 +432,7 @@ func _weld(road: LevelRoad, is_first_end: bool, main_m: float) -> void:
 	var matter := main.slices[main.find_slice(main_m)].matter
 	var known: Array[Vector3] = []
 	var open_ends: Array[Array] = []  # where the floor goes on after the slab
-	for piece: Array in [[main, first_quad, last_quad], [road, mini(end, last), maxi(end, last)]]:
+	for piece: Array in pieces:
 		for i in range(piece[1], piece[2] + 2):
 			var slice: LevelRoad.Slice = piece[0].slices[i]
 			known.append(slice.get_corner(-1.0))
@@ -442,11 +450,9 @@ func _weld(road: LevelRoad, is_first_end: bool, main_m: float) -> void:
 func _get_outline(road: LevelRoad, first: int, last: int) -> PackedVector2Array:
 	var outline := PackedVector2Array()
 	for i in range(first, last + 2):
-		var corner := road.slices[i].get_corner(-1.0)
-		outline.append(Vector2(corner.x, corner.z))
+		outline.append(_flatten(road.slices[i].get_corner(-1.0)))
 	for i in range(last + 1, first - 1, -1):
-		var corner := road.slices[i].get_corner(1.0)
-		outline.append(Vector2(corner.x, corner.z))
+		outline.append(_flatten(road.slices[i].get_corner(1.0)))
 	return outline
 
 
@@ -478,7 +484,7 @@ func _add_slab(outline: PackedVector2Array, height: float, known: Array[Vector3]
 			corners.remove_at(i_corner)
 		else:
 			i_corner += 1
-	outline = PackedVector2Array(corners.map(func(corner: Vector3) -> Vector2: return Vector2(corner.x, corner.z)))
+	outline = PackedVector2Array(corners.map(_flatten))
 	var down := Vector3.DOWN * THICKNESS_M
 	var triangles := Geometry2D.triangulate_polygon(outline)
 	for i in range(0, triangles.size(), 3):
@@ -1059,7 +1065,7 @@ func _is_on_other_floor(road: LevelRoad, quad: int, side: float, is_wall: bool) 
 			for out in outs:
 				for slice: LevelRoad.Slice in [from, to]:
 					var corner := slice.get_corner(side, out)
-					if absf(corner.y - near.place.y) < THICKNESS_M and Geometry2D.is_point_in_polygon(Vector2(corner.x, corner.z), outline):
+					if absf(corner.y - near.place.y) < THICKNESS_M and Geometry2D.is_point_in_polygon(_flatten(corner), outline):
 						return true
 	return false
 
@@ -1073,10 +1079,7 @@ func _build_blocks(rows: Array) -> void:
 		block.merge(row, true)
 		var where := "bloc %d" % (body.get_child_count() + 1)
 		_check_words(row, BLOCK.keys(), where)
-		var road := roads[0]
-		for one in roads:
-			if one.name == block.chemin:
-				road = one
+		var road := find_road(block.chemin)
 		var i := road.find_point(block.pres_de)
 		if i < 0 or not block.pres_de:
 			problems.append("%s : « pres_de » doit nommer un point du chemin « %s »" % [where, road.name])
@@ -1103,7 +1106,7 @@ func _build_blocks(rows: Array) -> void:
 		var drawn := Block.new()
 		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 			var place := shape.transform * Vector3(corner.x * size.x / 2.0, 0.0, corner.y * size.z / 2.0)
-			drawn.flat.append(Vector2(place.x, place.z))
+			drawn.flat.append(_flatten(place))
 		if Geometry2D.is_polygon_clockwise(drawn.flat):
 			drawn.flat.reverse()
 		drawn.reach = Geometry2D.offset_polygon(drawn.flat, GAP_M * 2.0, Geometry2D.JOIN_MITER)[0]
@@ -1153,7 +1156,18 @@ func _finish_bodies() -> void:
 	picture.name = "Dessin"
 	picture.mesh = mesh
 	shape.add_child(picture)
-	_box = mesh.get_aabb()
+	box = mesh.get_aabb()
+	_forget_plan()
+
+
+## The bodies hold all of it now. The edges point at each other: untied, or they would stay in memory for ever.
+func _forget_plan() -> void:
+	for edge in _edges:
+		edge.before = null
+		edge.after = null
+	for plan: Variant in [_drawn, _edges, _near_edges, _near_floors, _blocks]:
+		plan.clear()
+	_solid.clear()
 
 
 func _get_material(matter: String) -> Material:

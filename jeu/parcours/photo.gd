@@ -38,10 +38,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		set_physics_process(false)
 		return
-	_road = _level.roads[0]
-	for road in _level.roads:
-		if road.name == road_name:
-			_road = road
+	_road = _level.find_road(road_name)
 	if is_from_above:
 		_look_from_above()
 	else:
@@ -67,7 +64,7 @@ func _physics_process(delta: float) -> void:
 
 func _look_from_above() -> void:
 	_game.get_node("EcranJeu").hide()
-	var box := _level.get_box()
+	var box := _level.box
 	var screen := get_viewport().get_visible_rect().size
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
