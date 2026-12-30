@@ -25,3 +25,14 @@ L'administrateur demande de comparer deux façons, avec un conseil : a) comptes,
 
 ## Sa décision, 30/12, 15:57 UTC (relayée par l'administrateur)
 Supabase, pour les données et pour la connexion Google. Le projet « Uraviton » est créé par lui. La comparaison avec un programme à nous est abandonnée. L'administrateur applique les tables lui-même, après l'accord de l'utilisateur. Aucun poste ne demande ni ne reçoit de mot de passe ou de clé secrète. Toujours rien dans `jeu/` avant son oui.
+
+## Ses quatre réponses, 30/12, 16:00 UTC (relayées par l'administrateur) : « d'accord pour les quatre »
+Closes, à ne pas lui reposer.
+1. Les autres voient un **pseudo** choisi à la première connexion, jamais le nom Google ni le mail.
+2. Connexion avec **Google seul**.
+3. Adresse publique : `https://uraviton.guillian.net/`, sans sa clé, et un compte Google créé pour le jeu.
+4. Une case « **15 ans ou plus, ou un parent est d'accord** ».
+
+**Attendent encore son oui** : les croquis, les tables, et les lignes « Nos choix, sauf si tu dis non », qu'il n'a pas encore vues.
+
+Supabase, vérifié par l'administrateur : projet « Uraviton » en marche, vide, offre gratuite, région eu-west-1 (Irlande, pas Paris). L'administrateur y a accès ; aucun poste n'en a besoin.
