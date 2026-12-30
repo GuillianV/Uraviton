@@ -70,12 +70,22 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 
 ### Un autre chemin
 `{"nom": "raccourci", "de": "fourche", "vers": "retour", "points": [...]}` part d'un point nommé du chemin principal et y revient. Ses deux bouts sont ajoutés tout seuls, au milieu du chemin principal : n'écrire que les points entre les deux.
-- La jonction doit être **plate**, sans trou ni autre jonction à côté : deux chemins ne peuvent pas partir du même endroit. Les murs et bordures s'y ouvrent seuls.
+- La jonction doit être **plate**, sans trou ni autre jonction à côté : deux chemins ne peuvent pas partir du même endroit. Les murs et bordures s'y ouvrent seuls, et se rejoignent seuls (« Les raccords des murs »).
 - Il peut aussi se finir par un saut : `"trou": true` sur son dernier point.
 - Le départ et l'arrivée sont sur le chemin principal ; un relais peut être sur un autre.
 
 ### Un bloc
 `pres_de` (point nommé), `chemin` (si ce n'est pas le principal), `avance` (mètres après ce point), `cote` (mètres à droite, négatif à gauche), `monte` (0 : posé), `tourne` (degrés vers la droite), `taille` [largeur, hauteur, longueur], `matiere` (`plastique`).
+
+### Les raccords des murs
+Rien à écrire dans le fichier : `jeu/parcours/niveau.gd` les fait partout de la même façon.
+- Un mur garde son épaisseur dans les virages et les coins. Là où il touche un autre mur, un autre chemin ou un bloc, tout est réuni en une seule forme : dessus à une seule hauteur, ni fente, ni marche, ni pierre qui dépasse.
+- Une bordure qui suit un mur tourne pour se fermer contre son bout.
+- **Après tout changement du tracé, des murs ou de `niveau.gd`, refaire l'image du chemin**, sinon le jeu montre les anciens murs :
+```
+godot --headless --path jeu --script "$PWD/espace/developpeur2/raccords/chemin.gd" -- "$PWD/jeu/art/ile_vivante/chemin.res"
+```
+- Tous les raccords en images, avant et après, 3 minutes : `python espace/developpeur2/raccords/planche.py` (`docs/developpeur/raccords/`). Autre niveau : `niveau=res://niveaux/x.json`.
 
 ## À savoir
 - Le décor ne touche jamais la bille : ce qui la touche est dans ce fichier.

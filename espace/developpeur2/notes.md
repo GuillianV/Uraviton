@@ -12,6 +12,13 @@ Le test du nom de l'arbre (`tests/accueil.gd`) : deux fois plus près du grand a
 ### Au navigateur
 `navigateur_accueil`, dans une copie avec `deux_ilots.patch` : `390x844:0:lieux` et `390x844:1:lieux` passent. `390x844:1:envoi` et `390x844:1:deux` coupés à 285 s, serveur à 30 de charge et plus, sans résultat. Les huit autres cas, `navigateur_partie` et `jeu/essais/menu.py` : pas joués.
 
+## M135, les raccords des murs (30/12)
+Règle dans `jeu/parcours/niveau.gd`, mode d'emploi dans `docs/developpeur/niveaux.md`, « Les raccords des murs ». Outils : `raccords/` (`raccords.gd` photographie, `planche.py` compare, `chemin.gd` cuit).
+- `_get_out` : épaisseur vraie, en onglet. `is_tangled` : morceaux réunis vus de dessus (Geometry2D), `_smooth` comble les marches, `_raise` remonte en relief. `is_turned` : bordure fermée contre le bout d'un mur.
+- `_add_piece` : au bord d'un trou, le bout du mur DESSINÉ s'arrête au sol, le solide descend de 1 m. Sinon un fil de pierre pend dans le ravin.
+- `chemin.gd` d'ici remplace celui de `espace/artiste/vivant/`, sans sa rustine des joints : avec l'ancien, l'image serait différente.
+- Raccords 2 et 66 : le mur couvre un recoin de sol (15 cm x 1 m au plus). 25, 26, 30 : côté pelouse encore un peu ondulé.
+- La police de PIL n'a pas de « è ».
+
 ## À savoir
 - `TAILLES=360x614,390x844,932x516 python espace/artiste/regarder.py DOSSIER SCENE INSTANTS arguments` donne les images par taille. Serveur chargé (plus de 30) : 10 s de jeu prennent plusieurs minutes, le lancer en arrière-plan.
-- Suite prévue par le chef : M135, tous les raccords des murs propres.
