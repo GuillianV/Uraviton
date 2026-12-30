@@ -11,6 +11,8 @@ const SMALLEST_TURN_RAD := 0.0001
 const EDGE_TURN_RAD := 0.01
 const INNER_EDGE_M := 0.5  # the smallest radius of the inner edge of a turn
 
+const NARROWEST_M := 1.0  # the ball
+
 const EDGES: Array[String] = ["mur", "bordure", "rien"]
 const MATTERS: Array[String] = ["herbe", "granit", "quartz", "bois", "plastique"]
 const ROLES: Array[String] = ["", "depart", "relais", "arrivee"]
@@ -93,6 +95,10 @@ func _read(rows: Array) -> void:
 				_complain(point, "mot inconnu « %s »" % key)
 			elif typeof(row[key]) != typeof(KEPT.get(key, OWN.get(key))):
 				_complain(point, "« %s » n'est pas du bon genre" % key)
+			elif key == "largeur" and row.largeur < NARROWEST_M:
+				_complain(point, "« largeur » : %.0f m au moins, la bille ne passe pas" % NARROWEST_M)
+			elif key == "nom" and row.nom and find_point(row.nom) < points.size() - 1:
+				_complain(point, "ce nom est déjà pris sur ce chemin")
 		if point.en is not Array or point.en.size() != 3:
 			_complain(point, "« en » doit donner [x, y, z]")
 			return

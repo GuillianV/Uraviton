@@ -2,6 +2,7 @@
 # window.images: one line for each picture. window.au_mat: the ball is put on the mast.
 # window.lissage: NONE, FXAA or MSAA_4X, whatever the pace. window.fige: the time of the game stops. For nettete.py. window.lent: under 17 pictures per second, on any machine.
 # window.visite: share of the way to the mast where the ball is put; window.choc: one hit; both for depart.py.
+# window.temps_fini: a time kept as at the end of a game. For navigateur_onglets.py.
 # ?1 : the memory already has balls and times when the game opens. Otherwise the game is exactly as published.
 extends Node
 
@@ -39,6 +40,9 @@ func _process(_delta: float) -> void:
 	var scene := get_tree().current_scene
 	if not scene:
 		return
+	var finished: Variant = JavaScriptBridge.eval("var asked = window.temps_fini ?? -1; window.temps_fini = -1; asked")
+	if finished > 0.0:
+		scene.memory.add_time(1, finished)
 	var told := {"is_home": scene is Home, "zones": {}, "is_mute": AudioServer.is_bus_mute(0), "msaa": get_window().msaa_3d, "smoothing": GameScreen.Smoothing.find_key(GameScreen.smoothing)}
 	if scene is Home:
 		var ball: Vector3 = scene.get_node("Boule").global_position

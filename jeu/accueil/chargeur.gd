@@ -30,16 +30,17 @@ func do_step() -> void:
 		is_ready = is_ready or not _level.build_step()
 
 
-## The whole game, whatever was left to do.
+## The whole game, whatever was left to do. The island again when the level has a problem: nobody could leave a game without a finish.
 func take_game(memory: GameMemory) -> Node3D:
 	while not is_ready:
 		do_step()
+	if _level.problems:
+		return take_home(memory, null)
 	var game := _game.instantiate()  # not before: it reads the choice of the sound when it is made
 	game.memory = memory
 	game.loader = self
-	if _level.problems.is_empty():
-		game.level = _level
-		_level = null
+	game.level = _level
+	_level = null
 	return game
 
 

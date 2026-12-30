@@ -18,9 +18,9 @@ var _ball: RigidBody3D
 
 
 func _ready() -> void:
-	for file in DirAccess.get_files_at(LEVELS_DIR):
-		if file.ends_with(".json"):
-			_check("%s se charge" % file, Level.open(LEVELS_DIR.path_join(file)).problems.is_empty())
+	_check_levels()
+	_check_refusals()
+	_check_abandoned()
 	_game = load("res://principal.tscn").instantiate()
 	_game.level_path = EXAMPLE
 	add_child(_game)
@@ -37,6 +37,74 @@ func _ready() -> void:
 	_game.set_physics_process(true)
 	await _fall()
 	_quit()
+
+
+## Every level opens without a problem, and has a number of its own: its times are kept under it.
+func _check_levels() -> void:
+	var numbers := {}
+	for file in DirAccess.get_files_at(LEVELS_DIR):
+		if file.ends_with(".json"):
+			var level := Level.open(LEVELS_DIR.path_join(file))
+			_check("%s se charge" % file, level.problems.is_empty())
+			_check("%s : son numéro n'est qu'à lui" % file, level.number not in numbers.values())
+			numbers[LEVELS_DIR.path_join(file)] = level.number
+			level.free()
+	for islet: String in Home.LEVELS:
+		_check("îlot « %s » : son niveau existe, sous le même numéro" % islet, numbers.get(Home.LEVELS[islet].path) == Home.LEVELS[islet].number)
+
+
+## The example with one thing wrong each time: refused, with a word of the problem.
+func _check_refusals() -> void:
+	_check("l'exemple est accepté", _find_problems(func(_data: Dictionary) -> void: pass).is_empty())
+	var cases := {
+		"sans numéro": ["numero", func(data: Dictionary) -> void: data.erase("numero")],
+		"numéro 0": ["numero", func(data: Dictionary) -> void: data.numero = 0.0],
+		"décor absent": ["decor", func(data: Dictionary) -> void: data.decor = "res://art/absent.tscn"],
+		"chemin sans nom": ["aucun autre", func(data: Dictionary) -> void: data.chemins[1].erase("nom")],
+		"deux chemins du même nom": ["aucun autre", func(data: Dictionary) -> void: data.chemins[1].nom = "principal"],
+		"« de » après « vers »": ["avant", func(data: Dictionary) -> void: data.chemins[1].merge({"de": "retour", "vers": "fourche"}, true)],
+		"jonction à côté du chemin": ["toucher", _leave_backwards],
+		"deux départs": ["depart", func(data: Dictionary) -> void: data.chemins[0].points[2].role = "depart"],
+		"deux arrivées": ["arrivee", func(data: Dictionary) -> void: data.chemins[0].points[-3].role = "arrivee"],
+		"deux points du même nom": ["fourche", func(data: Dictionary) -> void: data.chemins[0].points[3].nom = "fourche"],
+		"largeur 0": ["largeur", func(data: Dictionary) -> void: data.chemins[0].points[4].largeur = 0.0],
+		"largeur négative": ["largeur", func(data: Dictionary) -> void: data.chemins[0].points[4].largeur = -6.0],
+		"bloc sur un chemin inconnu": ["chemin", func(data: Dictionary) -> void: data.blocs[0].chemin = "absent"],
+		"bloc, « tourne » en texte": ["tourne", func(data: Dictionary) -> void: data.blocs[0].tourne = "30"],
+		"bloc, taille en texte": ["taille", func(data: Dictionary) -> void: data.blocs[0].taille[1] = "1"],
+		"bloc, taille 0": ["taille", func(data: Dictionary) -> void: data.blocs[0].taille[1] = 0.0],
+	}
+	for title: String in cases:
+		var problems: PackedStringArray = _find_problems(cases[title][1])
+		_check("refusé : %s (%s)" % [title, " / ".join(problems)], cases[title][0] in " ".join(problems))
+
+
+## The other road begins at the very first point of the main one, and goes the other way.
+func _leave_backwards(data: Dictionary) -> void:
+	data.chemins[0].points[0].nom = "bout"
+	data.chemins[1].de = "bout"
+	data.chemins[1].points = [{"en": [0.0, 0.0, 30.0]}, {"en": [60.0, 2.0, 30.0]}, {"en": [60.0, 2.0, 8.0]}]
+
+
+func _find_problems(spoil: Callable) -> PackedStringArray:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EXAMPLE))
+	spoil.call(data)
+	Engine.print_error_messages = false  # the problems are wanted here
+	var level := Level.from_data(data)
+	Engine.print_error_messages = true
+	var problems: PackedStringArray = level.problems
+	level.free()
+	return problems
+
+
+## Left before its end, as when another islet is chosen: nothing of it stays in memory.
+func _check_abandoned() -> void:
+	var level := Level.begin(EXAMPLE)
+	while level._edges.is_empty():
+		level.build_step()
+	var edge: WeakRef = weakref(level._edges[0])
+	level.free()
+	_check("un niveau abandonné en construction s'en va en entier", edge.get_ref() == null)
 
 
 ## Along the whole road, at a steady speed. Slow balls stop at the first hole.

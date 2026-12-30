@@ -20,6 +20,10 @@ const PAGE_CODE := """window.uraviton_account ??= (() => {
 	});
 	return account;
 })()"""
+## Each tab has its own copy of the files, read when it opens: read again when the player comes back to it, for GameMemory to find what another tab wrote. Before the first change of all the browser has no folder yet, and the one of the tab would go.
+const FILES_CODE := """document.addEventListener('visibilitychange', () => {
+	if (!document.hidden && GodotFS._idbfs && !GodotFS._syncing) FS.syncfs(true, () => FS.mkdirTree('%s'));
+})"""
 const SEND_CODE := "window.parent.postMessage({compte: %s}, window.location.origin)"
 
 ## THE SWITCH of the friends: the page has their sheet online. Off: their three balls, their name and « Ajouter un ami » stay hidden even when the page answers, for they would open nothing.
@@ -48,6 +52,7 @@ func _ready() -> void:
 	if not OS.has_feature("web"):
 		return
 	JavaScriptBridge.eval(PAGE_CODE, true)
+	JavaScriptBridge.eval(FILES_CODE % OS.get_user_data_dir())  # not global: it needs what only the engine sees
 	_page = JavaScriptBridge.get_interface("uraviton_account")
 	_listener = JavaScriptBridge.create_callback(func(texts: Array) -> void: hear(str(texts[0])))
 	_page.tell = _listener
@@ -114,7 +119,10 @@ func _take_state(state: Dictionary, memory: GameMemory) -> GameMemory:
 	if not (who == null or is_player) or memory_name is not String or not _memory_names.search(memory_name):
 		return memory
 	is_there = true
-	player = who.pseudo if is_player else ""
+	var name: String = who.pseudo if is_player else ""
+	if name != player:
+		lists.clear()  # they are those of the player before
+	player = name
 	if memory_name != _memory_name:
 		_memory_name = memory_name
 		memory = GameMemory.new(MEMORY_PATH % memory_name)

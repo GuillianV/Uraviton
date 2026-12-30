@@ -151,7 +151,15 @@ func build_step() -> bool:
 
 func _plan(data: Dictionary) -> void:
 	_check_words(data, LEVEL_KEYS, "le niveau")
-	number = int(data.get("numero", 0))
+	var wanted: Variant = data.get("numero")
+	if wanted is float and wanted >= 1.0 and wanted == floorf(wanted):
+		number = int(wanted)
+	else:
+		problems.append("« numero » doit être un nombre entier, 1 ou plus, que nul autre niveau n'a : les temps sont gardés sous ce numéro")
+	var decor: Variant = data.get("decor", "")
+	if decor is not String or decor and not ResourceLoader.exists(decor):
+		problems.append("« decor » : la scène « %s » n'existe pas" % decor)
+		decor = ""
 	for row: Dictionary in data.get("chemins", []):
 		_check_words(row, ROAD_KEYS, "chemin « %s »" % row.get("nom", ""))
 		_steps.append(_add_road.bind(row))
@@ -172,7 +180,7 @@ func _plan(data: Dictionary) -> void:
 	_steps.append(_build_mast)
 	_steps.append(_finish_bodies)
 	_steps.append(_sort_in_cells)
-	_steps.append(_add_decor.bind(data.get("decor", "")))
+	_steps.append(_add_decor.bind(decor))
 
 
 func _join_roads() -> void:
@@ -183,7 +191,7 @@ func _join_roads() -> void:
 
 
 func _add_decor(decor: String) -> void:
-	if decor and ResourceLoader.exists(decor):
+	if decor:
 		add_child(load(decor).instantiate())
 
 
@@ -196,6 +204,9 @@ func _check_words(row: Dictionary, words: Array, where: String) -> void:
 ## Another road begins and ends on the middle of the main one: two points are added for that.
 func _add_road(row: Dictionary) -> void:
 	var road_name: String = row.get("nom", "principal" if roads.is_empty() else "")
+	if not road_name or roads.any(func(road: LevelRoad) -> bool: return road.name == road_name):
+		problems.append("chemin « %s » : il faut un nom, et aucun autre chemin ne doit l'avoir" % road_name)
+		return
 	var rows: Array = row.get("points", []).duplicate()
 	if roads:
 		var ends: Array[float] = []
@@ -205,6 +216,9 @@ func _add_road(row: Dictionary) -> void:
 				problems.append("chemin « %s » : « %s » doit nommer un point du chemin principal" % [road_name, key])
 				return
 			ends.append(roads[0].points[i].at_m)
+		if ends[0] >= ends[1]:
+			problems.append("chemin « %s » : « de » doit être avant « vers » sur le chemin principal" % road_name)
+			return
 		if rows.is_empty():
 			problems.append("chemin « %s » : il faut au moins 1 point" % road_name)
 			return
@@ -234,6 +248,8 @@ func _find_roles() -> void:
 				relays.append(spot)
 			elif road != roads[0]:
 				problems.append("« %s » doit être sur le chemin principal" % point.role)
+			elif start if point.role == "depart" else finish:
+				problems.append("un seul point « %s » par niveau" % point.role)
 			elif point.role == "depart":
 				start = spot
 			else:
@@ -411,6 +427,9 @@ func _weld(road: LevelRoad, is_first_end: bool, main_m: float) -> void:
 	for i in range(low, high + 1):
 		if _overlap(_get_outline(main, i, i), branch):
 			touched.append(i)
+	if touched.is_empty():
+		problems.append("%s : il doit toucher le chemin principal" % where)
+		return
 	var first_quad: int = touched[0]
 	var last_quad: int = touched[-1]
 	var pieces := [[main, first_quad, last_quad], [road, first_of_road, last_of_road]]
@@ -1079,13 +1098,21 @@ func _build_blocks(rows: Array) -> void:
 		block.merge(row, true)
 		var where := "bloc %d" % (body.get_child_count() + 1)
 		_check_words(row, BLOCK.keys(), where)
+		for key: String in BLOCK:
+			if typeof(block[key]) != typeof(BLOCK[key]):
+				problems.append("%s : « %s » n'est pas du bon genre" % [where, key])
+		if problems:
+			return
+		if block.chemin and not roads.any(func(one: LevelRoad) -> bool: return one.name == block.chemin):
+			problems.append("%s : le chemin « %s » n'existe pas" % [where, block.chemin])
+			return
 		var road := find_road(block.chemin)
 		var i := road.find_point(block.pres_de)
 		if i < 0 or not block.pres_de:
 			problems.append("%s : « pres_de » doit nommer un point du chemin « %s »" % [where, road.name])
 			return
-		if block.taille.size() != 3 or block.matiere not in LevelRoad.MATTERS:
-			problems.append("%s : « taille » doit donner [largeur, hauteur, longueur], et « matiere » exister" % where)
+		if block.taille.size() != 3 or not block.taille.all(func(size_m: Variant) -> bool: return size_m is float and size_m > 0.0) or block.matiere not in LevelRoad.MATTERS:
+			problems.append("%s : « taille » doit donner [largeur, hauteur, longueur], au-dessus de 0, et « matiere » exister" % where)
 			return
 		var slice := road.slices[road.find_slice(road.points[i].at_m + block.avance)]
 		var sunk := THICKNESS_M - 0.1 if block.monte == 0.0 else 0.0  # no gap under it on a slope
@@ -1158,6 +1185,12 @@ func _finish_bodies() -> void:
 	shape.add_child(picture)
 	box = mesh.get_aabb()
 	_forget_plan()
+
+
+## A level can go before it is whole.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_forget_plan()
 
 
 ## The bodies hold all of it now. The edges point at each other: untied, or they would stay in memory for ever.

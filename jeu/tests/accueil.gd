@@ -2,6 +2,7 @@
 extends "res://tests/doigt.gd"
 
 const HOME := preload("res://accueil/accueil.tscn")
+const MEMORY_PATH := "user://accueil_%d.json"
 const SIZES: Array[Vector2i] = [Vector2i(390, 844), Vector2i(390, 665), Vector2i(360, 640), Vector2i(300, 700), Vector2i(720, 800), Vector2i(932, 516)]
 const SLIDE_PX := 100.0  # of the phone
 const PUSH_COUNT := 60
@@ -56,12 +57,13 @@ func _ready() -> void:
 		await _check_crossed(stage)
 	await _check_level(false)
 	await _check_level(true)
+	DirAccess.remove_absolute(MEMORY_PATH % OS.get_process_id())
 	print("la boule qui roule reste à %.0f px du bord de l'écran au moins" % _least_px)
 	_quit()
 
 
 func _open(stage: int, has_friends := false) -> void:
-	var path := "user://accueil_%d.json" % OS.get_process_id()
+	var path := MEMORY_PATH % OS.get_process_id()
 	DirAccess.remove_absolute(path)
 	var memory := GameMemory.new(path)
 	if stage:
@@ -70,7 +72,6 @@ func _open(stage: int, has_friends := false) -> void:
 	_home = HOME.instantiate()
 	_home.memory = memory
 	add_child(_home)
-	DirAccess.remove_absolute(path)
 	if has_friends:
 		_home._show_friends(true)
 	await _wait(0.1)
@@ -352,7 +353,6 @@ func _check_book() -> void:
 	await _wait(0.1)
 	_check("livre touché : son nom ne revient plus", "arbre" not in _home._buttons._names._shown)
 	_home.free()
-	DirAccess.remove_absolute(path)
 
 
 ## The gesture itself belongs to the browser (espace/developpeur2/navigateur_retour.py): here, what the island does when it is told of it.

@@ -19,7 +19,11 @@ game.level_path = "res://niveaux/tutoriel.json"
 game.memory = memory                           # avant add_child
 add_child(game)
 ```
-Une seule `GameMemory` pour tout le jeu : deux s'effaceraient l'une l'autre. Chaque changement est écrit tout de suite, dans `user://memoire.json` (l'invité et le premier compte) ou dans le fichier que la page nomme pour un autre compte, `user://memoire_xxx.json`.
+À l'arrivée, `add_finish(niveau, temps, uravi, hauts_faits)` garde tout en une seule écriture.
+**Deux onglets** : avant chaque changement, la mémoire ajoute ce que le fichier a de plus. Au navigateur, chaque onglet a sa copie des fichiers, relue quand le joueur revient dessus (`FILES_CODE` de `page_compte.gd`). Un fichier disparu a été retiré exprès, avec le compte : la mémoire se vide et rien n'en revient. Ne jamais effacer le fichier d'une mémoire qui sert encore, tests compris.
+**Une version plus récente** a écrit un haut fait, un Uravi ou un mot inconnu : il n'est pas montré, mais il reste dans le fichier.
+
+Chaque changement est écrit tout de suite, dans `user://memoire.json` (l'invité et le premier compte) ou dans le fichier que la page nomme pour un autre compte, `user://memoire_xxx.json`.
 
 ## Le compte (M186)
 Ce que le jeu et la page se disent : `docs/developpeur/page/CONTRAT.md`, parties 3, 4, 4 bis et 4 ter. Côté jeu, tout passe par `AccountPage` (`jeu/regles/page_compte.gd`).
@@ -98,7 +102,9 @@ Version 10 (île vivante, écran de chargement) contre version 9, image entière
 - `tests/compte.tscn`, avec une fausse page : sans réponse, réunir, messages faux ou abîmés, second compte, île arrêtée ou boule qui roule, arrivée au mât.
 - **Le compte au navigateur** : `python -m outils.pc python -m espace.developpeur.navigateur_compte /tmp/compte.png` (16 s). Une page du même site est entendue et reçoit la progression ; celle d'une autre origine n'est pas entendue et ne reçoit rien.
 - **Au navigateur** : `python -m espace.developpeur.navigateur_memoire` finit une partie avec de vrais glissés, ferme le navigateur 0,3 s après, le rouvre et retrouve tout ; puis abîme le fichier : le jeu s'ouvre comme pour un nouveau joueur, et garde la partie suivante.
+- **Deux onglets au navigateur** : `python -m outils.pc python -m espace.developpeur.navigateur_onglets` (30 s) : un temps fait dans chacun, les deux sont gardés.
 
 ## Limites
+- Deux fenêtres du jeu visibles côte à côte : aucune ne sait que l'autre a écrit, la dernière peut encore effacer le temps de l'autre.
 - Le navigateur écrit un peu après le jeu : fermer la page à l'instant d'un changement peut le perdre. 0,3 s après une arrivée a suffi à chaque essai ici ; pendant l'ouverture du jeu, il a fallu plusieurs secondes.
 - Navigation privée, ou données du site effacées : le joueur repart de zéro. Safari sur iPhone n'est pas essayé.

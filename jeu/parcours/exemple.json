@@ -1,6 +1,6 @@
 {
   "nom": "exemple",
-  "numero": 0,
+  "numero": 99,
   "note": "Un exemple pour essayer le format, pas un vrai niveau.",
   "chemins": [
     {

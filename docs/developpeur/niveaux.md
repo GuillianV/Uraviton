@@ -4,7 +4,7 @@ Un niveau est un fichier de données, sans programme : `jeu/niveaux/tutoriel.jso
 
 ## Commencer
 1. Copier `jeu/parcours/exemple.json` en `jeu/niveaux/tutoriel.json` et `jeu/parcours/exemple.tscn` en `jeu/niveaux/tutoriel.tscn`.
-2. Dans `tutoriel.tscn`, mettre `level_path = "res://niveaux/tutoriel.json"`. Cette scène est le vrai jeu (bille, caméra, chrono, relais, chutes, arrivée) sur ce niveau. Dès que `tutoriel.json` existe, le jeu s'ouvre dessus.
+2. Dans `tutoriel.json`, changer `numero` : 1 ou plus, et pas celui d'un autre niveau. Dans `tutoriel.tscn`, mettre `level_path = "res://niveaux/tutoriel.json"`. Cette scène est le vrai jeu (bille, caméra, chrono, relais, chutes, arrivée) sur ce niveau. Dès que `tutoriel.json` existe, le jeu s'ouvre dessus.
 3. Changer le fichier, puis lancer les commandes ci-dessous.
 
 ## Voir et vérifier
@@ -22,7 +22,7 @@ python -m outils.jeu photo /tmp/vues.png --scene res://parcours/photo.tscn --ins
 timeout 20 godot --headless --path jeu res://parcours/points.tscn -- niveau=res://niveaux/tutoriel.json sortie=/tmp/chemin.json
 ```
 `chemin=raccourci` marche dans les trois : photos et distances de ce chemin-là, ou points qui passent par lui.
-Un fichier faux n'est pas construit : chaque problème est écrit en français, avec le chemin et le point.
+Un fichier faux n'est pas construit : chaque problème est écrit en français, avec le chemin et le point. En jeu, « Jouer » ramène alors sur l'île, et `tests/niveau.tscn` échoue : un tel fichier ne s'envoie pas.
 
 ## Le fichier
 Mètres partout. `en` : [x, y, z], le milieu du sol. Sur la vue de dessus, `x` va à droite et `z` va vers le bas ; `y` monte. Le chemin va dans l'ordre des points, dans n'importe quelle direction.
@@ -41,12 +41,12 @@ Mètres partout. `en` : [x, y, z], le milieu du sol. Sur la vue de dessus, `x` v
   "blocs": [{"pres_de": "virage", "avance": 12, "cote": 1.5, "taille": [2, 1.2, 2]}]
 }
 ```
-`decor` est chargé seulement s'il existe. `note` est permis partout et n'est pas lu.
+`numero` est obligatoire : un nombre entier, 1 ou plus, différent pour chaque niveau et le même que dans `LEVELS` (`jeu/accueil/accueil.gd`), car les temps sont gardés sous ce numéro. `decor` peut manquer, mais la scène nommée doit exister. `note` est permis partout et n'est pas lu.
 
 ### Un point garde ceci du point d'avant, s'il ne dit rien
 | Mot | Sans rien au premier point | Sens |
 |---|---|---|
-| `largeur` | 6 | largeur du sol ; change en douceur jusqu'au point suivant |
+| `largeur` | 6 | largeur du sol, 1 au moins ; change en douceur jusqu'au point suivant |
 | `matiere` | `herbe` | `herbe`, `granit`, `quartz`, `bois`, `plastique` : image et son, la conduite est la même |
 | `gauche`, `droite` | `bordure` | `mur` : 0,8 m de haut, la bille rebondit. `bordure` : dessinée, la bille passe. `rien` |
 | `chute` | 3 | la bille est perdue quand son bas est à autant de mètres sous le sol le plus proche |
@@ -56,8 +56,8 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 ### Ceci ne vaut que pour un point
 | Mot | Sans rien | Sens |
 |---|---|---|
-| `nom` | | pour les photos, les blocs et les autres chemins. Sans virgule |
-| `role` | | `depart`, `relais`, `arrivee` |
+| `nom` | | pour les photos, les blocs et les autres chemins. Sans virgule, une seule fois par chemin |
+| `role` | | `depart`, `relais`, `arrivee`. Un seul départ et une seule arrivée |
 | `rayon` | 8 | rayon du virage, au milieu du sol. Au moins la moitié de la largeur + 0,5 |
 | `arrondi` | 4 | mètres sur lesquels la pente change. Petit : la bille décolle plus tôt |
 | `trou` | `false` | `true` : pas de sol de ce point au suivant |
@@ -69,13 +69,13 @@ Matière, bords et chute valent **de ce point jusqu'au suivant**. Dans un virage
 - **Trou** : les points de ses deux bords ne tournent pas. Un tremplin est une pente juste avant. L'élan donné par la commande est prudent : dans l'exemple elle demande 9,4 et 8,9 m/s, et la bille lancée passe dès 8,6 et 7,8 m/s.
 
 ### Un autre chemin
-`{"nom": "raccourci", "de": "fourche", "vers": "retour", "points": [...]}` part d'un point nommé du chemin principal et y revient. Ses deux bouts sont ajoutés tout seuls, au milieu du chemin principal : n'écrire que les points entre les deux.
+`{"nom": "raccourci", "de": "fourche", "vers": "retour", "points": [...]}` part d'un point nommé du chemin principal et y revient plus loin. Son nom est obligatoire, et n'est qu'à lui. Ses deux bouts sont ajoutés tout seuls, au milieu du chemin principal : n'écrire que les points entre les deux.
 - La jonction doit être **plate**, sans trou ni autre jonction à côté : deux chemins ne peuvent pas partir du même endroit. Les murs et bordures s'y ouvrent seuls, et se rejoignent seuls (« Les raccords des murs »).
 - Il peut aussi se finir par un saut : `"trou": true` sur son dernier point.
 - Le départ et l'arrivée sont sur le chemin principal ; un relais peut être sur un autre.
 
 ### Un bloc
-`pres_de` (point nommé), `chemin` (si ce n'est pas le principal), `avance` (mètres après ce point), `cote` (mètres à droite, négatif à gauche), `monte` (0 : posé), `tourne` (degrés vers la droite), `taille` [largeur, hauteur, longueur], `matiere` (`plastique`).
+`pres_de` (point nommé), `chemin` (si ce n'est pas le principal), `avance` (mètres après ce point), `cote` (mètres à droite, négatif à gauche), `monte` (0 : posé), `tourne` (degrés vers la droite), `taille` [largeur, hauteur, longueur], au-dessus de 0, `matiere` (`plastique`).
 
 ### Les raccords des murs
 Rien à écrire dans le fichier : `jeu/parcours/niveau.gd` les fait partout de la même façon.

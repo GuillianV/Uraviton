@@ -130,10 +130,8 @@ func _end() -> void:
 		var times := memory.best_times(_get_number())
 		if times:
 			record_s = times[0].time_s
-		memory.add_time(_get_number(), _time_s, _ball_id)
 		new_feats = _feats.finish(_time_s, memory.feats)
-		for feat in new_feats:
-			memory.add_feat(feat, _get_number())
+		memory.add_finish(_get_number(), _time_s, _ball_id, new_feats)
 		AccountPage.tell_progress(memory)
 	_finish.celebrate()
 	$EcranJeu.hide()
