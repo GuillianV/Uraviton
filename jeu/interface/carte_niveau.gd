@@ -105,7 +105,8 @@ func show_list(tab: Tab, state: State, rows: Array = []) -> void:
 		_is_tall = true
 		_tab = Tab.FRIENDS
 		_open_card()
-	_arrange_tall()
+	else:
+		_arrange_tall()
 
 
 ## As a tap on it does, without the signal.

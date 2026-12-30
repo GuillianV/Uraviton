@@ -38,7 +38,7 @@ func _follow(place: Vector2) -> void:
 
 func _draw() -> void:
 	var written := ("%.*f" % [step_decimals(_step), _value]).replace(".", ",")
-	var width := FONT.get_string_size(written, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE).x
+	var width := _measure(written, TEXT_SIZE)
 	draw_string(FONT, Vector2(SIDE - 6.0, BASE_Y), _label, HORIZONTAL_ALIGNMENT_LEFT, size.x - 2.0 * SIDE - width, TEXT_SIZE, NIGHT)
 	draw_string(FONT, Vector2(size.x - SIDE + 6.0 - width, BASE_Y), written, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_SIZE, NIGHT)
 	var knob := Vector2(lerpf(SIDE, size.x - SIDE, inverse_lerp(_min, _max, _value)), LINE_Y)

@@ -72,8 +72,3 @@ float get_sun(vec3 point, float away) {
 	float lit = along < 0.0 && ball.w > 0.0 ? smoothstep(-SOFT_M, SOFT_M, length(from - along * sun_way) - ball.w) : 1.0;
 	return min(lit, mix(get_mast(point), 1.0, smoothstep(32.0, 40.0, away)));
 }
-
-// The game adds a sun with shadows on the screen, brighter than a sum of lights. The same sum here.
-vec3 add_sun(vec3 calm, vec3 sunny) {
-	return min(to_screen(calm) + to_screen(sunny), 1.0);
-}

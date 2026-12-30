@@ -10,10 +10,8 @@ const SIDE := 20.0
 const TITLE_SIZE := 28
 const TITLE_Y := 35.0
 const TEXT_SIZE := 17
-const SMALL_SIZE := 16
 const BUTTONS_HEIGHT := 101.0  # from the top of the buttons to the bottom of the screen
 const BUTTONS_GAP := 34.0
-const SHORT_SCREEN := 760.0  # below, the picture above the sheet needs the room
 const PICTURES_AHEAD := 2  # one to lay out, one that is drawn for sure
 const LARGEST_COVERED := 0.8  # of the screen: the camera keeps the place in the rest, even under a full sheet
 
@@ -123,10 +121,6 @@ func _lay_out() -> void:
 ## The places of what is on a full sheet, for its present height.
 func _arrange() -> void:
 	pass
-
-
-func _is_screen_short() -> bool:
-	return _get_screen_height() < SHORT_SCREEN
 
 
 func _answer(told: Signal) -> void:

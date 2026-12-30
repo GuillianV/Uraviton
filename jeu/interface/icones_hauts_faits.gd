@@ -105,11 +105,11 @@ class Pen:
 	func dot(at: Vector2, radius: float, ink := Style.INK) -> void:
 		on.draw_circle(put(at), radius * scale, ink, true, -1.0, true)
 
-	func ring(at: Vector2, radius: float, width := STROKE) -> void:
-		on.draw_circle(put(at), radius * scale, Style.INK, false, width * scale, true)
+	func ring(at: Vector2, radius: float) -> void:
+		on.draw_circle(put(at), radius * scale, Style.INK, false, STROKE * scale, true)
 
-	func arc(at: Vector2, radius: float, from: float, to: float, width: float, ink := Style.INK) -> void:
-		on.draw_arc(put(at), radius * scale, deg_to_rad(from), deg_to_rad(to), 32, ink, width * scale, true)
+	func arc(at: Vector2, radius: float, from: float, to: float, width: float) -> void:
+		on.draw_arc(put(at), radius * scale, deg_to_rad(from), deg_to_rad(to), 32, Style.INK, width * scale, true)
 
 	func star(at: Vector2, radius: float, ink: Color) -> void:
 		var shape := PackedVector2Array()
@@ -137,9 +137,9 @@ class Pen:
 		on.draw_polyline(shape, ink, EDGE * scale, true)
 
 	## Ground that goes to the rim of the medal.
-	func land(points: Array, ink := Style.INK) -> void:
+	func land(points: Array) -> void:
 		for piece: PackedVector2Array in Geometry2D.intersect_polygons(PackedVector2Array(points), _get_rim()):
-			fill(Array(piece), ink)
+			fill(Array(piece))
 
 	func _get_rim() -> PackedVector2Array:
 		var rim := PackedVector2Array()

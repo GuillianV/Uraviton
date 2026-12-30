@@ -11,7 +11,7 @@ signal setting_changed(name: String, value: float)
 signal reset_pressed
 signal send_pressed
 
-var _sliders := {}  # by the name of the setting
+var _sliders: Array[SettingSlider] = []
 
 @onready var _open_button: TouchButton = $Ouvrir
 @onready var _plate: TouchZone = $Plaque
@@ -27,11 +27,11 @@ func _ready() -> void:
 
 ## One line for each setting: {name, label, min, max, step, value}. Called again, it shows the new values.
 func show_settings(settings: Array) -> void:
-	for slider: SettingSlider in _sliders.values():
+	for slider in _sliders:
 		slider.queue_free()
 	_sliders.clear()
 	var row_count := ceili(float(settings.size()) / COLUMN_COUNT)
-	$Plaque.offset_top = -(TOP + row_count * ROW_HEIGHT + BUTTONS_HEIGHT)
+	_plate.offset_top = -(TOP + row_count * ROW_HEIGHT + BUTTONS_HEIGHT)
 	for i in settings.size():
 		var setting: Dictionary = settings[i]
 		var slider := SettingSlider.new()
@@ -42,8 +42,8 @@ func show_settings(settings: Array) -> void:
 		slider.offset_bottom = slider.offset_top + ROW_HEIGHT
 		slider.show_setting(setting)
 		slider.changed.connect(func(value: float) -> void: setting_changed.emit(setting.name, value))
-		$Plaque.add_child(slider)
-		_sliders[setting.name] = slider
+		_plate.add_child(slider)
+		_sliders.append(slider)
 
 
 func _toggle() -> void:

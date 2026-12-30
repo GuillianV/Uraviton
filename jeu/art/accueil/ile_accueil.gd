@@ -66,6 +66,7 @@ const ISLET_DECOR: Array[Array] = [["objets/chene", 1.4, -0.55, 0.44, 30.0], ["o
 const ISLET_WAY_M := 1.15
 const MAST_ROOM_M := 0.55  # no stone nearer to the mast
 
+var _models := {}  # file -> {mesh, place}, while the island is built
 var _shapes: Node3D
 var _book: MeshInstance3D
 var _balls: Node3D
@@ -104,6 +105,7 @@ func set_stage(stage: int) -> void:
 	show_feats(_feats)
 	show_balls(_shelf, _shown)
 	show_friends(_has_friends)
+	_models.clear()
 
 
 ## The book is there from the first feat on, the same for one or for all. Never at the first day.
@@ -203,7 +205,6 @@ func _add_ground(at: Dictionary, islet: Vector3) -> void:
 	var ground := HomeGround.new()
 	var ring: Vector3 = $Reperes/Boule.position
 	var road := _places.road
-	var length_m := road.get_baked_length()
 	var bridge_from := _get_road_m(at.north_m + 0.25)
 	var bridge_to := _get_road_m(islet.z + 1.75)
 	ground.add_land(Vector3(at.middle.x, HomePlaces.GROUND_M, at.middle.y), at.half, 0.42, 1.0 + _places.stage)
@@ -297,11 +298,12 @@ func _append(tool: SurfaceTool, file: String, place: Transform3D) -> void:
 
 ## The one mesh of a model, and its place in it.
 func _open(file: String) -> Dictionary:
-	var model: Node3D = load("res://art/%s.glb" % file).instantiate()
-	var part: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
-	var found := {"mesh": part.mesh, "place": part.transform}
-	model.free()
-	return found
+	if file not in _models:
+		var model: Node3D = load("res://art/%s.glb" % file).instantiate()
+		var part: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+		_models[file] = {"mesh": part.mesh, "place": part.transform}
+		model.free()
+	return _models[file]
 
 
 func _add_shape(mesh: Mesh) -> MeshInstance3D:

@@ -68,19 +68,16 @@ func _find_free(box: Rect2, taken: Array[Rect2]) -> Vector2:
 
 ## What is written, once it is held in the screen.
 func _get_box(place: String) -> Rect2:
-	var name_size := Vector2(_measure(Texts.read(NAMES[place]), NAME_SIZE), NAME_LINE)
-	return Rect2(_hold_name(place) - Vector2(name_size.x / 2.0, name_size.y), name_size)
+	var at: Vector2 = _shown[place]
+	var half := _measure(Texts.read(NAMES[place]), NAME_SIZE) / 2.0
+	var foot := Vector2(clampf(at.x, MARGIN + half, size.x - MARGIN - half), clampf(at.y, TOP + NAME_LINE, size.y - BOTTOM))
+	return Rect2(foot - Vector2(half, NAME_LINE), Vector2(half * 2.0, NAME_LINE))
 
 
 func _draw() -> void:
 	for place: String in _shown:
-		_draw_name(Texts.read(NAMES[place]), _hold_name(place) + get_shift(place))
-
-
-func _hold_name(place: String) -> Vector2:
-	var at: Vector2 = _shown[place]
-	var width := _measure(Texts.read(NAMES[place]), NAME_SIZE)
-	return Vector2(clampf(at.x, MARGIN + width / 2.0, size.x - MARGIN - width / 2.0), clampf(at.y, TOP + NAME_LINE, size.y - BOTTOM))
+		var box := _get_box(place)
+		_draw_name(Texts.read(NAMES[place]), Vector2(box.get_center().x, box.end.y) + get_shift(place))
 
 
 ## at: the middle of its lower side.

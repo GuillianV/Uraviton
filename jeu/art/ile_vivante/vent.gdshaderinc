@@ -20,3 +20,8 @@ vec3 to_screen(vec3 colour) {
 vec3 to_light(vec3 colour) {
 	return colour * (colour * (colour * 0.305306011 + 0.682171111) + 0.012522878);
 }
+
+// The game adds a sun with shadows on the screen, brighter than a sum of lights. The same sum here.
+vec3 add_sun(vec3 calm, vec3 sunny) {
+	return min(to_screen(calm) + to_screen(sunny), 1.0);
+}

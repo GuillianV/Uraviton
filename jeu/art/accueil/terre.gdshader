@@ -1,5 +1,5 @@
 // The ground of the home island, in one piece: brighter than the island of the level, as on the drawing of the menu.
-// UV.x: metres under the lip. UV.y: 0 lawn, 1 earth, 2 sand, 3 and 4 the two greens of the way, 5 the ring, 6 and 7 slabs of the bridge, 8 white stones, 9 turned soil.
+// UV.x: metres under the lip. UV.y: 0 lawn, 1 earth, 2 sand, 3 and 4 the two greens of the way, 5 the ring, 6 and 7 slabs of the bridge, 8 white stones.
 shader_type spatial;
 render_mode specular_disabled;
 
@@ -17,7 +17,6 @@ uniform vec3 ring : source_color = vec3(0.80, 0.58, 0.39);
 uniform vec3 slab_light : source_color = vec3(0.75, 0.67, 0.58);
 uniform vec3 slab_dark : source_color = vec3(0.65, 0.58, 0.49);
 uniform vec3 stone : source_color = vec3(0.90, 0.81, 0.75);
-uniform vec3 soil : source_color = vec3(0.40, 0.22, 0.14);
 uniform float layer_m = 0.36;
 
 varying vec3 place;
@@ -59,8 +58,6 @@ void fragment() {
 		colour = slab_light;
 	} else if (kind == 7) {
 		colour = slab_dark;
-	} else if (kind == 9) {
-		colour = soil;
 	}
 	ALBEDO = colour;
 	ROUGHNESS = 1.0;

@@ -1,17 +1,16 @@
 # The balls of the game: their names, in the order they are shown, and how they look. They all roll the same.
-# The names go through BallWord.fill (interface/mot.gd) before they are written: {e} follows the word for a ball.
 class_name Balls
 
+## ball -> its name, for Texts.read
 const NAMES := {
-	"rouge": "Rouge",
-	"jaune": "Jaune",
-	"bleue": "Bleu{e}",
-	"pasteque": "Pastèque",
-	"ballon": "Ballon de plage",
-	"agate": "Agate",
-	"galet": "Galet",
+	"rouge": "ball_red",
+	"jaune": "ball_yellow",
+	"bleue": "ball_blue",
+	"pasteque": "ball_watermelon",
+	"ballon": "ball_beach",
+	"agate": "ball_agate",
+	"galet": "ball_pebble",
 }
-
 
 ## Read with the game, never while it is played.
 const LOOKS := {
