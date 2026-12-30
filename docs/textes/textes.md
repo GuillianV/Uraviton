@@ -1,6 +1,6 @@
 # Tous les textes du jeu
 
-Les textes sont dans `jeu/textes/textes.json` : une clé, un texte. Le code ne le lit pas encore ; tant que ce n'est pas branché, le jeu montre les anciens. Relevé sur la base 738a6eb, avant M096.
+Les textes sont dans `jeu/textes/textes.json` : une clé, un texte. Le code ne le lit pas encore ; tant que ce n'est pas branché, le jeu montre les anciens. Relevé sur la base 738a6eb, puis relu après M096 (95f7f60).
 
 ## À enlever de l'écran
 Aucune clé dans le fichier : le texte s'en va du code.
@@ -8,12 +8,12 @@ Aucune clé dans le fichier : le texte s'en va du code.
 | Écran | Texte enlevé | Pourquoi | Où |
 |---|---|---|---|
 | Île, bouton « Jouer » | Le jardin (à droite) | un seul niveau, et la carte le nomme juste après | `accueil_boutons.gd`, `side_text` |
-| Île, premier jour | Ici, ton atelier / après une arrivée ; Tes hauts faits | M096 | `noms_lieux.gd` |
-| Île | Touche un îlot pour y jouer | « Jouer » y mène | `noms_lieux.gd`, la bulle entière |
+| Île, premier jour | Ici, ton atelier / après une arrivée ; Tes hauts faits | M096 | déjà fait |
+| Île | Touche un îlot pour y jouer | « Jouer » y mène | déjà fait, M096 |
 | Île, l'Uravi roule vers l'îlot | Un appui pour passer | le trajet dure 0,5 à 1,9 s ; l'appui marche toujours | `accueil_boutons.gd` |
-| Carte du niveau | Pas encore de temps. | pas de temps écrit, on le voit | `carte_niveau.gd` |
+| Carte du niveau | Pas encore de temps. | pas de temps écrit, on le voit | déjà fait, M096 |
 | Atelier | Seul le look change : tes Uravis roulent pareil. | on le voit en jouant | `feuille_atelier.gd` |
-| Hauts faits | Rien pour l’instant. / Ils se découvrent en jouant. | la première arrivée donne un haut fait : la feuille ne peut être vide qu'au premier jour | `feuille_arbre.gd` |
+| Hauts faits | Rien pour l’instant. / Ils se découvrent en jouant. | la première arrivée donne un haut fait : et au premier jour l'arbre n'ouvre rien (M096) : la feuille n'est plus jamais vide | `feuille_arbre.gd` |
 | Chargement | Le jardin | on vient de le lire sur la carte | `chargement.gd` |
 | Arrivée | Ton premier temps | le temps est écrit en grand | `feuille_fin.gd` |
 | Arrivée, même dixième que le record | de justesse | ne donne pas l'écart ; « Nouveau record » reste seul | `feuille_fin.gd` |
@@ -60,11 +60,9 @@ Les trois versions de la première :
 3. « Test de 2 minutes : un doigt sur l’écran, sans bouger. » On ne sait pas pourquoi le jeu avance.
 
 ## Pour brancher
-- `espace/textes/branchement_essai.patch` : l'essai qui a servi aux images, sur une copie. À reprendre ou non.
 - Les textes sont écrits en entier : plus besoin de `mot.gd`, sauf si on veut garder le mot changeable.
-- Carte sans temps : le nom seul en haut laisse un vide ; dans l'essai il est au milieu de la hauteur, à côté de « Jouer ».
 - Essais qui attendent « Ton premier temps » : `jeu/tests/accueil.gd`, `jeu/essais/menu.py`, `espace/developpeur/navigateur_partie.py`, `espace/artiste/vitrines/menu.gd` (aussi « de justesse »).
 
 ## Regardé
-Copie du jeu avec les nouveaux textes, 360x640 et 932x516 : île, carte, atelier, hauts faits, chargement, arrivée. Rien de coupé. Pas regardés à leur place : `finish_record`, inchangé, et les deux phrases du banc, dont la page n'existe pas encore.
+Copie du jeu d'avant M096 avec les nouveaux textes, 360x640 et 932x516 : île, carte, atelier, hauts faits, chargement, arrivée. Rien de coupé. Pas regardés à leur place : `finish_record`, inchangé, et les deux phrases du banc, dont la page n'existe pas encore.
 Défaut déjà là avant : « Tes hauts faits » se pose à côté du petit arbre de l'îlot, pas du grand arbre qu'il nomme.
