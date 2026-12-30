@@ -302,3 +302,4 @@
 - 30/12, 14:56 UTC : cartes de fin données à developpeur d'après docs/ux/cartes_fin.md (croquis regardés par moi en 932x476 et 360x614 : bons, ne pas refaire). Il publie seul. En cours aussi : M162, M164. Quand tout est publié : PLAN à jour, puis arrêt.
 - 30/12, 14:57 UTC : V19 PUBLIÉE (feuilles, M162). Restent M165 (developpeur, cartes de fin, publie la v20) et M164 (textes). Ensuite PLAN à jour, puis arrêt. En réserve : liste coupée pile entre deux lignes en 932x476.
 - 30/12, 14:58 UTC : M164 rendue (titres raccourcis, « déverrouillé » partout). La clé card_unlocked est à ajouter PAR developpeur avec son code : completer refusé (M165 commencée), dit dans docs/chef/m165.md (à supprimer après la v20) et dans D018. S'il demande : répondre oui aussitôt.
+- 30/12, 15:01 UTC : MVP VALIDÉ par l'utilisateur (« un bon MVP »). Seule M165 finit (v20). Ensuite PLAN à jour et ARRÊT COMPLET : la suite se décide avec lui, aucune mission, même en réserve.

@@ -5,7 +5,9 @@
 ## Le cap (l'utilisateur, 29/12, 22:47 UTC)
 « Le but, vraiment, c'est de finir : un menu, un niveau, une sélection des boules. C'est le MVP ultime. »
 
-**Étape 1, maintenant, le MVP** : menu, un niveau, choix de l'Uravi, le tout solide. Ce qui est en file y suffit, **rien ne s'y ajoute** : v10 (île vivante, chargement, tremplin en terre, Uravi), v11 (grands écrans), v12 (caméra des virages, carte d'îlot). Seul lui dit que le MVP est bon.
+**Étape 1, le MVP** : menu, un niveau, choix de l'Uravi, le tout solide. Ce qui est en file y suffit, **rien ne s'y ajoute** : v10 (île vivante, chargement, tremplin en terre, Uravi), v11 (grands écrans), v12 (caméra des virages, carte d'îlot). Seul lui dit que le MVP est bon.
+
+**ÉTAPE 1 VALIDÉE** (l'utilisateur, 30/12, 15:00 UTC) : « On est d'accord, on a quand même un bon MVP. » Dit sur les v18 et v19 : conduite de la v18, niveau 1, menus. Les cartes de fin (v20) se terminent, puis on attend : la suite se décide avec lui, rien de nouveau ne se lance.
 
 **Étape 2 : le jeu le plus beau possible.** « L'objectif, c'est de rendre le jeu le plus beau possible, dans un premier temps. Et une fois qu'on a la beauté du jeu, on va optimiser toutes les performances au maximum. C'est pas pareil. » (22:52 UTC) Avec elle, un premier niveau « un peu fun, un peu intriguant ».
 
