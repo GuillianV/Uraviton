@@ -1,10 +1,11 @@
-# What is written over the island: « Jouer », the wheel that opens the sound and nothing else, and the names of the places.
+# What is written over the island: « Jouer », the wheel that opens the sound, and « Compte » with Accounts.are_shown, and the names of the places.
 # It knows nothing about the island: it is told where each place is on the screen.
 extends CanvasLayer
 
 const SOUND_PATH := "user://son.cfg"  # the same as ecran_jeu.gd: one choice for the whole game
 
 signal play_pressed
+signal account_pressed
 
 const PLAY_SIDE_GAP := 24.0
 
@@ -13,6 +14,7 @@ var _is_muted := false
 @onready var _play: TouchButton = $Jouer
 @onready var _wheel: TouchButton = $Roue
 @onready var _sound: TouchButton = $Son
+@onready var _account: TouchButton = $Compte
 @onready var _names: PlaceNames = $Noms
 
 
@@ -20,12 +22,16 @@ func _ready() -> void:
 	close()
 	_play.text = Texts.read("play")
 	_sound.text = Texts.read("sound")
+	_account.text = Texts.read("account_open")
 	get_window().size_changed.connect(_lay_out)
 	_lay_out()
 	_play.tapped.connect(func() -> void:
 		close()  # a second tap starts nothing more
 		play_pressed.emit())
 	_wheel.tapped.connect(func() -> void: _open_sound(not _sound.visible))
+	_account.tapped.connect(func() -> void:
+		_open_sound(false)
+		account_pressed.emit())
 	_sound.tapped.connect(func() -> void: _mute(not _is_muted, true))
 
 
@@ -67,6 +73,7 @@ func _lay_out() -> void:
 
 func _open_sound(is_open: bool) -> void:
 	_sound.visible = is_open
+	_account.visible = is_open and Accounts.are_shown
 	_wheel.is_dark = is_open
 
 

@@ -41,3 +41,11 @@ offset_right = 232.0
 offset_bottom = 64.0
 script = ExtResource("bouton")
 drawing = 2
+
+[node name="Compte" type="Control" parent="."]
+offset_left = 72.0
+offset_top = 72.0
+offset_right = 232.0
+offset_bottom = 124.0
+script = ExtResource("bouton")
+drawing = 7

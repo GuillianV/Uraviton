@@ -1,20 +1,10 @@
 {
 	"place_friends": "Tes amis",
-	"account_open": "Compte",
-
-	"tab_you": "Toi",
-	"tab_friends": "Amis",
-	"tab_world": "Monde",
-	"row_you": "Toi",
-	"guest_friends": "Vois ta place parmi tes amis",
-	"guest_world": "Vois ta place parmi tous les joueurs",
-	"sign_in": "Se connecter",
 
 	"friends_code": "Ton code",
 	"friends_code_copied": "Copié",
 	"friends_title": "Tes amis",
 	"friends_none": "Donne ton code à un ami",
-	"friend_add": "Ajouter un ami",
 	"friend_remove": "Retirer",
 	"friend_undo": "Annuler",
 
@@ -25,8 +15,5 @@
 	"code_self": "C’est ton code",
 	"code_already": "Vous êtes déjà amis",
 	"code_full": "Ta liste ou la sienne a déjà 100 amis",
-	"code_too_many": "Trop d’essais. Réessaie dans une heure.",
-
-	"no_network": "Pas de réseau",
-	"no_answer": "Pas de réponse. Réessaie plus tard."
+	"code_too_many": "Trop d’essais. Réessaie dans une heure."
 }

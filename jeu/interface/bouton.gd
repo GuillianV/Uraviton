@@ -3,7 +3,7 @@
 class_name TouchButton
 extends TouchZone
 
-enum Drawing { NONE, RESTART, SOUND, SETTINGS, ISLAND, GEAR, ARROW }
+enum Drawing { NONE, RESTART, SOUND, SETTINGS, ISLAND, GEAR, ARROW, ACCOUNT }
 
 const STROKE := 3.5
 const GAP := 10.0  # between a drawing and its word
@@ -97,6 +97,8 @@ func _draw_drawing(middle: Vector2, ink: Color) -> void:
 		Drawing.ARROW:
 			draw_line(middle + Style.ARROW_SHAFT[0], middle + Style.ARROW_SHAFT[1], ink, Style.ARROW_WIDTH, true)
 			draw_polyline(Transform2D(0.0, middle) * PackedVector2Array(Style.ARROW_HEAD), ink, Style.ARROW_WIDTH, true)
+		Drawing.ACCOUNT:
+			AccountIcons.draw(self, "account", middle, ink)
 
 
 func _fill(points: PackedVector2Array, ink: Color) -> void:
