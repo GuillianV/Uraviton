@@ -1,37 +1,41 @@
-# Comptes, amis, records avec Supabase : étude (M172 à M174, 30/12/2026)
+# Comptes, amis, records avec Supabase : étude (M172 à M176, 30/12/2026)
 
-Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). Tu as choisi Supabase et créé le projet « Uraviton ». **Rien n'est codé, rien n'est appliqué** : tu valides d'abord. La course en direct est gardée tout en bas, « En attente ».
+Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). **Rien n'est codé, rien n'est appliqué** : tu valides d'abord. La course en direct est gardée tout en bas, « En attente ».
+
+**Déjà décidé par toi** : Supabase, avec ton projet « Uraviton », gratuit, vide, en Irlande ; connexion avec Google seul ; un pseudo choisi à la première connexion, jamais le nom Google ni le mail ; l'adresse `https://uraviton.guillian.net/`, sans ta clé, et un compte Google fait pour le jeu ; une case « 15 ans ou plus, ou un parent est d'accord ».
 
 ## En dix lignes
 1. **C'est faisable, sans rien payer au départ.** Google sert à se connecter, Supabase garde comptes, amis et records.
 2. La première fois : « Continuer avec Google », un pseudo, et on joue. Ensuite, le jeu s'ouvre comme aujourd'hui.
-3. **Les autres voient ton pseudo, jamais ton nom Google ni ton mail.**
+3. Les autres voient ton pseudo, ton Uravi et ton record, rien d'autre.
 4. Chacun a un code ami de six signes. Tu tapes celui d'un ami : vous êtes amis tous les deux, tout de suite.
-5. **Personne ne peut obtenir la liste des joueurs, ni celle des codes.** On voit ses amis, et les 50 meilleurs d'un niveau.
-6. La carte du niveau a trois listes : mes records, mes amis, monde. Une ligne : Uravi, pseudo, temps, date.
+5. **Aucune demande ne donne la liste des joueurs, ni celle des codes.** On voit ses amis et, dans « monde », le premier, celui juste devant soi, et soi. Un curieux peut lire plus de pseudos : voir les parties 1 et 2.
+6. La carte du niveau a trois listes : mes records, mes amis, monde. Une ligne : Uravi, pseudo, temps. La date, seulement pour ses propres records.
 7. Un faux temps possible, comme 15 s, passera dans « monde ». On refuse l'impossible, tu effaces le reste.
 8. « Supprimer mon compte » efface tout, tout de suite.
 9. **Deux pièges de l'offre gratuite** : une pause après 7 jours presque sans usage, et aucune copie promise. On s'occupe des deux.
-10. Les tables sont écrites et essayées ici avec de faux joueurs, pas encore chez Supabase. L'administrateur les applique après ton oui.
+10. Les tables sont écrites et essayées ici avec de faux joueurs, pas encore chez Supabase.
 
-## Quatre questions pour toi
-| | Question | Choix | Mon conseil |
-|---|---|---|---|
-| **1** | Que voient les autres joueurs de toi ? | pseudo, Uravi, record et date ; la même chose avec le nom Google | **le pseudo**, choisi à la première connexion, modifiable |
-| **2** | Que voit-on de toi, le créateur ? | l'adresse `uraviton.guillian.net` et un mail fait pour le jeu ; un nouveau nom de site, payant ; ton propre mail | **l'adresse actuelle et un mail fait pour le jeu**. L'adresse est gratuite et garde ta progression, mais on y lit « guillian ». Google montre le mail à tous. Ton nom sera sur la page de confidentialité |
-| **3** | Les moins de 15 ans ? | une case « 15 ans ou plus, ou un parent est d'accord » ; interdit ; rien | **la case**, sans demander l'âge |
-| **4** | Qui fait la copie de la base, chaque semaine ? | l'administrateur ; toi ; personne | **l'administrateur**, par une tâche automatique. Sans copie, une base perdue ou effacée par erreur ne revient pas |
+## Ce qui attend ton oui
+**1. Les tables** : ce qu'on garde, et qui lit quoi (partie 1 juste dessous). Après ton oui, l'administrateur les applique.
 
-### Nos choix, sauf si tu dis non
+**2. Nos choix, sauf si tu dis non**
+
 | Sujet | Ce qu'on fera |
 |---|---|
-| Se connecter | avec Google seul. Sans compte Google, on ne joue pas |
+| Se connecter | sur une page courte, avant le chargement du jeu |
+| Ton pseudo | 3 à 12 lettres ou chiffres, sans espace, modifiable ; un seul joueur par pseudo |
+| Ton code ami | six signes, sans voyelles, pour qu'aucun code ne forme un mot |
 | Ajouter un ami | tout de suite, des deux côtés, sans attendre qu'il accepte ; avec « Retirer » ; 100 amis au plus |
+| « Mes amis » et « monde » | trois lignes : le premier, celui juste devant toi, toi. Si tu es dans les trois premiers : 1, 2, 3 |
+| La date d'un record | seulement pour les tiens |
 | Sans réseau | on joue si on s'est déjà connecté sur ce téléphone ; le temps part plus tard |
 | Ta progression actuelle | réunie au premier compte ouvert sur le téléphone, une seule fois |
 | Les faux temps | on refuse l'impossible, tu effaces le reste, et jamais de prix à gagner |
 | L'Uravi de tes anciens records | un rond vide : le jeu ne l'a pas noté, on n'invente pas |
 | Les parties des joueurs | pas enregistrées, à la différence des tiennes |
+| La copie de la base | l'administrateur, chaque semaine, par une tâche automatique. Sans copie, une base perdue ou effacée par erreur ne revient pas |
+| Un compte qui ne sert plus | effacé après deux ans sans jouer |
 
 ## 1. Les tables, et qui lit quoi
 **Trois règles pour toutes :**
@@ -49,7 +53,7 @@ Réponse à tes mots du 30/12 (`docs/chef/comptes_amis.md`). Tu as choisi Supaba
 | **Essais** (`tries`, cachée) | combien de fois j'ai envoyé quelque chose récemment | personne | remettre son compteur à zéro |
 | **Parcours, hauts faits du jeu** (`courses`, `feats`, cachées) | le temps le plus court accepté, l'Uravi que donne chaque haut fait | personne | ajouter un niveau ou un Uravi depuis le jeu |
 
-**Les listes « mes amis » et « monde »** passent par une seule demande, qui rend : place, pseudo, Uravi, meilleur temps, date. Dans « monde », les 50 premiers, puis ma place si je suis plus loin. On ne peut pas demander la suite. Tant que vous êtes moins de 50, tous ceux qui ont un record y sont, c'est normal.
+**Les listes « mes amis » et « monde »** passent par une seule demande, qui rend : place, pseudo, Uravi, meilleur temps, et la date sur ma ligne seulement. La carte montre trois lignes. La base, elle, donne au jeu tous mes amis, ou dans « monde » les 50 premiers, et si je suis plus loin, celui juste devant moi et moi. **Un curieux peut donc lire les 50 premiers.**
 
 L'administrateur et toi pouvez tout lire dans Supabase, y compris le mail, le nom et la photo que Google donne à Supabase. Le jeu ne les montre pas et ne s'en sert pas. On ne garde ni âge, ni téléphone, ni trajets, ni qui est connecté.
 
@@ -60,11 +64,11 @@ L'administrateur et toi pouvez tout lire dans Supabase, y compris le mail, le no
 ## 2. Ajouter un ami, sans pouvoir fouiller
 Le jeu envoie le code tapé ; la base répond un seul mot : ajouté, déjà ami, inconnu, c'est le tien, liste pleine, trop d'essais.
 
-- **Pas de liste** : aucune demande ne donne les joueurs ou les codes. Il faut le code exact.
-- **Pas de devinette** : 10 essais par heure et par compte. Il y a 887 millions de codes. Avec 1 000 joueurs, un compte qui essaie sans arrêt mettrait environ dix ans à tomber sur quelqu'un (calculé). Il aurait alors un pseudo et un record, rien d'autre.
-- **Le code** : six signes, sans ceux qui se confondent (0 et O, 1, I et L).
+- **Pas de liste** : aucune demande ne donne tous les joueurs, ni un seul code. Il faut le code exact.
+- **Pas de devinette** : 10 essais par heure et par compte. Il y a 387 millions de codes. Avec 1 000 joueurs, un compte qui essaie sans arrêt mettrait en moyenne plus de quatre ans à tomber sur quelqu'un (calculé). Il aurait alors un pseudo et un record, rien d'autre.
+- **Le code** : six signes parmi 27, des chiffres et des consonnes. Ni voyelle ni Y, pour qu'aucun code ne forme un mot ; ni 0, 1 et L, qui se confondent.
 - **Un ami retiré peut revenir** s'il a gardé ton code. « Nouveau code » l'empêche : l'ancien ne marche plus, tes autres amis restent.
-- **Ce qu'on peut savoir quand même** : qu'un pseudo existe, en essayant de le prendre (20 essais par heure).
+- **Ce qu'on peut savoir quand même** : qu'un pseudo existe, en essayant de le prendre (20 essais par heure). Et, avec de faux temps de plus en plus courts, on remonte « monde » en lisant à chaque fois celui de devant : 180 pseudos par heure et par compte au plus (calculé), avec leur Uravi et leur record. Jamais un code, un mail ou une date.
 
 ## 3. Un record : ce qui est vérifié, ce qui passe
 **Le risque** : le temps est calculé par le téléphone. On ne peut pas prouver qu'il est vrai.
@@ -95,7 +99,7 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 - **Reste un moment dans nos copies** : elles sont effacées au bout d'un mois. Si on remet une copie en place, les comptes supprimés depuis reviennent : il faut les effacer de nouveau. La page de confidentialité le dira.
 - **Aucune clé secrète n'est nécessaire** : c'est la base qui efface, pas un programme de plus.
 - Un parent peut écrire au mail du jeu : tu effaces le joueur dans « Authentication », « Users », et tout part aussi.
-- **Durée** : jusqu'à la suppression, ou deux ans sans jouer (mon choix, à valider avec la page).
+- **Durée** : jusqu'à la suppression, ou deux ans sans jouer.
 - Ce bouton existe avant le premier invité.
 
 ## 5. Les deux pièges de l'offre gratuite
@@ -103,13 +107,13 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 |---|---|---|
 | **Le problème** | après 7 jours presque sans usage, Supabase met le projet en pause. Avec un compte obligatoire, **plus aucun nouveau joueur n'entre**, et aucun record ne part | l'offre gratuite n'en promet aucune. Base effacée par erreur = tout perdu |
 | **Ce qu'on fait** | notre serveur pose une petite question à la base quelques fois par jour. D'après leur page, cela suffit d'habitude | une copie par semaine, gardée un mois, hors de Supabase |
-| **Qui** | **l'administrateur**, une fois, pour installer la tâche | **l'administrateur** (question 4). Il faut le mot de passe de la base : il le tient de toi, jamais par nous |
+| **Qui** | **l'administrateur**, une fois, pour installer la tâche | **l'administrateur**. Il faut le mot de passe de la base : il le tient de toi, jamais par nous |
 | **Si ça arrive quand même** | Supabase envoie un mail environ une semaine avant. **Toi** : ouvre le projet, « Resume project ». Rien n'est perdu ; possible pendant un an | l'administrateur remet la dernière copie. On perd au pire une semaine, que chaque téléphone a encore en partie |
 
 **La copie contient les mails des joueurs** : elle va dans un dossier fermé, que nos postes d'IA ne peuvent pas lire, jamais dans la base du jeu, qui est publique. Il faut essayer une fois de la remettre, avant le premier invité.
 
 ## 6. Compte obligatoire
-**Première ouverture.** Une page courte : une image, une phrase sur le jeu, « Continuer avec Google », la case de la question 3, un lien « Confidentialité ». Google, retour, pseudo, puis le jeu se charge. La connexion passe **avant** le chargement, car Google fait quitter la page : sinon le jeu se chargerait deux fois. Notre règle « jouer en moins de 2 appuis » ne tient donc plus la première fois ; elle tient ensuite.
+**Première ouverture.** Une page courte : une image, une phrase sur le jeu, « Continuer avec Google », la case « 15 ans ou plus, ou un parent est d'accord », un lien « Confidentialité ». Google, retour, pseudo, puis le jeu se charge. La connexion passe **avant** le chargement, car Google fait quitter la page : sinon le jeu se chargerait deux fois. Notre règle « jouer en moins de 2 appuis » ne tient donc plus la première fois ; elle tient ensuite.
 
 | Ce qui arrive | Ce que voit le joueur |
 |---|---|
@@ -136,30 +140,36 @@ Le même temps envoyé deux fois compte une fois : le téléphone peut réessaye
 ## 9. Confidentialité et moins de 15 ans
 Je ne suis pas juriste : voici ce que disent les pages lues.
 
-- **La page de confidentialité** dit : qui tu es et comment te joindre, ce qu'on garde et pourquoi, que le compte est obligatoire pour jouer, qui le reçoit (Google et Supabase), combien de temps, les droits de chacun, et qu'on peut se plaindre à la CNIL. Nous l'écrivons, tu la valides. Il y faut ton nom : c'est toi le responsable.
+- **La page de confidentialité** dit : qui tu es et comment te joindre, ce qu'on garde et pourquoi, que le compte est obligatoire pour jouer, qui le reçoit (Google et Supabase), où c'est gardé, combien de temps, les droits de chacun, et qu'on peut se plaindre à la CNIL. Nous l'écrivons, tu la valides. Il y faut ton nom : c'est toi le responsable.
+- **L'Irlande au lieu de Paris** : c'est aussi l'Union européenne, donc les mêmes règles. Seul le lieu écrit dans la page change : « gardé en Irlande ». Une phrase est nécessaire dans les deux cas : Supabase garde la base et ses propres copies en Irlande, mais peut traiter ailleurs ses journaux techniques et ses demandes d'aide, avec les clauses types européennes. La CNIL demande de dire qu'un tel envoi hors d'Europe existe, et ce qui le protège. Pour Google, à lire au moment d'écrire la page.
 - **Moins de 15 ans** : si on s'appuie sur le consentement, il faut l'accord de l'enfant et d'un parent. Pour un compte de jeu, la CNIL trouve cohérent qu'un jeune s'inscrive seul à partir de 15 ans, si l'information est claire et si un parent peut faire supprimer le compte. En France, Google demande aussi 15 ans, sauf compte géré par un parent. D'où la case ; elle ne prouve rien, mais elle est honnête et ne garde aucun âge.
 - **Le nom** : avec le nom Google, un enfant ou un ami serait affiché à tous sous son vrai nom. D'où le pseudo.
 
-## 10. La liste, pas à pas
+## 10. Ce qui reste à faire
+Le projet Supabase est créé, en Irlande (`eu-west-1`), vide et en marche : rien à y refaire.
+
 Les noms de boutons peuvent avoir un peu changé. **Rien de payant : si on te demande une carte, arrête-toi et dis-le nous.**
 
-| | Quoi | Qui | État |
-|---|---|---|---|
-| 1 | Le projet Supabase « Uraviton » | toi | **fait** |
-| 2 | Regarder sa région, dans les réglages du projet. Conseil : **West EU (Paris)**, ou une autre en Europe. Elle ne se change plus : si elle est ailleurs, refais un projet maintenant, il est vide | toi | à faire |
-| 3 | Un compte Google pour le jeu (question 2), avec la double vérification | toi | à faire |
-| 4 | Dans Supabase, « Authentication », fournisseur Google : copier l'adresse de retour, `https://….supabase.co/auth/v1/callback`, et laisser la page ouverte | toi | à faire |
-| 5 | Sur console.cloud.google.com, avec le compte du jeu : un projet `Uraviton`, puis « Google Auth Platform ». Nom : Uraviton. Mail d'aide : celui du jeu. Public : **External** | toi | à faire |
-| 6 | Accès aux données : seulement `openid`, mail et profil. Rien d'autre, sinon Google demande un long contrôle | toi | à faire |
-| 7 | « Clients », nouveau client, **Web application**. Origine JavaScript : `https://uraviton.guillian.net`. Adresse de retour : celle copiée en 4 | toi | à faire |
-| 8 | Google donne un **identifiant** et un **secret** : les coller tous les deux dans la page Supabase laissée ouverte, activer, enregistrer | toi | à faire |
-| 9 | Dans Supabase : couper la connexion par mail, laisser coupées les connexions par téléphone et anonyme ; « URL Configuration », Site URL et Redirect URL : `https://uraviton.guillian.net/` | toi | à faire |
-| 10 | Dire oui aux tables de cette page | toi | à faire |
-| 11 | Appliquer les tables, puis lancer l'essai (`docs/developpeur/supabase/LISEZMOI.md`) | administrateur | après ton oui |
-| 12 | La tâche contre la pause, la copie, et l'essai de la remettre | administrateur | après 11 |
-| 13 | L'adresse publique | administrateur | après ton oui |
-| 14 | La page de confidentialité en ligne, donner à Google son adresse et celle du jeu, puis **« In production »** | nous, puis toi | plus tard |
-| 15 | Si tu veux : faire vérifier le nom. Sans cela, Google montre l'adresse de Supabase au lieu de « Uraviton ». Il faut prouver que le domaine est à toi | toi | plus tard |
+**Toi seul**
+| | Quoi |
+|---|---|
+| 1 | Un compte Google pour le jeu, avec la double vérification |
+| 2 | Dans Supabase, « Authentication », fournisseur Google : copier l'adresse de retour, `https://….supabase.co/auth/v1/callback`, et laisser la page ouverte |
+| 3 | Sur console.cloud.google.com, avec le compte du jeu : un projet `Uraviton`, puis « Google Auth Platform ». Nom : Uraviton. Mail d'aide : celui du jeu. Public : **External** |
+| 4 | Accès aux données : seulement `openid`, mail et profil. Rien d'autre, sinon Google demande un long contrôle |
+| 5 | « Clients », nouveau client, **Web application**. Origine JavaScript : `https://uraviton.guillian.net`. Adresse de retour : celle copiée en 2 |
+| 6 | Google donne un **identifiant** et un **secret** : les coller tous les deux dans la page Supabase laissée ouverte, activer, enregistrer |
+| 7 | Dans Supabase : couper la connexion par mail, laisser coupées les connexions par téléphone et anonyme ; « URL Configuration », Site URL et Redirect URL : `https://uraviton.guillian.net/` |
+| 8 | Plus tard, quand la page de confidentialité est en ligne : donner à Google son adresse et celle du jeu, puis **« In production »** |
+| 9 | Plus tard, si tu veux : faire vérifier le nom. Sans cela, Google montre l'adresse de Supabase au lieu de « Uraviton ». Il faut prouver que le domaine est à toi |
+
+**Les autres, après ton oui**
+| Quoi | Qui |
+|---|---|
+| Appliquer les tables, puis lancer l'essai (`docs/developpeur/supabase/LISEZMOI.md`) | administrateur |
+| Ensuite, la tâche contre la pause, la copie, et l'essai de la remettre | administrateur |
+| L'adresse publique | administrateur |
+| Écrire la page de confidentialité ; tu la valides | nous |
 
 | Ce que le jeu utilisera | Ce que tu gardes, même si un poste te le demande |
 |---|---|
@@ -180,13 +190,13 @@ Rien ne commence sans ton oui. Chaque étape s'essaie sur tes deux téléphones 
 7. **Les amis sur l'île** : mon code, ajouter, la liste, retirer, nouveau code.
 8. **Ouvrir à tes amis.**
 
-Les écrans suivent les croquis de ux (M171), une fois validés.
+Les écrans suivent les croquis de ux (`docs/ux/comptes_amis.md`), une fois validés.
 
 ## D'où ça vient
 **Lu**
 - Supabase gratuit : 50 000 joueurs par mois, 500 Mo, 5 Go envoyés, 2 projets ; ensuite 25 $ par mois ([prix](https://supabase.com/pricing)).
 - Pause après 7 jours de faible usage, mail environ une semaine avant, un an pour relancer, données gardées ; quelques demandes par jour à la base suffisent d'habitude ([pause](https://supabase.com/docs/guides/platform/free-project-pausing)).
-- Copies de chaque jour : offres payantes seulement ; aux projets gratuits, on conseille d'en faire soi-même, ailleurs ([copies](https://supabase.com/docs/guides/platform/backups), [comment](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)). Région fixée pour toujours ([régions](https://supabase.com/docs/guides/platform/regions)).
+- Copies de chaque jour : offres payantes seulement ; aux projets gratuits, on conseille d'en faire soi-même, ailleurs ([copies](https://supabase.com/docs/guides/platform/backups), [comment](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)). `eu-west-1` est l'Irlande, et une région ne se change plus ([régions](https://supabase.com/docs/guides/platform/regions)). Base et copies dans la région choisie, journaux et aide peut-être ailleurs, clauses types européennes ([contrat](https://supabase.com/legal/dpa), articles 6.1 et 12).
 - Clés : la « publishable » peut être vue, la « secret » jamais ([clés](https://supabase.com/docs/guides/api/api-keys)). Table fermée tant qu'aucune règle ne l'ouvre, et les fonctions qui ont plus de droits que le joueur se rangent à part, hors de l'API ([règles](https://supabase.com/docs/guides/database/postgres/row-level-security), [fonctions](https://supabase.com/docs/guides/database/functions)). Une fonction nouvelle est ouverte à tous tant qu'on ne la ferme pas ([protection](https://supabase.com/docs/guides/api/securing-your-api)) ; les tables nouvelles, elles, ne sont plus ouvertes d'office depuis 2026 ([changement](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)).
 - Connexion Google par Supabase ([guide](https://supabase.com/docs/guides/auth/social-login/auth-google)), adresses de retour exactes ([retour](https://supabase.com/docs/guides/auth/redirect-urls)), connexion sans date de fin ([sessions](https://supabase.com/docs/guides/auth/sessions)).
 - Compte supprimé : tout ce qui y est lié peut partir avec lui, mais une connexion ouverte reste valable jusqu'à la fin de son jeton ([comptes](https://supabase.com/docs/guides/auth/managing-user-data)).
@@ -196,21 +206,21 @@ Les écrans suivent les croquis de ux (M171), une fois validés.
 - Dans notre code : `/` ne répond rien (`serveur/site/site.py`) ; un temps gardé = secondes et jour, sans Uravi (`jeu/regles/memoire.gd`).
 
 **Mesuré**
-- **Les tables et leurs règles : 80 vérifications sur 80**, avec trois faux joueurs, sur une base PostgreSQL 18 d'ici et une imitation de ce que Supabase met autour : `sh espace/developpeur/sondes/supabase/essai.sh DOSSIER_NEUF`. Avec deux règles cassées exprès, l'essai le voit.
-- Avec 10 000 faux joueurs et 30 000 temps, au même endroit : la liste « monde » en 0,03 s et 5 Ko, la base entière 16 Mo.
+- **Les tables et leurs règles : 84 vérifications sur 84**, avec trois faux joueurs, et 60 de plus pour la place au-delà des 50, sur une base PostgreSQL 18 d'ici et une imitation de ce que Supabase met autour : `sh espace/developpeur/sondes/supabase/essai.sh DOSSIER_NEUF`. Avec une règle cassée exprès, l'essai le voit : essayé pour la date des autres et pour celui de devant.
+- Avec 10 000 faux joueurs et 30 000 temps, au même endroit : la liste « monde » en 0,04 s et moins de 5 Ko pour le 3 322e ; la base entière 16 Mo (M174).
 - La page de connexion de Google refuse de s'ouvrir dans un cadre (M167) : le bouton va dans la page autour du jeu.
 - Progression relue depuis une autre page du même site, absente depuis un autre sous-domaine : `python espace/developpeur/sondes/meme_adresse.py`, dans Chromium, avec de petites pages à la place du jeu.
 - Jardin : 264 m en ligne droite du départ au mât, vitesse la plus haute vue 35,5 m/s, ton record 18,12 s.
 - Un trajet enregistré : 39 à 75 Ko pour tes parties de 19 à 35 s (v16 à v20).
 
 **Supposé, à vérifier**
-- **Que les tables marchent pareil chez Supabase** : pas essayé là-bas. Surtout la suppression du compte par la base : des développeurs le font, je n'ai pas trouvé de page officielle qui le promet. L'essai de l'étape 11 le dira.
+- **Que les tables marchent pareil chez Supabase** : pas essayé là-bas. Surtout la suppression du compte par la base : des développeurs le font, je n'ai pas trouvé de page officielle qui le promet. L'essai de l'administrateur le dira.
 - Qu'une petite question de notre serveur compte bien comme un usage contre la pause.
 - Que la copie contienne aussi les comptes, pas seulement nos tables : l'essai de la remettre le dira.
 - Le retour de Google sur iPhone et dans ton pliant. Quelles applications ouvrent les liens dans leur propre page.
 - Que Google vérifie le nom alors que l'adresse de retour est chez Supabase, un domaine qui n'est pas à toi. Sinon le jeu marche, avec l'adresse Supabase affichée.
 - Qu'on ne puisse pas empêcher Supabase de garder le mail Google : pas trouvé comment.
-- La case de la question 3 : aucune page lue ne dit qu'elle suffit.
+- La case des 15 ans : aucune page lue ne dit qu'elle suffit.
 
 ---
 

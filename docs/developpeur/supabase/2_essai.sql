@@ -58,7 +58,7 @@ begin
 		['bob', 'select public.set_pseudo(''ANA'')', 'taken'],
 		['bob', 'select public.set_pseudo(''Bébé'')', 'ok'],
 		['eve', 'select public.set_pseudo(''Eve'')', 'ok'],
-		['ana', 'select code ~ ''^[2-9A-HJKMNP-Z]{6}$'' from public.friend_codes', 'true'],
+		['ana', 'select code ~ ''^[2-9BCDFGHJKMNP-TV-XZ]{6}$'' from public.friend_codes', 'true'],
 		-- Before being friends: only their own lines
 		['ana', 'select string_agg(pseudo, '','') from public.players', 'Ana'],
 		['ana', 'select count(*) from public.friend_codes', '1'],
@@ -97,6 +97,9 @@ begin
 		['ana', 'select string_agg(place || pseudo || time_cs || case when is_me then ''*'' else '''' end, '' '' order by place) from public.board(1, 1, false)', '1Eve1500 2Bébé1800 3Ana1900*'],
 		['ana', 'select string_agg(place || pseudo || time_cs || case when is_me then ''*'' else '''' end, '' '' order by place) from public.board(1, 1, true)', '1Bébé1800 2Ana1900*'],
 		['eve', 'select string_agg(pseudo, '','') from public.board(1, 1, true)', 'Eve'],
+		-- The date: only on my own line
+		['ana', 'select string_agg(pseudo || (day = current_date), '','') from public.board(1, 1, false) where day is not null', 'Anatrue'],
+		['ana', 'select string_agg(pseudo || (day = current_date), '','') from public.board(1, 1, true) where day is not null', 'Anatrue'],
 		-- Nobody writes a table, not even their own lines
 		['ana', 'insert into public.records (player_id, level, course, time_cs, day) values (''00000000-0000-4000-8000-00000000000a'', 1, 1, 1, current_date) returning 1', denied],
 		['ana', 'update public.records set time_cs = 1 returning 1', denied],
@@ -141,6 +144,15 @@ begin
 		end if;
 	end loop;
 
+	-- 500 codes: every allowed sign comes, no other
+	select string_agg(distinct sign, '' order by sign) into got
+		from (select private.new_code() as code from generate_series(1, 500)) codes,
+		lateral regexp_split_to_table(code, '') as sign;
+	total := total + 1;
+	if got <> '23456789BCDFGHJKMNPQRSTVWXZ' then
+		wrong := wrong || E'\n- signes des codes : ' || got;
+	end if;
+
 	-- Guessing codes: 10 tries an hour, then even the right code is refused; an hour later it works again
 	delete from private.tries where player_id = eve;
 	for i in 1..10 loop
@@ -161,6 +173,20 @@ begin
 	total := total + 1;
 	if got <> 'Bébé,Ana Eve,Bébé,Ana' then
 		wrong := wrong || E'\n- joueur caché : ' || got;
+	end if;
+
+	-- 60 faster players: Ana, 62nd, gets the first 50, the one just ahead of her, and herself
+	insert into auth.users (id, email)
+		select md5('fast' || n)::uuid, 'fast' || n || '@example.invalid' from generate_series(1, 60) n;
+	insert into public.players (id, pseudo) select md5('fast' || n)::uuid, 'Fast' || n from generate_series(1, 60) n;
+	insert into public.records (player_id, level, course, time_cs, ball, day)
+		select md5('fast' || n)::uuid, 1, 1, 1000 + n, 'rouge', current_date from generate_series(1, 60) n;
+	got := pg_temp.ask(ana, 'select count(*) || '' '' || string_agg(place || pseudo, '','' order by place)
+		filter (where place in (1, 50) or place > 50) from public.board(1, 1, false)');
+	delete from auth.users where email like 'fast%';
+	total := total + 1;
+	if got <> '52 1Fast1,50Fast50,61Bébé,62Ana' then
+		wrong := wrong || E'\n- au-delà des 50 : ' || got;
 	end if;
 
 	-- Deleting: only the caller goes, nothing of them stays, and the session still open can create nothing again

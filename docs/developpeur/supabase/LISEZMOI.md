@@ -1,13 +1,13 @@
 # Les tables Supabase : pour l'administrateur
 
-**PAS APPLIQUÉ.** Proposition de M174. À appliquer seulement après le oui de l'utilisateur. Le pourquoi, en mots simples : `docs/developpeur/multijoueur.md`.
+**PAS APPLIQUÉ.** Proposition de M174, accordée en M176. À appliquer seulement après le oui de l'utilisateur. Le pourquoi, en mots simples : `docs/developpeur/multijoueur.md`.
 
 Aucun poste d'IA n'a besoin d'un mot de passe ni d'une clé secrète. N'en mets pas ici : cette base est publique.
 
 ## Appliquer
-1. Projet vide, « SQL Editor » : colle `1_tables.sql`, lance-le une fois. C'est tout ou rien.
-2. **Avant le premier joueur**, colle `2_essai.sql`. Il crée trois faux joueurs, essaie 80 règles, puis annule tout. Il finit **toujours par une erreur, exprès** :
-   - « ESSAI BON : 80 sur 80 » : c'est bon ;
+1. Projet « Uraviton » (`eu-west-1`, Irlande), vide, « SQL Editor » : colle `1_tables.sql`, lance-le une fois. C'est tout ou rien.
+2. **Avant le premier joueur**, colle `2_essai.sql`. Il crée trois faux joueurs, essaie 84 règles, puis annule tout. Il finit **toujours par une erreur, exprès** :
+   - « ESSAI BON : 84 sur 84 » : c'est bon ;
    - « ESSAI RATÉ » et une liste, ou une autre erreur : n'ouvre pas le jeu, envoie-nous le texte.
 3. Vérifie que `private` n'est pas dans la liste « Exposed schemas » des réglages de l'API.
 4. « Authentication » : seul Google est ouvert ; ni mail, ni téléphone, ni connexion anonyme.

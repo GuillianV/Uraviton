@@ -1,4 +1,4 @@
--- PAS APPLIQUÉ. Proposition (M174), à appliquer par l'administrateur après l'accord de l'utilisateur.
+-- PAS APPLIQUÉ. Proposition (M174, M176), à appliquer par l'administrateur après l'accord de l'utilisateur.
 -- Uraviton: players, friends, records. Explained in plain French in docs/developpeur/multijoueur.md.
 --
 -- Three locks:
@@ -144,10 +144,11 @@ language sql security definer set search_path = '' as $$
 	returning used <= p_most;
 $$;
 
--- Six signs out of 31: no 0, O, 1, I, L. 248 = 8 x 31: above it, some signs would come more often.
+-- Six signs out of 27: no 0, O, 1, I, L, and no vowel nor Y, so that no code is a word.
+-- 243 = 9 x 27: from there on, some signs would come more often.
 create function private.new_code() returns text language plpgsql set search_path = '' as $$
 declare
-	signs constant text := '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+	signs constant text := '23456789BCDFGHJKMNPQRSTVWXZ';
 	bytes bytea;
 	fresh text;
 begin
@@ -155,8 +156,8 @@ begin
 		bytes := uuid_send(gen_random_uuid());  -- its first six bytes are pure chance
 		fresh := '';
 		for place in 0..5 loop
-			exit when get_byte(bytes, place) >= 248;
-			fresh := fresh || substr(signs, get_byte(bytes, place) % 31 + 1, 1);
+			exit when get_byte(bytes, place) >= 243;
+			fresh := fresh || substr(signs, get_byte(bytes, place) % 27 + 1, 1);
 		end loop;
 		if length(fresh) = 6 and not exists (select from public.friend_codes where code = fresh) then
 			return fresh;
@@ -310,7 +311,8 @@ begin
 	return case when found then 'chosen' else 'refused' end;
 end $$;
 
--- The best time of each. Friends: me and mine. World: the first 50, then me if I am further.
+-- The best time of each. Friends: me and mine. World: the first 50, then the one just ahead of me and me if I am further.
+-- day: only on my line. The others never get the date of someone.
 create function private.board(p_level integer, p_course integer, p_friends boolean)
 returns table (place bigint, pseudo text, ball text, time_cs integer, day date, is_me boolean)
 language plpgsql security definer set search_path = '' as $$
@@ -329,8 +331,10 @@ begin
 	), ranked as (
 		select row_number() over (order by b.time_cs, b.received_at, b.id) as rank, b.* from best b
 	)
-	select k.rank, k.pseudo, k.ball, k.time_cs, k.day, k.player_id = me from ranked k
-	where p_friends or k.rank <= 50 or k.player_id = me order by k.rank;
+	select k.rank, k.pseudo, k.ball, k.time_cs, case when k.player_id = me then k.day end, k.player_id = me from ranked k
+	where p_friends or k.rank <= 50
+		or k.rank - (select mine.rank from ranked mine where mine.player_id = me) in (-1, 0)
+	order by k.rank;
 end $$;
 
 -- The account at Supabase, and by cascade every line about it. No undo.
