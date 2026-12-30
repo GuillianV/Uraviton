@@ -2,12 +2,15 @@
 # Under /j/KEY/: the page of the user, who gives opinions. At the root: the page of everyone, closed until compte/index.html is there; it accepts nothing. Contract: docs/developpeur/page/CONTRAT.md.
 # The only free text is the comment of an opinion: short, on one line, and the team reads it as an opinion, never as an order.
 import hashlib
+import http.client
 import http.server
+import io
 import json
 import math
 import mimetypes
 import os
 import re
+import shutil
 import threading
 import time
 import urllib.request
@@ -19,6 +22,7 @@ PUBLIC_DIR = Path("/site/compte")  # copied by hand from docs/developpeur/page, 
 PRIVACY_PAGE = Path("/site/confidentialite.html")  # made by serveur/confidentialite.py
 SETTINGS_NAME = "reglages.json"  # only on the server: address of the Supabase project, publishable key, Google client id; none is secret
 PING_EVERY_S = 6 * 3600  # Supabase pauses a free project left unused
+PIECE_BYTES = 65_536
 MAX_BODY_BYTES, MAX_LINE_COUNT, MAX_REVIEW_FILE_BYTES = 200_000, 200, 200_000_000
 MAX_TRACE_VALUE_COUNT, MAX_WORDS_LENGTH, MAX_SETTING_COUNT = 20_000, 500, 40
 OPINIONS = ("fun", "frustrant", "nul")
@@ -119,7 +123,7 @@ def keep_accounts_awake() -> None:
         try:
             ping_accounts()
             print("supabase: awake", flush=True)
-        except (OSError, ValueError, KeyError) as error:
+        except (OSError, http.client.HTTPException, ValueError, KeyError) as error:
             print("supabase:", repr(error), flush=True)
         time.sleep(PING_EVERY_S)
 
@@ -131,13 +135,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *_: object) -> None:
         pass
 
-    def reply(self, status: int, body: bytes = b"", **headers: str) -> None:
+    # Piece by piece: the timeout is for one write, and a slow phone needs minutes for the whole game.
+    def reply(self, status: int, body: bytes | Path = b"", **headers: str) -> None:
+        size = body.stat().st_size if isinstance(body, Path) else len(body)
         self.send_response(status)
-        for name, value in ({"Content-Length": str(len(body)), "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer_Policy": "no-referrer"} | headers).items():
+        for name, value in ({"Content-Length": str(size), "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer_Policy": "no-referrer"} | headers).items():
             self.send_header(name.replace("_", "-"), value)
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(body)
+            with body.open("rb") if isinstance(body, Path) else io.BytesIO(body) as source:
+                shutil.copyfileobj(source, self.wfile, PIECE_BYTES)
 
     def get_rest(self) -> str | None:
         prefix = f"/j/{os.environ['CLE_DU_LIEN']}/"
@@ -167,8 +174,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         headers = {"Content_Type": kind, "Cache_Control": "public, max-age=31536000, immutable"}
         packed = path.with_name(path.name + ".gz")
         if packed.is_file() and "gzip" in self.headers.get("Accept-Encoding", ""):
-            return self.reply(200, packed.read_bytes(), Content_Encoding="gzip", Vary="Accept-Encoding", **headers)
-        return self.reply(200, path.read_bytes(), **headers)
+            return self.reply(200, packed, Content_Encoding="gzip", Vary="Accept-Encoding", **headers)
+        return self.reply(200, path, **headers)
 
     # Google's button needs the name of the site, which no-referrer hides. Under /j/KEY/ it stays: it hides the key.
     def reply_public_file(self, path: Path) -> None:

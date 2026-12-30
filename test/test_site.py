@@ -3,10 +3,13 @@ import http.client
 import importlib.util
 import json
 import os
+import socket
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location("game_site", Path(__file__).parent.parent / "serveur/site/site.py")
 site = importlib.util.module_from_spec(SPEC)
@@ -61,6 +64,18 @@ class SiteTest(unittest.TestCase):
         self.assertEqual([self.ask("GET", path)[0] for path in closed], [404] * len(closed))
         self.assertEqual([self.ask("POST", path, HEAD | {"opinion": "fun", "reasons": []})[0] for path in ("/avis", "/evenements")], [404] * 2)
         self.assertNotEqual(self.ask("GET", "/j/cle/")[1], b"public")
+
+    def test_a_slow_phone_receives_the_whole_game(self) -> None:
+        size = 8_000_000
+        (self.folder / "publie/v001/index.pck").write_bytes(b"x" * size)
+        with mock.patch.object(site.Handler, "timeout", 1), socket.create_connection(self.server.server_address) as phone:
+            phone.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 65_536)
+            phone.sendall(b"GET /j/cle/v001/index.pck HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+            received = 0
+            while piece := phone.recv(250_000):
+                received += len(piece)
+                time.sleep(.05)
+        self.assertGreater(received, size)
 
     def test_a_changed_page_has_other_addresses(self) -> None:
         folder, seen = self.folder / "compte", []

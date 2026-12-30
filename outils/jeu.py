@@ -170,7 +170,10 @@ def publish(note: str) -> None:
     if find_unshared_work() or subprocess.run(["git", "diff", "--quiet", "HEAD", "origin/main"], check=False).returncode:
         raise SystemExit("publie seulement la base commune : « python -m outils.base recevoir » d'abord")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()  # to show a play of this version again
-    version = max((int(entry["version"]) for entry in load_entries() if entry["kind"] == "publication"), default=0) + 1
+    latest = config.RELEASES_DIR / "derniere.json"
+    online = int(json.loads(latest.read_text())["version"]) if latest.exists() else 0  # a publication cut before its line in the journal: phones already keep its files
+    version = max((int(entry["version"]) for entry in load_entries() if entry["kind"] == "publication"), default=0)
+    version = max(version, online) + 1
     with tempfile.TemporaryDirectory() as folder:
         built = Path(folder) / f"v{version:03d}"
         built.mkdir()
@@ -181,7 +184,7 @@ def publish(note: str) -> None:
         shutil.copytree(built, config.RELEASES_DIR / built.name)
     temporary = config.RELEASES_DIR / "derniere.tmp"
     temporary.write_text(json.dumps({"version": version}))
-    temporary.replace(config.RELEASES_DIR / "derniere.json")
+    temporary.replace(latest)
     save_entries(lambda _: [{"kind": "publication", "version": version, "text": note, "commit": commit}])
     print(f"v{version:03d} publiée, l'utilisateur peut y jouer. Image : /tmp/publication_v{version:03d}.png")
 

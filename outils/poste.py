@@ -146,8 +146,10 @@ def refresh_workspace(post: str, *, mission_id: str) -> None:
     run("git", "fetch", "--quiet", "origin", cwd=workspace)
     if run("git", "status", "--porcelain", cwd=workspace).stdout or run("git", "log", "--oneline", "origin/main..HEAD", cwd=workspace).stdout:
         run("git", "add", "--all", cwd=workspace)
-        run("git", "commit", "--quiet", "-m", f"{post} : travail laissé avant {mission_id}", cwd=workspace)
-        run("git", "branch", "--force", f"reste-avant-{mission_id}", cwd=workspace)
+        run("git", "commit", "--quiet", "-m", f"{post} : travail laissé avant {mission_id}", cwd=workspace)  # fails when all was committed already
+        kept = run("git", "branch", "--force", f"reste-avant-{mission_id}", cwd=workspace)
+        if kept.returncode or run("git", "status", "--porcelain", cwd=workspace).stdout:
+            raise RuntimeError(f"{post}: work not kept, nothing erased. {kept.stderr.strip()}")
         log_event("left_work_kept", post=post, branch=f"reste-avant-{mission_id}")
     done = run("git", "reset", "--hard", "--quiet", "origin/main", cwd=workspace)
     if done.returncode:
