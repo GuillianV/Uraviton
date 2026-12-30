@@ -222,8 +222,9 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 - Avec six hauts faits et un niveau, la barre de droite ne s'affiche pas encore. Elle est codée et essayée avec 600 exemples, qui restent hors du jeu.
 
 **Deux versions au lieu d'une** (l'utilisateur, 30/12, 13:51 UTC : « Un peu moins de tests inutiles. On fera des gros tests une fois qu'on aura des gros milestones », et une version toutes les 20 à 30 minutes) :
-1. **v14 : le livre sur l'île, le geste retour, la carte de fin.** Toucher le livre ouvre la feuille actuelle. Part dès que le livre est réglé et que « ux » a vu la carte.
+1. **v14 : le livre sur l'île, le geste retour, la carte de fin.** Toucher le livre ouvre la feuille actuelle. **Publiée le 30/12, vers 14:01 UTC.** Carte vue par « ux » (M156, prête) et par moi. Question posée : a-t-il le temps de lire la carte avant de recommencer ? *Pas vérifié* : le geste retour et la carte sur un vrai téléphone. *À surveiller* : le passage entre l'atelier et le livre, environ 25 cm.
 2. **v15 : la liste et le détail**, vus par « ux » et « textes ».
+   Relevé par « ux » sur la carte de fin, noté, pas encore donné : l'Uravi gagné n'y est pas annoncé (dessiné dans `docs/artiste/hauts_faits/liste_fin_1.jpg`, je ne sais pas si l'utilisateur a vu cette image) ; une ligne finit parfois par un petit mot (« en », « et », « de »).
 
 Pour chacune, une photo de ce qui a changé, puis publication. Pas de testeur : ni la conduite ni les murs ne bougent. **Prochain grand contrôle** (*mon choix*) : quand les premières îles seront finies, son exemple.
 
