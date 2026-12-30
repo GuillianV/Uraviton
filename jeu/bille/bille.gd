@@ -33,6 +33,7 @@ var _sent_up_mps := 0.0
 var _walls: Array[Dictionary] = []  # touched lately, two in a corner: {normal, since_s}
 var _deaf_s := 0.0
 var _finger_places := {}  # the last place of each finger on the screen, by its number
+var _to_window := Transform2D.IDENTITY  # when these places were written
 
 
 func _ready() -> void:
@@ -41,6 +42,7 @@ func _ready() -> void:
 
 ## event.relative is wrong with two fingers in a browser: Godot counts it from the place of the other finger.
 func _unhandled_input(event: InputEvent) -> void:
+	_follow_screen()
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_finger_places[event.index] = event.position
@@ -49,6 +51,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		push((event.position - _finger_places.get(event.index, event.position)) * _get_phone_scale())
 		_finger_places[event.index] = event.position
+
+
+## The screen was folded or turned under a finger: the same place on the glass has other numbers in the game, and that is not a gesture.
+func _follow_screen() -> void:
+	var to_window := get_viewport().get_final_transform()
+	if to_window == _to_window:
+		return
+	for finger: int in _finger_places:
+		_finger_places[finger] = to_window.affine_inverse() * (_to_window * _finger_places[finger])
+	_to_window = to_window
 
 
 ## The game is always 390 wide, the phone is not: the same gesture must push the same on both.

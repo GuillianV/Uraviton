@@ -39,6 +39,7 @@ var _frames := 0
 var _finger := -1
 var _pressed_at := Vector2.ZERO
 var _finger_at := Vector2.ZERO
+var _to_window := Transform2D.IDENTITY  # when these two places were written
 var _is_sliding := false
 
 @onready var _camera: HomeCamera = $Camera
@@ -105,6 +106,7 @@ func is_still() -> bool:
 # --- The finger
 
 func _unhandled_input(event: InputEvent) -> void:
+	_follow_screen()
 	if not _is_on_island():
 		_finger = -1
 	elif event is InputEventScreenTouch and event.pressed and _finger == -1:
@@ -129,6 +131,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_free_ball()
 			_ball.push((event.position - _finger_at) * GameScreen.get_phone_scale())
 			_finger_at = event.position
+
+
+## The screen was folded or turned under the finger: the same place on the glass has other numbers, and that is not a gesture. As in bille.gd.
+func _follow_screen() -> void:
+	var to_window := get_window().get_final_transform()
+	if to_window == _to_window:
+		return
+	var to_new := to_window.affine_inverse() * _to_window
+	_pressed_at = to_new * _pressed_at
+	_finger_at = to_new * _finger_at
+	_to_window = to_window
 
 
 ## The place under this point of the screen, its name included while it is written. Of two places, the one whose middle is nearer.

@@ -37,6 +37,8 @@ M082 : caméra deux fois plus prompte et série de gestes qui garde sa direction
 
 M083 : petite carte à l'arrêt sur un îlot, boule jamais bloquée. Tout est dans `docs/developpeur/accueil.md`. `place` d'`accueil.gd` = lieu dont la feuille ou la carte est ouverte ou en route ; vide sur l'île. Deux îlots : `deux_ilots.py` fait la copie, `navigateur_accueil DOSSIER 390x844:0:deux` la joue. Quel îlot un geste atteint : `sondes/fourche.gd`. L'aide choisit le chemin d'après `_wanted` (`boule.gd`), le geste, pas d'après la vitesse déjà déviée par un bord. Ses remplacements (`deux_ilots.py`) s'arrêtent si le texte d'`accueil.gd` ou `reperes.gd` change : les remettre d'accord.
 
+M088 (part avec la version 12) : un pli sous un doigt posé ne pousse plus (`_follow_screen` dans `bille.gd` et `accueil.gd`, « Les doigts » dans `conduite.md`).
+
 ## À savoir avant de changer
 - Une vitesse qui change de plus de 5 m/s en un pas est un mur (le doigt donne 4,3 au plus). La caméra le lit ainsi et non par `wall_hit`, car `virages.py` mène la bille sans chocs. À revoir si `max_push_mps`, `push_direct_part` ou `turn_strength` monte.
 - Attendre après chaque choc rend la caméra aussi lente qu'avant : ses demi-tours passent par les murs. N'attendre que si le mur écarte la bille de `aim`.

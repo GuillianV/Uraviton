@@ -222,6 +222,7 @@ Ces chiffres sont ceux de `tests/jointures.tscn`, trois départs par vitesse. Av
 
 ## Les doigts
 Chaque doigt pousse selon son propre déplacement, compté par le jeu entre deux places de ce doigt. `event.relative` ne sert plus : dans un navigateur, Godot range la dernière place par rang dans la liste des doigts, pas par numéro de doigt. Avec deux doigts, il donnait l'écart entre les deux.
+- L'écran plié, déplié ou tourné sous un doigt posé : la même place sur le verre a d'autres nombres dans le jeu. `_follow_screen` (`bille.gd`, et le même dans `accueil.gd`) les recalcule avant de lire le geste suivant : 2 px de doigt donnent 2 px de poussée, au lieu de 85 à 121 dans la version 11. Essai : `jeu/essais/pliant.py DOSSIER doigt ile_doigt image`.
 - Un doigt posé sans bouger ne fait rien. Deux pouces qui se relaient poussent comme un seul. Deux doigts qui glissent ensemble poussent deux fois.
 - **Un geste simulé doit donc envoyer d'abord un `InputEventScreenTouch` appuyé, puis des `position` justes.** Le robot, qui passe par `push()`, n'est pas concerné.
 
