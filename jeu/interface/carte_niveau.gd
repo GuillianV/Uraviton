@@ -23,6 +23,7 @@ var _times: Array[Dictionary] = []
 
 func _ready() -> void:
 	super()
+	_main.text = Texts.read("play")
 	_main.tapped.connect(_answer.bind(play_pressed))
 
 

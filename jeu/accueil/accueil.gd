@@ -4,8 +4,8 @@ class_name Home
 extends Node3D
 
 const ISLAND := preload("res://art/accueil/ile_accueil.tscn")
-## By islet (HomePlaces.ISLETS).
-const LEVELS := {"ilot": {"number": 1, "name": "Le jardin", "path": GameLoader.FIRST_LEVEL}}
+## By islet (HomePlaces.ISLETS). name: its text.
+const LEVELS := {"ilot": {"number": 1, "name": "level_garden", "path": GameLoader.FIRST_LEVEL}}
 const PLACES: Array[String] = ["ilot", "atelier", "arbre"]
 const MOVE_S := 0.4  # the camera and the sheet, together
 const ROLL_MPS := 7.0
@@ -60,7 +60,6 @@ func _ready() -> void:
 	_ball.begin(_places)
 	_show_ball(memory.ball_id)
 	_buttons.play_pressed.connect(func() -> void: _roll_to(_islet))
-	$AccueilBoutons/Passer.set_process_input(false)  # it only writes: the finger still pushes the ball that rolls
 	$FeuilleAtelier.back_pressed.connect(_go_back)
 	$FeuilleArbre.back_pressed.connect(_go_back)
 	$FeuilleNiveau.play_pressed.connect(func() -> void: _open_level.call_deferred())  # after the answer of the sheet to this tap
@@ -184,8 +183,7 @@ func _get_name_zone(name: String) -> Rect2:
 
 
 func _get_name_point(name: String) -> Vector2:
-	var box := _places.get_box(name)
-	return _camera.unproject_position(_places.get_marker(name).global_transform * (box.get_center() + Vector3.UP * box.size.y / 2.0))
+	return _camera.unproject_position(_places.get_name_point(name))
 
 
 func _write_names() -> void:
@@ -197,7 +195,7 @@ func _write_names() -> void:
 # --- From one place to another
 
 func _show_home() -> void:
-	_buttons.show_home(LEVELS[_islet].name)
+	_buttons.show_home()
 	_write_names()
 
 
@@ -219,7 +217,6 @@ func _roll_to(islet: String) -> void:
 	_choose_islet(islet)
 	_go_to(islet, way_s)
 	_ball.roll_to_islet(islet, way_s)
-	_buttons.show_skip()
 
 
 ## The finger pushes the ball: its card goes, or the end of its way.
@@ -263,7 +260,7 @@ func _open_sheet() -> void:
 		_islet:
 			_show_home()
 			$AccueilBoutons/Jouer.hide()  # the one of the card takes its place
-			_sheet.show_level(LEVELS[_islet].name, memory.best_times(LEVELS[_islet].number))
+			_sheet.show_level(Texts.read(LEVELS[_islet].name), memory.best_times(LEVELS[_islet].number))
 		"atelier":
 			_sheet.show_balls(memory.balls, memory.ball_id)
 		"arbre":
@@ -282,7 +279,7 @@ func _open_level() -> void:
 	if loader.was_shown:
 		SceneSwap.replace(self, make.call())
 	else:
-		LoadingPassage.cross(self, LEVELS[_islet].name, memory.ball_id, loader, make)
+		LoadingPassage.cross(self, Texts.read(LEVELS[_islet].name), memory.ball_id, loader, make)
 
 
 # --- The camera

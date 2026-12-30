@@ -1,5 +1,4 @@
-# The end of a game: the time, what it is worth next to the record, and what to do now. Low, so that the finish stays in view.
-# With one level, the main button starts again. With a next level, it goes there, and « Recommencer » is a round button.
+# The end of a game: the time, what it is worth next to the record, and « Recommencer ». Low, so that the finish stays in view.
 extends Sheet
 
 const NOTE_SIZE := 19
@@ -7,29 +6,21 @@ const TIME_HEIGHT := 60.0
 const BUTTON_WAIT_S := 0.6  # the thumb that was still driving touches nothing by mistake
 
 signal restart_pressed
-signal next_pressed
 
 var _note: Array[String] = []
-
-@onready var _again: TouchButton = $Papier/Encore
 
 
 func _ready() -> void:
 	super()
-	_again.tapped.connect(_answer.bind(restart_pressed))
-	_main.tapped.connect(func() -> void: _answer(next_pressed if _again.visible else restart_pressed))
+	_main.text = Texts.read("restart")
+	_main.tapped.connect(_answer.bind(restart_pressed))
 
 
 ## record_s: the best time BEFORE this game, 0 when there was none.
-func show_result(time_s: float, record_s := 0.0, has_next := false) -> void:
+func show_result(time_s: float, record_s := 0.0) -> void:
 	time_s = snappedf(time_s, 0.01)  # as the memory keeps it: the same time here and in the records
 	_note = compare(time_s, record_s)
 	$Papier/Temps.show_time(time_s)
-	_again.visible = has_next
-	_main.text = "Niveau suivant" if has_next else "Recommencer"
-	_main.text_size = 20 if has_next else 22
-	_main.drawing = TouchButton.Drawing.NONE if has_next else TouchButton.Drawing.RESTART
-	_main.offset_left = 200.0 if has_next else 106.0
 	# On a short screen, a lower sheet: the ball is just above it.
 	$Papier/Temps.position.y = 14.0 if _is_screen_short() else 26.0
 	_open(78.0 if _is_screen_short() else 101.0, 22.0 if _is_screen_short() else BUTTONS_GAP)
@@ -46,14 +37,17 @@ func close() -> void:
 	hide()
 
 
-## What is written beside the time. Only what is true, counted on the tenths that the player sees.
+## What is written beside the time: nothing the first time. Only what is true, counted on the tenths that the player sees.
 static func compare(time_s: float, record_s: float) -> Array[String]:
 	if record_s <= 0.0:
-		return ["Ton premier temps"]
+		return []
 	if snappedf(time_s, 0.01) >= snappedf(record_s, 0.01):  # hundredths are what the memory keeps
-		return ["Ton record", TimeDigits.write(record_s)]
+		return [Texts.read("finish_record"), TimeDigits.write(record_s)]
 	var tenths := TimeDigits.count_tenths(record_s) - TimeDigits.count_tenths(time_s)
-	return ["Nouveau record", "%d,%d s de mieux" % [tenths / 10, tenths % 10] if tenths else "de justesse"]
+	var lines: Array[String] = [Texts.read("finish_new_record")]
+	if tenths:
+		lines.append(Texts.read("finish_better_by").format({"seconds": "%d,%d" % [tenths / 10, tenths % 10]}))
+	return lines
 
 
 func _draw_content() -> void:

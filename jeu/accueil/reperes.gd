@@ -45,6 +45,8 @@ const BOXES := {
 	"arbre": [AABB(Vector3(-0.9, 0.0, -0.9), Vector3(1.8, 1.8, 1.8)), AABB(Vector3(-1.6, 0.0, -1.6), Vector3(3.2, 4.2, 3.2))],
 	"ilot": [AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6)), AABB(Vector3(-2.2, -0.9, -1.8), Vector3(4.4, 5.3, 3.6))],
 }
+## How far under the top of its box the name of a place is written: on the leaves of the tree, and not beside the one of the islet.
+const NAME_DROPS_M := {"atelier": 0.0, "arbre": 1.6}
 ## Where the ball cannot go: from the place, this far around, and as far as behind_m to the north, where it would be hidden.
 const SOLIDS := {
 	"atelier": [{"radius_m": 1.1, "behind_m": 0.0}, {"radius_m": 2.1, "behind_m": 3.5}],
@@ -93,6 +95,12 @@ func get_marker(place: String) -> Marker3D:
 
 func get_box(place: String) -> AABB:
 	return BOXES[place][stage]
+
+
+## Where its name is written, just above.
+func get_name_point(place: String) -> Vector3:
+	var box := get_box(place)
+	return get_marker(place).global_transform * (box.get_center() + Vector3.UP * (box.size.y / 2.0 - NAME_DROPS_M[place]))
 
 
 func get_ring() -> Vector3:

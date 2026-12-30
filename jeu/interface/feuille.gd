@@ -33,6 +33,7 @@ var _move: Tween
 
 func _ready() -> void:
 	hide()
+	_back.caption = Texts.read("back")
 	_paper.draw.connect(_draw_paper)
 	_back.tapped.connect(_answer.bind(back_pressed))
 	get_window().size_changed.connect(_lay_out)

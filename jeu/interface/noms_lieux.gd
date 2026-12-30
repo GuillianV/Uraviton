@@ -6,15 +6,13 @@ const FONT := TouchZone.FONT
 const NAME_SIZE := 18
 const NAME_LINE := 23.0
 const NAME_EDGE := 7
-const BUBBLE_SIZE := 16
-const BUBBLE_HEIGHT := 38.0
-const BUBBLE_SIDE := 15.0
 const MARGIN := 8.0
 const TOP := 72.0  # under the wheel
 const BOTTOM := 98.0  # over « Jouer »
 const GAP := 6.0  # between two names
 
-const NAMES := {"atelier": "Ton atelier", "arbre": "Tes hauts faits"}
+## place -> its text
+const NAMES := {"atelier": "place_workshop", "arbre": "place_tree"}
 
 var _shown := {}  # place -> where
 var _shifts := {}  # place -> how far it is moved, not to touch the others
@@ -70,18 +68,18 @@ func _find_free(box: Rect2, taken: Array[Rect2]) -> Vector2:
 
 ## What is written, once it is held in the screen.
 func _get_box(place: String) -> Rect2:
-	var name_size := Vector2(_measure(NAMES[place], NAME_SIZE), NAME_LINE)
+	var name_size := Vector2(_measure(Texts.read(NAMES[place]), NAME_SIZE), NAME_LINE)
 	return Rect2(_hold_name(place) - Vector2(name_size.x / 2.0, name_size.y), name_size)
 
 
 func _draw() -> void:
 	for place: String in _shown:
-		_draw_name(NAMES[place], _hold_name(place) + get_shift(place))
+		_draw_name(Texts.read(NAMES[place]), _hold_name(place) + get_shift(place))
 
 
 func _hold_name(place: String) -> Vector2:
 	var at: Vector2 = _shown[place]
-	var width := _measure(NAMES[place], NAME_SIZE)
+	var width := _measure(Texts.read(NAMES[place]), NAME_SIZE)
 	return Vector2(clampf(at.x, MARGIN + width / 2.0, size.x - MARGIN - width / 2.0), clampf(at.y, TOP + NAME_LINE, size.y - BOTTOM))
 
 
@@ -90,20 +88,6 @@ func _draw_name(text: String, at: Vector2) -> void:
 	var left := at + Vector2(-_measure(text, NAME_SIZE) / 2.0, FONT.get_ascent(NAME_SIZE) - NAME_LINE)
 	draw_string_outline(FONT, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, NAME_EDGE, TouchZone.NIGHT)
 	draw_string(FONT, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, TouchZone.CREAM)
-
-
-## foot: the middle of its lower side.
-static func draw_bubble(on: Control, text: String, foot: Vector2) -> void:
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = TouchZone.CREAM
-	plate.border_color = TouchZone.NIGHT
-	plate.set_border_width_all(2)
-	plate.set_corner_radius_all(16)
-	plate.corner_detail = 12
-	var width := _measure(text, BUBBLE_SIZE)
-	on.draw_style_box(plate, Rect2(foot.x - width / 2.0 - BUBBLE_SIDE, foot.y - BUBBLE_HEIGHT, width + 2.0 * BUBBLE_SIDE, BUBBLE_HEIGHT))
-	var base := foot.y - BUBBLE_HEIGHT / 2.0 + (FONT.get_ascent(BUBBLE_SIZE) - FONT.get_descent(BUBBLE_SIZE)) / 2.0
-	on.draw_string(FONT, Vector2(foot.x - width / 2.0, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, BUBBLE_SIZE, TouchZone.NIGHT)
 
 
 static func _measure(text: String, text_size: int) -> float:

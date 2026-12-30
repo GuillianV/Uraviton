@@ -175,6 +175,12 @@ func _check_names(stage: int, size: Vector2i) -> void:
 			_check("étape %d, %s : les noms ne se touchent pas (%s, %s)" % [stage, size, box, other], not other.intersects(box))
 		_check("étape %d, %s : le nom de %s est dans l'écran (%s)" % [stage, size, name, box], get_viewport().get_visible_rect().encloses(box))
 		boxes.append(box)
+		if name == "arbre":
+			var camera: Camera3D = _home.get_node("Camera")
+			var small := HomePlaces.ISLET_ROUNDS[1]  # the tree of the islet
+			var to_small := box.get_center().distance_to(camera.unproject_position(_get_places().get_marker("ilot").position + Vector3(small.x, 1.0, small.y)))
+			var to_big := box.get_center().distance_to(camera.unproject_position(_get_places().get_marker(name).position + Vector3.UP * 2.0))
+			_check("étape %d, %s : le nom est deux fois plus près du grand arbre (%.0f px) que de celui de l'îlot (%.0f px)" % [stage, size, to_big, to_small], 2.0 * to_big < to_small)
 
 
 ## Pushed anywhere, hard, for a long time.
@@ -465,7 +471,7 @@ func _check_back(title: String, game: Node3D) -> void:
 		game._time_s = 30.0
 		game._end()
 		_check("%s : la feuille de fin est là, le chrono n'y est plus" % title, sheet.visible and not game.get_node("EcranJeu").visible)
-		_check("%s : le temps à battre est celui d'avant" % title, sheet._note[0] == ("Ton premier temps" if button == "Principal" else "Ton record"))
+		_check("%s : le temps à battre est celui d'avant" % title, (sheet._note.is_empty() if button == "Principal" else sheet._note[0] == Texts.read("finish_record")))
 		await _wait(0.8)
 		await _tap(sheet.get_node("Papier/" + button).get_global_rect().get_center())
 		await _wait(0.1)

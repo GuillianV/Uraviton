@@ -1,13 +1,21 @@
 # The sheet of the workshop: the balls that the player has, and nothing about the others. Touching one shows it, the main button takes it.
 extends Sheet
 
+## ball -> its name
+const NAMES := {
+	"rouge": "ball_red",
+	"jaune": "ball_yellow",
+	"bleue": "ball_blue",
+	"pasteque": "ball_watermelon",
+	"ballon": "ball_beach",
+	"agate": "ball_agate",
+	"galet": "ball_pebble",
+}
 const COLUMN_COUNT := 4
 const CELL := 72.0
 const ROW_STEP := 92.0
 const BALL_SIZE := 68.0
-const NOTE_Y := 68.0
-const BALLS_TOP := 98.0
-const BALLS_TOP_ALONE := 71.0
+const BALLS_TOP := 71.0
 const TURN := Vector3(0.5, 0.6, 0.2)  # the side of the balls that shows their drawing best
 
 ## A ball was touched, not taken yet: the one to put on the stand.
@@ -25,7 +33,7 @@ var _shown := ""
 func _ready() -> void:
 	super()
 	_picture.texture = _view.get_texture()
-	_main.text = BallWord.fill("Choisir {ce} {mot}")
+	_main.text = Texts.read("ball_choose")
 	_main.tapped.connect(_choose)
 
 
@@ -36,7 +44,7 @@ func show_balls(balls: Array[String], current: String) -> void:
 	for tile in _picture.get_children():
 		tile.queue_free()
 	var content := Vector2(_paper.size.x - 2.0 * SIDE, ceilf(_balls.size() / float(COLUMN_COUNT)) * ROW_STEP - ROW_STEP + CELL)
-	_picture.position = Vector2(SIDE, BALLS_TOP if _has_note() else BALLS_TOP_ALONE)
+	_picture.position = Vector2(SIDE, BALLS_TOP)
 	_picture.size = content
 	for i in _balls.size():
 		var tile := BallTile.new()
@@ -73,17 +81,10 @@ func _mark(id: String) -> void:
 	_paper.queue_redraw()
 
 
-## With one ball, this note would tell that there are others.
-func _has_note() -> bool:
-	return _balls.size() > 1
-
-
 func _draw_content() -> void:
-	_paper._write(BallWord.fill(Balls.NAMES.get(_shown, "")), Vector2(SIDE, TITLE_Y), TITLE_SIZE)
-	if _has_note():
-		_paper._write(BallWord.fill("Seul le look change : tes {mots} roulent pareil."), Vector2(SIDE, NOTE_Y), TEXT_SIZE)
+	_paper._write(Texts.read(NAMES[_shown]), Vector2(SIDE, TITLE_Y), TITLE_SIZE)
 	if not _main.visible:
-		_paper._write(BallWord.fill("C’est {ton} {mot} !"), Vector2(_main.position.x + _main.size.x / 2.0, _main.position.y + _main.size.y / 2.0), 22, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
+		_paper._write(Texts.read("ball_chosen"), Vector2(_main.position.x + _main.size.x / 2.0, _main.position.y + _main.size.y / 2.0), 22, TouchZone.NIGHT, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## The real materials, in one picture taken once: nothing more to draw afterwards.

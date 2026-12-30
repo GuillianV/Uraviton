@@ -66,8 +66,13 @@ Ce ne sont pas les temps d'un téléphone : ils comparent deux versions sur ce s
 ## Ce qui est branché (M061)
 1. Le jeu s'ouvre sur l'accueil (`run/main_scene`). Il crée la seule `GameMemory` et la donne à la partie, avec le niveau déjà construit ; la partie met la boule choisie.
 2. À la fin : `feuille_fin.tscn`. « Recommencer » relance la partie sans repasser par l'île ; « Retour » rouvre l'accueil avec la même mémoire, donc l'île grandie après une première arrivée. L'une prend la place de l'autre par `SceneSwap` (`jeu/regles/remplacement.gd`).
-3. Le record donné à la feuille est celui d'avant la partie : c'est elle qui choisit « Ton premier temps » ou « Nouveau record ».
-4. « Le jardin » est écrit dans `LEVELS` (`accueil.gd`), pas lu dans `tutoriel.json`.
+3. Le record donné à la feuille est celui d'avant la partie : c'est elle qui choisit entre « Ton record », « Nouveau record » et rien (premier temps).
+4. « Le jardin » vient de `textes.json` ; `LEVELS` (`accueil.gd`) dit la clé. Il n'est pas lu dans `tutoriel.json`.
+
+## Les textes (M134)
+Tout ce que le joueur lit vient de `jeu/textes/textes.json`, par `Texts.read("play")` (`jeu/textes/textes.gd`). Changer un texte : ce fichier seulement. Une clé absente s'écrit telle quelle à l'écran et fait échouer `tests/textes.tscn`, comme une clé qui ne sert plus.
+Le nom d'un lieu s'écrit au-dessus de `get_name_point` ; `NAME_DROPS_M` (`reperes.gd`) le descend sans changer la zone à toucher.
+Les sept écrans, avec l'arrivée au premier temps, au même temps, moins bien et mieux : images dans `textes/`. Pour les refaire, copier `jeu/` ailleurs, y mettre `espace/developpeur2/prises.*` dans `prises/`, puis `JEU=/copie/jeu TAILLES=390x844 python espace/artiste/regarder.py DOSSIER res://prises/prises.tscn 0.9,1.9,2.9,3.9,4.9,5.9,7.0,8.2,9.4,10.6`.
 
 ## La boule poussée au doigt (M069)
 Réglages en haut de `boule.gd`. Cette boule est une image, sans lien avec `conduite.tres`.

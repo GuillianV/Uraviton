@@ -23,7 +23,6 @@ offset_right = 98.0
 offset_bottom = -13.0
 script = ExtResource("bouton")
 drawing = 4
-caption = "Retour"
 
 [node name="Principal" type="Control" parent="Papier"]
 anchor_top = 1.0

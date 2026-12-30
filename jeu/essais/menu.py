@@ -219,7 +219,7 @@ def tour(p: Phone) -> None:
     p.picture("02_niveau")
     p.play_to_mast(1)
     first_s = p.read("chrono")
-    p.check(p.read("note") == ["Ton premier temps"], f"fin 1 : {first_s:.2f} s, {p.count('chute')} chute, {p.read('note')}")
+    p.check(p.read("note") == [], f"fin 1 : {first_s:.2f} s, {p.count('chute')} chute, {p.read('note')}")
     p.picture("03_fin")
     p.tap("fin_recommencer")
     p.until("!etat.feuille && !etat.fini")

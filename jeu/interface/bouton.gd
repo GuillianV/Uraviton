@@ -8,7 +8,6 @@ enum Drawing { NONE, RESTART, SOUND, SETTINGS, ISLAND, GEAR }
 const STROKE := 3.5
 const GAP := 10.0  # between a drawing and its word
 const DRAWING_WIDTH := 32.0
-const SIDE := 28.0
 const CAPTION_PLATE := 62.0
 const CAPTION_SIZE := 15
 
@@ -21,11 +20,6 @@ const CAPTION_SIZE := 15
 		text = value
 		queue_redraw()
 @export var text_size := 17
-## A second word, smaller, at the right end. The first one then goes to the left end.
-@export var side_text := "":
-	set(value):
-		side_text = value
-		queue_redraw()
 ## A word under a round button: the round is at the top of the zone, the word at the bottom.
 @export var caption := ""
 ## Dark: the main button of a group, or a panel that is open.
@@ -54,9 +48,6 @@ func _draw() -> void:
 	var middle := plate.get_center()
 	if not text:
 		_draw_drawing(middle, ink)
-	elif side_text:
-		_write(text, Vector2(SIDE, middle.y), text_size, ink)
-		_write(side_text, Vector2(size.x - SIDE, middle.y), 18, ink, HORIZONTAL_ALIGNMENT_RIGHT)
 	elif drawing:
 		var left := middle.x - (DRAWING_WIDTH + GAP + _measure(text, text_size)) / 2.0
 		_draw_drawing(Vector2(left + DRAWING_WIDTH / 2.0, middle.y), ink)

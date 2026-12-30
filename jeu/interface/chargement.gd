@@ -13,8 +13,6 @@ const LYING_LEFT_SHARE := 0.2  # of what a narrow lying screen cuts, how much is
 const LYING_TITLE := Vector2(0.71, 0.13)  # middle of the title, in shares of the screen: the free sky
 const TITLE_Y := 78.0
 const TITLE_SIZE := 46
-const NOTE_Y := 121.0
-const NOTE_SIZE := 20
 const OUTLINE := 10
 
 ## The screen is on the glass: the long work can start.
@@ -101,8 +99,7 @@ func _draw_picture() -> void:
 	_picture.draw_texture_rect(_island, place, false)
 	_picture.draw_texture_rect(_ball, Rect2(place.position + ball_part.position * whole, ball_part.size * whole), false)
 	var title_at := screen * LYING_TITLE if _is_lying else Vector2(screen.x / 2.0, TITLE_Y)
-	_write_outlined(_title, title_at, TITLE_SIZE, OUTLINE)
-	_write_outlined("Un instant…", title_at + Vector2(0.0, NOTE_Y - TITLE_Y), NOTE_SIZE, roundi(OUTLINE * 0.6))
+	_write_outlined(Texts.read("loading"), title_at, TITLE_SIZE, OUTLINE)
 
 
 func _write_outlined(text: String, middle: Vector2, text_size: int, outline: int) -> void:
