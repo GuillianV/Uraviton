@@ -75,6 +75,6 @@ Un seul message, le même dans les deux sens :
 | `supabase.js` | supabase-js 2.121.0, licence MIT, tel quel, pris sur registry.npmjs.org |
 | `ile_*`, `atelier_*` | images du jeu, refaites par `espace/developpeur2/ouverture/ouverture.sh` |
 
-« Confidentialité » mène à `/compte/confidentialite.html`, **qui n'existe pas encore**.
+« Confidentialité » est **caché** : sa page, `/compte/confidentialite.html`, n'existe pas encore. Une fois validée par l'utilisateur et posée, avant le premier ami : `HAS_PRIVACY = true` dans `ecrans.js`.
 
 **L'essai entier** (30 s), faux Google, faux Supabase, vrai serveur : `python -m outils.pc python3 espace/developpeur2/compte/essai.py /tmp/compte`.
