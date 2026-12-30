@@ -5,14 +5,14 @@
 Les versions passées, les avis en entier et les mesures : `docs/chef/histoire.md`. Ses refus : `docs/chef/refus.md`.
 
 ## Où on en est
-- **En ligne : v22.** MVP validé par l'utilisateur le 30/12 à 15:00 UTC. **La conduite (v18) et la caméra ne bougent plus** sans sa demande. Rien de lourd pendant qu'on joue.
+- **En ligne : v23** (chaque nouveau temps garde l'Uravi qui a roulé ; rien ne change à l'écran). MVP validé par l'utilisateur le 30/12 à 15:00 UTC. **La conduite (v18) et la caméra ne bougent plus** sans sa demande. Rien de lourd pendant qu'on joue.
 - **En cours : comptes, amis, records.** Validé par lui, 30/12, 16:43 UTC : « Oui, je valide, toutes les planches. Toutes les planches sont bien et elles me conviennent, en tout cas pour la partie amis. Donc je te laisse mettre ça en place, en plus, pour tester, avec toutes les applications de connexion. » Validés avec : les tables, l'invité gardé dans son téléphone seulement, l'ami ajouté dès que le code est entré. La règle 3 (pas de compte) ne vaut donc plus pour ceci.
 
 ## Les prochaines versions, petites, dans l'ordre
 Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_amis.md` (écrans).
-1. **L'Uravi gardé avec chaque temps** (M180, developpeur, publie seul).
+1. L'Uravi gardé avec chaque temps : **fait, v23**. *Pas vérifié sur son téléphone.*
 2. **Google ou invité, pseudo, suppression du compte** : contrat et page (M181, developpeur2), croquis complétés (M182, ux), mots et page de confidentialité (M183, textes) ; puis les écrans dans le jeu.
-3. **Progression réunie**, temps envoyés, temps en attente sans réseau.
+3. **Progression réunie**, temps envoyés, temps en attente sans réseau (M186, developpeur, côté jeu ; contrat : `docs/developpeur/page/CONTRAT.md`).
 4. **Carte du niveau à trois listes** : toi, amis, monde.
 5. **Amis sur l'île** : les trois petites boules (M184, artiste, cachées jusque-là), code, ajouter, retirer.
 6. **Ouvrir à ses amis** : seulement après que l'administrateur a sorti l'application Google du mode « en test », que l'utilisateur a validé la page de confidentialité, et que la copie de la base a été remise en place une fois.
@@ -48,7 +48,7 @@ Références : `docs/developpeur/multijoueur.md` (données), `docs/ux/comptes_am
 |---|---|---|
 | `res://interface/ecran_jeu.tscn` | artiste | `show_time(time_s: float)`, en plus de l'existant |
 | `res://interface/chargement.tscn` | artiste | `open(title: String)`, `close()` |
-| `res://interface/carte_niveau.tscn` | artiste | `show_level(name, times)`, `close()`, signal `play_pressed` |
+| `res://interface/carte_niveau.tscn` | artiste | `show_level(name, times)`, chaque temps = `{time_s, day, ball}`, sans `ball` pour un ancien, `close()`, signal `play_pressed` |
 | `res://art/ile_vivante.tscn` | artiste | remplace `ile.tscn` en v10 ; `density`, `bake_ground(level)` |
 | `res://art/arrivee.tscn` | artiste | le mât : pied à l'origine, rayon 0,25 m, 8 m de haut ; `celebrate()` ; le contact est fait par le développeur |
 | `res://art/ile.tscn` | artiste | l'île et son décor, autour du chemin, mêmes coordonnées que le niveau ; chargé s'il existe ; aucun contact |
