@@ -122,7 +122,7 @@ Son pliant déplié, 932 x 516 : « Ça va pas du tout. […] il faut qu'on voie
 **Son avis sur la v12** (30/12, 06:46 UTC) : le niveau, « j'aime bien » : on n'y change rien de visible.
 
 ## Version 13, publiée le 30/12 à 13:24 UTC : les textes, les raccords des murs, les performances
-**L'équipe est arrêtée et attend son avis.** Question posée : sur tes deux téléphones, est-ce plus fluide qu'avant ? À sa première partie, comparer les lignes `images` et `debut` à la v12.
+**Son avis est attendu ; en attendant, seuls les hauts faits se codent** (accord reçu de l'administrateur, 13:24 UTC : suite déjà validée par lui). Question posée : sur tes deux téléphones, est-ce plus fluide qu'avant ? À sa première partie, comparer les lignes `images` et `debut` à la v12.
 1. **Île au premier jour** (M096) : « on va rien mettre du tout, on va juste laisser le bouton jouer ». Une chose qui n'existe pas encore ne s'annonce pas. *Mon choix* : la roue du son reste, ce n'est pas un texte ; les noms reviennent quand la chose est débloquée. Fait (M096). *Mon choix* : « Le jardin » dans le bouton « Jouer » et « Un appui pour passer » partent aussi, avec le branchement des textes.
 2. **Textes revus** (M102, poste « textes ») : « soit concis, soit précis ». Enlever d'abord, réécrire ensuite, tout ranger dans `jeu/textes/textes.json` ; le développeur branche.
 3. **Raccords des murs** (M107) : « c'est pas bien, à tous les endroits où les murs n'ont pas des jonctions qui sont propres ». Tous les raccords, en corrigeant la règle qui construit les murs. Planche avant/après à lui montrer. Le tracé et la conduite ne changent pas : ses deux moments pénibles venaient des murs, pas de la conduite (corrigé le 30/12 : vrai pour celui de 107 s seulement ; à 79 s il ne touchait pas le mur, voir le tableau).
@@ -204,6 +204,22 @@ Gardé : les îles se suivent en **une seule chaîne** ; « si t'as besoin de me
 - La carte de fin est un simple dessin : elle ne prend pas le doigt et ne retarde jamais « Recommencer ».
 - Même sorte ensemble, temps du plus long au plus court.
 - Aucun haut fait ne punit un jour manqué.
+
+**Prochaine version : les hauts faits, rien d'autre** (lancés le 30/12 après la v13). La conduite, le parcours, les murs et les autres écrans ne bougent pas ; la planche de la charte et la police attendent toujours son oui.
+| Poste | Ce qu'il fait | Ses fichiers |
+|---|---|---|
+| artiste | couleurs, tailles et arrondis des hauts faits dans un seul fichier ; les six icônes ; puis le livre à la place de l'arbre | `jeu/interface/style.gd`, `jeu/interface/icones_hauts_faits.gd`, `jeu/art/accueil/` |
+| developpeur | la table des hauts faits, la mémoire, tous ceux d'une partie gardés ; puis la carte de fin | `jeu/regles/`, `feuille_fin`, `carte_haut_fait` |
+| developpeur2 | le livre comme lieu de l'île, le geste retour ; puis la liste, la barre et le détail | `jeu/accueil/`, `noms_lieux`, `feuille_arbre` et son remplaçant, `jeu/textes/textes.json` |
+
+*Mes choix* :
+- `style.gd` prend les valeurs des images validées, pas celles de la planche. La charte s'y appliquera ensuite d'un coup.
+- Au premier jour, rien à la place du livre, la petite pousse part aussi : ce qui n'existe pas encore ne s'annonce pas.
+- « Ton record » est lu dans ses meilleurs temps : rien de plus à retenir. Pour un haut fait gagné avant cette version, le niveau et la date sont inconnus : ces lignes ne s'écrivent pas.
+- Le geste retour va du détail à la liste, puis à l'île. En pleine partie, rien ne change : la règle proposée par « ux » n'est pas validée.
+- Avec six hauts faits et un niveau, la barre de droite ne s'affiche pas encore. Elle est codée et essayée avec 600 exemples, qui restent hors du jeu.
+
+Ensuite : « textes » et « ux » à l'écran, le testeur, mes contrôles, publication.
 
 ## Version 14 : la police et les boutons
 Poste « ux » en service depuis 11:04 UTC : aucun écran, menu ou bouton nouveau ne part sans lui. Il relit tous les écrans du jeu actuel (M138), en commençant par ce que l'utilisateur n'aime pas : la police du chrono et des réglages, l'usage des boutons. Sa page sert de base. **La v13 ne l'attend pas** et n'y touche pas.
