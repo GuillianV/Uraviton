@@ -63,6 +63,7 @@ Contrat et liste des fichiers : `docs/developpeur/page/CONTRAT.md`. Essai : `com
 - La clé de son lien : `navigation.entries()` de Chrome la montre à `/` si on y arrive par `replace`. `location.assign`, et `window.navigation` retiré avant de charger Google.
 - `navigator.onLine` est faux sur le PC d'essai : ne décide que des mots.
 - Le clavier d'un téléphone ne change que `visualViewport`, pas la page. Sa taille reste supposée.
+- Essayé avec un export du jeu après M186 : « pret », puis la progression arrive à la page (qui l'ignore encore).
 - Le vrai Google et le vrai Supabase ne sont pas essayés.
 
 ## À savoir

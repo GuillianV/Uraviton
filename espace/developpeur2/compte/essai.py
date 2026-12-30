@@ -277,6 +277,9 @@ async def account(phone: Phone) -> None:
     assert not await phone.is_shown(".haute")
     await phone.photo("9_compte_large")
     await phone.page.click(".feuille > .souligne")
+    await phone.page.wait_for_timeout(500)  # it slides in
+    tops = await phone.page.eval_on_selector_all(".feuille", "all => all.map(sheet => sheet.getBoundingClientRect().top)")
+    assert tops[1] <= tops[0], tops
     await phone.page.wait_for_selector(".creux")
     phone.supabase.status = 503
     await phone.page.click(".creux")
@@ -500,6 +503,7 @@ async def real_game(phone: Phone) -> None:
     await phone.context.route("**/derniere.json", lambda route: route.fulfill(json={"version": int(source.name[1:])}))
     await phone.write_memory()
     await phone.go()
+    await phone.page.evaluate("window.said = []; addEventListener('message', event => event.data?.compte && said.push(event.data.compte))")
     await phone.sign_in()
     await phone.choose_name("Bilou")
     frame = await (await phone.page.wait_for_selector("iframe")).content_frame()
@@ -508,6 +512,10 @@ async def real_game(phone: Phone) -> None:
     await phone.photo("19_vrai_jeu")
     kept = await phone.read_memory()
     assert kept["times"] == MEMORY["times"] and kept["feats"] == MEMORY["feats"], kept
+    said = await phone.page.evaluate("said")
+    print("dit par le jeu :", json.dumps(said, ensure_ascii=False)[:600] or "rien")
+    if said:  # from M186 on, the game speaks: only an answer with a player makes it send its times
+        assert [message["type"] for message in said][:2] == ["pret", "progression"] and len(said[1]["temps"]) == len(MEMORY["times"]["1"]), said
     await frame.evaluate("parent.postMessage({ compte: { type: 'ouvrir', ecran: 'compte' } }, location.origin)")
     await phone.page.click(".feuille > .souligne", timeout=30000)
     await phone.photo("20_vrai_jeu_supprimer")

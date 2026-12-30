@@ -51,6 +51,8 @@
 @media (prefers-reduced-motion: reduce) { #compte .feuille { animation: none; } #compte .part { transition: none; } }
 #compte h1 { font-size: calc(28 * var(--u)); line-height: calc(36 * var(--u)); }
 #compte h2 { font-size: calc(20 * var(--u)); line-height: calc(24 * var(--u)); margin-top: calc(-8 * var(--u)); }
+/* « Supprimer » lies on the sheet of the account, 292 high, and must cover it all. */
+#compte .feuille + .feuille:not(.haute) { min-height: calc(292 * var(--u) + env(safe-area-inset-bottom)); padding-top: calc(32 * var(--u)); }
 #compte .feuille .promesse { height: calc(31 * var(--u)); }
 #compte .pied { position: relative; height: calc(98 * var(--u)); margin-top: calc(18 * var(--u)); display: flex; align-items: flex-start; justify-content: space-between; }
 #compte .pied .souligne { margin-top: calc(7 * var(--u)); }
